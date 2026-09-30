@@ -1,38 +1,137 @@
-﻿@model LoginVM
+@model LoginVM
 @{ Layout = null; }
 <!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="utf-8" />
-    <title>Đăng nhập - MedEquip Admin</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Login - MedEquip</title>
     <link href="~/lib/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f6f8fd 0%, #f1f5f9 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+        }
+        .login-card {
+            background: #ffffff;
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        .login-img {
+            background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            padding: 3rem;
+        }
+        .login-img::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: url('https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80') center/cover;
+            opacity: 0.15;
+            mix-blend-mode: overlay;
+        }
+        .login-img h2 { z-index: 1; font-weight: 700; font-size: 2.2rem; }
+        .login-img p { z-index: 1; font-size: 1.1rem; opacity: 0.9; }
+        
+        .login-form-wrap { padding: 3.5rem 4rem; }
+        @media (max-width: 768px) {
+            .login-form-wrap { padding: 2rem; }
+        }
+        .form-control {
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            border-color: #e2e8f0;
+            background: #f8fafc;
+        }
+        .form-control:focus {
+            background: #fff;
+            box-shadow: 0 0 0 0.25rem rgba(13,110,253,0.15);
+        }
+        .btn-login {
+            border-radius: 10px;
+            padding: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+        }
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(13,110,253,0.3);
+        }
+        .input-group-text {
+            background: transparent;
+            border-color: #e2e8f0;
+            color: #64748b;
+        }
+    </style>
 </head>
-<body style="background:#0d6efd; min-height:100vh; display:flex; align-items:center;">
+<body>
     <div class="container">
         <div class="row justify-content-center">
-            <div class="col-md-4">
-                <div class="card shadow p-4">
-                    <h4 class="text-center mb-3">🏥 MedEquip Admin</h4>
-                    <p class="text-center text-muted">Đăng nhập trang quan tri</p>
-                    @if (ViewBag.Loi != null)
-                    {
-                        <div class="alert alert-danger">@ViewBag.Loi</div>
-                    }
-                    <form asp-action="Login" method="post">
-                        <div class="mb-3">
-                            <label class="form-label">Email</label>
-                            <input asp-for="Email" class="form-control" placeholder="admin1@medequip.vn" />
-                        </div>
-                        <div class="mb-3">
-                            <div class="d-flex justify-content-between">
-                                <label class="form-label">Mật khẩu</label>
-                                <a asp-action="ForgotPassword" class="small text-decoration-none">Quên mật khẩu?</a>
+            <div class="col-lg-10 col-xl-9">
+                <div class="card login-card">
+                    <div class="row g-0">
+                        <div class="col-md-5 login-img d-none d-md-flex flex-column text-start">
+                            <div>
+                                <h2 class="mb-3"><i class="bi bi-heart-pulse-fill text-white"></i> MedEquip</h2>
+                                <p>Hệ thống quản trị và vận hành chuỗi thiết bị y tế chính hãng.</p>
                             </div>
-                            <input asp-for="MatKhau" type="password" class="form-control" placeholder="123456" />
                         </div>
-                        <button type="submit" class="btn btn-primary w-100">Đăng nhập</button>
-                    </form>
-                    <p class="text-muted small mt-3 mb-0 text-center">Tài khoản demo: admin1@medequip.vn / 123456</p>
+                        <div class="col-md-7">
+                            <div class="login-form-wrap">
+                                <h3 class="fw-bold text-dark mb-2">Đăng nhập Admin</h3>
+                                <p class="text-muted mb-4">Vui lòng đăng nhập để vào bảng điều khiển</p>
+                                
+                                @if (ViewBag.Loi != null)
+                                {
+                                    <div class="alert alert-danger rounded-3 d-flex align-items-center">
+                                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                                        <div>@ViewBag.Loi</div>
+                                    </div>
+                                }
+                                
+                                <form asp-action="Login" method="post">
+                                    <div class="mb-4">
+                                        <label class="form-label fw-semibold text-dark">Email quản trị</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text border-end-0 bg-light"><i class="bi bi-envelope"></i></span>
+                                            <input asp-for="Email" class="form-control border-start-0" placeholder="admin1@medequip.vn" required />
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-4">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <label class="form-label fw-semibold text-dark mb-0">Mật khẩu</label>
+                                            <a asp-action="ForgotPassword" class="small text-primary text-decoration-none fw-medium">Quên mật khẩu?</a>
+                                        </div>
+                                        <div class="input-group">
+                                            <span class="input-group-text border-end-0 bg-light"><i class="bi bi-lock"></i></span>
+                                            <input asp-for="MatKhau" type="password" class="form-control border-start-0" placeholder="••••••••" required />
+                                        </div>
+                                    </div>
+                                    
+                                    <button type="submit" class="btn btn-primary btn-login w-100 mt-2">
+                                        ĐĂNG NHẬP <i class="bi bi-arrow-right ms-2"></i>
+                                    </button>
+                                </form>
+                                
+                                <div class="mt-4 pt-4 border-top text-center">
+                                    <p class="text-muted small mb-0">Tài khoản demo: <strong>admin1@medequip.vn</strong> / <strong>123456</strong></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

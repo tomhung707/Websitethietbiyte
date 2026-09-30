@@ -1,49 +1,88 @@
 @model RegisterVM
 @{ ViewData["Title"] = "Đăng ký"; }
-<div class="row justify-content-center">
-    <div class="col-md-5">
-        <div class="card p-4">
-            <h4 class="text-center mb-3">Đăng ký tài khoản</h4>
-            @if (ViewBag.Loi != null) { <div class="alert alert-danger">@Html.Raw(ViewBag.Loi)</div> }
-            <form asp-action="Register" method="post">
-                <div class="mb-3"><label class="form-label">Họ tên</label><input asp-for="HoTen" class="form-control" required /></div>
-                <div class="mb-3"><label class="form-label">Email</label>
-                    <div class="input-group">
-                        <input asp-for="Email" id="emailInput" class="form-control" required />
-                        <button type="button" id="btnSendOtp" class="btn btn-outline-secondary">Gửi mã OTP</button>
+<div class="row justify-content-center my-4">
+    <div class="col-lg-10 col-xl-9">
+        <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="row g-0">
+                <div class="col-md-5 d-none d-md-block position-relative" style="background: linear-gradient(135deg, #198754 0%, #20c997 100%);">
+                    <div class="position-absolute w-100 h-100" style="background: url('https://images.unsplash.com/photo-1532938911079-1b06ac7ceec7?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80') center/cover; opacity: 0.2; mix-blend-mode: overlay;"></div>
+                    <div class="position-relative p-5 h-100 d-flex flex-column text-white">
+                        <h2 class="fw-bold mb-3 mt-4">Tham gia cùng chúng tôi</h2>
+                        <p class="opacity-75">Tạo tài khoản MedEquip ngay hôm nay để trải nghiệm mua sắm thiết bị y tế chính hãng dễ dàng và nhận nhiều ưu đãi hấp dẫn.</p>
+                        <ul class="list-unstyled mt-4 opacity-75">
+                            <li class="mb-3"><i class="bi bi-check-circle-fill me-2 text-white"></i> Theo dõi lịch sử đơn hàng</li>
+                            <li class="mb-3"><i class="bi bi-check-circle-fill me-2 text-white"></i> Tích điểm đổi quà</li>
+                            <li class="mb-3"><i class="bi bi-check-circle-fill me-2 text-white"></i> Mua sắm nhanh chóng</li>
+                        </ul>
                     </div>
                 </div>
-                <div class="mb-3"><label class="form-label">Mã OTP</label><input asp-for="Otp" class="form-control" required /></div>
-                <div class="mb-3"><label class="form-label">Mật khẩu</label><input asp-for="MatKhau" type="password" class="form-control" required /></div>
-                <div class="mb-3"><label class="form-label">Số điện thoại</label><input asp-for="SDT" class="form-control" /></div>
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <label class="form-label">Tỉnh/Thành phố</label>
-                        <select asp-for="TinhId" class="form-select" id="tinhSelect" required>
-                            <option value="">-- Chọn Tỉnh/Thành phố --</option>
-                            @if (ViewBag.DanhSachTinh != null)
-                            {
-                                foreach (var t in (List<Newtonsoft.Json.Linq.JObject>)ViewBag.DanhSachTinh)
-                                {
-                                    <option value="@t["tinhId"]">@t["tenTinh"]</option>
-                                }
-                            }
-                        </select>
-                    </div>
-                    <div class="col-md-6 mb-3">
-                        <label class="form-label">Xã/Phường</label>
-                        <select asp-for="PhuongXaId" class="form-select" id="phuongXaSelect" required>
-                            <option value="">-- Chọn Tỉnh/Thành phố trước --</option>
-                        </select>
+                <div class="col-md-7 p-4 p-lg-5 bg-white">
+                    <h4 class="mb-4 fw-bold text-dark">Đăng ký tài khoản mới</h4>
+                    @if (ViewBag.Loi != null) { 
+                        <div class="alert alert-danger rounded-3 d-flex align-items-center">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i> <div>@Html.Raw(ViewBag.Loi)</div>
+                        </div> 
+                    }
+                    <form asp-action="Register" method="post">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label fw-semibold text-secondary small text-uppercase">Họ tên</label>
+                                <input asp-for="HoTen" class="form-control bg-light" placeholder="Nhập họ và tên" required />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold text-secondary small text-uppercase">Email</label>
+                                <div class="input-group">
+                                    <input asp-for="Email" id="emailInput" class="form-control bg-light" placeholder="name@example.com" required />
+                                    <button type="button" id="btnSendOtp" class="btn btn-outline-primary px-3 fw-medium">Gửi mã OTP</button>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label fw-semibold text-secondary small text-uppercase">Mã OTP</label>
+                                <input asp-for="Otp" class="form-control bg-light text-center fw-bold" placeholder="--- ---" required />
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label fw-semibold text-secondary small text-uppercase">Số điện thoại</label>
+                                <input asp-for="SDT" class="form-control bg-light" placeholder="09xxxx" />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold text-secondary small text-uppercase">Mật khẩu</label>
+                                <input asp-for="MatKhau" type="password" class="form-control bg-light" placeholder="••••••••" required />
+                            </div>
+                            
+                            <div class="col-sm-6">
+                                <label class="form-label fw-semibold text-secondary small text-uppercase">Tỉnh/Thành phố</label>
+                                <select asp-for="TinhId" class="form-select bg-light" id="tinhSelect" required>
+                                    <option value="">-- Chọn Tỉnh/Thành --</option>
+                                    @if (ViewBag.DanhSachTinh != null)
+                                    {
+                                        foreach (var t in (List<Newtonsoft.Json.Linq.JObject>)ViewBag.DanhSachTinh)
+                                        {
+                                            <option value="@t["tinhId"]">@t["tenTinh"]</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label fw-semibold text-secondary small text-uppercase">Xã/Phường</label>
+                                <select asp-for="PhuongXaId" class="form-select bg-light" id="phuongXaSelect" required>
+                                    <option value="">-- Chọn Phường/Xã --</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold text-secondary small text-uppercase">Số nhà, tên đường</label>
+                                <input asp-for="SoNhaTenDuong" class="form-control bg-light" placeholder="Ví dụ: 123 Đường ABC" required />
+                            </div>
+                        </div>
+                        
+                        <button class="btn btn-success w-100 rounded-pill py-3 mt-4 fw-bold shadow-sm" style="transition: all 0.3s; transform: translateY(0);" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 5px 15px rgba(25,135,84,0.3)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='';">
+                            TẠO TÀI KHOẢN <i class="bi bi-person-plus ms-1"></i>
+                        </button>
+                    </form>
+                    <div class="text-center mt-4 pt-3 border-top">
+                        <p class="mb-0 text-secondary">Đã có tài khoản? <a asp-action="Login" class="text-success text-decoration-none fw-bold">Đăng nhập</a></p>
                     </div>
                 </div>
-                <div class="mb-3">
-                    <label class="form-label">Số nhà, tên đường</label>
-                    <input asp-for="SoNhaTenDuong" class="form-control" placeholder="Ví dụ: 123 Đường ABC" required />
-                </div>
-                <button class="btn btn-primary w-100">Đăng ký</button>
-            </form>
-            <p class="mt-2 mb-0">Đã có tài khoản? <a asp-action="Login">Đăng nhập</a></p>
+            </div>
         </div>
     </div>
 </div>
