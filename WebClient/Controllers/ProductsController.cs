@@ -50,7 +50,7 @@ public class ProductsController : Controller
         var recommendations = await _api.GetAsync<List<JObject>>("api/products/recommendations");
         ViewBag.Recommendations = recommendations ?? new List<JObject>();
         
-        string categoryId = p["danhMucId"]?.ToString() ?? "";
+        string categoryId = p["categoryId"]?.ToString() ?? "";
         if (!string.IsNullOrEmpty(categoryId))
         {
             var related = await _api.GetAsync<JObject>($"api/products?categoryId={categoryId}&pageSize=5");
