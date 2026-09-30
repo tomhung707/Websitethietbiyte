@@ -1,0 +1,704 @@
+@model JObject
+@{ ViewData["Title"] = Model["tenSP"]?.ToString(); }
+
+<style>
+    :root {
+        --primary-gradient: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+        --glass-bg: rgba(255, 255, 255, 0.7);
+        --glass-border: rgba(255, 255, 255, 0.4);
+        --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.05);
+    }
+    
+    .product-hero-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--glass-shadow);
+        border-radius: 24px;
+        overflow: hidden;
+    }
+
+    .main-image-container {
+        position: relative;
+        background: #f8fafc;
+        border-radius: 20px;
+        padding: 2rem;
+        height: 400px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.3s ease;
+    }
+
+    .main-image-container:hover {
+        transform: scale(1.02);
+    }
+
+    .thumbnail-gallery {
+        display: flex;
+        gap: 12px;
+        overflow-x: auto;
+        padding: 4px;
+        scroll-behavior: smooth;
+    }
+
+    .thumbnail-item {
+        width: 80px;
+        height: 80px;
+        border-radius: 16px;
+        border: 2px solid transparent;
+        cursor: pointer;
+        padding: 4px;
+        background: #fff;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        transition: all 0.2s ease;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .thumbnail-item:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(14, 94, 111, 0.15);
+    }
+
+    .thumbnail-item.active {
+        border-color: var(--primary-color);
+        background: var(--light-accent);
+    }
+
+    .thumbnail-item img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        border-radius: 10px;
+    }
+
+    .price-tag {
+        font-size: 2.5rem;
+        font-weight: 800;
+        background: var(--primary-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        letter-spacing: -1px;
+    }
+
+    .feature-box {
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 16px;
+        border: 1px solid #e2e8f0;
+        transition: all 0.3s ease;
+    }
+
+    .feature-box:hover {
+        border-color: var(--primary-color);
+        box-shadow: 0 8px 24px rgba(14, 94, 111, 0.08);
+        transform: translateY(-2px);
+    }
+
+    .feature-icon-wrapper {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: var(--light-accent);
+        color: var(--primary-color);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        margin-right: 16px;
+    }
+
+    .btn-add-cart {
+        background: var(--primary-gradient);
+        border: none;
+        border-radius: 16px;
+        padding: 16px 32px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: white;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btn-add-cart:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 24px rgba(14, 94, 111, 0.3);
+        color: white;
+    }
+
+    .btn-add-cart::after {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0) 100%);
+        transform: rotate(30deg);
+        animation: shine 3s infinite;
+    }
+
+    @@keyframes shine {
+        0% { transform: translateX(-100%) rotate(30deg); }
+        20% { transform: translateX(100%) rotate(30deg); }
+        100% { transform: translateX(100%) rotate(30deg); }
+    }
+
+    .qty-input-group {
+        background: #f8fafc;
+        border-radius: 16px;
+        padding: 4px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .qty-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px !important;
+        border: none;
+        background: white;
+        color: #475569;
+        font-weight: bold;
+        transition: all 0.2s;
+    }
+
+    .qty-btn:hover {
+        background: #e2e8f0;
+        color: #0f172a;
+    }
+
+    .qty-input {
+        background: transparent !important;
+        border: none !important;
+        font-weight: 700;
+        font-size: 1.2rem;
+        color: #0f172a;
+    }
+
+    .qty-input:focus {
+        box-shadow: none !important;
+    }
+
+    /* Tabs Styling */
+    .product-nav-tabs {
+        display: flex;
+        background: var(--glass-bg);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        position: sticky;
+        top: 76px;
+        z-index: 1000;
+        margin-top: 3rem;
+        margin-bottom: 2rem;
+        border-radius: 20px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+        padding: 8px;
+        border: 1px solid var(--glass-border);
+        gap: 8px;
+    }
+    
+    .product-nav-tabs a {
+        flex: 1;
+        text-align: center;
+        padding: 14px 20px;
+        color: #64748b;
+        text-decoration: none;
+        font-weight: 600;
+        border-radius: 14px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        font-size: 0.95rem;
+        white-space: nowrap;
+        position: relative;
+    }
+    
+    .product-nav-tabs a:hover {
+        background: #f8fafc;
+        color: var(--primary-color);
+    }
+    
+    .product-nav-tabs a.active {
+        background: var(--primary-gradient);
+        color: white;
+        box-shadow: 0 4px 12px rgba(14, 94, 111, 0.2);
+    }
+
+    .section-content {
+        scroll-margin-top: 180px;
+    }
+
+    .content-box { 
+        background: #ffffff;
+        border-color: #E2E8F0 !important; 
+        border-radius: 24px !important; 
+        box-shadow: 0 4px 24px rgba(0,0,0,0.02) !important;
+        line-height: 1.8;
+        font-size: 1.05rem;
+        color: #334155;
+    }
+    
+    .content-title {
+        position: relative;
+        display: inline-block;
+        padding-bottom: 12px;
+        margin-bottom: 24px;
+        font-weight: 800;
+        color: #0f172a;
+    }
+    
+    .content-title::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 60px;
+        height: 4px;
+        background: var(--primary-gradient);
+        border-radius: 4px;
+    }
+
+    /* Review Card */
+    .review-card {
+        background: #fff;
+        border-radius: 20px;
+        padding: 20px;
+        border: 1px solid #f1f5f9;
+        margin-bottom: 16px;
+        transition: transform 0.2s;
+    }
+    
+    .review-card:hover {
+        transform: translateX(5px);
+        border-color: #e2e8f0;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+    }
+
+    .admin-reply {
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        border-radius: 16px;
+        border-left: 4px solid var(--primary-light);
+    }
+</style>
+
+<div class="product-hero-card p-4 p-md-5 mb-5 fade-in-up">
+    <div class="row align-items-center">
+        <!-- Image Gallery -->
+        <div class="col-lg-5 mb-4 mb-lg-0">
+            <div class="main-image-container mb-3 shadow-sm border">
+                <img id="mainProductImg" src="@(string.IsNullOrEmpty(Model["hinhAnh"]?.ToString()) ? "/images/no-image.png" : Model["hinhAnh"])" onerror="this.onerror=null;this.src='/images/no-image.png';" class="img-fluid" style="max-height: 100%; max-width: 100%; object-fit: contain;" />
+            </div>
+            
+            @if (Model["productImages"] != null && ((Newtonsoft.Json.Linq.JArray)Model["productImages"]!).Count > 0)
+            {
+                <div class="thumbnail-gallery hide-scrollbar">
+                    <div class="thumbnail-item active" onclick="changeMainImage(this, '@(string.IsNullOrEmpty(Model["hinhAnh"]?.ToString()) ? "/images/no-image.png" : Model["hinhAnh"])')">
+                        <img src="@(string.IsNullOrEmpty(Model["hinhAnh"]?.ToString()) ? "/images/no-image.png" : Model["hinhAnh"])" onerror="this.onerror=null;this.src='/images/no-image.png';" />
+                    </div>
+                    @foreach (var img in (List<JObject>)((Newtonsoft.Json.Linq.JArray)Model["productImages"]!).ToObject(typeof(List<JObject>))!)
+                    {
+                        <div class="thumbnail-item" onclick="changeMainImage(this, '@img["url"]')">
+                            <img src="@img["url"]" onerror="this.onerror=null;this.src='/images/no-image.png';" />
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+        
+        <!-- Product Info -->
+        <div class="col-lg-7 ps-lg-5 d-flex flex-column">
+            <div class="mb-3 d-flex flex-wrap align-items-center gap-2">
+                <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-bold border border-primary-subtle" style="font-size: 0.85rem;">
+                    <i class="bi bi-tag-fill me-1"></i> @Model["category"]!["tenDanhMuc"]
+                </span>
+                <span class="badge bg-light text-secondary px-3 py-2 rounded-pill fw-medium border" style="font-size: 0.85rem;">
+                    <i class="bi bi-building me-1"></i> @Model["supplier"]!["tenNCC"]
+                </span>
+            </div>
+            
+            <h1 class="fw-bold text-dark mb-3" style="font-size: 2.2rem; line-height: 1.3;">@Model["tenSP"]</h1>
+            
+            <div class="d-flex align-items-baseline mb-4 gap-3">
+                <div class="price-tag">@Convert.ToDecimal(Model["gia"]).ToString("N0") <span class="fs-4 text-muted fw-normal">VNĐ</span></div>
+                <div class="badge bg-danger text-white rounded-pill px-3 py-2 shadow-sm d-flex align-items-center">
+                    <i class="bi bi-lightning-charge-fill me-1"></i> Giá tốt
+                </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+                @if (Model["hanSuDung"] != null && Model["hanSuDung"]!.Type != Newtonsoft.Json.Linq.JTokenType.Null)
+                {
+                    var han = Convert.ToDateTime(Model["hanSuDung"]);
+                    var hetHan = han.Date < DateTime.Now.Date;
+                    <div class="col-12 col-md-6">
+                        <div class="feature-box d-flex align-items-center h-100 @(hetHan ? "border-danger bg-danger bg-opacity-10" : "")">
+                            <div class="feature-icon-wrapper @(hetHan ? "bg-danger text-white" : "")">
+                                <i class="bi bi-calendar2-x"></i>
+                            </div>
+                            <div>
+                                <div class="text-muted small fw-medium">Hạn sử dụng</div>
+                                <div class="fw-bold text-dark @(hetHan ? "text-danger" : "")">@han.ToString("dd/MM/yyyy") @(hetHan ? "(Hết hạn)" : "")</div>
+                            </div>
+                        </div>
+                    </div>
+                }
+                
+                @if (Model["baoHanhThang"] != null && Convert.ToInt32(Model["baoHanhThang"]) > 0)
+                {
+                    <div class="col-12 col-md-6">
+                        <div class="feature-box d-flex align-items-center h-100">
+                            <div class="feature-icon-wrapper bg-success bg-opacity-10 text-success">
+                                <i class="bi bi-shield-check"></i>
+                            </div>
+                            <div>
+                                <div class="text-muted small fw-medium">Bảo hành chính hãng</div>
+                                <div class="fw-bold text-dark">@Model["baoHanhThang"] tháng</div>
+                            </div>
+                        </div>
+                    </div>
+                }
+                
+                <div class="col-12 col-md-6">
+                    <div class="feature-box d-flex align-items-center h-100">
+                        <div class="feature-icon-wrapper bg-info bg-opacity-10 text-info">
+                            <i class="bi bi-box-seam"></i>
+                        </div>
+                        <div>
+                            <div class="text-muted small fw-medium">Tình trạng kho</div>
+                            <div class="fw-bold text-dark">
+                                @(Model["inventory"] != null && Convert.ToInt32(Model["inventory"]!["soLuongTon"]) > 0 ? $"{Model["inventory"]!["soLuongTon"]} sản phẩm có sẵn" : "Hết hàng")
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @{
+                var hanSuDungOk = true;
+                if (Model["hanSuDung"] != null && Model["hanSuDung"]!.Type != Newtonsoft.Json.Linq.JTokenType.Null)
+                    hanSuDungOk = Convert.ToDateTime(Model["hanSuDung"]).Date >= DateTime.Now.Date;
+                var conHang = Model["inventory"] != null && Convert.ToInt32(Model["inventory"]!["soLuongTon"]) > 0;
+            }
+            
+            <div class="mt-2 pt-4 border-top">
+                @if (!hanSuDungOk)
+                {
+                    <div class="alert alert-danger rounded-4 d-flex align-items-center shadow-sm border-0"><i class="bi bi-exclamation-triangle-fill fs-3 me-3"></i> <div><strong>Không thể đặt hàng.</strong><br>Sản phẩm này đã hết hạn sử dụng.</div></div>
+                }
+                else if (!conHang)
+                {
+                    <div class="alert alert-warning rounded-4 d-flex align-items-center shadow-sm border-0"><i class="bi bi-box-seam-fill fs-3 me-3"></i> <div><strong>Sản phẩm tạm hết hàng.</strong><br>Vui lòng quay lại sau hoặc liên hệ hỗ trợ.</div></div>
+                }
+                else
+                {
+                <form asp-controller="Cart" asp-action="Them" method="post" class="d-flex flex-wrap gap-3 align-items-center">
+                    <input type="hidden" name="productId" value="@Model["productId"]" />
+                    
+                    <div class="qty-input-group d-flex align-items-center shadow-sm">
+                        <button class="btn qty-btn" type="button" onclick="this.parentNode.querySelector('input[type=number]').stepDown()"><i class="bi bi-dash-lg"></i></button>
+                        <input type="number" name="soLuong" value="1" min="1" max="@Model["inventory"]!["soLuongTon"]" class="form-control text-center qty-input" style="width: 70px;" />
+                        <button class="btn qty-btn" type="button" onclick="this.parentNode.querySelector('input[type=number]').stepUp()"><i class="bi bi-plus-lg"></i></button>
+                    </div>
+                    
+                    <button class="btn btn-add-cart flex-grow-1 d-flex align-items-center justify-content-center gap-2">
+                        <i class="bi bi-cart-plus-fill fs-4"></i> <span>Thêm vào giỏ hàng</span>
+                    </button>
+                </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="product-nav-tabs overflow-auto hide-scrollbar fade-in-up" id="productNav">
+    <a href="#thong-tin-sp" class="nav-tab-link active"><i class="bi bi-file-earmark-text-fill me-2"></i>Thông tin</a>
+    <a href="#thong-so-kt" class="nav-tab-link"><i class="bi bi-cpu-fill me-2"></i>Thông số</a>
+    <a href="#huong-dan-sd" class="nav-tab-link"><i class="bi bi-journal-check me-2"></i>Hướng dẫn</a>
+    <a href="#danh-gia-sp" class="nav-tab-link"><i class="bi bi-star-fill me-2 text-warning"></i>Đánh giá</a>
+</div>
+
+<div class="row fade-in-up">
+    <div class="col-lg-8">
+        <div id="thong-tin-sp" class="mb-5 section-content">
+            <h3 class="content-title">Thông tin chi tiết</h3>
+            <div class="content-box p-4 p-md-5">
+                @Html.Raw(Model["moTa"]?.ToString().Replace("\n", "<br/>"))
+            </div>
+        </div>
+
+        <div id="thong-so-kt" class="mb-5 section-content">
+            <h3 class="content-title">Thông số kỹ thuật</h3>
+            <div class="content-box p-4 p-md-5">
+                @Html.Raw(Model["thongSoKyThuat"]?.ToString().Replace("\n", "<br/>"))
+            </div>
+        </div>
+
+        <div id="huong-dan-sd" class="mb-5 section-content">
+            <h3 class="content-title">Hướng dẫn sử dụng</h3>
+            <div class="content-box p-4 p-md-5">
+                @if (!string.IsNullOrWhiteSpace(Model["huongDanSuDung"]?.ToString()))
+                {
+                    @Html.Raw(Model["huongDanSuDung"]?.ToString().Replace("\n", "<br/>"))
+                }
+                else
+                {
+                    <div class="text-center py-4 text-muted">
+                        <i class="bi bi-journal-x fs-1 opacity-50 d-block mb-3"></i>
+                        <p class="mb-0">Chưa có hướng dẫn sử dụng cho sản phẩm này.</p>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div id="danh-gia-sp" class="mb-5 section-content">
+            <h3 class="content-title">Đánh giá sản phẩm</h3>
+            <div class="content-box p-4 p-md-5">
+                @if (((List<JObject>)ViewBag.Reviews).Count == 0)
+                {
+                    <div class="text-center py-5">
+                        <div class="display-1 text-warning opacity-25 mb-3"><i class="bi bi-star-half"></i></div>
+                        <h5 class="fw-bold text-dark">Chưa có đánh giá nào</h5>
+                        <p class="text-muted">Hãy là người đầu tiên đánh giá sản phẩm này.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="mb-4">
+                        @foreach (var r in (List<JObject>)ViewBag.Reviews)
+                        {
+                            <div class="review-card">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 40px; height: 40px; font-size: 1.2rem;">
+                                            @(r["tenNguoiDanhGia"]?.ToString().Substring(0,1).ToUpper())
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold text-dark">@r["tenNguoiDanhGia"]</div>
+                                            <div class="text-muted" style="font-size: 0.8rem;">@Convert.ToDateTime(r["ngayDanhGia"]).ToString("dd/MM/yyyy HH:mm")</div>
+                                        </div>
+                                    </div>
+                                    <div class="text-warning bg-warning bg-opacity-10 px-2 py-1 rounded-pill" style="font-size: 0.9rem;">
+                                        @(new string('⭐', (int)r["soSao"]!))
+                                    </div>
+                                </div>
+                                <div class="ps-5 ms-2 mb-2 text-dark">@r["noiDung"]</div>
+                                
+                                @if (r["phanHoi"] != null && r["phanHoi"]!.Type != Newtonsoft.Json.Linq.JTokenType.Null && !string.IsNullOrEmpty(r["phanHoi"]?.ToString()))
+                                {
+                                    <div class="admin-reply p-3 mt-3 ms-5">
+                                        <div class="d-flex align-items-center gap-2 mb-2">
+                                            <div class="bg-info text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 24px; height: 24px; font-size: 0.8rem;">
+                                                <i class="bi bi-shield-check"></i>
+                                            </div>
+                                            <span class="fw-bold text-dark" style="font-size: 0.9rem;">Quản trị viên</span>
+                                            <span class="text-muted ms-auto" style="font-size: 0.8rem;">@Convert.ToDateTime(r["ngayPhanHoi"]).ToString("dd/MM/yyyy HH:mm")</span>
+                                        </div>
+                                        <p class="mb-0 text-dark small ps-4">@r["phanHoi"]</p>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+
+                <!-- Review Form -->
+                <div class="mt-5 pt-4 border-top">
+                    <h5 class="fw-bold text-dark mb-4"><i class="bi bi-pencil-square text-primary me-2"></i>Viết đánh giá của bạn</h5>
+                    
+                    @if(TempData["Loi"] != null)
+                    {
+                        <div class="alert alert-danger rounded-3"><i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["Loi"]</div>
+                    }
+                    @if(TempData["ToastMessage"] != null)
+                    {
+                        <div class="alert alert-success rounded-3"><i class="bi bi-check-circle-fill me-2"></i>@TempData["ToastMessage"]</div>
+                    }
+                    
+                    @if (ViewBag.CanReview == true)
+                    {
+                        <form asp-controller="Reviews" asp-action="Create" method="post" class="bg-light p-4 rounded-4">
+                            <input type="hidden" name="productId" value="@Model["productId"]" />
+                            <div class="mb-4">
+                                <label class="form-label fw-bold text-dark">Mức độ hài lòng</label>
+                                <div class="rating-select-wrapper">
+                                    <select name="soSao" class="form-select form-select-lg border-0 shadow-sm">
+                                        <option value="5">⭐⭐⭐⭐⭐ (Rất hài lòng)</option>
+                                        <option value="4">⭐⭐⭐⭐ (Hài lòng)</option>
+                                        <option value="3">⭐⭐⭐ (Bình thường)</option>
+                                        <option value="2">⭐⭐ (Không hài lòng)</option>
+                                        <option value="1">⭐ (Tệ)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label fw-bold text-dark">Nhận xét chi tiết</label>
+                                <textarea name="noiDung" class="form-control border-0 shadow-sm p-3" rows="4" placeholder="Sản phẩm này thế nào? Chia sẻ trải nghiệm của bạn nhé..."></textarea>
+                            </div>
+                            <button class="btn btn-primary btn-lg rounded-pill fw-bold shadow-sm px-5">Gửi đánh giá</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <div class="alert alert-secondary rounded-4 border-0 d-flex align-items-center p-4">
+                            <i class="bi bi-info-circle-fill fs-2 text-secondary me-3 opacity-50"></i> 
+                            <div>
+                                <h6 class="fw-bold mb-1">Chưa thể đánh giá</h6>
+                                <p class="mb-0 text-muted small">Chỉ khách hàng đã mua và nhận thành công sản phẩm này mới có thể viết đánh giá để đảm bảo tính minh bạch.</p>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+        <div class="position-sticky" style="top: 150px;">
+            <div class="content-box p-4 mb-4 text-center">
+                <div class="d-inline-flex bg-primary bg-opacity-10 text-primary rounded-circle p-3 mb-3">
+                    <i class="bi bi-truck fs-2"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Giao hàng toàn quốc</h5>
+                <p class="text-muted small mb-0">Miễn phí vận chuyển cho đơn hàng từ 1.000.000đ. Đóng gói cẩn thận, an toàn.</p>
+            </div>
+            
+            <div class="content-box p-4 mb-4 text-center">
+                <div class="d-inline-flex bg-success bg-opacity-10 text-success rounded-circle p-3 mb-3">
+                    <i class="bi bi-shield-check fs-2"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Cam kết chính hãng</h5>
+                <p class="text-muted small mb-0">100% sản phẩm chính hãng, đầy đủ giấy tờ chứng nhận y tế. Hoàn tiền 200% nếu phát hiện giả.</p>
+            </div>
+            
+            <div class="content-box p-4 text-center">
+                <div class="d-inline-flex bg-info bg-opacity-10 text-info rounded-circle p-3 mb-3">
+                    <i class="bi bi-telephone-inbound fs-2"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Hỗ trợ chuyên môn</h5>
+                <p class="text-muted small mb-3">Đội ngũ dược sĩ và kỹ thuật viên y tế luôn sẵn sàng tư vấn cách sử dụng.</p>
+                <a href="tel:19001234" class="btn btn-outline-info rounded-pill fw-bold w-100"><i class="bi bi-telephone-fill me-2"></i>1900 1234</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<hr class="my-5 border-light border-2" />
+
+<div class="fade-in-up">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <h3 class="fw-bold text-dark mb-0"><i class="bi bi-stars text-warning me-2"></i> Sản phẩm gợi ý</h3>
+        <a href="/Products" class="btn btn-link text-decoration-none fw-bold">Xem tất cả <i class="bi bi-arrow-right"></i></a>
+    </div>
+    
+    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-4 mb-5">
+        @if (ViewBag.Recommendations != null)
+        {
+            foreach (var p in (List<Newtonsoft.Json.Linq.JObject>)ViewBag.Recommendations)
+            {
+                <div class="col">
+                    <div class="card card-product h-100 shadow-sm border-0 rounded-4 overflow-hidden" style="transition: transform 0.3s ease, box-shadow 0.3s ease;">
+                        <div class="bg-light text-center p-3 position-relative" style="height: 220px; display: flex; align-items: center; justify-content: center;">
+                            <img src="@(string.IsNullOrEmpty(p["hinhAnh"]?.ToString()) ? "/images/no-image.png" : p["hinhAnh"])" onerror="this.onerror=null;this.src='/images/no-image.png';" class="img-fluid" style="max-height: 100%; max-width: 100%; object-fit: contain; mix-blend-mode: multiply;" />
+                            
+                            <!-- Hover Overlay -->
+                            <div class="position-absolute top-0 start-0 w-100 h-100 bg-dark bg-opacity-50 d-flex align-items-center justify-content-center opacity-0 hover-overlay" style="transition: opacity 0.3s;">
+                                <a class="btn btn-light rounded-pill fw-bold shadow px-4" asp-controller="Products" asp-action="Detail" asp-route-id="@p["productId"]">
+                                    Xem chi tiết
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card-body d-flex flex-column p-4">
+                            <h6 class="fw-bold text-dark mb-2" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 1rem; line-height: 1.4;">@p["tenSP"]</h6>
+                            <div class="mt-auto pt-3 border-top border-light">
+                                <div class="fw-black fs-5 text-primary">@Convert.ToDecimal(p["gia"]).ToString("N0") <small class="fw-normal">đ</small></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</div>
+
+<script>
+    // Handle image changing
+    function changeMainImage(thumbElement, src) {
+        document.getElementById('mainProductImg').src = src;
+        
+        // Update active class
+        document.querySelectorAll('.thumbnail-item').forEach(el => el.classList.remove('active'));
+        thumbElement.classList.add('active');
+        
+        // Add subtle animation to main image
+        const mainImg = document.getElementById('mainProductImg');
+        mainImg.style.opacity = '0.5';
+        mainImg.style.transform = 'scale(0.98)';
+        setTimeout(() => {
+            mainImg.style.opacity = '1';
+            mainImg.style.transform = 'scale(1)';
+        }, 150);
+    }
+
+    // Handle smooth scrolling and active state for tabs
+    document.addEventListener('DOMContentLoaded', function () {
+        const links = document.querySelectorAll('.nav-tab-link');
+        const sections = document.querySelectorAll('.section-content');
+
+        // Smooth scroll
+        links.forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href').substring(1);
+                const targetSection = document.getElementById(targetId);
+                if(targetSection) {
+                    const offset = 140;
+                    const bodyRect = document.body.getBoundingClientRect().top;
+                    const elementRect = targetSection.getBoundingClientRect().top;
+                    const elementPosition = elementRect - bodyRect;
+                    const offsetPosition = elementPosition - offset;
+                    
+                    window.scrollTo({
+                         top: offsetPosition,
+                         behavior: "smooth"
+                    });
+                }
+            });
+        });
+
+        // Update active state on scroll
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.getBoundingClientRect().top + window.scrollY;
+                if (window.scrollY >= (sectionTop - 200)) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            links.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href').substring(1) === current) {
+                    link.classList.add('active');
+                }
+            });
+        });
+        
+        // Add hover effects for suggested product cards
+        document.querySelectorAll('.card-product').forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.style.transform = 'translateY(-5px)';
+                card.style.boxShadow = '0 10px 30px rgba(0,0,0,0.1)';
+                card.querySelector('.hover-overlay').classList.remove('opacity-0');
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'translateY(0)';
+                card.style.boxShadow = 'none';
+                card.querySelector('.hover-overlay').classList.add('opacity-0');
+            });
+        });
+    });
+</script>
