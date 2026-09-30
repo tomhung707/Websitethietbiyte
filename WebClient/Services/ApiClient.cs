@@ -43,4 +43,12 @@ public class ApiClient
         var json = await res.Content.ReadAsStringAsync();
         return res.IsSuccessStatusCode ? (true, null) : (false, json);
     }
+    public async Task<(bool ThanhCong, string? Loi, T? DuLieu)> PostMultipartAsync<T>(string url, MultipartFormDataContent content)
+    {
+        GanToken();
+        var res = await _http.PostAsync(url, content);
+        var json = await res.Content.ReadAsStringAsync();
+        if (!res.IsSuccessStatusCode) return (false, json, default);
+        return (true, null, JsonConvert.DeserializeObject<T>(json));
+    }
 }

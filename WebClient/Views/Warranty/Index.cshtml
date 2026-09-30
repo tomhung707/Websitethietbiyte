@@ -1,0 +1,58 @@
+@using Newtonsoft.Json.Linq
+@model List<JObject>
+@{
+    ViewData["Title"] = "Trung tâm Bảo hành & Đổi trả";
+}
+
+<div class="container my-5">
+    <h2 class="mb-4">Trung tâm Bảo hành & Đổi trả</h2>
+    <p>Dưới đây là các sản phẩm bạn đã mua và đủ điều kiện để đổi trả hoặc bảo hành.</p>
+
+    @if (Model.Count == 0)
+    {
+        <div class="alert alert-info">
+            Bạn không có sản phẩm nào đang trong thời hạn bảo hành hoặc đổi trả.
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            @foreach (var item in Model)
+            {
+                var tenSP = item.Value<string>("tenSP");
+                var hinhAnh = item.Value<string>("hinhAnh");
+                var soLuong = item.Value<int>("soLuong");
+                var coTheDoiTra = item.Value<bool>("coTheDoiTra");
+                var coTheBaoHanh = item.Value<bool>("coTheBaoHanh");
+                var ngayGiao = item.Value<DateTime>("ngayGiao");
+                var orderDetailId = item.Value<int>("orderDetailId");
+                
+                <div class="col">
+                    <div class="card h-100 shadow-sm">
+                        <img src="@(string.IsNullOrEmpty(hinhAnh) ? "/images/no-image.png" : "http://localhost:7001" + hinhAnh)" class="card-img-top" alt="@tenSP" style="height: 200px; object-fit: cover;">
+                        <div class="card-body">
+                            <h5 class="card-title text-truncate" title="@tenSP">@tenSP</h5>
+                            <p class="card-text mb-1"><small class="text-muted">Đã giao ngày: @ngayGiao.ToString("dd/MM/yyyy")</small></p>
+                            <p class="card-text mb-2"><small class="text-muted">Số lượng mua: @soLuong</small></p>
+                            
+                            <div class="mb-3">
+                                @if (coTheDoiTra)
+                                {
+                                    <span class="badge bg-success me-1">Đủ điều kiện Đổi trả</span>
+                                }
+                                @if (coTheBaoHanh)
+                                {
+                                    <span class="badge bg-primary">Đủ điều kiện Bảo hành</span>
+                                }
+                            </div>
+                            
+                            <a href="/Warranty/Create/@orderDetailId" class="btn btn-outline-primary w-100">
+                                Yêu cầu hỗ trợ
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

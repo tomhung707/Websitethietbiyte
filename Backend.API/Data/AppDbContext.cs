@@ -22,8 +22,18 @@ public class AppDbContext : DbContext
     public DbSet<PhuongXa> PhuongXas => Set<PhuongXa>();
     public DbSet<Event> Events => Set<Event>();
     public DbSet<UserAddress> UserAddresses => Set<UserAddress>();
+    public DbSet<WarrantyRequest> WarrantyRequests => Set<WarrantyRequest>();
+    public DbSet<WarrantyMedia> WarrantyMedias => Set<WarrantyMedia>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<WarrantyRequest>()
+            .HasOne(w => w.User).WithMany().HasForeignKey(w => w.UserId).OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<WarrantyRequest>()
+            .HasOne(w => w.OrderDetail).WithMany().HasForeignKey(w => w.OrderDetailId).OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<WarrantyMedia>()
+            .HasOne(wm => wm.WarrantyRequest).WithMany(w => w.WarrantyMedias).HasForeignKey(wm => wm.RequestId).OnDelete(DeleteBehavior.Cascade);
+
         modelBuilder.Entity<Tinh>().ToTable("Tinh");
         modelBuilder.Entity<PhuongXa>().ToTable("PhuongXa");
         modelBuilder.Entity<PhuongXa>()
@@ -73,5 +83,7 @@ public class AppDbContext : DbContext
             .HasOne(p => p.Inventory)
             .WithOne(i => i.Product)
             .HasForeignKey<Inventory>(i => i.ProductId);
+        modelBuilder.Entity<WarrantyMedia>().HasKey(wm => wm.MediaId);
+        modelBuilder.Entity<WarrantyRequest>().HasKey(w => w.RequestId);
     }
 }

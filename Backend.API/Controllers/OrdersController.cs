@@ -133,7 +133,13 @@ public class OrdersController : ControllerBase
     {
         var order = await _db.Orders.FindAsync(id);
         if (order == null) return NotFound();
+        
         order.TrangThai = dto.TrangThai;
+        if (dto.TrangThai == OrderStatus.DaGiao && order.NgayGiaoThanhCong == null)
+        {
+            order.NgayGiaoThanhCong = DateTime.Now;
+        }
+
         if (dto.NhanVienXuLyId.HasValue) order.NhanVienXuLyId = dto.NhanVienXuLyId;
         await _db.SaveChangesAsync();
         return Ok(order);

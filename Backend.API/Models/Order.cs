@@ -13,6 +13,7 @@ public class Order
     public int UserId { get; set; }
     public User User { get; set; } = null!;
     public DateTime NgayDat { get; set; } = DateTime.Now;
+    public DateTime? NgayGiaoThanhCong { get; set; }
     public string TrangThai { get; set; } = OrderStatus.ChoXacNhan;
     public decimal TongTien { get; set; }
 
