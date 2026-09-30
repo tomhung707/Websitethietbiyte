@@ -8,7 +8,7 @@ public class HomeController : Controller
     public HomeController(ApiClient api) => _api = api;
     public async Task<IActionResult> Index()
     {
-        var sanPhamMoi = await _api.GetAsync<JObject>("api/products?page=1&pageSize=8");
+        var sanPhamMoi = await _api.GetAsync<JObject>("api/products/featured?limit=8");
         var danhMuc = await _api.GetAsync<List<JObject>>("api/categories");
         var suKien = await _api.GetAsync<List<JObject>>("api/events/active");
         

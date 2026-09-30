@@ -318,4 +318,41 @@ public class ProductsController : ControllerBase
 
         return Ok(items);
     }
+
+    [HttpGet("featured")]
+    public async Task<IActionResult> GetFeatured([FromQuery] int limit = 8)
+    {
+        var featured = await _db.Products
+            .Include(p => p.Category)
+            .Include(p => p.Supplier)
+            .Include(p => p.Inventory)
+            .Include(p => p.Reviews)
+            .Where(p => p.TrangThai)
+            .Select(p => new
+            {
+                Product = p,
+                AverageRating = p.Reviews.Any() ? p.Reviews.Average(r => (double?)r.SoSao) ?? 0 : 0,
+                TotalSold = _db.OrderDetails.Where(od => od.ProductId == p.ProductId).Sum(od => (int?)od.SoLuong) ?? 0
+            })
+            .OrderByDescending(x => x.AverageRating)
+            .ThenByDescending(x => x.TotalSold)
+            .Take(limit)
+            .Select(x => new ProductViewDto
+            {
+                ProductId = x.Product.ProductId,
+                TenSP = x.Product.TenSP,
+                MoTa = x.Product.MoTa,
+                ThongSoKyThuat = x.Product.ThongSoKyThuat,
+                Gia = x.Product.Gia,
+                HinhAnh = x.Product.HinhAnh,
+                TrangThai = x.Product.TrangThai,
+                TenDanhMuc = x.Product.Category.TenDanhMuc,
+                TenNCC = x.Product.Supplier.TenNCC,
+                SoLuongTon = x.Product.Inventory != null ? x.Product.Inventory.SoLuongTon : 0,
+                DiemDanhGiaTB = x.AverageRating
+            })
+            .ToListAsync();
+
+        return Ok(new { items = featured });
+    }
 }
