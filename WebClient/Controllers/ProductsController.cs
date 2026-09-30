@@ -23,6 +23,18 @@ public class ProductsController : Controller
         ViewBag.SortOrder = sortOrder;
         return View(data);
     }
+    
+    [HttpGet]
+    public async Task<IActionResult> SearchSuggest(string keyword)
+    {
+        if (string.IsNullOrWhiteSpace(keyword)) return Json(new List<object>());
+        var data = await _api.GetAsync<JObject>($"api/products?keyword={keyword}&pageSize=5");
+        if (data != null && data["items"] != null)
+        {
+            return Json(data["items"]);
+        }
+        return Json(new List<object>());
+    }
     public async Task<IActionResult> Detail(int id)
     {
         var p = await _api.GetAsync<JObject>($"api/products/{id}");

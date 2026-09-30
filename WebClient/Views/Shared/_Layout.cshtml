@@ -25,10 +25,12 @@
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="navbarContent">
-            <form asp-controller="Products" asp-action="Index" method="get" class="d-flex flex-fill mx-lg-5 my-3 my-lg-0">
+            <form asp-controller="Products" asp-action="Index" method="get" class="d-flex flex-fill mx-lg-5 my-3 my-lg-0 position-relative">
                 <div class="input-group search-bar w-100">
-                    <input type="text" name="keyword" class="form-control" placeholder="Tìm kiếm thiết bị y tế..." aria-label="Search" />
+                    <input type="text" id="searchInput" autocomplete="off" name="keyword" class="form-control" placeholder="Tìm kiếm thiết bị y tế..." aria-label="Search" />
                     <button class="btn btn-primary" type="submit"><i class="bi bi-search"></i></button>
+                </div>
+                <div id="searchSuggestions" class="position-absolute w-100 bg-white shadow rounded-3 mt-2 d-none" style="top: 100%; z-index: 1050; max-height: 400px; overflow-y: auto; border: 1px solid #e2e8f0; left: 0;">
                 </div>
             </form>
             <div class="d-flex align-items-center gap-4">
@@ -143,8 +145,67 @@
         document.querySelectorAll('.fade-in-up').forEach((el) => {
             observer.observe(el);
         });
+        
+        // Search Auto-suggest
+        const searchInput = document.getElementById('searchInput');
+        const suggestionsBox = document.getElementById('searchSuggestions');
+        let searchTimeout;
+
+        if (searchInput && suggestionsBox) {
+            searchInput.addEventListener('input', function() {
+                clearTimeout(searchTimeout);
+                const keyword = this.value.trim();
+                
+                if (keyword.length < 2) {
+                    suggestionsBox.classList.add('d-none');
+                    return;
+                }
+                
+                searchTimeout = setTimeout(() => {
+                    fetch(`/Products/SearchSuggest?keyword=${encodeURIComponent(keyword)}`)
+                        .then(res => res.json())
+                        .then(data => {
+                            if (data && data.length > 0) {
+                                suggestionsBox.innerHTML = '';
+                                data.forEach(item => {
+                                    let img = item.hinhAnh || '/images/no-image.png';
+                                    if (img.startsWith('/images/')) img = "https://localhost:7001" + img;
+                                    let price = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(item.gia);
+                                    
+                                    const a = document.createElement('a');
+                                    a.href = `/Products/Detail/${item.productId}`;
+                                    a.className = 'd-flex align-items-center p-3 text-decoration-none text-dark border-bottom hover-bg-light';
+                                    a.innerHTML = `
+                                        <img src="${img}" class="rounded me-3" style="width: 50px; height: 50px; object-fit: cover;" onerror="this.src='/images/no-image.png'">
+                                        <div class="flex-grow-1 overflow-hidden">
+                                            <div class="fw-bold text-truncate" style="font-size: 0.95rem;">${item.tenSP}</div>
+                                            <div class="text-danger fw-bold small">${price}</div>
+                                        </div>
+                                    `;
+                                    suggestionsBox.appendChild(a);
+                                });
+                                suggestionsBox.classList.remove('d-none');
+                            } else {
+                                suggestionsBox.innerHTML = '<div class="p-3 text-center text-muted small">Không tìm thấy sản phẩm nào.</div>';
+                                suggestionsBox.classList.remove('d-none');
+                            }
+                        })
+                        .catch(err => console.error(err));
+                }, 300);
+            });
+
+            // Close on outside click
+            document.addEventListener('click', function(e) {
+                if (!searchInput.contains(e.target) && !suggestionsBox.contains(e.target)) {
+                    suggestionsBox.classList.add('d-none');
+                }
+            });
+        }
     });
 </script>
+<style>
+    .hover-bg-light:hover { background-color: #f8fafc; }
+</style>
 @if (TempData["ToastMessage"] != null)
 {
     <script>
