@@ -60,9 +60,8 @@
                                     }
                                     @if (canLock)
                                     {
-                                        <form asp-action="ToggleStatus" asp-route-id="@user["userId"]" method="post" class="d-inline">
-                                            <button class="btn btn-sm @(isAct ? "btn-outline-danger" : "btn-outline-success") rounded-pill px-3" 
-                                                    onclick="return confirm('Bạn có chắc muốn thay đổi trạng thái tài khoản này?');">
+                                        <form asp-action="ToggleStatus" asp-route-id="@user["userId"]" method="post" class="d-inline form-toggle">
+                                            <button type="button" class="btn btn-sm @(isAct ? "btn-outline-danger" : "btn-outline-success") rounded-pill px-3 btn-toggle" data-is-act="@isAct.ToString().ToLower()">
                                                 <i class="bi @(isAct ? "bi-lock" : "bi-unlock")"></i>
                                                 @(isAct ? "Khóa" : "Mở khóa")
                                             </button>
@@ -77,3 +76,33 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            $('.btn-toggle').click(function(e) {
+                e.preventDefault();
+                var form = $(this).closest('form');
+                var isAct = $(this).data('is-act') === true;
+                
+                var actionText = isAct ? "khóa" : "mở khóa";
+                var btnColor = isAct ? '#dc3545' : '#198754';
+                
+                Swal.fire({
+                    title: 'Xác nhận ' + actionText + '?',
+                    text: "Bạn có chắc chắn muốn " + actionText + " tài khoản này không?",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: btnColor,
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'Đồng ý',
+                    cancelButtonText: 'Hủy'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        form.submit();
+                    }
+                });
+            });
+        });
+    </script>
+}

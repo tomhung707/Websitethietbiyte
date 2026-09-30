@@ -24,8 +24,8 @@
                 </td>
                 <td>
                     <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@c["categoryId"]">Sửa</a>
-                    <form asp-action="Delete" asp-route-id="@c["categoryId"]" method="post" style="display:inline" onsubmit="return confirm('Xóa Danh mục nay?')">
-                        <button class="btn btn-sm btn-outline-danger">Xóa</button>
+                    <form asp-action="Delete" asp-route-id="@c["categoryId"]" method="post" style="display:inline" class="form-delete">
+                        <button type="button" class="btn btn-sm btn-outline-danger btn-delete">Xóa</button>
                     </form>
                 </td>
             </tr>
@@ -33,3 +33,28 @@
         </tbody>
     </table>
 </div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            $('.btn-delete').click(function(e) {
+                e.preventDefault();
+                var form = $(this).closest('form');
+                Swal.fire({
+                    title: 'Xác nhận xóa?',
+                    text: "Bạn có chắc chắn muốn xóa danh mục này không? Hành động này không thể hoàn tác!",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'Đồng ý, Xóa',
+                    cancelButtonText: 'Hủy'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        form.submit();
+                    }
+                });
+            });
+        });
+    </script>
+}
