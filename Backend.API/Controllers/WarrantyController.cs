@@ -147,6 +147,81 @@ public class WarrantyController : ControllerBase
 
         return Ok(new { message = "Gửi yêu cầu thành công", requestId = request.RequestId });
     }
+
+    [HttpGet("admin/requests")]
+    [Authorize(Roles = "Admin,NhanVienCSKH")]
+    public async Task<IActionResult> GetAllRequests([FromQuery] string? status)
+    {
+        var query = _context.WarrantyRequests
+            .Include(r => r.User)
+            .Include(r => r.OrderDetail).ThenInclude(od => od.Product)
+            .Include(r => r.WarrantyMedias)
+            .AsQueryable();
+
+        if (!string.IsNullOrEmpty(status))
+        {
+            query = query.Where(r => r.TrangThai == status);
+        }
+
+        var result = await query.OrderByDescending(r => r.NgayTao).Select(r => new
+        {
+            RequestId = r.RequestId,
+            User = new {
+                HoTen = r.User.HoTen,
+                SoDienThoai = r.User.SDT,
+                Email = r.User.Email
+            },
+            Product = new {
+                TenSP = r.OrderDetail.Product.TenSP,
+                HinhAnh = r.OrderDetail.Product.HinhAnh
+            },
+            LoaiYeuCau = r.LoaiYeuCau,
+            VanDeGapPhai = r.VanDeGapPhai,
+            MoTaChiTiet = r.MoTaChiTiet,
+            TrangThai = r.TrangThai,
+            LyDoTuChoi = r.LyDoTuChoi,
+            NgayTao = r.NgayTao,
+            NgayCapNhat = r.NgayCapNhat,
+            Medias = r.WarrantyMedias.Select(m => new { m.FilePath, m.MediaType })
+        }).ToListAsync();
+
+        return Ok(result);
+    }
+
+    [HttpPut("admin/requests/{id}/status")]
+    [Authorize(Roles = "Admin,NhanVienCSKH")]
+    public async Task<IActionResult> UpdateStatus(int id, [FromBody] WarrantyUpdateStatusDto dto)
+    {
+        var request = await _context.WarrantyRequests.FindAsync(id);
+        if (request == null) return NotFound("Không tìm thấy yêu cầu.");
+
+        if (dto.TrangThai == WarrantyRequestStatus.TuChoi && string.IsNullOrEmpty(dto.LyDoTuChoi))
+        {
+            return BadRequest("Phải nhập lý do từ chối.");
+        }
+
+        request.TrangThai = dto.TrangThai;
+        if (dto.TrangThai == WarrantyRequestStatus.TuChoi)
+        {
+            request.LyDoTuChoi = dto.LyDoTuChoi;
+        }
+        else
+        {
+            // Nếu không phải từ chối thì xóa lý do từ chối cũ nếu có
+            request.LyDoTuChoi = null;
+        }
+        
+        request.NgayCapNhat = DateTime.Now;
+        await _context.SaveChangesAsync();
+
+        return Ok(new { message = "Cập nhật thành công." });
+    }
+}
+
+public class WarrantyUpdateStatusDto
+{
+    public string TrangThai { get; set; } = null!;
+    public string? LyDoTuChoi { get; set; }
 }
 
 public class WarrantySubmitDto

@@ -47,6 +47,9 @@
                         <a class="nav-link @(currentController == "Orders" ? "active" : "")" asp-controller="Orders" asp-action="Index"><i class="bi bi-receipt"></i> Đơn hàng</a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link @(currentController == "Warranty" ? "active" : "")" asp-controller="Warranty" asp-action="Index"><i class="bi bi-shield-check"></i> Bảo hành & Đổi trả</a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link @(currentController == "Promotions" ? "active" : "")" asp-controller="Promotions" asp-action="Index"><i class="bi bi-percent"></i> Khuyến mãi</a>
                     </li>
                     <li class="nav-item">

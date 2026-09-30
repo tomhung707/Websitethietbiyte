@@ -29,7 +29,7 @@
                 
                 <div class="col">
                     <div class="card h-100 shadow-sm">
-                        <img src="@(string.IsNullOrEmpty(hinhAnh) ? "/images/no-image.png" : "http://localhost:7001" + hinhAnh)" class="card-img-top" alt="@tenSP" style="height: 200px; object-fit: cover;">
+                        <img src="@(string.IsNullOrEmpty(hinhAnh) ? "/images/no-image.png" : hinhAnh)" onerror="this.onerror=null;this.src='/images/no-image.png';" class="card-img-top" alt="@tenSP" style="height: 200px; object-fit: contain; padding: 10px;">
                         <div class="card-body">
                             <h5 class="card-title text-truncate" title="@tenSP">@tenSP</h5>
                             <p class="card-text mb-1"><small class="text-muted">Đã giao ngày: @ngayGiao.ToString("dd/MM/yyyy")</small></p>
@@ -38,11 +38,11 @@
                             <div class="mb-3">
                                 @if (coTheDoiTra)
                                 {
-                                    <span class="badge bg-success me-1">Đủ điều kiện Đổi trả</span>
+                                    <span class="badge bg-success text-white me-1">Đủ điều kiện Đổi trả</span>
                                 }
                                 @if (coTheBaoHanh)
                                 {
-                                    <span class="badge bg-primary">Đủ điều kiện Bảo hành</span>
+                                    <span class="badge bg-primary text-white">Đủ điều kiện Bảo hành</span>
                                 }
                             </div>
                             

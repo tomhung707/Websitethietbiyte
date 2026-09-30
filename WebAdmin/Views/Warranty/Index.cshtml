@@ -1,0 +1,204 @@
+@model List<Newtonsoft.Json.Linq.JObject>
+@{
+    ViewData["Title"] = "Quản lý Bảo hành & Đổi trả";
+    var currentStatus = ViewBag.CurrentStatus as string;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Quản lý Yêu cầu Bảo hành & Đổi trả</h1>
+</div>
+
+@if (TempData["Thanhcong"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["Thanhcong"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["Loi"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["Loi"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+        <h6 class="m-0 font-weight-bold text-primary">Danh sách Yêu cầu</h6>
+        <div class="btn-group" role="group">
+            <a href="/Warranty" class="btn btn-sm @(string.IsNullOrEmpty(currentStatus) ? "btn-primary" : "btn-outline-primary")">Tất cả</a>
+            <a href="/Warranty?status=ChoDuyet" class="btn btn-sm @(currentStatus == "ChoDuyet" ? "btn-primary" : "btn-outline-primary")">Chờ duyệt</a>
+            <a href="/Warranty?status=DangXuLy" class="btn btn-sm @(currentStatus == "DangXuLy" ? "btn-primary" : "btn-outline-primary")">Đang xử lý</a>
+            <a href="/Warranty?status=DaDuyet" class="btn btn-sm @(currentStatus == "DaDuyet" ? "btn-primary" : "btn-outline-primary")">Đã duyệt</a>
+            <a href="/Warranty?status=TuChoi" class="btn btn-sm @(currentStatus == "TuChoi" ? "btn-primary" : "btn-outline-primary")">Từ chối</a>
+            <a href="/Warranty?status=HoanThanh" class="btn btn-sm @(currentStatus == "HoanThanh" ? "btn-primary" : "btn-outline-primary")">Hoàn thành</a>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover" id="dataTable" width="100%" cellspacing="0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Mã YC</th>
+                        <th>Khách hàng</th>
+                        <th>Sản phẩm</th>
+                        <th>Loại yêu cầu</th>
+                        <th>Vấn đề</th>
+                        <th>Trạng thái</th>
+                        <th>Ngày tạo</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Count > 0)
+                    {
+                        foreach (var item in Model)
+                        {
+                            var reqId = item["requestId"]?.ToString();
+                            var hoTen = item["user"]?["hoTen"]?.ToString();
+                            var sdt = item["user"]?["soDienThoai"]?.ToString();
+                            var tenSP = item["product"]?["tenSP"]?.ToString();
+                            var loaiYc = item["loaiYeuCau"]?.ToString();
+                            var vanDe = item["vanDeGapPhai"]?.ToString();
+                            var trangThai = item["trangThai"]?.ToString();
+                            var ngayTao = item["ngayTao"] != null ? Convert.ToDateTime(item["ngayTao"]).ToString("dd/MM/yyyy HH:mm") : "";
+                            
+                            <tr>
+                                <td>#@reqId</td>
+                                <td>
+                                    <strong>@hoTen</strong><br/>
+                                    <small>@sdt</small>
+                                </td>
+                                <td>
+                                    <div class="text-truncate" style="max-width: 200px;" title="@tenSP">@tenSP</div>
+                                </td>
+                                <td>
+                                    @if (loaiYc == "BaoHanh") { <span class="badge bg-primary text-white">Bảo hành</span> }
+                                    else { <span class="badge bg-success text-white">Đổi trả</span> }
+                                </td>
+                                <td>@vanDe</td>
+                                <td>
+                                    @if(trangThai == "ChoDuyet") { <span class="badge bg-warning text-dark">Chờ duyệt</span> }
+                                    else if(trangThai == "DangXuLy") { <span class="badge bg-info text-white">Đang xử lý</span> }
+                                    else if(trangThai == "DaDuyet") { <span class="badge bg-primary text-white">Đã duyệt</span> }
+                                    else if(trangThai == "HoanThanh") { <span class="badge bg-success text-white">Hoàn thành</span> }
+                                    else if(trangThai == "TuChoi") { <span class="badge bg-danger text-white">Từ chối</span> }
+                                </td>
+                                <td>@ngayTao</td>
+                                <td>
+                                    <button type="button" class="btn btn-sm btn-info" data-bs-toggle="modal" data-bs-target="#detailModal-@reqId">
+                                        <i class="bi bi-eye"></i> Xem / Xử lý
+                                    </button>
+
+                                    <!-- Modal -->
+                                    <div class="modal fade" id="detailModal-@reqId" tabindex="-1" aria-labelledby="detailModalLabel-@reqId" aria-hidden="true">
+                                      <div class="modal-dialog modal-lg">
+                                        <div class="modal-content">
+                                          <div class="modal-header">
+                                            <h5 class="modal-title" id="detailModalLabel-@reqId">Chi tiết Yêu cầu #@reqId</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                          </div>
+                                          <div class="modal-body">
+                                              <div class="row mb-3">
+                                                  <div class="col-md-6">
+                                                      <h6>Thông tin Khách hàng</h6>
+                                                      <p class="mb-1">Họ tên: <strong>@hoTen</strong></p>
+                                                      <p class="mb-1">SĐT: @sdt</p>
+                                                      <p class="mb-1">Email: @(item["user"]?["email"])</p>
+                                                  </div>
+                                                  <div class="col-md-6">
+                                                      <h6>Thông tin Sản phẩm</h6>
+                                                      <p class="mb-1"><strong>@tenSP</strong></p>
+                                                      <p class="mb-1">Loại YC: @(loaiYc == "BaoHanh" ? "Bảo hành" : "Đổi trả")</p>
+                                                      <p class="mb-1">Trạng thái hiện tại: <strong>@trangThai</strong></p>
+                                                  </div>
+                                              </div>
+                                              
+                                              <h6>Vấn đề gặp phải</h6>
+                                              <div class="alert alert-secondary">
+                                                  <strong>@vanDe</strong>
+                                                  <hr/>
+                                                  <p class="mb-0">@(item["moTaChiTiet"])</p>
+                                              </div>
+
+                                              @if (trangThai == "TuChoi")
+                                              {
+                                                  <div class="alert alert-danger">
+                                                      <strong>Lý do từ chối:</strong> @(item["lyDoTuChoi"])
+                                                  </div>
+                                              }
+
+                                              <h6>Hình ảnh / Video minh chứng</h6>
+                                              <div class="row g-2 mb-3">
+                                                  @if (item["medias"] != null)
+                                                  {
+                                                      foreach (var m in item["medias"])
+                                                      {
+                                                          var path = m["filePath"]?.ToString();
+                                                          <div class="col-auto">
+                                                              <a href="http://localhost:7001@(path)" target="_blank">
+                                                                <img src="http://localhost:7001@(path)" class="img-thumbnail" style="height: 100px; width: 100px; object-fit: cover;" />
+                                                              </a>
+                                                          </div>
+                                                      }
+                                                  }
+                                              </div>
+                                              
+                                              <hr />
+                                              <h6>Cập nhật trạng thái</h6>
+                                              <form asp-action="UpdateStatus" method="post">
+                                                  <input type="hidden" name="id" value="@reqId" />
+                                                  <div class="row">
+                                                      <div class="col-md-4">
+                                                          <select name="trangThai" class="form-select status-select" required onchange="toggleTuChoi(this, '@reqId')">
+                                                              <option value="ChoDuyet" selected="@(trangThai == "ChoDuyet")">Chờ duyệt</option>
+                                                              <option value="DangXuLy" selected="@(trangThai == "DangXuLy")">Đang xử lý</option>
+                                                              <option value="DaDuyet" selected="@(trangThai == "DaDuyet")">Đã duyệt</option>
+                                                              <option value="HoanThanh" selected="@(trangThai == "HoanThanh")">Hoàn thành</option>
+                                                              <option value="TuChoi" selected="@(trangThai == "TuChoi")">Từ chối</option>
+                                                          </select>
+                                                      </div>
+                                                      <div class="col-md-6">
+                                                          <input type="text" name="lyDoTuChoi" id="lyDoTuChoi-@reqId" class="form-control" placeholder="Nhập lý do từ chối (bắt buộc nếu chọn Từ chối)" style="display: @(trangThai == "TuChoi" ? "block" : "none");" value="@(item["lyDoTuChoi"])" />
+                                                      </div>
+                                                      <div class="col-md-2">
+                                                          <button type="submit" class="btn btn-primary w-100">Lưu</button>
+                                                      </div>
+                                                  </div>
+                                              </form>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </div>
+
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center">Không có dữ liệu</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function toggleTuChoi(selectElem, reqId) {
+            var input = document.getElementById('lyDoTuChoi-' + reqId);
+            if (selectElem.value === 'TuChoi') {
+                input.style.display = 'block';
+                input.required = true;
+            } else {
+                input.style.display = 'none';
+                input.required = false;
+            }
+        }
+    </script>
+}
