@@ -27,13 +27,13 @@ public class ProductsController : Controller
     [HttpGet]
     public async Task<IActionResult> SearchSuggest(string keyword)
     {
-        if (string.IsNullOrWhiteSpace(keyword)) return Json(new List<object>());
+        if (string.IsNullOrWhiteSpace(keyword)) return Content("[]", "application/json");
         var data = await _api.GetAsync<JObject>($"api/products?keyword={keyword}&pageSize=5");
         if (data != null && data["items"] != null)
         {
-            return Json(data["items"]);
+            return Content(data["items"].ToString(), "application/json");
         }
-        return Json(new List<object>());
+        return Content("[]", "application/json");
     }
     public async Task<IActionResult> Detail(int id)
     {
