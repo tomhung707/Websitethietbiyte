@@ -33,12 +33,12 @@
 
     <!-- Center & Right: Carousel and Banners -->
     <div class="col-lg-9">
-        <div class="row g-4 h-100">
+        <div class="row g-4">
             <!-- Main Slider -->
-            <div class="col-md-8 h-100">
+            <div class="col-md-8">
                 @if (events != null && events.Count > 0)
                 {
-                    <div id="eventCarousel" class="carousel slide h-100 rounded-4 overflow-hidden shadow-sm" data-bs-ride="carousel" data-bs-interval="5000">
+                    <div id="eventCarousel" class="carousel slide rounded-4 overflow-hidden shadow-sm" style="height: 500px;" data-bs-ride="carousel" data-bs-interval="5000">
                         <div class="carousel-indicators mb-3">
                             @for (int i = 0; i < events.Count; i++)
                             {
@@ -54,8 +54,8 @@
                                         string hinhAnh = evt["hinhAnh"]?.ToString() ?? "";
                                         if (hinhAnh.StartsWith("/images/")) hinhAnh = "https://localhost:7001" + hinhAnh;
                                     }
-                                    <a href="@evt["duongDan"]" class="d-block w-100 h-100 bg-white d-flex align-items-center justify-content-center position-relative">
-                                        <img src="@hinhAnh" class="w-100 h-100" style="object-fit: cover;" alt="@evt["tenSuKien"]">
+                                    <a href="@evt["duongDan"]" class="d-block w-100 h-100 d-flex align-items-center justify-content-center position-relative" style="background-color: #f8fafc;">
+                                        <img src="@hinhAnh" class="w-100 h-100" style="object-fit: contain;" alt="@evt["tenSuKien"]">
                                         <div class="position-absolute bottom-0 start-0 w-100 p-4" style="background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);">
                                             <h4 class="text-white fw-bold mb-0">@evt["tenSuKien"]</h4>
                                         </div>
