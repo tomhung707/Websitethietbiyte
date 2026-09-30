@@ -38,6 +38,6 @@ public class ReviewsController : Controller
             TempData["Loi"] = loi ?? "Không thể đánh giá sản phẩm này.";
         }
         
-        return RedirectToAction("Detail", "Products", new { id = productId });
+        return Redirect($"/Products/Detail/{productId}#danh-gia-sp");
     }
 }

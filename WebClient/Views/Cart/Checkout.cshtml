@@ -5,17 +5,19 @@
     var cart = CartService.LayGioHang();
     var total = cart.TongTien;
 }
-<div class="row justify-content-center">
+<div class="row">
     <div class="col-lg-8">
         <h3 class="mb-4 fw-bold text-dark"><i class="bi bi-wallet2 me-2 text-primary"></i>Thanh toán đơn hàng</h3>
         @if (ViewBag.Loi != null) { <div class="alert alert-danger"><i class="bi bi-exclamation-circle me-2"></i>@ViewBag.Loi</div> }
         <div class="card border-0 shadow-sm rounded-4 p-4">
             <form asp-action="Checkout" method="post" id="checkoutForm">
-                <h5 class="fw-bold mb-3">1. Thông tin Giao hàng</h5>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">1. Thông tin Giao hàng</h5>
+                </div>
                 <div class="row g-3 mb-4">
                     <div class="col-md-6">
                         <label class="form-label fw-medium">Số điện thoại nhận hàng</label>
-                        <input asp-for="SDTNhan" class="form-control rounded-3" placeholder="Ví dụ: 0912345678"
+                        <input asp-for="SDTNhan" class="form-control rounded-3" id="inputSDT" placeholder="Ví dụ: 0912345678"
                                pattern="^(0(3[2-9]|5[5689]|7[06789]|8[1-9]|9[0-46-9]))[0-9]{7}$" required />
                         <span asp-validation-for="SDTNhan" class="text-danger small"></span>
                         <div class="form-text small">Nhập đúng số di động 10 số (VD: 0912345678)</div>
@@ -43,7 +45,7 @@
                     </div>
                     <div class="col-md-6">
                         <label class="form-label fw-medium">Số nhà, tên đường</label>
-                        <input asp-for="SoNhaTenDuongGiao" class="form-control rounded-3" placeholder="VD: 123 Nguyễn Văn Cừ" required />
+                        <input asp-for="SoNhaTenDuongGiao" class="form-control rounded-3" id="inputSoNha" placeholder="VD: 123 Nguyễn Văn Cừ" required />
                         <span asp-validation-for="SoNhaTenDuongGiao" class="text-danger small"></span>
                     </div>
                     <div class="col-12">
@@ -139,6 +141,25 @@
             </form>
         </div>
     </div>
+    
+    <div class="col-lg-4 mt-4 mt-lg-0">
+        <div class="sticky-top" style="top: 20px;">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-light">
+                <h5 class="fw-bold mb-3 d-flex align-items-center">
+                    <i class="bi bi-journal-bookmark-fill text-primary me-2"></i> Sổ địa chỉ
+                </h5>
+                <p class="small text-muted mb-3">Lưu lại thông tin giao hàng để sử dụng cho các lần mua sau.</p>
+                
+                <div id="addressBookList" class="mb-3 d-flex flex-column gap-2">
+                    <!-- Danh sách địa chỉ sẽ được render ở đây -->
+                </div>
+                
+                <button type="button" class="btn btn-outline-primary w-100 btn-sm rounded-3 fw-medium" onclick="saveCurrentAddress()">
+                    <i class="bi bi-plus-circle me-1"></i> Lưu thông tin đang nhập
+                </button>
+            </div>
+        </div>
+    </div>
 </div>
 <script>
     var baseTotal = @(cart.TongTien);
@@ -204,6 +225,122 @@
         loadPhuongXa(this.value);
     });
 
+    // --- LOGIC SỔ ĐỊA CHỈ (Database) ---
+    var apiToken = '@(Context.Session.GetString("Token"))';
+    
+    async function getAddressBook() {
+        if (!apiToken) return [];
+        try {
+            var res = await fetch('https://localhost:7001/api/UserAddresses', {
+                headers: { 'Authorization': 'Bearer ' + apiToken }
+            });
+            if (res.ok) {
+                return await res.json();
+            }
+        } catch (e) {
+            console.error('Error fetching addresses:', e);
+        }
+        return [];
+    }
+
+    async function renderAddressBook() {
+        var book = await getAddressBook();
+        var container = document.getElementById('addressBookList');
+        container.innerHTML = '';
+        if(book.length === 0) {
+            container.innerHTML = '<div class="text-muted small fst-italic">Chưa có địa chỉ nào được lưu.</div>';
+            return;
+        }
+        
+        book.forEach(function(addr) {
+            var card = document.createElement('div');
+            card.id = 'addrCard_' + addr.userAddressId;
+            card.className = 'border bg-white rounded-3 p-3 position-relative';
+            card.innerHTML = `
+                <div class="fw-bold text-dark mb-1"><i class="bi bi-telephone"></i> ${addr.sdt}</div>
+                <div class="small text-muted mb-2"><i class="bi bi-geo-alt"></i> ${addr.soNhaTenDuong}, ${addr.tenTinh}</div>
+                <div class="d-flex justify-content-between">
+                    <button type="button" class="btn btn-sm btn-primary py-0 px-2" style="font-size: 0.8rem;" onclick="applyAddress(${addr.userAddressId})">Chọn dùng</button>
+                    <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2 border-0" style="font-size: 0.8rem;" onclick="deleteAddress(${addr.userAddressId})"><i class="bi bi-trash"></i></button>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    async function saveCurrentAddress() {
+        var sdt = document.getElementById('inputSDT').value.trim();
+        var tinhSelect = document.getElementById('tinhSelect');
+        var pxSelect = document.getElementById('phuongXaSelect');
+        var soNha = document.getElementById('inputSoNha').value.trim();
+        
+        if(!sdt || !tinhSelect.value || !pxSelect.value || !soNha) {
+            alert('Vui lòng điền đầy đủ SĐT, Tỉnh, Phường/Xã và Số nhà trước khi lưu!');
+            return;
+        }
+        
+        var dto = {
+            sdt: sdt,
+            tinhId: parseInt(tinhSelect.value),
+            phuongXaId: parseInt(pxSelect.value),
+            soNhaTenDuong: soNha
+        };
+        
+        try {
+            var res = await fetch('https://localhost:7001/api/UserAddresses', {
+                method: 'POST',
+                headers: { 
+                    'Authorization': 'Bearer ' + apiToken,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(dto)
+            });
+            var data = await res.json();
+            if (res.ok && data.success) {
+                alert('Đã lưu địa chỉ mới vào sổ!');
+                await renderAddressBook();
+            } else {
+                alert(data.message || 'Có lỗi khi lưu địa chỉ.');
+            }
+        } catch (e) {
+            alert('Lỗi kết nối máy chủ.');
+        }
+    }
+    
+    async function applyAddress(id) {
+        var book = await getAddressBook();
+        var addr = book.find(a => a.userAddressId === id);
+        if(!addr) return;
+        
+        document.getElementById('inputSDT').value = addr.sdt;
+        document.getElementById('inputSoNha').value = addr.soNhaTenDuong;
+        
+        var tinhSelect = document.getElementById('tinhSelect');
+        tinhSelect.value = addr.tinhId;
+        
+        // Phải đợi load phường xã xong mới gán được
+        await loadPhuongXa(addr.tinhId);
+        document.getElementById('phuongXaSelect').value = addr.phuongXaId;
+    }
+    
+    async function deleteAddress(id) {
+        if(confirm('Xóa địa chỉ này khỏi sổ?')) {
+            try {
+                var res = await fetch('https://localhost:7001/api/UserAddresses/' + id, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': 'Bearer ' + apiToken }
+                });
+                if (res.ok) {
+                    document.getElementById('addrCard_' + id)?.remove();
+                } else {
+                    alert('Lỗi khi xóa địa chỉ.');
+                }
+            } catch (e) {
+                alert('Lỗi kết nối máy chủ.');
+            }
+        }
+    }
+
     document.addEventListener('DOMContentLoaded', async function () {
         var initialTinhId = document.getElementById('tinhSelect').value;
         var initialPhuongXaId = '@Model.PhuongXaId';
@@ -217,5 +354,8 @@
         
         // Cập nhật tổng tiền ngay khi tải trang để tính phí giao hàng
         calculateTotal();
+        
+        // Tải Sổ địa chỉ
+        await renderAddressBook();
     });
 </script>

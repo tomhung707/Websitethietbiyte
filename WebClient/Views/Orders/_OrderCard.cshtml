@@ -59,7 +59,7 @@
                     Đánh giá sản phẩm ngay để nhận điểm thưởng<br/>
                     <span class="text-danger">Đánh giá ngay</span>
                 </div>
-                <button class="btn btn-shopee-primary">Đánh Giá</button>
+                <a href="/Products/Detail/@(Model["orderDetails"]?.FirstOrDefault()?["product"]?["productId"])#danh-gia-sp" class="btn btn-shopee-primary">Đánh Giá</a>
                 <form asp-action="ReOrder" asp-route-id="@Model["orderId"]" method="post" class="m-0">
                     <button type="submit" class="btn btn-shopee-outline">Mua Lại</button>
                 </form>

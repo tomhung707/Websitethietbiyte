@@ -21,6 +21,7 @@ public class AppDbContext : DbContext
     public DbSet<Tinh> Tinhs => Set<Tinh>();
     public DbSet<PhuongXa> PhuongXas => Set<PhuongXa>();
     public DbSet<Event> Events => Set<Event>();
+    public DbSet<UserAddress> UserAddresses => Set<UserAddress>();
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Tinh>().ToTable("Tinh");
@@ -32,6 +33,13 @@ public class AppDbContext : DbContext
             .HasOne(u => u.Tinh).WithMany().HasForeignKey(u => u.TinhId).OnDelete(DeleteBehavior.Restrict);
         modelBuilder.Entity<User>()
             .HasOne(u => u.PhuongXa).WithMany().HasForeignKey(u => u.PhuongXaId).OnDelete(DeleteBehavior.Restrict);
+            
+        modelBuilder.Entity<UserAddress>()
+            .HasOne(ua => ua.User).WithMany(u => u.UserAddresses).HasForeignKey(ua => ua.UserId).OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<UserAddress>()
+            .HasOne(ua => ua.Tinh).WithMany().HasForeignKey(ua => ua.TinhId).OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<UserAddress>()
+            .HasOne(ua => ua.PhuongXa).WithMany().HasForeignKey(ua => ua.PhuongXaId).OnDelete(DeleteBehavior.Restrict);
         modelBuilder.Entity<Order>()
             .HasOne(o => o.Tinh).WithMany().HasForeignKey(o => o.TinhId).OnDelete(DeleteBehavior.Restrict);
         modelBuilder.Entity<Order>()

@@ -22,4 +22,6 @@ public class User
     public DateTime NgayTao { get; set; } = DateTime.Now;
     public int RoleId { get; set; }
     public Role Role { get; set; } = null!;
+    
+    public ICollection<UserAddress> UserAddresses { get; set; } = new List<UserAddress>();
 }

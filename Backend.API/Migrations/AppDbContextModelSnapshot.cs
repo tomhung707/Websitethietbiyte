@@ -545,6 +545,45 @@ namespace Backend.API.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("Backend.API.Models.UserAddress", b =>
+                {
+                    b.Property<int>("UserAddressId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("UserAddressId"));
+
+                    b.Property<bool>("IsDefault")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("PhuongXaId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SDT")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SoNhaTenDuong")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TinhId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("UserAddressId");
+
+                    b.HasIndex("PhuongXaId");
+
+                    b.HasIndex("TinhId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("UserAddresses");
+                });
+
             modelBuilder.Entity("Backend.API.Models.UserBehavior", b =>
                 {
                     b.Property<int>("BehaviorId")
@@ -775,6 +814,33 @@ namespace Backend.API.Migrations
                     b.Navigation("Tinh");
                 });
 
+            modelBuilder.Entity("Backend.API.Models.UserAddress", b =>
+                {
+                    b.HasOne("Backend.API.Models.PhuongXa", "PhuongXa")
+                        .WithMany()
+                        .HasForeignKey("PhuongXaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Backend.API.Models.Tinh", "Tinh")
+                        .WithMany()
+                        .HasForeignKey("TinhId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Backend.API.Models.User", "User")
+                        .WithMany("UserAddresses")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PhuongXa");
+
+                    b.Navigation("Tinh");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Backend.API.Models.UserBehavior", b =>
                 {
                     b.HasOne("Backend.API.Models.Product", "Product")
@@ -835,6 +901,11 @@ namespace Backend.API.Migrations
             modelBuilder.Entity("Backend.API.Models.Tinh", b =>
                 {
                     b.Navigation("PhuongXas");
+                });
+
+            modelBuilder.Entity("Backend.API.Models.User", b =>
+                {
+                    b.Navigation("UserAddresses");
                 });
 #pragma warning restore 612, 618
         }
