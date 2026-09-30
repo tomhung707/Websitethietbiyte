@@ -1,0 +1,90 @@
+@model Newtonsoft.Json.Linq.JObject
+
+<div class="order-card">
+    <div class="order-header">
+        <div class="shop-info">
+            <i class="bi bi-shop"></i> MedEquip Store
+        </div>
+        <div class="order-status d-flex align-items-center">
+            @if(Model["trangThai"]?.ToString() == "DaGiao")
+            {
+                <span class="text-success me-2 d-none d-md-inline border-end pe-2 border-secondary border-opacity-25" style="text-transform: none; font-size: 0.85rem;"><i class="bi bi-truck me-1"></i>Giao hàng thành công</span>
+                <span>HOÀN THÀNH</span>
+            }
+            else if(Model["trangThai"]?.ToString() == "DaHuy")
+            {
+                <span>ĐÃ HỦY</span>
+            }
+            else if(Model["trangThai"]?.ToString() == "ChoXacNhan")
+            {
+                <span class="text-warning">CHỜ XÁC NHẬN</span>
+            }
+            else
+            {
+                <span class="text-primary">@Model["trangThai"]</span>
+            }
+        </div>
+    </div>
+
+    @if (Model["orderDetails"] != null)
+    {
+        foreach (var detail in Model["orderDetails"])
+        {
+            var p = detail["product"];
+            <a asp-action="Detail" asp-route-id="@Model["orderId"]" class="order-product">
+                <img src="@(p["hinhAnh"] ?? "/images/no-image.png")" class="product-img" alt="@p["tenSP"]" />
+                <div class="product-details">
+                    <div>
+                        <div class="product-name">@p["tenSP"]</div>
+                        <div class="product-meta">Phân loại hàng: Y tế chính hãng</div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-end mt-2">
+                        <div class="product-meta">x@(detail["soLuong"])</div>
+                        <div class="product-price">@(Convert.ToDecimal(detail["donGia"]).ToString("N0")) đ</div>
+                    </div>
+                </div>
+            </a>
+        }
+    }
+
+    <div class="order-footer" style="background-color: #fffefb;">
+        <div class="order-total-row border-bottom pb-3 mb-3">
+            <div class="order-total-label">Thành tiền:</div>
+            <div class="order-total-value">@(Convert.ToDecimal(Model["tongTien"]).ToString("N0")) đ</div>
+        </div>
+        <div class="order-actions d-flex justify-content-end align-items-center flex-wrap gap-2">
+            @if (Model["trangThai"]?.ToString() == "DaGiao")
+            {
+                <div class="me-auto text-start d-none d-md-block text-muted" style="font-size: 0.8rem;">
+                    Đánh giá sản phẩm ngay để nhận điểm thưởng<br/>
+                    <span class="text-danger">Đánh giá ngay</span>
+                </div>
+                <button class="btn btn-shopee-primary">Đánh Giá</button>
+                <form asp-action="ReOrder" asp-route-id="@Model["orderId"]" method="post" class="m-0">
+                    <button type="submit" class="btn btn-shopee-outline">Mua Lại</button>
+                </form>
+            }
+            else if (Model["trangThai"]?.ToString() == "ChoXacNhan")
+            {
+                <form asp-action="Cancel" asp-route-id="@Model["orderId"]" method="post" class="m-0" onsubmit="return confirm('Bạn có chắc chắn muốn hủy đơn hàng này?');">
+                    <button type="submit" class="btn btn-shopee-primary">Hủy Đơn</button>
+                </form>
+            }
+            else if (Model["trangThai"]?.ToString() == "DaHuy")
+            {
+                <div class="me-auto text-start d-none d-md-block text-muted" style="font-size: 0.8rem;">
+                    Đã hủy tự động hoặc bởi người mua
+                </div>
+                <form asp-action="ReOrder" asp-route-id="@Model["orderId"]" method="post" class="m-0">
+                    <button type="submit" class="btn btn-shopee-primary">Mua Lại</button>
+                </form>
+                <a asp-action="Detail" asp-route-id="@Model["orderId"]" class="btn btn-shopee-outline">Xem Chi Tiết Hủy Đơn</a>
+            }
+            
+            @if (Model["trangThai"]?.ToString() != "DaHuy" && Model["trangThai"]?.ToString() != "DaGiao")
+            {
+                <a asp-action="Detail" asp-route-id="@Model["orderId"]" class="btn btn-shopee-outline">Xem Chi Tiết</a>
+            }
+        </div>
+    </div>
+</div>

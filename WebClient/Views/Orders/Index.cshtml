@@ -31,104 +31,74 @@
 
 <div class="row justify-content-center">
     <div class="col-lg-10">
-        <h4 class="mb-4 text-dark fw-bold">Đơn hàng của tôi</h4>
+        <h4 class="mb-4 text-dark fw-bold">Quản lý Đơn hàng</h4>
         
-        @if (Model.Count == 0)
-        {
-            <div class="text-center py-5 bg-white shadow-sm rounded">
-                <i class="bi bi-receipt fs-1 text-muted mb-3 d-block"></i>
-                <h5 class="text-muted">Chưa có đơn hàng</h5>
-            </div>
+        @{
+            var currentOrders = Model.Where(o => o["trangThai"]?.ToString() != "DaGiao" && o["trangThai"]?.ToString() != "DaHuy").ToList();
+            var historyOrders = Model.Where(o => o["trangThai"]?.ToString() == "DaGiao" || o["trangThai"]?.ToString() == "DaHuy").ToList();
         }
-        else
-        {
-            @foreach (var o in Model)
-            {
-                <div class="order-card">
-                    <div class="order-header">
-                        <div class="shop-info">
-                            <i class="bi bi-shop"></i> MedEquip Store
-                        </div>
-                        <div class="order-status d-flex align-items-center">
-                            @if(o["trangThai"]?.ToString() == "DaGiao")
-                            {
-                                <span class="text-success me-2 d-none d-md-inline border-end pe-2 border-secondary border-opacity-25" style="text-transform: none; font-size: 0.85rem;"><i class="bi bi-truck me-1"></i>Giao hàng thành công</span>
-                                <span>HOÀN THÀNH</span>
-                            }
-                            else if(o["trangThai"]?.ToString() == "DaHuy")
-                            {
-                                <span>ĐÃ HỦY</span>
-                            }
-                            else if(o["trangThai"]?.ToString() == "ChoXacNhan")
-                            {
-                                <span class="text-warning">CHỜ XÁC NHẬN</span>
-                            }
-                            else
-                            {
-                                <span class="text-primary">@o["trangThai"]</span>
-                            }
-                        </div>
-                    </div>
 
-                    @if (o["orderDetails"] != null)
+        <ul class="nav nav-tabs mb-4 border-0" id="orderTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active fw-bold fs-5 border-0" style="color: #ee4d2d; background-color: transparent; border-bottom: 3px solid #ee4d2d !important;" id="current-tab" data-bs-toggle="tab" data-bs-target="#current" type="button" role="tab" aria-controls="current" aria-selected="true">Đơn hàng hiện tại (@currentOrders.Count)</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link fw-bold fs-5 border-0 text-secondary" style="background-color: transparent;" id="history-tab" data-bs-toggle="tab" data-bs-target="#history" type="button" role="tab" aria-controls="history" aria-selected="false">Lịch sử đơn hàng (@historyOrders.Count)</button>
+            </li>
+        </ul>
+
+        <script>
+            document.addEventListener("DOMContentLoaded", function() {
+                var tabs = document.querySelectorAll('#orderTabs .nav-link');
+                tabs.forEach(t => {
+                    t.addEventListener('click', function() {
+                        tabs.forEach(tab => {
+                            tab.style.color = '#6c757d'; 
+                            tab.style.borderBottom = 'none';
+                        });
+                        this.style.color = '#ee4d2d'; 
+                        this.style.borderBottom = '3px solid #ee4d2d';
+                    });
+                });
+            });
+        </script>
+
+        <div class="tab-content" id="orderTabsContent">
+            <!-- CURRENT ORDERS TAB -->
+            <div class="tab-pane fade show active" id="current" role="tabpanel" aria-labelledby="current-tab">
+                @if (currentOrders.Count == 0)
+                {
+                    <div class="text-center py-5 bg-white shadow-sm rounded">
+                        <i class="bi bi-box-seam fs-1 text-muted mb-3 d-block"></i>
+                        <h5 class="text-muted">Không có đơn hàng nào đang xử lý</h5>
+                    </div>
+                }
+                else
+                {
+                    @foreach (var o in currentOrders)
                     {
-                        foreach (var detail in o["orderDetails"])
-                        {
-                            var p = detail["product"];
-                            <a asp-action="Detail" asp-route-id="@o["orderId"]" class="order-product">
-                                <img src="@(p["hinhAnh"] ?? "/images/no-image.png")" class="product-img" alt="@p["tenSP"]" />
-                                <div class="product-details">
-                                    <div>
-                                        <div class="product-name">@p["tenSP"]</div>
-                                        <div class="product-meta">Phân loại hàng: Y tế chính hãng</div>
-                                    </div>
-                                    <div class="d-flex justify-content-between align-items-end mt-2">
-                                        <div class="product-meta">x@(detail["soLuong"])</div>
-                                        <div class="product-price">@(Convert.ToDecimal(detail["donGia"]).ToString("N0")) đ</div>
-                                    </div>
-                                </div>
-                            </a>
-                        }
+                        <partial name="_OrderCard" model="o" />
                     }
-
-                    <div class="order-footer" style="background-color: #fffefb;">
-                        <div class="order-total-row border-bottom pb-3 mb-3">
-                            <div class="order-total-label">Thành tiền:</div>
-                            <div class="order-total-value">@(Convert.ToDecimal(o["tongTien"]).ToString("N0")) đ</div>
-                        </div>
-                        <div class="order-actions d-flex justify-content-end align-items-center flex-wrap gap-2">
-                            @if (o["trangThai"]?.ToString() == "DaGiao")
-                            {
-                                <div class="me-auto text-start d-none d-md-block text-muted" style="font-size: 0.8rem;">
-                                    Đánh giá sản phẩm ngay để nhận điểm thưởng<br/>
-                                    <span class="text-danger">Đánh giá ngay</span>
-                                </div>
-                                <button class="btn btn-shopee-primary">Đánh Giá</button>
-                                <button class="btn btn-shopee-outline">Mua Lại</button>
-                            }
-                            else if (o["trangThai"]?.ToString() == "ChoXacNhan")
-                            {
-                                <form asp-action="Cancel" asp-route-id="@o["orderId"]" method="post" class="m-0" onsubmit="return confirm('Bạn có chắc chắn muốn hủy đơn hàng này?');">
-                                    <button type="submit" class="btn btn-shopee-primary">Hủy Đơn</button>
-                                </form>
-                            }
-                            else if (o["trangThai"]?.ToString() == "DaHuy")
-                            {
-                                <div class="me-auto text-start d-none d-md-block text-muted" style="font-size: 0.8rem;">
-                                    Đã hủy tự động hoặc bởi người mua
-                                </div>
-                                <button class="btn btn-shopee-primary">Mua Lại</button>
-                                <a asp-action="Detail" asp-route-id="@o["orderId"]" class="btn btn-shopee-outline">Xem Chi Tiết Hủy Đơn</a>
-                            }
-                            
-                            @if (o["trangThai"]?.ToString() != "DaHuy" && o["trangThai"]?.ToString() != "DaGiao")
-                            {
-                                <a asp-action="Detail" asp-route-id="@o["orderId"]" class="btn btn-shopee-outline">Xem Chi Tiết</a>
-                            }
-                        </div>
+                }
+            </div>
+            
+            <!-- HISTORY ORDERS TAB -->
+            <div class="tab-pane fade" id="history" role="tabpanel" aria-labelledby="history-tab">
+                @if (historyOrders.Count == 0)
+                {
+                    <div class="text-center py-5 bg-white shadow-sm rounded">
+                        <i class="bi bi-clock-history fs-1 text-muted mb-3 d-block"></i>
+                        <h5 class="text-muted">Chưa có lịch sử đơn hàng</h5>
                     </div>
-                </div>
-            }
-        }
+                }
+                else
+                {
+                    @foreach (var o in historyOrders)
+                    {
+                        <partial name="_OrderCard" model="o" />
+                    }
+                }
+            </div>
+        </div>
     </div>
 </div>
