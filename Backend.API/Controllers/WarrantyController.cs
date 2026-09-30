@@ -14,11 +14,13 @@ public class WarrantyController : ControllerBase
 {
     private readonly AppDbContext _context;
     private readonly IWebHostEnvironment _env;
+    private readonly Backend.API.Services.EmailService _emailService;
 
-    public WarrantyController(AppDbContext context, IWebHostEnvironment env)
+    public WarrantyController(AppDbContext context, IWebHostEnvironment env, Backend.API.Services.EmailService emailService)
     {
         _context = context;
         _env = env;
+        _emailService = emailService;
     }
 
     private int GetCurrentUserId()
@@ -132,11 +134,14 @@ public class WarrantyController : ControllerBase
                         await file.CopyToAsync(stream);
                     }
 
+                    var ext = Path.GetExtension(file.FileName).ToLower();
+                    var isVideo = ext == ".mp4" || ext == ".webm" || ext == ".mov" || ext == ".avi";
+
                     var media = new WarrantyMedia
                     {
                         RequestId = request.RequestId,
                         FilePath = "/uploads/warranties/" + uniqueFileName,
-                        MediaType = WarrantyMediaType.Image,
+                        MediaType = isVideo ? WarrantyMediaType.Video : WarrantyMediaType.Image,
                         NgayTao = now
                     };
                     _context.WarrantyMedias.Add(media);
@@ -146,6 +151,37 @@ public class WarrantyController : ControllerBase
         }
 
         return Ok(new { message = "Gửi yêu cầu thành công", requestId = request.RequestId });
+    }
+
+    [HttpGet("requests")]
+    public async Task<IActionResult> GetMyRequests()
+    {
+        var userId = GetCurrentUserId();
+        if (userId == 0) return Unauthorized();
+
+        var requests = await _context.WarrantyRequests
+            .Include(r => r.OrderDetail).ThenInclude(od => od.Product)
+            .Include(r => r.WarrantyMedias)
+            .Where(r => r.UserId == userId)
+            .OrderByDescending(r => r.NgayTao)
+            .Select(r => new
+            {
+                RequestId = r.RequestId,
+                Product = new {
+                    TenSP = r.OrderDetail.Product.TenSP,
+                    HinhAnh = r.OrderDetail.Product.HinhAnh
+                },
+                LoaiYeuCau = r.LoaiYeuCau,
+                VanDeGapPhai = r.VanDeGapPhai,
+                MoTaChiTiet = r.MoTaChiTiet,
+                TrangThai = r.TrangThai,
+                LyDoTuChoi = r.LyDoTuChoi,
+                NgayTao = r.NgayTao,
+                NgayCapNhat = r.NgayCapNhat,
+                Medias = r.WarrantyMedias.Select(m => new { m.FilePath, m.MediaType })
+            }).ToListAsync();
+
+        return Ok(requests);
     }
 
     [HttpGet("admin/requests")]
@@ -213,6 +249,35 @@ public class WarrantyController : ControllerBase
         
         request.NgayCapNhat = DateTime.Now;
         await _context.SaveChangesAsync();
+
+        // Send Email notification
+        var user = await _context.Users.FindAsync(request.UserId);
+        if (user != null && !string.IsNullOrEmpty(user.Email))
+        {
+            string loaiYc = request.LoaiYeuCau == WarrantyRequestType.BaoHanh ? "Bảo hành" : "Đổi trả";
+            string subject = $"Cập nhật trạng thái yêu cầu {loaiYc} #{request.RequestId}";
+            string statusStr = "";
+            switch (request.TrangThai)
+            {
+                case WarrantyRequestStatus.DangXuLy: statusStr = "Đang xử lý"; break;
+                case WarrantyRequestStatus.DaDuyet: statusStr = "Đã duyệt"; break;
+                case WarrantyRequestStatus.HoanThanh: statusStr = "Hoàn thành"; break;
+                case WarrantyRequestStatus.TuChoi: statusStr = "Từ chối"; break;
+                default: statusStr = request.TrangThai; break;
+            }
+
+            string body = $"<h3>Xin chào {user.HoTen},</h3>" +
+                          $"<p>Yêu cầu <strong>{loaiYc}</strong> của bạn (Mã #{request.RequestId}) vừa được cập nhật trạng thái thành: <strong>{statusStr}</strong>.</p>";
+
+            if (request.TrangThai == WarrantyRequestStatus.TuChoi && !string.IsNullOrEmpty(request.LyDoTuChoi))
+            {
+                body += $"<p><strong>Lý do:</strong> {request.LyDoTuChoi}</p>";
+            }
+
+            body += "<p>Vui lòng đăng nhập vào hệ thống để xem chi tiết.</p><p>Trân trọng,<br/>Đội ngũ MedEquip.</p>";
+
+            await _emailService.SendEmailAsync(user.Email, subject, body);
+        }
 
         return Ok(new { message = "Cập nhật thành công." });
     }

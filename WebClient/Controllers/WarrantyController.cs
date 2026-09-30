@@ -62,7 +62,7 @@ public class WarrantyController : Controller
         if (thanhCong)
         {
             TempData["ToastMessage"] = "Gửi yêu cầu bảo hành/đổi trả thành công! Chúng tôi sẽ xử lý sớm nhất.";
-            return RedirectToAction("Index");
+            return RedirectToAction("History");
         }
         else
         {
@@ -70,5 +70,15 @@ public class WarrantyController : Controller
             ViewBag.OrderDetailId = OrderDetailId;
             return View();
         }
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> History()
+    {
+        if (HttpContext.Session.GetString("Token") == null)
+            return RedirectToAction("Login", "Account", new { returnUrl = "/Warranty/History" });
+
+        var requests = await _api.GetAsync<List<JObject>>("api/warranty/requests");
+        return View(requests ?? new List<JObject>());
     }
 }

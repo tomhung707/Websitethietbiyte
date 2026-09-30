@@ -163,10 +163,18 @@
                             foreach (var m in item["medias"])
                             {
                                 var path = m["filePath"]?.ToString();
+                                var type = m["mediaType"]?.ToString();
                                 <div class="col-auto">
-                                    <a href="https://localhost:7001@(path)" target="_blank">
-                                    <img src="https://localhost:7001@(path)" class="img-thumbnail" style="height: 100px; width: 100px; object-fit: cover;" />
-                                    </a>
+                                    @if (type == "Video")
+                                    {
+                                        <video src="https://localhost:7001@(path)" controls class="img-thumbnail" style="height: 100px; width: 100px; object-fit: cover;"></video>
+                                    }
+                                    else
+                                    {
+                                        <a href="https://localhost:7001@(path)" target="_blank">
+                                        <img src="https://localhost:7001@(path)" class="img-thumbnail" style="height: 100px; width: 100px; object-fit: cover;" />
+                                        </a>
+                                    }
                                 </div>
                             }
                         }
