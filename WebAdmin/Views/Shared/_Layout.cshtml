@@ -24,36 +24,39 @@
                 <h5 class="mb-0 fw-bold text-dark">MedEquip</h5>
             </div>
             <div class="py-3">
+                @{
+                    var currentController = ViewContext.RouteData.Values["Controller"]?.ToString();
+                }
                 <ul class="nav flex-column">
                     <li class="nav-item">
-                        <a class="nav-link" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-grid-1x2"></i> Tổng quan</a>
+                        <a class="nav-link @(currentController == "Dashboard" ? "active" : "")" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-grid-1x2"></i> Tổng quan</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" asp-controller="Products" asp-action="Index"><i class="bi bi-box-seam"></i> Sản phẩm</a>
+                        <a class="nav-link @(currentController == "Products" ? "active" : "")" asp-controller="Products" asp-action="Index"><i class="bi bi-box-seam"></i> Sản phẩm</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" asp-controller="Categories" asp-action="Index"><i class="bi bi-tags"></i> Danh mục</a>
+                        <a class="nav-link @(currentController == "Categories" ? "active" : "")" asp-controller="Categories" asp-action="Index"><i class="bi bi-tags"></i> Danh mục</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" asp-controller="Suppliers" asp-action="Index"><i class="bi bi-building"></i> Nhà cung cấp</a>
+                        <a class="nav-link @(currentController == "Suppliers" ? "active" : "")" asp-controller="Suppliers" asp-action="Index"><i class="bi bi-building"></i> Nhà cung cấp</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" asp-controller="Inventory" asp-action="Index"><i class="bi bi-archive"></i> Tồn kho</a>
+                        <a class="nav-link @(currentController == "Inventory" ? "active" : "")" asp-controller="Inventory" asp-action="Index"><i class="bi bi-archive"></i> Tồn kho</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" asp-controller="Orders" asp-action="Index"><i class="bi bi-receipt"></i> Đơn hàng</a>
+                        <a class="nav-link @(currentController == "Orders" ? "active" : "")" asp-controller="Orders" asp-action="Index"><i class="bi bi-receipt"></i> Đơn hàng</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" asp-controller="Promotions" asp-action="Index"><i class="bi bi-percent"></i> Khuyến mãi</a>
+                        <a class="nav-link @(currentController == "Promotions" ? "active" : "")" asp-controller="Promotions" asp-action="Index"><i class="bi bi-percent"></i> Khuyến mãi</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" asp-controller="Events" asp-action="Index"><i class="bi bi-calendar-event"></i> Sự kiện</a>
+                        <a class="nav-link @(currentController == "Events" ? "active" : "")" asp-controller="Events" asp-action="Index"><i class="bi bi-calendar-event"></i> Sự kiện</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" asp-controller="Reviews" asp-action="Index"><i class="bi bi-star-half"></i> Đánh giá</a>
+                        <a class="nav-link @(currentController == "Reviews" ? "active" : "")" asp-controller="Reviews" asp-action="Index"><i class="bi bi-star-half"></i> Đánh giá</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" asp-controller="Users" asp-action="Index"><i class="bi bi-people"></i> Người dùng</a>
+                        <a class="nav-link @(currentController == "Users" ? "active" : "")" asp-controller="Users" asp-action="Index"><i class="bi bi-people"></i> Người dùng</a>
                     </li>
                 </ul>
             </div>

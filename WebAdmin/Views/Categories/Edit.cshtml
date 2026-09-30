@@ -1,4 +1,4 @@
-@model CategoryVM
+﻿@model CategoryVM
 @{ ViewData["Title"] = "Sửa Danh mục"; }
 <h3>Sửa Danh mục</h3>
 @if (ViewBag.Loi != null) { <div class="alert alert-danger">@ViewBag.Loi</div> }
@@ -14,7 +14,7 @@
             <textarea asp-for="MoTa" class="form-control"></textarea>
         </div>
         <button class="btn btn-primary">Lưu</button>
-        <a class="btn btn-secondary" asp-action="Index">Huy</a>
+        <a class="btn btn-secondary" asp-action="Index">Hủy</a>
     </form>
 </div>
 @if (Model.DanhMucChaId == null)

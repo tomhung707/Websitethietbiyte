@@ -1,4 +1,4 @@
-@model CategoryVM
+﻿@model CategoryVM
 @{ ViewData["Title"] = "Thêm Danh mục"; }
 <h3>Thêm Danh mục</h3>
 @if (ViewBag.Loi != null) { <div class="alert alert-danger">@ViewBag.Loi</div> }
@@ -18,6 +18,6 @@
             <div class="form-text">Bạn có thể nhập nhiều danh mục con, cách nhau bằng dấu phẩy (,).</div>
         </div>
         <button class="btn btn-primary">Lưu</button>
-        <a class="btn btn-secondary" asp-action="Index">Huy</a>
+        <a class="btn btn-secondary" asp-action="Index">Hủy</a>
     </form>
 </div>
