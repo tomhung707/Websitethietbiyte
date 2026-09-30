@@ -47,6 +47,40 @@ namespace Backend.API.Migrations
                     b.ToTable("Categories");
                 });
 
+            modelBuilder.Entity("Backend.API.Models.Event", b =>
+                {
+                    b.Property<int>("EventId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("EventId"));
+
+                    b.Property<string>("DuongDan")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HinhAnh")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("NgayBatDau")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("NgayKetThuc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("TenSuKien")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<bool>("TrangThai")
+                        .HasColumnType("bit");
+
+                    b.HasKey("EventId");
+
+                    b.ToTable("Events");
+                });
+
             modelBuilder.Entity("Backend.API.Models.Inventory", b =>
                 {
                     b.Property<int>("InventoryId")
@@ -86,10 +120,6 @@ namespace Backend.API.Migrations
                     b.Property<bool>("DaThanhToan")
                         .HasColumnType("bit");
 
-                    b.Property<string>("DiaChiGiao")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<string>("GhiChu")
                         .HasColumnType("nvarchar(max)");
 
@@ -107,9 +137,19 @@ namespace Backend.API.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("PhuongXaId")
+                        .HasColumnType("int");
+
                     b.Property<string>("SDTNhan")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SoNhaTenDuongGiao")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TinhId")
+                        .HasColumnType("int");
 
                     b.Property<decimal>("TongTien")
                         .HasColumnType("decimal(18,0)");
@@ -121,9 +161,16 @@ namespace Backend.API.Migrations
                     b.Property<int>("UserId")
                         .HasColumnType("int");
 
+                    b.Property<bool>("XacNhanChinhChu")
+                        .HasColumnType("bit");
+
                     b.HasKey("OrderId");
 
                     b.HasIndex("NhanVienXuLyId");
+
+                    b.HasIndex("PhuongXaId");
+
+                    b.HasIndex("TinhId");
 
                     b.HasIndex("UserId");
 
@@ -159,6 +206,28 @@ namespace Backend.API.Migrations
                     b.ToTable("OrderDetails");
                 });
 
+            modelBuilder.Entity("Backend.API.Models.PhuongXa", b =>
+                {
+                    b.Property<int>("PhuongXaId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PhuongXaId"));
+
+                    b.Property<string>("TenPhuongXa")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TinhId")
+                        .HasColumnType("int");
+
+                    b.HasKey("PhuongXaId");
+
+                    b.HasIndex("TinhId");
+
+                    b.ToTable("PhuongXa", (string)null);
+                });
+
             modelBuilder.Entity("Backend.API.Models.Product", b =>
                 {
                     b.Property<int>("ProductId")
@@ -167,13 +236,22 @@ namespace Backend.API.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ProductId"));
 
+                    b.Property<int>("BaoHanhThang")
+                        .HasColumnType("int");
+
                     b.Property<int>("CategoryId")
                         .HasColumnType("int");
 
                     b.Property<decimal>("Gia")
                         .HasColumnType("decimal(18,0)");
 
+                    b.Property<DateTime?>("HanSuDung")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("HinhAnh")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HuongDanSuDung")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("MoTa")
@@ -313,6 +391,9 @@ namespace Backend.API.Migrations
                     b.Property<bool>("DaDuyet")
                         .HasColumnType("bit");
 
+                    b.Property<string>("HinhAnh")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("NgayDanhGia")
                         .HasColumnType("datetime2");
 
@@ -389,6 +470,23 @@ namespace Backend.API.Migrations
                     b.ToTable("Suppliers");
                 });
 
+            modelBuilder.Entity("Backend.API.Models.Tinh", b =>
+                {
+                    b.Property<int>("TinhId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("TinhId"));
+
+                    b.Property<string>("TenTinh")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("TinhId");
+
+                    b.ToTable("Tinh", (string)null);
+                });
+
             modelBuilder.Entity("Backend.API.Models.User", b =>
                 {
                     b.Property<int>("UserId")
@@ -418,18 +516,31 @@ namespace Backend.API.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("PhuongXaId")
+                        .HasColumnType("int");
+
                     b.Property<int>("RoleId")
                         .HasColumnType("int");
 
                     b.Property<string>("SDT")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("SoNhaTenDuong")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("TinhId")
+                        .HasColumnType("int");
+
                     b.Property<bool>("TrangThai")
                         .HasColumnType("bit");
 
                     b.HasKey("UserId");
 
+                    b.HasIndex("PhuongXaId");
+
                     b.HasIndex("RoleId");
+
+                    b.HasIndex("TinhId");
 
                     b.ToTable("Users");
                 });
@@ -495,6 +606,18 @@ namespace Backend.API.Migrations
                         .HasForeignKey("NhanVienXuLyId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("Backend.API.Models.PhuongXa", "PhuongXa")
+                        .WithMany()
+                        .HasForeignKey("PhuongXaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Backend.API.Models.Tinh", "Tinh")
+                        .WithMany()
+                        .HasForeignKey("TinhId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Backend.API.Models.User", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
@@ -502,6 +625,10 @@ namespace Backend.API.Migrations
                         .IsRequired();
 
                     b.Navigation("NhanVienXuLy");
+
+                    b.Navigation("PhuongXa");
+
+                    b.Navigation("Tinh");
 
                     b.Navigation("User");
                 });
@@ -523,6 +650,17 @@ namespace Backend.API.Migrations
                     b.Navigation("Order");
 
                     b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("Backend.API.Models.PhuongXa", b =>
+                {
+                    b.HasOne("Backend.API.Models.Tinh", "Tinh")
+                        .WithMany("PhuongXas")
+                        .HasForeignKey("TinhId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Tinh");
                 });
 
             modelBuilder.Entity("Backend.API.Models.Product", b =>
@@ -614,13 +752,27 @@ namespace Backend.API.Migrations
 
             modelBuilder.Entity("Backend.API.Models.User", b =>
                 {
+                    b.HasOne("Backend.API.Models.PhuongXa", "PhuongXa")
+                        .WithMany()
+                        .HasForeignKey("PhuongXaId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Backend.API.Models.Role", "Role")
                         .WithMany("Users")
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Backend.API.Models.Tinh", "Tinh")
+                        .WithMany()
+                        .HasForeignKey("TinhId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("PhuongXa");
+
                     b.Navigation("Role");
+
+                    b.Navigation("Tinh");
                 });
 
             modelBuilder.Entity("Backend.API.Models.UserBehavior", b =>
@@ -678,6 +830,11 @@ namespace Backend.API.Migrations
             modelBuilder.Entity("Backend.API.Models.Supplier", b =>
                 {
                     b.Navigation("Products");
+                });
+
+            modelBuilder.Entity("Backend.API.Models.Tinh", b =>
+                {
+                    b.Navigation("PhuongXas");
                 });
 #pragma warning restore 612, 618
         }

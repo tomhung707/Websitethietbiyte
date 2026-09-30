@@ -18,7 +18,7 @@ public class ReviewsController : ControllerBase
         var list = await _db.Reviews.Include(r => r.User)
             .Where(r => r.ProductId == productId && r.DaDuyet)
             .OrderByDescending(r => r.NgayDanhGia)
-            .Select(r => new { r.ReviewId, r.SoSao, r.NoiDung, r.NgayDanhGia, TenNguoiDanhGia = r.User.HoTen, r.PhanHoi, r.NgayPhanHoi })
+            .Select(r => new { r.ReviewId, r.SoSao, r.NoiDung, r.NgayDanhGia, TenNguoiDanhGia = r.User.HoTen, r.PhanHoi, r.NgayPhanHoi, r.HinhAnh })
             .ToListAsync();
         return Ok(list);
     }
@@ -50,7 +50,8 @@ public class ReviewsController : ControllerBase
                 TenNguoiDanhGia = r.User.HoTen,
                 TenSanPham = r.Product.TenSP,
                 r.PhanHoi,
-                r.NgayPhanHoi
+                r.NgayPhanHoi,
+                r.HinhAnh
             })
             .ToListAsync();
         return Ok(list);
@@ -84,7 +85,8 @@ public class ReviewsController : ControllerBase
             UserId = userId,
             SoSao = dto.SoSao,
             NoiDung = dto.NoiDung,
-            DaDuyet = !containsBadWord
+            DaDuyet = !containsBadWord,
+            HinhAnh = dto.HinhAnh
         };
         _db.Reviews.Add(review);
         _db.UserBehaviors.Add(new UserBehavior

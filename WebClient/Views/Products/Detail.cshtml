@@ -317,10 +317,10 @@
         <!-- Product Info -->
         <div class="col-lg-7 ps-lg-5 d-flex flex-column">
             <div class="mb-3 d-flex flex-wrap align-items-center gap-2">
-                <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-bold border border-primary-subtle" style="font-size: 0.85rem;">
+                <span class="badge bg-primary text-white px-3 py-2 rounded-pill fw-bold border border-primary-subtle" style="font-size: 0.85rem;">
                     <i class="bi bi-tag-fill me-1"></i> @Model["category"]!["tenDanhMuc"]
                 </span>
-                <span class="badge bg-light text-secondary px-3 py-2 rounded-pill fw-medium border" style="font-size: 0.85rem;">
+                <span class="badge bg-secondary text-white px-3 py-2 rounded-pill fw-medium border border-secondary" style="font-size: 0.85rem;">
                     <i class="bi bi-building me-1"></i> @Model["supplier"]!["tenNCC"]
                 </span>
             </div>
@@ -491,6 +491,14 @@
                                     </div>
                                 </div>
                                 <div class="ps-5 ms-2 mb-2 text-dark">@r["noiDung"]</div>
+                                @if (r["hinhAnh"] != null && r["hinhAnh"]!.Type != Newtonsoft.Json.Linq.JTokenType.Null && !string.IsNullOrEmpty(r["hinhAnh"]?.ToString()))
+                                {
+                                    var img = r["hinhAnh"]?.ToString() ?? "";
+                                    if (img.StartsWith("/images/")) img = "https://localhost:7001" + img;
+                                    <div class="ps-5 ms-2 mb-3">
+                                        <img src="@img" class="img-thumbnail rounded-3 shadow-sm" style="max-height: 120px; object-fit: contain; cursor: pointer;" onclick="window.open(this.src, '_blank')" />
+                                    </div>
+                                }
                                 
                                 @if (r["phanHoi"] != null && r["phanHoi"]!.Type != Newtonsoft.Json.Linq.JTokenType.Null && !string.IsNullOrEmpty(r["phanHoi"]?.ToString()))
                                 {
@@ -525,7 +533,7 @@
                     
                     @if (ViewBag.CanReview == true)
                     {
-                        <form asp-controller="Reviews" asp-action="Create" method="post" class="bg-light p-4 rounded-4">
+                        <form asp-controller="Reviews" asp-action="Create" method="post" enctype="multipart/form-data" class="bg-light p-4 rounded-4">
                             <input type="hidden" name="productId" value="@Model["productId"]" />
                             <div class="mb-4">
                                 <label class="form-label fw-bold text-dark">Mức độ hài lòng</label>
@@ -542,6 +550,10 @@
                             <div class="mb-4">
                                 <label class="form-label fw-bold text-dark">Nhận xét chi tiết</label>
                                 <textarea name="noiDung" class="form-control border-0 shadow-sm p-3" rows="4" placeholder="Sản phẩm này thế nào? Chia sẻ trải nghiệm của bạn nhé..."></textarea>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label fw-bold text-dark">Hình ảnh thực tế (không bắt buộc)</label>
+                                <input type="file" name="HinhAnhUpload" class="form-control border-0 shadow-sm p-2" accept="image/*" />
                             </div>
                             <button class="btn btn-primary btn-lg rounded-pill fw-bold shadow-sm px-5">Gửi đánh giá</button>
                         </form>

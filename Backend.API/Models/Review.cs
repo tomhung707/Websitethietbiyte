@@ -12,4 +12,5 @@ public class Review
     public bool DaDuyet { get; set; } = true;
     public string? PhanHoi { get; set; }
     public DateTime? NgayPhanHoi { get; set; }
+    public string? HinhAnh { get; set; }
 }
