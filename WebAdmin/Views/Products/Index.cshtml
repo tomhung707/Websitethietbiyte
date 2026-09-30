@@ -56,8 +56,8 @@
                             <td class="text-end pe-4">
                                 <a class="btn btn-sm btn-light text-info rounded-circle me-1" asp-action="ThongKe" asp-route-id="@p["productId"]" title="Thống kê"><i class="bi bi-bar-chart-fill"></i></a>
                                 <a class="btn btn-sm btn-light text-primary rounded-circle me-1" asp-action="Edit" asp-route-id="@p["productId"]" title="Sửa"><i class="bi bi-pencil-square"></i></a>
-                                <form asp-action="Delete" asp-route-id="@p["productId"]" method="post" class="d-inline" onsubmit="return confirm('Ngừng kinh doanh sản phẩm này?')">
-                                    <button class="btn btn-sm btn-light text-danger rounded-circle" title="Ngừng bán"><i class="bi bi-trash"></i></button>
+                                <form asp-action="Delete" asp-route-id="@p["productId"]" method="post" class="d-inline form-delete">
+                                    <button type="button" class="btn btn-sm btn-light text-danger rounded-circle btn-delete" title="Xóa/Ngừng bán"><i class="bi bi-trash"></i></button>
                                 </form>
                             </td>
                         </tr>
@@ -94,3 +94,28 @@
         </div>
     }
 </div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            $('.btn-delete').click(function(e) {
+                e.preventDefault();
+                var form = $(this).closest('form');
+                Swal.fire({
+                    title: 'Xác nhận xóa?',
+                    text: "Bạn có chắc chắn muốn xóa (ngừng kinh doanh) sản phẩm này không? Hành động này không thể hoàn tác!",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'Đồng ý, Xóa',
+                    cancelButtonText: 'Hủy'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        form.submit();
+                    }
+                });
+            });
+        });
+    </script>
+}
