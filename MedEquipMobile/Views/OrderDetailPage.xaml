@@ -15,7 +15,7 @@
             <VerticalStackLayout Spacing="5" Margin="10,0,0,0">
                 <Label Text="✓ Đã xác nhận đơn hàng" TextColor="Green" />
                 <Label Text="✓ Đang đóng gói" TextColor="Green" />
-                <Label Text="✓ Đang giao hàng" TextColor="{Binding Order.Status, Converter={StaticResource StatusColorConverter}}" />
+                <Label Text="✓ Đang giao hàng" TextColor="{StaticResource Primary}" />
             </VerticalStackLayout>
             
             <Label Text="Sản phẩm" FontAttributes="Bold" Margin="0,15,0,0"/>

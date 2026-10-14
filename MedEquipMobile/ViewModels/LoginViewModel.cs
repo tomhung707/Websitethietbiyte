@@ -36,12 +36,14 @@ public partial class LoginViewModel : BaseViewModel
         try
         {
             IsBusy = true;
-            var response = await _apiService.LoginAsync(new LoginRequest { Email = Email, MatKhau = Password });
+            var response = await _apiService.LoginAsync(new LoginRequest { Email = Email.Trim(), MatKhau = Password });
             
-            if (response != null)
+            if (response != null && !string.IsNullOrEmpty(response.Token))
             {
                 Preferences.Set("AuthToken", response.Token);
                 Preferences.Set("UserId", response.UserId);
+                Preferences.Set("UserEmail", response.Email ?? Email);
+                Preferences.Set("UserName", response.HoTen ?? "Người dùng");
                 
                 // Navigate to main page
                 Application.Current.MainPage = new AppShell();
@@ -59,5 +61,11 @@ public partial class LoginViewModel : BaseViewModel
         {
             IsBusy = false;
         }
+    }
+
+    [RelayCommand]
+    async Task GoToRegisterAsync()
+    {
+        await Shell.Current.GoToAsync(nameof(RegisterPage));
     }
 }

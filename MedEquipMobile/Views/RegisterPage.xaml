@@ -1,12 +1,67 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:fonts="clr-namespace:MedEquipMobile.Resources.Fonts"
              x:Class="MedEquipMobile.Views.RegisterPage"
-             Title="Đăng ký">
-    <VerticalStackLayout Padding="30" Spacing="15" VerticalOptions="Center">
-        <Entry Placeholder="Họ tên" Text="{Binding Name}" />
-        <Entry Placeholder="Email" Text="{Binding Email}" Keyboard="Email" />
-        <Entry Placeholder="Mật khẩu" Text="{Binding Password}" IsPassword="True" />
-        <Button Text="Đăng ký" Command="{Binding RegisterCommand}" Margin="0,20,0,0" />
-    </VerticalStackLayout>
+             Title="Đăng ký Tài Khoản">
+
+    <ScrollView Padding="20">
+        <VerticalStackLayout Spacing="20" VerticalOptions="Center">
+            <VerticalStackLayout Spacing="10" HorizontalOptions="Center">
+                <Label Text="{x:Static fonts:IconFont.Account}"
+                       FontFamily="MaterialDesignIcons"
+                       FontSize="70"
+                       TextColor="{StaticResource Primary}"
+                       HorizontalOptions="Center" />
+                <Label Text="TẠO TÀI KHOẢN MỚI"
+                       FontSize="22"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource Primary}"
+                       HorizontalOptions="Center" />
+            </VerticalStackLayout>
+
+            <Border StrokeShape="RoundRectangle 15" BackgroundColor="White" Padding="20">
+                <Border.Shadow>
+                    <Shadow Brush="Black" Offset="0,4" Radius="10" Opacity="0.1" />
+                </Border.Shadow>
+
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="Họ và tên" TextColor="{StaticResource TextPrimary}" FontAttributes="Bold"/>
+                    <Border StrokeShape="RoundRectangle 10" Stroke="{StaticResource Secondary}" BackgroundColor="{StaticResource Background}">
+                        <Grid ColumnDefinitions="40,*">
+                            <Label Grid.Column="0" Text="{x:Static fonts:IconFont.Account}" FontFamily="MaterialDesignIcons" FontSize="20" TextColor="{StaticResource TextSecondary}" VerticalOptions="Center" HorizontalOptions="Center"/>
+                            <Entry Grid.Column="1" Placeholder="Nhập họ và tên" Text="{Binding Name}" BackgroundColor="Transparent"/>
+                        </Grid>
+                    </Border>
+
+                    <Label Text="Email" TextColor="{StaticResource TextPrimary}" FontAttributes="Bold"/>
+                    <Border StrokeShape="RoundRectangle 10" Stroke="{StaticResource Secondary}" BackgroundColor="{StaticResource Background}">
+                        <Grid ColumnDefinitions="40,*">
+                            <Label Grid.Column="0" Text="{x:Static fonts:IconFont.Email}" FontFamily="MaterialDesignIcons" FontSize="20" TextColor="{StaticResource TextSecondary}" VerticalOptions="Center" HorizontalOptions="Center"/>
+                            <Entry Grid.Column="1" Placeholder="Nhập địa chỉ email" Text="{Binding Email}" Keyboard="Email" BackgroundColor="Transparent"/>
+                        </Grid>
+                    </Border>
+
+                    <Label Text="Mật khẩu" TextColor="{StaticResource TextPrimary}" FontAttributes="Bold"/>
+                    <Border StrokeShape="RoundRectangle 10" Stroke="{StaticResource Secondary}" BackgroundColor="{StaticResource Background}">
+                        <Grid ColumnDefinitions="40,*">
+                            <Label Grid.Column="0" Text="{x:Static fonts:IconFont.Lock}" FontFamily="MaterialDesignIcons" FontSize="20" TextColor="{StaticResource TextSecondary}" VerticalOptions="Center" HorizontalOptions="Center"/>
+                            <Entry Grid.Column="1" Placeholder="Tạo mật khẩu" Text="{Binding Password}" IsPassword="True" BackgroundColor="Transparent"/>
+                        </Grid>
+                    </Border>
+
+                    <Button Text="ĐĂNG KÝ NGAY"
+                            Command="{Binding RegisterCommand}"
+                            BackgroundColor="{StaticResource Primary}"
+                            TextColor="White"
+                            FontAttributes="Bold"
+                            HeightRequest="50"
+                            CornerRadius="10"
+                            Margin="0,10,0,0" />
+
+                    <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource Primary}"/>
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
 </ContentPage>

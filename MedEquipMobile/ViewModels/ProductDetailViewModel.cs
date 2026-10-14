@@ -1,11 +1,13 @@
 using MedEquipMobile.Models;
+using MedEquipMobile.Services;
 
 namespace MedEquipMobile.ViewModels;
 
 [QueryProperty(nameof(ProductId), "ProductId")]
 public class ProductDetailViewModel : BaseViewModel
 {
-    private readonly Services.ApiService _apiService;
+    private readonly ApiService _apiService;
+    private readonly CartService _cartService;
     private int _productId;
     private ProductDetail _product;
 
@@ -23,9 +25,10 @@ public class ProductDetailViewModel : BaseViewModel
 
     public Command AddToCartCommand { get; }
 
-    public ProductDetailViewModel(Services.ApiService apiService)
+    public ProductDetailViewModel(ApiService apiService, CartService cartService)
     {
         _apiService = apiService;
+        _cartService = cartService;
         Title = "Chi tiết sản phẩm";
         AddToCartCommand = new Command(OnAddToCart);
     }
@@ -49,7 +52,7 @@ public class ProductDetailViewModel : BaseViewModel
     private async void OnAddToCart()
     {
         if (Product == null) return;
-        // Logic add to cart here using CartService
-        await Application.Current.MainPage.DisplayAlert("Thành công", "Đã thêm vào giỏ hàng", "OK");
+        _cartService.AddToCart(Product);
+        await Shell.Current.DisplayAlert("Thành công", "Đã thêm sản phẩm vào giỏ hàng!", "OK");
     }
 }

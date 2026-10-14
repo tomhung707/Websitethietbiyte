@@ -13,9 +13,12 @@ public partial class HomePage : ContentPage
         _viewModel = viewModel;
     }
 
-    protected override void OnAppearing()
+    protected override async void OnAppearing()
     {
         base.OnAppearing();
-        _viewModel.LoadDataCommand.Execute(null);
+        if (_viewModel.LatestProducts.Count == 0)
+        {
+            await _viewModel.LoadDataCommand.ExecuteAsync(null);
+        }
     }
 }

@@ -1,35 +1,72 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using MedEquipMobile.Models;
+using MedEquipMobile.Services;
 
 namespace MedEquipMobile.ViewModels;
 
-public class RegisterViewModel : BaseViewModel
+public partial class RegisterViewModel : BaseViewModel
 {
-    private readonly Services.ApiService _apiService;
-    private string _email;
-    private string _password;
-    private string _name;
+    private readonly ApiService _apiService;
 
-    public string Email { get => _email; set { _email = value; OnPropertyChanged(); } }
-    public string Password { get => _password; set { _password = value; OnPropertyChanged(); } }
-    public string Name { get => _name; set { _name = value; OnPropertyChanged(); } }
+    [ObservableProperty]
+    private string email = string.Empty;
 
-    public Command RegisterCommand { get; }
+    [ObservableProperty]
+    private string password = string.Empty;
 
-    public RegisterViewModel(Services.ApiService apiService)
+    [ObservableProperty]
+    private string name = string.Empty;
+
+    public RegisterViewModel(ApiService apiService)
     {
         _apiService = apiService;
         Title = "Đăng ký";
-        RegisterCommand = new Command(OnRegister);
     }
 
-    private async void OnRegister()
+    [RelayCommand]
+    private async Task RegisterAsync()
     {
-        if (string.IsNullOrWhiteSpace(Email) || string.IsNullOrWhiteSpace(Password)) return;
-        
-        IsBusy = true;
-        // Call API
-        IsBusy = false;
-        
-        await Application.Current.MainPage.DisplayAlert("Thông báo", "Vui lòng liên hệ Admin để đăng ký.", "OK");
+        if (string.IsNullOrWhiteSpace(Email) || string.IsNullOrWhiteSpace(Password) || string.IsNullOrWhiteSpace(Name))
+        {
+            await Application.Current.MainPage.DisplayAlert("Lỗi", "Vui lòng nhập đầy đủ thông tin", "OK");
+            return;
+        }
+
+        if (IsBusy) return;
+
+        try
+        {
+            IsBusy = true;
+            var response = await _apiService.RegisterAsync(new RegisterRequest 
+            { 
+                HoTen = Name, 
+                Email = Email.Trim(), 
+                MatKhau = Password 
+            });
+
+            if (response != null && !string.IsNullOrEmpty(response.Token))
+            {
+                Preferences.Set("AuthToken", response.Token);
+                Preferences.Set("UserId", response.UserId);
+                Preferences.Set("UserEmail", response.Email ?? Email);
+                Preferences.Set("UserName", response.HoTen ?? Name);
+
+                await Application.Current.MainPage.DisplayAlert("Thành công", "Đăng ký tài khoản thành công!", "OK");
+                await Shell.Current.GoToAsync("..");
+            }
+            else
+            {
+                await Application.Current.MainPage.DisplayAlert("Đăng ký thất bại", "Email đã tồn tại hoặc thông tin không hợp lệ.", "OK");
+            }
+        }
+        catch (Exception ex)
+        {
+            await Application.Current.MainPage.DisplayAlert("Lỗi", $"Không thể đăng ký: {ex.Message}", "OK");
+        }
+        finally
+        {
+            IsBusy = false;
+        }
     }
 }

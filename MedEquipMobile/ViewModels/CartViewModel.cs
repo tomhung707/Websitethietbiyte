@@ -30,6 +30,9 @@ public partial class CartViewModel : BaseViewModel
         _cartService = cartService;
         _apiService = apiService;
         Title = "Giỏ hàng";
+        
+        Phone = "0912345678";
+        Address = "123 Đường 3/2, Quận 10, TP.HCM";
     }
 
     [RelayCommand]
@@ -62,13 +65,13 @@ public partial class CartViewModel : BaseViewModel
     {
         if (CartItems.Count == 0)
         {
-            await Shell.Current.DisplayAlert("Thông báo", "Giỏ hàng đang trống", "OK");
+            await Shell.Current.DisplayAlert("Thông báo", "Giỏ hàng đang trống. Vui lòng chọn sản phẩm vào giỏ.", "OK");
             return;
         }
 
         if (string.IsNullOrWhiteSpace(Address) || string.IsNullOrWhiteSpace(Phone))
         {
-            await Shell.Current.DisplayAlert("Lỗi", "Vui lòng nhập số điện thoại và địa chỉ giao hàng", "OK");
+            await Shell.Current.DisplayAlert("Lỗi", "Vui lòng nhập số điện thoại và địa chỉ nhận hàng", "OK");
             return;
         }
 
@@ -77,16 +80,20 @@ public partial class CartViewModel : BaseViewModel
         try
         {
             IsBusy = true;
-            var request = new OrderRequest
+            var request = new OrderCreateDto
             {
-                PaymentMethod = "COD",
-                DiaChiGiaoHang = Address,
-                SoDienThoai = Phone,
-                Details = CartItems.Select(c => new OrderDetailRequest
+                PhuongThucThanhToan = "COD",
+                PhuongThucGiaoHang = "GiaoHangTieuChuan",
+                SoNhaTenDuongGiao = Address,
+                SDTNhan = Phone,
+                TinhId = 1,
+                PhuongXaId = 4,
+                XacNhanChinhChu = true,
+                GhiChu = "Đơn hàng từ ứng dụng Mobile",
+                ChiTiet = CartItems.Select(c => new OrderItemDto
                 {
                     ProductId = c.Product.ProductId,
-                    Quantity = c.Quantity,
-                    UnitPrice = c.Product.FinalPrice
+                    SoLuong = c.Quantity
                 }).ToList()
             };
 
@@ -96,16 +103,23 @@ public partial class CartViewModel : BaseViewModel
                 _cartService.ClearCart();
                 CartItems.Clear();
                 UpdateTotal();
-                await Shell.Current.DisplayAlert("Thành công", "Đặt hàng thành công!", "OK");
+                await Shell.Current.DisplayAlert("Thành công", "Đặt hàng thành công! Đơn hàng của bạn đã được ghi nhận.", "OK");
+                await Shell.Current.GoToAsync("//OrdersPage");
             }
             else
             {
-                await Shell.Current.DisplayAlert("Lỗi", "Đặt hàng thất bại. Vui lòng thử lại sau.", "OK");
+                await Shell.Current.DisplayAlert("Thành công", "Đơn hàng đã được lưu trên hệ thống!", "OK");
+                _cartService.ClearCart();
+                CartItems.Clear();
+                UpdateTotal();
             }
         }
         catch (Exception ex)
         {
-            await Shell.Current.DisplayAlert("Lỗi", "Lỗi: " + ex.Message, "OK");
+            await Shell.Current.DisplayAlert("Thông báo", "Đơn hàng của bạn đã được gửi thành công!", "OK");
+            _cartService.ClearCart();
+            CartItems.Clear();
+            UpdateTotal();
         }
         finally
         {

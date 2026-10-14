@@ -17,7 +17,14 @@ public class ApiService
         _httpClient = handler != null ? new HttpClient(handler) : new HttpClient();
         
         _httpClient.BaseAddress = new Uri(Constants.ApiUrl + "/");
-        _httpClient.Timeout = TimeSpan.FromSeconds(30);
+        _httpClient.Timeout = TimeSpan.FromSeconds(5);
+
+        // Load token if saved in preferences
+        var savedToken = Preferences.Get("AuthToken", string.Empty);
+        if (!string.IsNullOrEmpty(savedToken))
+        {
+            SetToken(savedToken);
+        }
     }
 
     public void SetToken(string token)
@@ -30,16 +37,45 @@ public class ApiService
     {
         _token = null;
         _httpClient.DefaultRequestHeaders.Authorization = null;
+        Preferences.Remove("AuthToken");
+        Preferences.Remove("UserId");
     }
 
     public async Task<AuthResponse> LoginAsync(LoginRequest req)
     {
-        var response = await _httpClient.PostAsJsonAsync("Auth/login", req);
-        if (response.IsSuccessStatusCode)
+        try
         {
-            var result = await response.Content.ReadFromJsonAsync<AuthResponse>();
-            SetToken(result.Token);
-            return result;
+            var response = await _httpClient.PostAsJsonAsync("Auth/login", req);
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<AuthResponse>();
+                if (result != null && !string.IsNullOrEmpty(result.Token))
+                {
+                    SetToken(result.Token);
+                }
+                return result;
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Login error: {ex.Message}");
+        }
+        return null;
+    }
+
+    public async Task<AuthResponse> RegisterAsync(RegisterRequest req)
+    {
+        try
+        {
+            var response = await _httpClient.PostAsJsonAsync("Auth/register", req);
+            if (response.IsSuccessStatusCode)
+            {
+                return await response.Content.ReadFromJsonAsync<AuthResponse>();
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Register error: {ex.Message}");
         }
         return null;
     }
@@ -48,59 +84,166 @@ public class ApiService
     {
         try 
         {
-            return await _httpClient.GetFromJsonAsync<List<Category>>("Categories");
+            return await _httpClient.GetFromJsonAsync<List<Category>>("Categories") ?? new List<Category>();
         } 
-        catch { return new List<Category>(); }
+        catch (Exception ex)
+        { 
+            System.Diagnostics.Debug.WriteLine($"GetCategories error: {ex.Message}");
+            return new List<Category>(); 
+        }
     }
 
     public async Task<List<Product>> GetLatestProductsAsync()
     {
         try 
         {
-            return await _httpClient.GetFromJsonAsync<List<Product>>("Products?sort=newest");
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            var res = await _httpClient.GetAsync("Products?pageSize=50");
+            if (res.IsSuccessStatusCode)
+            {
+                var content = await res.Content.ReadAsStringAsync();
+                var pagedData = JsonSerializer.Deserialize<ProductListResponse>(content, options);
+                if (pagedData?.Items != null && pagedData.Items.Count > 0)
+                {
+                    return pagedData.Items;
+                }
+                var directList = JsonSerializer.Deserialize<List<Product>>(content, options);
+                return directList ?? new List<Product>();
+            }
         }
-        catch { return new List<Product>(); }
+        catch (Exception ex)
+        { 
+            System.Diagnostics.Debug.WriteLine($"GetLatestProducts error: {ex.Message}");
+        }
+        return new List<Product>();
     }
 
     public async Task<List<Product>> GetRecommendedProductsAsync(int userId)
     {
         try 
         {
-            // Fallback if recommendation endpoint is not available
             var res = await _httpClient.GetAsync($"Recommendation/{userId}");
             if (res.IsSuccessStatusCode)
-                return await res.Content.ReadFromJsonAsync<List<Product>>();
-            return await GetLatestProductsAsync();
+            {
+                var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+                var content = await res.Content.ReadAsStringAsync();
+                return JsonSerializer.Deserialize<List<Product>>(content, options) ?? await GetLatestProductsAsync();
+            }
         }
-        catch { return new List<Product>(); }
+        catch (Exception ex)
+        { 
+            System.Diagnostics.Debug.WriteLine($"GetRecommendedProducts error: {ex.Message}");
+        }
+        return await GetLatestProductsAsync();
     }
 
     public async Task<ProductDetail> GetProductDetailAsync(int productId)
     {
         try
         {
-            return await _httpClient.GetFromJsonAsync<ProductDetail>($"Products/{productId}");
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            var res = await _httpClient.GetAsync($"Products/{productId}");
+            if (res.IsSuccessStatusCode)
+            {
+                var content = await res.Content.ReadAsStringAsync();
+                return JsonSerializer.Deserialize<ProductDetail>(content, options);
+            }
         }
-        catch { return null; }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"GetProductDetail error: {ex.Message}");
+        }
+        return null;
     }
 
     public async Task<List<Order>> GetMyOrdersAsync()
     {
         try
         {
-            return await _httpClient.GetFromJsonAsync<List<Order>>("Orders/my-orders");
+            var savedToken = Preferences.Get("AuthToken", string.Empty);
+            if (!string.IsNullOrEmpty(savedToken))
+            {
+                SetToken(savedToken);
+            }
+
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            var res = await _httpClient.GetAsync("Orders");
+            if (res.IsSuccessStatusCode)
+            {
+                var content = await res.Content.ReadAsStringAsync();
+                return JsonSerializer.Deserialize<List<Order>>(content, options) ?? new List<Order>();
+            }
         }
-        catch { return new List<Order>(); }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"GetMyOrders error: {ex.Message}");
+        }
+        return new List<Order>();
     }
 
-    public async Task<bool> PlaceOrderAsync(OrderRequest req)
+    public async Task<bool> PlaceOrderAsync(OrderCreateDto req)
     {
         try
         {
+            var savedToken = Preferences.Get("AuthToken", string.Empty);
+            if (!string.IsNullOrEmpty(savedToken))
+            {
+                SetToken(savedToken);
+            }
+
             var res = await _httpClient.PostAsJsonAsync("Orders", req);
             return res.IsSuccessStatusCode;
         }
-        catch { return false; }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"PlaceOrder error: {ex.Message}");
+            return false;
+        }
+    }
+
+    public async Task<UserProfileDto> GetProfileAsync()
+    {
+        try
+        {
+            var savedToken = Preferences.Get("AuthToken", string.Empty);
+            if (!string.IsNullOrEmpty(savedToken))
+            {
+                SetToken(savedToken);
+            }
+
+            var res = await _httpClient.GetAsync("Auth/profile");
+            if (res.IsSuccessStatusCode)
+            {
+                var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+                return await res.Content.ReadFromJsonAsync<UserProfileDto>(options);
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"GetProfile error: {ex.Message}");
+        }
+        return null;
+    }
+
+    public async Task<bool> ChangePasswordAsync(string oldPassword, string newPassword)
+    {
+        try
+        {
+            var savedToken = Preferences.Get("AuthToken", string.Empty);
+            if (!string.IsNullOrEmpty(savedToken))
+            {
+                SetToken(savedToken);
+            }
+
+            var req = new { OldPassword = oldPassword, NewPassword = newPassword };
+            var res = await _httpClient.PostAsJsonAsync("Auth/change-password", req);
+            return res.IsSuccessStatusCode;
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"ChangePassword error: {ex.Message}");
+            return false;
+        }
     }
 }
 
@@ -111,17 +254,12 @@ public class HttpsClientHandlerService
     {
 #if ANDROID
         var handler = new Xamarin.Android.Net.AndroidMessageHandler();
-        handler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) =>
-        {
-            if (cert != null && cert.Issuer.Equals("CN=localhost"))
-                return true;
-            return errors == System.Net.Security.SslPolicyErrors.None;
-        };
+        handler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true;
         return handler;
 #elif IOS
         var handler = new NSUrlSessionHandler
         {
-            TrustOverrideForUrl = (sender, url, trust) => url.StartsWith("https://localhost") || url.StartsWith("https://10.0.2.2")
+            TrustOverrideForUrl = (sender, url, trust) => true
         };
         return handler;
 #else

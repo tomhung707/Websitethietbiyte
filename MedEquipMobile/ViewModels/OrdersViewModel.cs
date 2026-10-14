@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MedEquipMobile.Models;
 using MedEquipMobile.Services;
+using MedEquipMobile.Views;
 
 namespace MedEquipMobile.ViewModels;
 
@@ -28,18 +29,28 @@ public partial class OrdersViewModel : BaseViewModel
             IsBusy = true;
             var orders = await _apiService.GetMyOrdersAsync();
             Orders.Clear();
-            foreach (var o in orders)
+            if (orders != null)
             {
-                Orders.Add(o);
+                foreach (var o in orders)
+                {
+                    Orders.Add(o);
+                }
             }
         }
         catch (Exception ex)
         {
-            await Shell.Current.DisplayAlert("Lỗi", "Không thể tải danh sách đơn hàng: " + ex.Message, "OK");
+            System.Diagnostics.Debug.WriteLine($"LoadOrders error: {ex.Message}");
         }
         finally
         {
             IsBusy = false;
         }
+    }
+
+    [RelayCommand]
+    async Task GoToOrderDetailAsync(Order order)
+    {
+        if (order == null) return;
+        await Shell.Current.GoToAsync($"{nameof(OrderDetailPage)}?OrderId={order.OrderId}");
     }
 }

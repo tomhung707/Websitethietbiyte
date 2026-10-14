@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text.Json.Serialization;
 
 namespace MedEquipMobile.Models;
 
@@ -9,6 +10,17 @@ public class AuthResponse
     public int UserId { get; set; }
     public string HoTen { get; set; }
     public string Email { get; set; }
+    public string RoleName { get; set; }
+}
+
+public class UserProfileDto
+{
+    public int UserId { get; set; }
+    public string HoTen { get; set; }
+    public string Email { get; set; }
+    public string SDT { get; set; }
+    public string DiaChi { get; set; }
+    public string SoNhaTenDuong { get; set; }
     public string RoleName { get; set; }
 }
 
@@ -25,36 +37,100 @@ public class RegisterRequest
     public string MatKhau { get; set; }
     public string SDT { get; set; }
     public string DiaChi { get; set; }
+    public int TinhId { get; set; } = 1;
+    public int PhuongXaId { get; set; } = 4;
+    public string SoNhaTenDuong { get; set; } = "Địa chỉ mặc định";
+    public string Otp { get; set; } = "";
 }
 
 public class Category
 {
     public int CategoryId { get; set; }
-    public string Name { get; set; }
-    public string? Description { get; set; }
+    public string TenDanhMuc { get; set; }
+    public string Name => TenDanhMuc;
+    public string? MoTa { get; set; }
+    public string? Description => MoTa;
     public string? IconUrl { get; set; }
+}
+
+public class ProductListResponse
+{
+    public int Total { get; set; }
+    public int Page { get; set; }
+    public int PageSize { get; set; }
+    public List<Product> Items { get; set; } = new();
+}
+
+public static class TextHelpers
+{
+    public static string CleanHtmlText(string? input)
+    {
+        if (string.IsNullOrWhiteSpace(input)) return string.Empty;
+        var decoded = System.Net.WebUtility.HtmlDecode(input);
+        var text = System.Text.RegularExpressions.Regex.Replace(decoded, @"</?(p|h1|h2|h3|h4|div|li|br)[^>]*>", "\n", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        text = System.Text.RegularExpressions.Regex.Replace(text, @"<[^>]+>", string.Empty);
+        text = System.Text.RegularExpressions.Regex.Replace(text, @"\n\s*\n", "\n\n");
+        return text.Trim();
+    }
 }
 
 public class Product
 {
     public int ProductId { get; set; }
-    public string Name { get; set; }
-    public string? Description { get; set; }
-    public decimal Price { get; set; }
+    public string TenSP { get; set; } = string.Empty;
+    public string Name => string.IsNullOrEmpty(TenSP) ? "Sản phẩm Y tế" : TenSP;
+    public string? MoTa { get; set; }
+    public string Description 
+    {
+        get
+        {
+            var cleaned = TextHelpers.CleanHtmlText(MoTa);
+            return string.IsNullOrWhiteSpace(cleaned) ? "Chưa có mô tả sản phẩm." : cleaned;
+        }
+    }
+    public string RawHtmlDescription
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(MoTa)) return "<p>Chưa có mô tả sản phẩm.</p>";
+            return System.Net.WebUtility.HtmlDecode(MoTa);
+        }
+    }
+    public decimal Gia { get; set; }
+    public decimal Price => Gia;
     public decimal? KhuyenMai { get; set; }
-    public string? MainImageUrl { get; set; }
+    public string? HinhAnh { get; set; }
     
-    // Virtual properties that might be returned by API
-    public string CategoryName { get; set; }
-    public double AverageRating { get; set; }
+    public string MainImageUrl 
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(HinhAnh)) return "dotnet_bot.png";
+            if (HinhAnh.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || HinhAnh.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) 
+                return HinhAnh;
+                
+            var baseUrl = Constants.BaseUrl.TrimEnd('/');
+            var imagePath = HinhAnh.StartsWith('/') ? HinhAnh : $"/{HinhAnh}";
+            return $"{baseUrl}{imagePath}";
+        }
+    }
+    
+    public string? TenDanhMuc { get; set; }
+    public string CategoryName => string.IsNullOrEmpty(TenDanhMuc) ? "Thiết bị Y tế" : TenDanhMuc;
+    public double DiemDanhGiaTB { get; set; }
+    public double AverageRating => DiemDanhGiaTB;
     
     public decimal FinalPrice => KhuyenMai.HasValue && KhuyenMai.Value > 0 
-        ? Price - (Price * KhuyenMai.Value / 100m) 
-        : Price;
+        ? Gia - (Gia * KhuyenMai.Value / 100m) 
+        : Gia;
 }
 
 public class ProductDetail : Product
 {
+    public string? ThongSoKyThuat { get; set; }
+    public string? HuongDanSuDung { get; set; }
+    public string CleanThongSoKyThuat => TextHelpers.CleanHtmlText(ThongSoKyThuat);
+    public string CleanHuongDanSuDung => TextHelpers.CleanHtmlText(HuongDanSuDung);
     public List<string> Images { get; set; } = new();
     public List<Review> Reviews { get; set; } = new();
 }
@@ -62,10 +138,14 @@ public class ProductDetail : Product
 public class Review
 {
     public int ReviewId { get; set; }
-    public int Rating { get; set; }
-    public string Comment { get; set; }
-    public DateTime CreatedAt { get; set; }
-    public string CustomerName { get; set; }
+    public int SoSao { get; set; }
+    public int Rating => SoSao;
+    public string BinhLuan { get; set; }
+    public string Comment => BinhLuan;
+    public DateTime NgayTao { get; set; }
+    public DateTime CreatedAt => NgayTao;
+    public string TenNguoiDung { get; set; }
+    public string CustomerName => TenNguoiDung;
 }
 
 public class CartItem
@@ -78,12 +158,18 @@ public class CartItem
 public class Order
 {
     public int OrderId { get; set; }
-    public DateTime OrderDate { get; set; }
-    public decimal TotalAmount { get; set; }
-    public string Status { get; set; } // ChoXacNhan, DangGiao, HoanThanh...
-    public string PaymentMethod { get; set; }
-    public string DiaChiGiaoHang { get; set; }
-    public string SoDienThoai { get; set; }
+    public DateTime NgayDat { get; set; }
+    public DateTime OrderDate => NgayDat;
+    public decimal TongTien { get; set; }
+    public decimal TotalAmount => TongTien;
+    public string TrangThai { get; set; } = "ChoXacNhan";
+    public string Status => TrangThai;
+    public string PhuongThucThanhToan { get; set; } = "COD";
+    public string PaymentMethod => PhuongThucThanhToan;
+    public string SoNhaTenDuongGiao { get; set; }
+    public string DiaChiGiaoHang => SoNhaTenDuongGiao ?? "Địa chỉ giao hàng";
+    public string SDTNhan { get; set; }
+    public string SoDienThoai => SDTNhan ?? "0912345678";
     
     public List<OrderDetail> OrderDetails { get; set; } = new();
 }
@@ -97,17 +183,21 @@ public class OrderDetail
     public decimal UnitPrice { get; set; }
 }
 
-public class OrderRequest
+public class OrderCreateDto
 {
-    public string PaymentMethod { get; set; }
-    public string DiaChiGiaoHang { get; set; }
-    public string SoDienThoai { get; set; }
-    public List<OrderDetailRequest> Details { get; set; } = new();
+    public string SoNhaTenDuongGiao { get; set; } = "123 Nguyễn Văn Cừ";
+    public int TinhId { get; set; } = 1;
+    public int PhuongXaId { get; set; } = 4;
+    public string SDTNhan { get; set; } = "0912345678";
+    public bool XacNhanChinhChu { get; set; } = true;
+    public string PhuongThucThanhToan { get; set; } = "COD";
+    public string PhuongThucGiaoHang { get; set; } = "GiaoHangTieuChuan";
+    public string GhiChu { get; set; } = "Đặt hàng từ ứng dụng Mobile";
+    public List<OrderItemDto> ChiTiet { get; set; } = new();
 }
 
-public class OrderDetailRequest
+public class OrderItemDto
 {
     public int ProductId { get; set; }
-    public int Quantity { get; set; }
-    public decimal UnitPrice { get; set; }
+    public int SoLuong { get; set; }
 }

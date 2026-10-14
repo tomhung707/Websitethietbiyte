@@ -9,7 +9,7 @@ class Program
     static void Main()
     {
         var optionsBuilder = new DbContextOptionsBuilder<AppDbContext>();
-        optionsBuilder.UseSqlServer("Server=DESKTOP-U5RKHEC;Database=WebsiteTrangThietBiYTe;User Id=sa;Password=123;TrustServerCertificate=True;");
+        optionsBuilder.UseSqlServer("Server=.\\SQLEXPRESS;Database=WebsiteTrangThietBiYTe;Trusted_Connection=True;TrustServerCertificate=True;");
         
         using var db = new AppDbContext(optionsBuilder.Options);
         

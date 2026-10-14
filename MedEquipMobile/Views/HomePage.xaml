@@ -4,96 +4,145 @@
              xmlns:models="clr-namespace:MedEquipMobile.Models"
              xmlns:fonts="clr-namespace:MedEquipMobile.Resources.Fonts"
              x:Class="MedEquipMobile.Views.HomePage"
-             Title="Trang chủ MedEquip"
+             Title="MedEquip Y Tế"
              BackgroundColor="{StaticResource Background}">
-             
-    <ContentPage.ToolbarItems>
-        <ToolbarItem IconImageSource="{FontImage FontFamily=MaterialDesignIcons, Glyph={x:Static fonts:IconFont.Magnify}, Color=White, Size=24}" Command="{Binding LoadDataCommand}" />
-    </ContentPage.ToolbarItems>
 
     <ScrollView>
         <VerticalStackLayout Padding="15" Spacing="20">
+            <!-- Loading Indicator -->
             <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource Primary}"/>
             
-            <!-- Hero Banner -->
-            <Border StrokeShape="RoundRectangle 15" Stroke="Transparent" BackgroundColor="{StaticResource Primary}" HeightRequest="120" Padding="20">
-                <Grid ColumnDefinitions="*, Auto">
-                    <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="5">
-                        <Label Text="Chào mừng bạn," TextColor="{StaticResource LightAccent}" FontSize="14" />
-                        <Label Text="Khám phá thiết bị Y tế tốt nhất" TextColor="White" FontSize="18" FontAttributes="Bold" MaxLines="2" />
-                    </VerticalStackLayout>
-                    <Label Grid.Column="1" Text="{x:Static fonts:IconFont.CheckCircle}" FontFamily="MaterialDesignIcons" FontSize="60" TextColor="{StaticResource LightAccent}" Opacity="0.3" VerticalOptions="Center"/>
+            <!-- Search & Welcome Header -->
+            <Border StrokeShape="RoundRectangle 12" Stroke="{StaticResource Secondary}" BackgroundColor="White" Padding="12,8">
+                <Grid ColumnDefinitions="30, *, Auto">
+                    <Label Grid.Column="0" Text="{x:Static fonts:IconFont.Magnify}" FontFamily="MaterialDesignIcons" FontSize="20" TextColor="{StaticResource TextSecondary}" VerticalOptions="Center"/>
+                    <Entry Grid.Column="1" Placeholder="Tìm kiếm máy đo huyết áp, nhiệt kế..." BackgroundColor="Transparent" FontSize="14" VerticalOptions="Center"/>
+                    <Button Grid.Column="2" Text="Tìm" Command="{Binding LoadDataCommand}" BackgroundColor="{StaticResource Primary}" TextColor="White" HeightRequest="36" CornerRadius="8" Padding="12,0"/>
                 </Grid>
             </Border>
 
-            <!-- Recommended Products -->
-            <Grid ColumnDefinitions="*, Auto" Margin="0,10,0,0">
-                <Label Grid.Column="0" Text="Gợi ý dành cho bạn" FontSize="18" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" />
-                <Label Grid.Column="1" Text="Xem tất cả" FontSize="14" TextColor="{StaticResource Accent}" VerticalOptions="Center" />
-            </Grid>
-            
-            <CollectionView ItemsSource="{Binding RecommendedProducts}" HeightRequest="250">
-                <CollectionView.ItemsLayout>
-                    <LinearItemsLayout Orientation="Horizontal" ItemSpacing="15" />
-                </CollectionView.ItemsLayout>
-                <CollectionView.ItemTemplate>
-                    <DataTemplate x:DataType="models:Product">
-                        <Border StrokeShape="RoundRectangle 15" Stroke="Transparent" BackgroundColor="White" WidthRequest="170" Padding="15">
-                            <Border.Shadow>
-                                <Shadow Brush="Black" Offset="0,5" Radius="10" Opacity="0.1"/>
-                            </Border.Shadow>
-                            <Grid RowDefinitions="100, Auto, *, Auto" RowSpacing="5">
-                                <Image Grid.Row="0" Source="dotnet_bot.png" HeightRequest="100" Aspect="AspectFit"/>
-                                <Label Grid.Row="1" Text="{Binding Name}" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" MaxLines="2" LineBreakMode="TailTruncation" />
-                                <Label Grid.Row="2" Text="{Binding FinalPrice, StringFormat='{0:N0} đ'}" TextColor="{StaticResource Primary}" FontAttributes="Bold" FontSize="16" />
-                                
-                                <Button Grid.Row="3" Text="Thêm vào giỏ" 
-                                        Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.AddToCartCommand}" 
-                                        CommandParameter="{Binding .}" 
-                                        BackgroundColor="{StaticResource LightAccent}" 
-                                        TextColor="{StaticResource Primary}" 
-                                        FontAttributes="Bold" 
-                                        CornerRadius="8" 
-                                        HeightRequest="40" 
-                                        Margin="0,5,0,0"/>
-                            </Grid>
-                        </Border>
-                    </DataTemplate>
-                </CollectionView.ItemTemplate>
-            </CollectionView>
+            <!-- Hero Banner Card -->
+            <Border StrokeShape="RoundRectangle 16" Stroke="Transparent" BackgroundColor="{StaticResource Primary}" HeightRequest="130" Padding="20">
+                <Grid ColumnDefinitions="*, Auto">
+                    <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="4">
+                        <Label Text="HOT DEALS HÔM NAY" TextColor="{StaticResource LightAccent}" FontSize="12" FontAttributes="Bold"/>
+                        <Label Text="Thiết bị Y tế Gia đình" TextColor="White" FontSize="20" FontAttributes="Bold" />
+                        <Label Text="Giảm giá tới 30% • Đã kiểm định" TextColor="White" FontSize="13" Opacity="0.9"/>
+                    </VerticalStackLayout>
+                    <Label Grid.Column="1" Text="{x:Static fonts:IconFont.CheckCircle}" FontFamily="MaterialDesignIcons" FontSize="70" TextColor="White" Opacity="0.25" VerticalOptions="Center"/>
+                </Grid>
+            </Border>
 
-            <!-- Latest Products -->
-            <Label Text="Sản phẩm mới" FontSize="18" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" Margin="0,10,0,0"/>
-            <CollectionView ItemsSource="{Binding LatestProducts}">
-                <CollectionView.ItemsLayout>
-                    <GridItemsLayout Orientation="Vertical" Span="2" HorizontalItemSpacing="15" VerticalItemSpacing="15" />
-                </CollectionView.ItemsLayout>
-                <CollectionView.ItemTemplate>
-                    <DataTemplate x:DataType="models:Product">
-                        <Border StrokeShape="RoundRectangle 15" Stroke="Transparent" BackgroundColor="White" Padding="15">
-                            <Border.Shadow>
-                                <Shadow Brush="Black" Offset="0,5" Radius="10" Opacity="0.1"/>
-                            </Border.Shadow>
-                            <Grid RowDefinitions="100, Auto, *, Auto" RowSpacing="5">
-                                <Image Grid.Row="0" Source="dotnet_bot.png" HeightRequest="100" Aspect="AspectFit"/>
-                                <Label Grid.Row="1" Text="{Binding Name}" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" MaxLines="2" LineBreakMode="TailTruncation" />
-                                <Label Grid.Row="2" Text="{Binding FinalPrice, StringFormat='{0:N0} đ'}" TextColor="{StaticResource Primary}" FontAttributes="Bold" FontSize="16" />
-                                
-                                <Button Grid.Row="3" Text="{x:Static fonts:IconFont.Cart}" 
-                                        FontFamily="MaterialDesignIcons"
-                                        FontSize="20"
-                                        Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.AddToCartCommand}" 
-                                        CommandParameter="{Binding .}" 
-                                        BackgroundColor="{StaticResource Primary}" 
-                                        TextColor="White" 
-                                        CornerRadius="8" 
-                                        HeightRequest="40" 
-                                        Margin="0,5,0,0"/>
-                            </Grid>
-                        </Border>
-                    </DataTemplate>
-                </CollectionView.ItemTemplate>
-            </CollectionView>
+            <!-- Categories Horizontal Bar -->
+            <VerticalStackLayout Spacing="10" IsVisible="{Binding Categories.Count}">
+                <Label Text="Danh mục sản phẩm" FontSize="18" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" />
+                <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                    <HorizontalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Categories}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:Category">
+                                <Border StrokeShape="RoundRectangle 20" Stroke="{StaticResource Secondary}" BackgroundColor="White" Padding="14,8">
+                                    <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                                        <Label Text="{x:Static fonts:IconFont.CheckCircle}" FontFamily="MaterialDesignIcons" FontSize="16" TextColor="{StaticResource Primary}"/>
+                                        <Label Text="{Binding Name}" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}"/>
+                                    </HorizontalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </HorizontalStackLayout>
+                </ScrollView>
+            </VerticalStackLayout>
+
+            <!-- Recommended Products Carousel -->
+            <VerticalStackLayout Spacing="10" IsVisible="{Binding RecommendedProducts.Count}">
+                <Grid ColumnDefinitions="*, Auto">
+                    <Label Grid.Column="0" Text="Gợi ý dành cho bạn" FontSize="18" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" />
+                    <Label Grid.Column="1" Text="Xem tất cả >" FontSize="14" TextColor="{StaticResource Primary}" FontAttributes="Bold" VerticalOptions="Center" />
+                </Grid>
+                
+                <CollectionView ItemsSource="{Binding RecommendedProducts}" HeightRequest="260">
+                    <CollectionView.ItemsLayout>
+                        <LinearItemsLayout Orientation="Horizontal" ItemSpacing="15" />
+                    </CollectionView.ItemsLayout>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:Product">
+                            <Border StrokeShape="RoundRectangle 16" Stroke="Transparent" BackgroundColor="White" WidthRequest="170" Padding="12">
+                                <Border.Shadow>
+                                    <Shadow Brush="Black" Offset="0,4" Radius="8" Opacity="0.08"/>
+                                </Border.Shadow>
+                                <Grid RowDefinitions="100, Auto, *, Auto" RowSpacing="6">
+                                    <Grid.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.GoToProductDetailCommand}" CommandParameter="{Binding .}"/>
+                                    </Grid.GestureRecognizers>
+                                    
+                                    <Border Grid.Row="0" StrokeShape="RoundRectangle 10" BackgroundColor="#F5F7FA" Stroke="Transparent">
+                                        <Image Source="{Binding MainImageUrl}" HeightRequest="90" Aspect="AspectFit"/>
+                                    </Border>
+                                    
+                                    <Label Grid.Row="1" Text="{Binding Name}" FontAttributes="Bold" FontSize="13" TextColor="{StaticResource TextPrimary}" MaxLines="2" LineBreakMode="TailTruncation" />
+                                    <Label Grid.Row="2" Text="{Binding FinalPrice, StringFormat='{0:N0} đ'}" TextColor="{StaticResource Primary}" FontAttributes="Bold" FontSize="15" />
+                                    
+                                    <Button Grid.Row="3" Text="Thêm vào giỏ" 
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.AddToCartCommand}" 
+                                            CommandParameter="{Binding .}" 
+                                            BackgroundColor="{StaticResource LightAccent}" 
+                                            TextColor="{StaticResource Primary}" 
+                                            FontAttributes="Bold" 
+                                            FontSize="12"
+                                            CornerRadius="8" 
+                                            HeightRequest="36"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </VerticalStackLayout>
+
+            <!-- Latest Products Grid -->
+            <VerticalStackLayout Spacing="10">
+                <Label Text="Sản phẩm mới nhất" FontSize="18" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}"/>
+                
+                <CollectionView ItemsSource="{Binding LatestProducts}">
+                    <CollectionView.ItemsLayout>
+                        <GridItemsLayout Orientation="Vertical" Span="2" HorizontalItemSpacing="12" VerticalItemSpacing="12" />
+                    </CollectionView.ItemsLayout>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:Product">
+                            <Border StrokeShape="RoundRectangle 16" Stroke="Transparent" BackgroundColor="White" Padding="12">
+                                <Border.Shadow>
+                                    <Shadow Brush="Black" Offset="0,4" Radius="8" Opacity="0.08"/>
+                                </Border.Shadow>
+                                <Grid RowDefinitions="110, Auto, *, Auto" RowSpacing="6">
+                                    <Grid.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.GoToProductDetailCommand}" CommandParameter="{Binding .}"/>
+                                    </Grid.GestureRecognizers>
+
+                                    <Border Grid.Row="0" StrokeShape="RoundRectangle 10" BackgroundColor="#F5F7FA" Stroke="Transparent">
+                                        <Image Source="{Binding MainImageUrl}" HeightRequest="100" Aspect="AspectFit"/>
+                                    </Border>
+                                    
+                                    <Label Grid.Row="1" Text="{Binding Name}" FontAttributes="Bold" FontSize="13" TextColor="{StaticResource TextPrimary}" MaxLines="2" LineBreakMode="TailTruncation" />
+                                    
+                                    <VerticalStackLayout Grid.Row="2" Spacing="2">
+                                        <Label Text="{Binding CategoryName}" FontSize="11" TextColor="{StaticResource TextSecondary}"/>
+                                        <Label Text="{Binding FinalPrice, StringFormat='{0:N0} đ'}" TextColor="{StaticResource Primary}" FontAttributes="Bold" FontSize="16" />
+                                    </VerticalStackLayout>
+                                    
+                                    <Button Grid.Row="3" 
+                                            Text="Thêm Giỏ Hàng"
+                                            FontSize="12"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.AddToCartCommand}" 
+                                            CommandParameter="{Binding .}" 
+                                            BackgroundColor="{StaticResource Primary}" 
+                                            TextColor="White" 
+                                            FontAttributes="Bold"
+                                            CornerRadius="8" 
+                                            HeightRequest="36"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </VerticalStackLayout>
             
         </VerticalStackLayout>
     </ScrollView>

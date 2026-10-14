@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MedEquipMobile.Models;
 using MedEquipMobile.Services;
+using MedEquipMobile.Views;
 
 namespace MedEquipMobile.ViewModels;
 
@@ -31,25 +32,43 @@ public partial class HomeViewModel : BaseViewModel
         {
             IsBusy = true;
             
-            var cats = await _apiService.GetCategoriesAsync();
-            Categories.Clear();
-            foreach (var c in cats) Categories.Add(c);
+            var catsTask = _apiService.GetCategoriesAsync();
+            var latestTask = _apiService.GetLatestProductsAsync();
 
-            var latest = await _apiService.GetLatestProductsAsync();
+            await Task.WhenAll(catsTask, latestTask);
+
+            var cats = await catsTask;
+            Categories.Clear();
+            if (cats != null)
+            {
+                foreach (var c in cats) Categories.Add(c);
+            }
+
+            var latest = await latestTask;
             LatestProducts.Clear();
-            foreach (var p in latest) LatestProducts.Add(p);
+            if (latest != null)
+            {
+                foreach (var p in latest) LatestProducts.Add(p);
+            }
 
             int userId = Preferences.Get("UserId", 0);
+            List<Product> recommended = null;
             if (userId > 0)
             {
-                var recommended = await _apiService.GetRecommendedProductsAsync(userId);
-                RecommendedProducts.Clear();
-                foreach (var p in recommended) RecommendedProducts.Add(p);
+                recommended = await _apiService.GetRecommendedProductsAsync(userId);
             }
+
+            if (recommended == null || recommended.Count == 0)
+            {
+                recommended = LatestProducts.Take(6).ToList();
+            }
+
+            RecommendedProducts.Clear();
+            foreach (var p in recommended) RecommendedProducts.Add(p);
         }
         catch (Exception ex)
         {
-            await Shell.Current.DisplayAlert("Lỗi", "Không thể tải dữ liệu: " + ex.Message, "OK");
+            System.Diagnostics.Debug.WriteLine($"LoadData error: {ex.Message}");
         }
         finally
         {
@@ -62,6 +81,13 @@ public partial class HomeViewModel : BaseViewModel
     {
         if (product == null) return;
         _cartService.AddToCart(product);
-        await Shell.Current.DisplayAlert("Thành công", $"Đã thêm {product.Name} vào giỏ hàng", "OK");
+        await Application.Current.MainPage.DisplayAlert("Thành công", $"Đã thêm \"{product.Name}\" vào giỏ hàng", "OK");
+    }
+
+    [RelayCommand]
+    async Task GoToProductDetailAsync(Product product)
+    {
+        if (product == null) return;
+        await Shell.Current.GoToAsync($"{nameof(ProductDetailPage)}?ProductId={product.ProductId}");
     }
 }
