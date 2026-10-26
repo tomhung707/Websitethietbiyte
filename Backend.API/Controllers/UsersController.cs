@@ -83,7 +83,60 @@ public class UsersController : ControllerBase
             };
         }).ToList();
 
-        return Ok(new { user = new { user.UserId, user.HoTen, user.Email, user.SDT, user.Role.RoleName, user.NgayTao }, orders });
+        // ===== Hồ sơ 360°: số liệu tổng hợp về khách =====
+        var daGiao = orderEntities.Where(o => o.TrangThai == OrderStatus.DaGiao).ToList();
+        var khongHuy = orderEntities.Where(o => o.TrangThai != OrderStatus.DaHuy).ToList();
+        var lanMuaGanNhat = orderEntities.FirstOrDefault()?.NgayDat;
+        var tongHop = new
+        {
+            TongChiTieu = daGiao.Sum(o => o.TongTien),
+            SoDon = orderEntities.Count,
+            SoDonDaGiao = daGiao.Count,
+            SoDonHuy = orderEntities.Count(o => o.TrangThai == OrderStatus.DaHuy),
+            SoDonDangXuLy = orderEntities.Count(o => o.TrangThai is OrderStatus.ChoXacNhan or OrderStatus.DaXacNhan or OrderStatus.DangGiao),
+            GiaTriTB = daGiao.Count == 0 ? 0 : Math.Round(daGiao.Sum(o => o.TongTien) / daGiao.Count, 0),
+            SoSanPhamDaMua = khongHuy.SelectMany(o => o.OrderDetails).Sum(d => d.SoLuong),
+            LanMuaDau = orderEntities.LastOrDefault()?.NgayDat,
+            LanMuaGanNhat = lanMuaGanNhat,
+            SoNgayTuLanMuaCuoi = lanMuaGanNhat.HasValue ? (int?)(now.Date - lanMuaGanNhat.Value.Date).Days : null
+        };
+
+        var sanPhamHayMua = khongHuy.SelectMany(o => o.OrderDetails)
+            .GroupBy(d => d.ProductId)
+            .Select(g => new
+            {
+                ProductId = g.Key,
+                g.First().Product.TenSP,
+                g.First().Product.HinhAnh,
+                SoLuong = g.Sum(x => x.SoLuong),
+                SoLanMua = g.Select(x => x.OrderId).Distinct().Count(),
+                TongTien = g.Sum(x => x.SoLuong * x.DonGia)
+            })
+            .OrderByDescending(x => x.SoLanMua).ThenByDescending(x => x.SoLuong)
+            .Take(5)
+            .ToList();
+
+        var baoHanh = await _db.WarrantyRequests
+            .Where(r => r.UserId == id)
+            .OrderByDescending(r => r.NgayTao)
+            .Select(r => new { r.RequestId, r.OrderDetail.OrderId, r.OrderDetail.Product.TenSP, r.LoaiYeuCau, r.VanDeGapPhai, r.TrangThai, r.NgayTao })
+            .ToListAsync();
+
+        var danhGia = await _db.Reviews
+            .Where(r => r.UserId == id)
+            .OrderByDescending(r => r.NgayDanhGia)
+            .Select(r => new { r.ReviewId, r.ProductId, r.Product.TenSP, r.SoSao, r.NoiDung, r.NgayDanhGia, DaPhanHoi = r.PhanHoi != null })
+            .ToListAsync();
+
+        return Ok(new
+        {
+            user = new { user.UserId, user.HoTen, user.Email, user.SDT, user.Role.RoleName, user.NgayTao, user.TrangThai },
+            tongHop,
+            sanPhamHayMua,
+            baoHanh,
+            danhGia = new { soLuong = danhGia.Count, diemTB = danhGia.Count == 0 ? 0 : Math.Round(danhGia.Average(r => r.SoSao), 1), danhSach = danhGia },
+            orders
+        });
     }
 
     [HttpPut("{id}/toggle-status")]

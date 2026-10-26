@@ -19,7 +19,7 @@ Mỗi bước dưới đây **tự hoàn chỉnh**: làm xong → build → test
 - Commit + push phần Dashboard mới và giao diện Đơn hàng (đang nằm trong working tree).
 - **Không đổi DB.**
 
-## Bước 1 — Hồ sơ khách hàng 360° (chỉ đọc)  `[ ]`
+## Bước 1 — Hồ sơ khách hàng 360° (chỉ đọc)  `[x]`
 Nâng cấp trang `WebAdmin/Users/Details` có sẵn, **không thêm bảng**.
 - API `GET api/users/{id}/details` trả thêm: tổng chi tiêu (đơn đã giao), số đơn theo trạng thái, giá trị TB/đơn, ngày mua đầu/gần nhất, số ngày từ lần mua gần nhất, top 5 sản phẩm hay mua, danh sách yêu cầu bảo hành, danh sách đánh giá đã viết (số sao, nội dung, đã phản hồi chưa).
 - View: hàng ô chỉ số trên cùng + các tab "Đơn hàng / Bảo hành / Đánh giá / Sản phẩm hay mua".

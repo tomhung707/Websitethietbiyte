@@ -264,3 +264,25 @@ body { font-family: 'Inter', sans-serif; background-color: var(--background-ligh
     background-color: var(--primary-color) !important; border-color: var(--primary-color) !important; color: #fff !important;
 }
 .btn-outline-primary:focus-visible { box-shadow: 0 0 0 0.2rem rgba(14, 94, 111, 0.25); }
+
+/* ===== Hồ sơ khách hàng 360° ===== */
+.profile-avatar {
+    width: 72px; height: 72px; border-radius: 22px; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 1.6rem; font-weight: 800; color: #fff;
+    background: linear-gradient(135deg, #0E5E6F, #1baf7a);
+}
+.profile-tabs { gap: 4px; border-bottom: 1px solid #eef0f4; flex-wrap: nowrap; overflow-x: auto; }
+.profile-tabs .nav-link {
+    border: 0; border-bottom: 3px solid transparent; border-radius: 0; margin: 0; padding: 0.6rem 1rem;
+    color: #8a94a6; font-weight: 600; white-space: nowrap; background: none;
+}
+.profile-tabs .nav-link:hover { color: var(--primary-color); background: none; }
+.profile-tabs .nav-link.active { color: var(--primary-color); border-bottom-color: var(--primary-color); background: none; }
+.profile-tabs .badge { background: #f1f3f6; color: #6b7280; }
+.profile-tabs .nav-link.active .badge { background: var(--light-accent); color: var(--primary-color); }
+.dash-pill.green { background: #e3f5e3; color: #006300; }
+/* Ô chỉ số dạng xếp dọc (icon trên, số dưới) cho hàng nhiều ô */
+.dash-kpi.kpi-stack { flex-direction: column; align-items: flex-start; gap: 10px; }
+.dash-kpi.kpi-stack .dash-chip { width: 40px; height: 40px; border-radius: 12px; font-size: 1.05rem; }
+.dash-kpi.kpi-stack .dash-kpi-value { font-size: 1.25rem; white-space: normal; overflow-wrap: anywhere; }

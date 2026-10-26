@@ -1,152 +1,245 @@
 ﻿@using Newtonsoft.Json.Linq
 @model JObject
 @{
-    ViewData["Title"] = "Chi tiết Người dùng";
-    var user = Model["user"];
+    ViewData["Title"] = "Hồ sơ khách hàng";
+    var user = Model["user"]!;
     var orders = (JArray)Model["orders"]!;
-    string TenTrangThai(string? t) => t switch
-    {
-        "ChoXacNhan" => "Chờ xác nhận",
-        "DaXacNhan" => "Đã xác nhận",
-        "DangGiao" => "Đang giao",
-        "DaGiao" => "Đã giao",
-        "DaHuy" => "Đã hủy",
-        _ => t ?? ""
-    };
-    string TenTrangThaiYc(string? t) => t switch
-    {
-        "ChoDuyet" => "Chờ duyệt",
-        "DangXuLy" => "Đang xử lý",
-        "DaDuyet" => "Đã duyệt",
-        "TuChoi" => "Từ chối",
-        "HoanThanh" => "Hoàn thành",
-        _ => t ?? ""
-    };
+    var tongHop = Model["tongHop"]!;
+    var sanPhamHayMua = (JArray)Model["sanPhamHayMua"]!;
+    var baoHanh = (JArray)Model["baoHanh"]!;
+    var danhGia = Model["danhGia"]!;
+    var dsDanhGia = (JArray)danhGia["danhSach"]!;
+    var hoTen = user.Value<string>("hoTen") ?? "";
+    var chuCaiDau = string.Concat(hoTen.Split(' ', StringSplitOptions.RemoveEmptyEntries).TakeLast(2).Select(w => char.ToUpper(w[0])));
+    DateTime? Ngay(JToken? t) => t == null || t.Type == JTokenType.Null ? null : t.Value<DateTime>();
+    var soNgayCuoi = tongHop["soNgayTuLanMuaCuoi"]?.Type == JTokenType.Null ? (int?)null : tongHop.Value<int?>("soNgayTuLanMuaCuoi");
 }
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h3 class="fw-bold text-primary"><i class="bi bi-person-lines-fill me-2"></i>Chi tiết Khách hàng</h3>
-    <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Quay lại</a>
+<a asp-action="Index" class="text-decoration-none small text-muted"><i class="bi bi-arrow-left me-1"></i>Danh sách người dùng</a>
+
+<div class="dash-card d-flex flex-wrap align-items-center gap-4 mt-2 mb-4">
+    <div class="profile-avatar">@chuCaiDau</div>
+    <div class="flex-grow-1 min-w-0">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <h3 class="fw-bold mb-0">@hoTen</h3>
+            <span class="dash-pill gray">@HienThi.VaiTro(user.Value<string>("roleName"))</span>
+            @if (user.Value<bool?>("trangThai") == false) { <span class="dash-pill red">Đã khóa</span> }
+        </div>
+        <div class="d-flex flex-wrap gap-3 mt-2 text-muted small">
+            <span><i class="bi bi-envelope me-1"></i>@user["email"]</span>
+            <span><i class="bi bi-telephone me-1"></i>@(user["sdt"]?.Type == JTokenType.Null ? "Chưa có SĐT" : user["sdt"])</span>
+            <span><i class="bi bi-calendar-heart me-1"></i>Thành viên từ @(Ngay(user["ngayTao"])?.ToString("dd/MM/yyyy"))</span>
+            <span><i class="bi bi-hash"></i>@user["userId"]</span>
+        </div>
+    </div>
 </div>
 
-<div class="row g-4">
-    <div class="col-md-4">
-        <div class="card shadow-sm border-0 rounded-4">
-            <div class="card-header bg-white border-0 pt-4 pb-0 px-4">
-                <h5 class="fw-bold text-dark mb-0">Thông tin cá nhân</h5>
-            </div>
-            <div class="card-body p-4">
-                <div class="text-center mb-4">
-                    <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
-                        <i class="bi bi-person-fill fs-1"></i>
-                    </div>
-                    <h5 class="fw-bold mt-3 mb-1">@user?["hoTen"]</h5>
-                    <span class="badge bg-info text-dark rounded-pill">@user?["roleName"]</span>
-                </div>
-                <ul class="list-group list-group-flush">
-                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
-                        <span class="text-muted">ID:</span>
-                        <span class="fw-medium">#@user?["userId"]</span>
-                    </li>
-                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
-                        <span class="text-muted">Email:</span>
-                        <span class="fw-medium">@user?["email"]</span>
-                    </li>
-                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center border-bottom-0">
-                        <span class="text-muted">Số điện thoại:</span>
-                        <span class="fw-medium">@(user?["sdt"] ?? "N/A")</span>
-                    </li>
-                </ul>
+<div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3 mb-4">
+    <div class="col">
+        <div class="dash-card dash-kpi kpi-stack h-100">
+            <span class="dash-chip c-aqua"><i class="bi bi-cash-coin"></i></span>
+            <div class="min-w-0">
+                <div class="dash-kpi-label">Tổng chi tiêu</div>
+                <div class="dash-kpi-value">@Convert.ToDecimal(tongHop["tongChiTieu"]).ToString("N0") đ</div>
+                <span class="dash-delta neutral">Đơn đã giao</span>
             </div>
         </div>
     </div>
-    
-    <div class="col-md-8">
-        <div class="card shadow-sm border-0 rounded-4">
-            <div class="card-header bg-white border-0 pt-4 pb-0 px-4 d-flex justify-content-between align-items-center">
-                <h5 class="fw-bold text-dark mb-0">Lịch sử Đơn hàng</h5>
-                <span class="badge bg-primary rounded-pill">@orders.Count đơn hàng</span>
+    <div class="col">
+        <div class="dash-card dash-kpi kpi-stack h-100">
+            <span class="dash-chip c-blue"><i class="bi bi-receipt"></i></span>
+            <div class="min-w-0">
+                <div class="dash-kpi-label">Số đơn hàng</div>
+                <div class="dash-kpi-value">@tongHop["soDon"]</div>
+                <span class="dash-delta neutral">@tongHop["soDonDaGiao"] giao · @tongHop["soDonHuy"] hủy</span>
             </div>
-            <div class="card-body p-4">
-                @if (orders.Count > 0)
+        </div>
+    </div>
+    <div class="col">
+        <div class="dash-card dash-kpi kpi-stack h-100">
+            <span class="dash-chip c-violet"><i class="bi bi-basket2"></i></span>
+            <div class="min-w-0">
+                <div class="dash-kpi-label">Giá trị TB / đơn</div>
+                <div class="dash-kpi-value">@Convert.ToDecimal(tongHop["giaTriTB"]).ToString("N0") đ</div>
+                <span class="dash-delta neutral">@tongHop["soSanPhamDaMua"] sản phẩm đã mua</span>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="dash-card dash-kpi kpi-stack h-100">
+            <span class="dash-chip @(soNgayCuoi > 90 ? "c-red" : "c-orange")"><i class="bi bi-clock-history"></i></span>
+            <div class="min-w-0">
+                <div class="dash-kpi-label">Lần mua gần nhất</div>
+                <div class="dash-kpi-value">@(soNgayCuoi == null ? "Chưa mua" : soNgayCuoi == 0 ? "Hôm nay" : $"{soNgayCuoi} ngày trước")</div>
+                <span class="dash-delta neutral">@(Ngay(tongHop["lanMuaGanNhat"])?.ToString("dd/MM/yyyy") ?? "—")</span>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="dash-card dash-kpi kpi-stack h-100">
+            <span class="dash-chip c-yellow"><i class="bi bi-star-fill"></i></span>
+            <div class="min-w-0">
+                <div class="dash-kpi-label">Đánh giá đã viết</div>
+                <div class="dash-kpi-value">@(danhGia.Value<int>("soLuong") == 0 ? "—" : $"{danhGia["diemTB"]}/5")</div>
+                <span class="dash-delta neutral">@danhGia["soLuong"] đánh giá · @baoHanh.Count yêu cầu BH</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="dash-card">
+    <ul class="nav profile-tabs mb-3" role="tablist">
+        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-don" type="button" role="tab"><i class="bi bi-receipt me-1"></i>Đơn hàng <span class="badge rounded-pill">@orders.Count</span></button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-sp" type="button" role="tab"><i class="bi bi-heart me-1"></i>Hay mua <span class="badge rounded-pill">@sanPhamHayMua.Count</span></button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-bh" type="button" role="tab"><i class="bi bi-shield-check me-1"></i>Bảo hành <span class="badge rounded-pill">@baoHanh.Count</span></button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-dg" type="button" role="tab"><i class="bi bi-star me-1"></i>Đánh giá <span class="badge rounded-pill">@dsDanhGia.Count</span></button></li>
+    </ul>
+
+    <div class="tab-content">
+        <div class="tab-pane fade show active" id="tab-don" role="tabpanel">
+            @if (orders.Count == 0)
+            {
+                <div class="dash-empty"><i class="bi bi-bag-x"></i>Khách hàng này chưa có đơn hàng nào.</div>
+            }
+            <div class="accordion" id="ordersAccordion">
+                @for (int i = 0; i < orders.Count; i++)
                 {
-                    <div class="accordion" id="ordersAccordion">
-                        @for (int i = 0; i < orders.Count; i++)
-                        {
-                            var order = orders[i];
-                            var isCollapsed = i != 0 ? "collapsed" : "";
-                            var showClass = i == 0 ? "show" : "";
-                            
-                            <div class="accordion-item border-0 mb-3 rounded-4 shadow-sm overflow-hidden">
-                                <h2 class="accordion-header">
-                                    <button class="accordion-button @isCollapsed bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#order-@order["orderId"]">
-                                        <div class="d-flex justify-content-between w-100 pe-3 align-items-center">
-                                            <span><i class="bi bi-receipt me-2 text-primary"></i> Đơn hàng #@order["orderId"]</span>
-                                            <span class="text-danger fw-bold">@Convert.ToDecimal(order["tongTien"]).ToString("N0") đ</span>
-                                        </div>
-                                    </button>
-                                </h2>
-                                <div id="order-@order["orderId"]" class="accordion-collapse collapse @showClass" data-bs-parent="#ordersAccordion">
-                                    <div class="accordion-body">
-                                        <div class="d-flex justify-content-between mb-3 text-muted small">
-                                            <span>Ngày đặt: @Convert.ToDateTime(order["ngayDat"]).ToString("dd/MM/yyyy HH:mm")</span>
-                                            <span>
-                                                @if (order["ngayGiao"]?.Type == JTokenType.Date) { <span class="me-3">Ngày nhận: @Convert.ToDateTime(order["ngayGiao"]).ToString("dd/MM/yyyy")</span> }
-                                                Trạng thái: <strong>@TenTrangThai(order["trangThai"]?.ToString())</strong>
-                                            </span>
-                                        </div>
-                                        <div class="table-responsive">
-                                            <table class="table table-sm table-borderless align-middle mb-0">
-                                                <thead class="table-light text-muted">
-                                                    <tr>
-                                                        <th>Sản phẩm</th>
-                                                        <th class="text-center">Số lượng</th>
-                                                        <th class="text-end">Đơn giá</th>
-                                                        <th>Đổi trả / Bảo hành</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    @foreach (var item in order["items"]!)
-                                                    {
-                                                        <tr>
-                                                            <td class="fw-medium">@item["tenSP"]</td>
-                                                            <td class="text-center">@item["soLuong"]</td>
-                                                            <td class="text-end">@Convert.ToDecimal(item["donGia"]).ToString("N0") đ</td>
-                                                            <td>
-                                                                @if (item["thoiHan"] != null && item["thoiHan"]!.Type != JTokenType.Null)
-                                                                {
-                                                                    @await Html.PartialAsync("_ThoiHanBaoHanh", item["thoiHan"])
-                                                                }
-                                                                else
-                                                                {
-                                                                    <span class="small text-muted">Chưa giao hàng</span>
-                                                                }
-                                                                @foreach (var yc in item["yeuCau"] ?? new JArray())
-                                                                {
-                                                                    <a href="/Warranty/Index" class="d-block small mt-1 text-decoration-none">
-                                                                        <i class="bi bi-shield-exclamation"></i> YC #@yc["requestId"] (@(yc["loaiYeuCau"]?.ToString() == "BaoHanh" ? "Bảo hành" : "Đổi trả")): @TenTrangThaiYc(yc["trangThai"]?.ToString())
-                                                                    </a>
-                                                                }
-                                                            </td>
-                                                        </tr>
-                                                    }
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
+                    var order = orders[i];
+                    var tt = order.Value<string>("trangThai");
+                    <div class="accordion-item border rounded-4 mb-2 overflow-hidden">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button @(i != 0 ? "collapsed" : "") bg-white" type="button" data-bs-toggle="collapse" data-bs-target="#order-@order["orderId"]">
+                                <div class="d-flex flex-wrap justify-content-between w-100 pe-3 align-items-center gap-2">
+                                    <span class="fw-semibold">Đơn #@order["orderId"] <span class="text-muted fw-normal small ms-2">@(Ngay(order["ngayDat"])?.ToString("dd/MM/yyyy HH:mm"))</span></span>
+                                    <span class="d-flex align-items-center gap-3">
+                                        <span class="badge rounded-pill @HienThi.MauTrangThaiDon(tt)">@HienThi.TrangThaiDon(tt)</span>
+                                        <span class="text-danger fw-bold">@Convert.ToDecimal(order["tongTien"]).ToString("N0") đ</span>
+                                    </span>
+                                </div>
+                            </button>
+                        </h2>
+                        <div id="order-@order["orderId"]" class="accordion-collapse collapse @(i == 0 ? "show" : "")" data-bs-parent="#ordersAccordion">
+                            <div class="accordion-body pt-2">
+                                <div class="d-flex justify-content-between mb-2 small">
+                                    <span class="text-muted">@(Ngay(order["ngayGiao"]) is DateTime ng ? $"Nhận hàng: {ng:dd/MM/yyyy}" : "")</span>
+                                    <a asp-controller="Orders" asp-action="Detail" asp-route-id="@order["orderId"]" class="dash-link">Mở đơn hàng <i class="bi bi-arrow-right"></i></a>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="table table-sm align-middle mb-0 dash-table">
+                                        <thead><tr><th>Sản phẩm</th><th class="text-center">SL</th><th class="text-end">Đơn giá</th><th>Đổi trả / Bảo hành</th></tr></thead>
+                                        <tbody>
+                                            @foreach (var item in order["items"]!)
+                                            {
+                                                <tr>
+                                                    <td class="fw-medium">@item["tenSP"]</td>
+                                                    <td class="text-center">@item["soLuong"]</td>
+                                                    <td class="text-end">@Convert.ToDecimal(item["donGia"]).ToString("N0") đ</td>
+                                                    <td>
+                                                        @if (item["thoiHan"] != null && item["thoiHan"]!.Type != JTokenType.Null)
+                                                        {
+                                                            @await Html.PartialAsync("_ThoiHanBaoHanh", item["thoiHan"])
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="small text-muted">Chưa giao hàng</span>
+                                                        }
+                                                        @foreach (var yc in item["yeuCau"] ?? new JArray())
+                                                        {
+                                                            <a href="/Warranty/Index" class="d-block small mt-1 text-decoration-none">
+                                                                <i class="bi bi-shield-exclamation"></i> YC #@yc["requestId"] (@(yc["loaiYeuCau"]?.ToString() == "BaoHanh" ? "Bảo hành" : "Đổi trả")): @HienThi.TrangThaiYeuCau(yc["trangThai"]?.ToString())
+                                                            </a>
+                                                        }
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
                                 </div>
                             </div>
-                        }
-                    </div>
-                }
-                else
-                {
-                    <div class="text-center py-5 text-muted">
-                        <i class="bi bi-bag-x fs-1 mb-3 d-block"></i>
-                        <p>Khách hàng này chưa có đơn hàng nào.</p>
+                        </div>
                     </div>
                 }
             </div>
+        </div>
+
+        <div class="tab-pane fade" id="tab-sp" role="tabpanel">
+            @if (sanPhamHayMua.Count == 0)
+            {
+                <div class="dash-empty"><i class="bi bi-heart"></i>Chưa có dữ liệu mua hàng.</div>
+            }
+            <ul class="dash-list">
+                @for (int i = 0; i < sanPhamHayMua.Count; i++)
+                {
+                    var p = sanPhamHayMua[i];
+                    var anh = p.Value<string>("hinhAnh");
+                    <li>
+                        <span class="dash-rank @(i < 3 ? "top" + (i + 1) : "")">@(i + 1)</span>
+                        <img src="@(string.IsNullOrEmpty(anh) ? "/images/no-image.png" : anh)" onerror="this.onerror=null;this.src='/images/no-image.png';" class="rounded-3 border bg-white" style="width:44px;height:44px;object-fit:contain" alt="" />
+                        <a asp-controller="Products" asp-action="ThongKe" asp-route-id="@p["productId"]" class="flex-grow-1 text-truncate text-decoration-none text-dark fw-semibold">@p["tenSP"]</a>
+                        <span class="dash-pill gray">@p["soLanMua"] lần mua</span>
+                        <span class="small text-muted text-nowrap" style="width:70px">SL @p["soLuong"]</span>
+                        <span class="fw-semibold text-nowrap">@Convert.ToDecimal(p["tongTien"]).ToString("N0") đ</span>
+                    </li>
+                }
+            </ul>
+        </div>
+
+        <div class="tab-pane fade" id="tab-bh" role="tabpanel">
+            @if (baoHanh.Count == 0)
+            {
+                <div class="dash-empty"><i class="bi bi-shield-check"></i>Khách chưa gửi yêu cầu bảo hành / đổi trả nào.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0 dash-table">
+                        <thead><tr><th>Mã YC</th><th>Sản phẩm</th><th>Loại</th><th>Vấn đề</th><th>Trạng thái</th><th>Ngày gửi</th></tr></thead>
+                        <tbody>
+                            @foreach (var r in baoHanh)
+                            {
+                                var tt = r.Value<string>("trangThai");
+                                <tr>
+                                    <td><a href="/Warranty/Index" class="text-decoration-none fw-semibold">#@r["requestId"]</a></td>
+                                    <td>@r["tenSP"] <span class="small text-muted">· đơn #@r["orderId"]</span></td>
+                                    <td>@(r.Value<string>("loaiYeuCau") == "BaoHanh" ? "Bảo hành" : "Đổi trả")</td>
+                                    <td>@r["vanDeGapPhai"]</td>
+                                    <td><span class="dash-pill @(tt == "TuChoi" ? "red" : tt == "HoanThanh" || tt == "DaDuyet" ? "green" : "orange")">@HienThi.TrangThaiYeuCau(tt)</span></td>
+                                    <td class="text-nowrap">@(Ngay(r["ngayTao"])?.ToString("dd/MM/yyyy"))</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+
+        <div class="tab-pane fade" id="tab-dg" role="tabpanel">
+            @if (dsDanhGia.Count == 0)
+            {
+                <div class="dash-empty"><i class="bi bi-star"></i>Khách chưa viết đánh giá nào.</div>
+            }
+            @foreach (var r in dsDanhGia)
+            {
+                var sao = r.Value<int>("soSao");
+                <div class="d-flex gap-3 py-3 border-bottom">
+                    <span class="dash-chip sm @(sao <= 2 ? "c-red" : sao == 3 ? "c-orange" : "c-yellow")"><b>@sao</b></span>
+                    <div class="flex-grow-1 min-w-0">
+                        <div class="d-flex flex-wrap justify-content-between gap-2">
+                            <a href="/Products/ThongKe/@r["productId"]" class="fw-semibold text-dark text-decoration-none">@r["tenSP"]</a>
+                            <span class="small text-muted">@(Ngay(r["ngayDanhGia"])?.ToString("dd/MM/yyyy"))</span>
+                        </div>
+                        <div class="text-warning small">@for (int s = 1; s <= 5; s++) { <i class="bi @(s <= sao ? "bi-star-fill" : "bi-star")"></i> }</div>
+                        @if (r["noiDung"]?.Type != JTokenType.Null && !string.IsNullOrWhiteSpace(r.Value<string>("noiDung")))
+                        {
+                            <div class="mt-1">@r["noiDung"]</div>
+                        }
+                        <div class="mt-1">
+                            @if (r.Value<bool>("daPhanHoi")) { <span class="dash-pill green"><i class="bi bi-check2"></i> Đã phản hồi</span> }
+                            else { <a href="/Reviews/Index" class="dash-pill orange text-decoration-none">Chưa phản hồi · trả lời ngay</a> }
+                        </div>
+                    </div>
+                </div>
+            }
         </div>
     </div>
 </div>

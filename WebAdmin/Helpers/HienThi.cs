@@ -1,4 +1,4 @@
-namespace WebAdmin.Helpers;
+﻿namespace WebAdmin.Helpers;
 
 // Đổi mã trạng thái lưu trong DB (ChoXacNhan, DangGiao...) sang chữ tiếng Việt + màu badge để hiển thị
 public static class HienThi
@@ -30,6 +30,15 @@ public static class HienThi
         "DaDuyet" => "Đã duyệt",
         "TuChoi" => "Từ chối",
         "HoanThanh" => "Hoàn thành",
+        _ => ma ?? ""
+    };
+
+    public static string VaiTro(string? ma) => ma switch
+    {
+        "Admin" => "Quản trị viên",
+        "KhachHang" => "Khách hàng",
+        "NhanVienKho" => "Nhân viên kho",
+        "NhanVienCSKH" => "Nhân viên CSKH",
         _ => ma ?? ""
     };
 
