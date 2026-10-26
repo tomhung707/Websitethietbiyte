@@ -31,10 +31,10 @@ public class AuthController : ControllerBase
         var user = await _db.Users.Include(u => u.Role)
             .FirstOrDefaultAsync(u => u.Email == req.Email);
         if (user == null || !user.TrangThai)
-            return Unauthorized(new { message = "Email hoac mat khau khong dung" });
+            return Unauthorized(new { message = "Email hoặc mật khẩu không đúng" });
         bool matKhauDung = BCrypt.Net.BCrypt.Verify(req.MatKhau, user.PasswordHash);
         if (!matKhauDung)
-            return Unauthorized(new { message = "Email hoac mat khau khong dung" });
+            return Unauthorized(new { message = "Email hoặc mật khẩu không đúng" });
         var token = _tokenService.CreateToken(user, user.Role.RoleName);
         return Ok(new AuthResponse
         {
@@ -51,7 +51,7 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> SendOtp(SendOtpRequest req)
     {
         if (await _db.Users.AnyAsync(u => u.Email == req.Email))
-            return BadRequest(new { message = "Email da duoc su dung" });
+            return BadRequest(new { message = "Email đã được sử dụng" });
             
         var otp = new Random().Next(100000, 999999).ToString();
         _cache.Set($"OTP_{req.Email}", otp, TimeSpan.FromMinutes(5));
@@ -71,7 +71,7 @@ public class AuthController : ControllerBase
     public async Task<ActionResult<AuthResponse>> Register(RegisterRequest req)
     {
         if (await _db.Users.AnyAsync(u => u.Email == req.Email))
-            return BadRequest(new { message = "Email da duoc su dung" });
+            return BadRequest(new { message = "Email đã được sử dụng" });
 
         var cachedOtp = _cache.Get<string>($"OTP_{req.Email}");
         if (cachedOtp == null || cachedOtp != req.Otp)

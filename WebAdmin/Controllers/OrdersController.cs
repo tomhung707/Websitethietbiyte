@@ -1,4 +1,4 @@
-using WebAdmin.Services;
+﻿using WebAdmin.Services;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json.Linq;
 namespace WebAdmin.Controllers;
@@ -6,14 +6,26 @@ public class OrdersController : BaseAdminController
 {
     private readonly ApiClient _api;
     public OrdersController(ApiClient api) => _api = api;
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(string? trangThai, string? tuKhoa)
     {
-        var res = await (new HttpClient(new HttpClientHandler { ServerCertificateCustomValidationCallback = (a,b,c,d) => true }) { BaseAddress = new Uri("https://localhost:7001/") })
-            .SendAsync(new HttpRequestMessage(HttpMethod.Get, "api/orders") { Headers = { { "Authorization", "Bearer " + HttpContext.Session.GetString("Token") } } });
-        if (!res.IsSuccessStatusCode) ViewBag.LoiRaw = await res.Content.ReadAsStringAsync();
-        
-        var list = await _api.GetAsync<List<JObject>>("api/orders");
-        return View(list ?? new List<JObject>());
+        var all = await _api.GetAsync<List<JObject>>("api/orders");
+        if (all == null)
+        {
+            ViewBag.Loi = "Không tải được danh sách đơn hàng. Kiểm tra Backend.API đã chạy và tài khoản có quyền xem đơn hàng.";
+            all = new List<JObject>();
+        }
+        if (!string.IsNullOrWhiteSpace(tuKhoa))
+        {
+            var k = tuKhoa.Trim().TrimStart('#');
+            all = all.Where(o => o.Value<string>("orderId") == k
+                || (o["user"]?.Value<string>("hoTen") ?? "").Contains(k, StringComparison.OrdinalIgnoreCase)
+                || (o.Value<string>("sdtNhan") ?? "").Contains(k)).ToList();
+        }
+        ViewBag.DemTheoTrangThai = all.GroupBy(o => o.Value<string>("trangThai") ?? "").ToDictionary(g => g.Key, g => g.Count());
+        ViewBag.TrangThai = trangThai;
+        ViewBag.TuKhoa = tuKhoa;
+        var list = string.IsNullOrEmpty(trangThai) ? all : all.Where(o => o.Value<string>("trangThai") == trangThai).ToList();
+        return View(list);
     }
     public async Task<IActionResult> Detail(int id)
     {
@@ -26,8 +38,9 @@ public class OrdersController : BaseAdminController
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> CapNhatTrangThai(int id, string trangThai)
     {
-        await _api.PutAsync($"api/orders/{id}/trangthai", new CapNhatTrangThaiVM { TrangThai = trangThai });
-        TempData["Thanhcong"] = "Da cap nhat trang thai don hang";
+        var (ok, loi) = await _api.PutAsync($"api/orders/{id}/trangthai", new CapNhatTrangThaiVM { TrangThai = trangThai });
+        if (ok) TempData["Thanhcong"] = "Đã cập nhật trạng thái đơn hàng";
+        else TempData["Loi"] = "Cập nhật trạng thái thất bại: " + ApiClient.DocLoi(loi);
         return RedirectToAction("Detail", new { id });
     }
 }

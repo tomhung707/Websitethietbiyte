@@ -1,4 +1,4 @@
-@model Newtonsoft.Json.Linq.JObject
+﻿@model Newtonsoft.Json.Linq.JObject
 
 <div class="order-card">
     <div class="order-header">
@@ -21,7 +21,7 @@
             }
             else
             {
-                <span class="text-primary">@Model["trangThai"]</span>
+                <span class="text-primary">@HienThi.TrangThaiDon(Model["trangThai"]?.ToString()).ToUpper()</span>
             }
         </div>
     </div>

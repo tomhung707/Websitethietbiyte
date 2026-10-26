@@ -8,21 +8,6 @@
     <h1 class="h3 mb-0 text-gray-800">Quản lý Yêu cầu Bảo hành & Đổi trả</h1>
 </div>
 
-@if (TempData["Thanhcong"] != null)
-{
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        @TempData["Thanhcong"]
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-}
-@if (TempData["Loi"] != null)
-{
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        @TempData["Loi"]
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-}
-
 <div class="card shadow mb-4">
     <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
         <h6 class="m-0 font-weight-bold text-primary">Danh sách Yêu cầu</h6>
@@ -147,7 +132,7 @@
                             <h6>Thông tin Sản phẩm</h6>
                             <p class="mb-1"><strong>@tenSP</strong></p>
                             <p class="mb-1">Loại YC: @(loaiYc == "BaoHanh" ? "Bảo hành" : "Đổi trả")</p>
-                            <p class="mb-1">Trạng thái hiện tại: <strong>@trangThai</strong></p>
+                            <p class="mb-1">Trạng thái hiện tại: <strong>@HienThi.TrangThaiYeuCau(trangThai)</strong></p>
                         </div>
                     </div>
 

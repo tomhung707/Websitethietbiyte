@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 namespace Backend.API.Data;
 
 // Database của nhóm được tạo từ file Database/CreateDatabase.sql (export từ SSMS) chứ không chạy EF migration,
@@ -11,6 +11,9 @@ public static class DbSchemaUpdater
         // Ngày giao thành công: căn cứ tính hạn đổi trả / bảo hành
         @"IF COL_LENGTH('dbo.Orders', 'NgayGiaoThanhCong') IS NULL
             ALTER TABLE dbo.Orders ADD NgayGiaoThanhCong datetime2(7) NULL;",
+
+        @"IF COL_LENGTH('dbo.Orders', 'DiaChiGiao') IS NULL
+            ALTER TABLE dbo.Orders ADD DiaChiGiao nvarchar(max) NULL;",
 
         @"IF COL_LENGTH('dbo.Reviews', 'HinhAnh') IS NULL
             ALTER TABLE dbo.Reviews ADD HinhAnh nvarchar(max) NULL;",

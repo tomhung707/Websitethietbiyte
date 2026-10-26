@@ -37,7 +37,7 @@ public class AccountController : Controller
         var (thanhCong, loi, data) = await _api.PostAsync<AuthResponseVM>("api/auth/login", vm);
         if (!thanhCong || data == null)
         {
-            ViewBag.Loi = ParseApiError(loi, "Email hoac mat khau khong dung.");
+            ViewBag.Loi = ParseApiError(loi, "Email hoặc mật khẩu không đúng.");
             return View(vm);
         }
         HttpContext.Session.SetString("Token", data.Token);

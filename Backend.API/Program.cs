@@ -55,7 +55,7 @@ builder.Services.AddSwaggerGen(c =>
         Scheme = "Bearer",
         BearerFormat = "JWT",
         In = Microsoft.OpenApi.Models.ParameterLocation.Header,
-        Description = "Nhap: Bearer {token}"
+        Description = "Nhập: Bearer {token}"
     });
     c.AddSecurityRequirement(new()
     {

@@ -1,33 +1,70 @@
 @using Newtonsoft.Json.Linq
 @model List<JObject>
-@{ ViewData["Title"] = "Ton kho"; }
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h3 class="fw-bold text-primary"><i class="bi bi-archive me-2"></i>Quản lý Tồn kho</h3>
+@{
+    ViewData["Title"] = "Tồn kho";
+    var soSapHet = Model.Count(i => i.Value<bool>("canhBaoSapHet"));
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <h3 class="fw-bold text-primary mb-0"><i class="bi bi-archive me-2"></i>Quản lý Tồn kho</h3>
+    <div class="d-flex gap-2 align-items-center">
+        <div class="form-check form-switch mb-0">
+            <input class="form-check-input" type="checkbox" id="chiSapHet">
+            <label class="form-check-label" for="chiSapHet">Chỉ hiện sắp hết hàng (@soSapHet)</label>
+        </div>
+        <input type="search" id="timKho" class="form-control" placeholder="Tìm tên sản phẩm..." style="min-width:220px" />
+    </div>
 </div>
 <div class="card p-3">
-    <table class="table table-hover align-middle">
-        <thead><tr><th>Sản phẩm</th><th>SL tồn</th><th>SL tối thiểu</th><th>Cảnh báo</th><th>Cập nhật</th></tr></thead>
-        <tbody>
-        @foreach (var i in Model)
-        {
-            <tr class="@(((bool)i["canhBaoSapHet"]!) ? "table-danger" : "")">
-                <td class="fw-bold">@i["tenSP"]</td>
-                <td>@i["soLuongTon"]</td>
-                <td>@i["soLuongToiThieu"]</td>
-                <td>
-                    @if ((bool)i["canhBaoSapHet"]!) { <span class="badge bg-danger">Sap het hang</span> }
-                    else { <span class="badge bg-success">On dinh</span> }
-                </td>
-                <td>
-                    <form asp-action="CapNhat" method="post" class="d-flex gap-1">
-                        <input type="hidden" name="productId" value="@i["productId"]" />
-                        <input type="number" name="soLuongTon" value="@i["soLuongTon"]" min="0" class="form-control form-control-sm" style="width:80px" />
-                        <input type="number" name="soLuongToiThieu" value="@i["soLuongToiThieu"]" min="0" class="form-control form-control-sm" style="width:80px" />
-                        <button class="btn btn-sm btn-outline-primary">Lưu</button>
-                    </form>
-                </td>
-            </tr>
-        }
-        </tbody>
-    </table>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light"><tr><th>Sản phẩm</th><th class="text-center">SL tồn</th><th class="text-center">SL tối thiểu</th><th>Trạng thái</th><th style="width:330px">Cập nhật</th></tr></thead>
+            <tbody>
+            @foreach (var i in Model)
+            {
+                var sapHet = i.Value<bool>("canhBaoSapHet");
+                <tr class="dong-kho @(sapHet ? "table-danger" : "")" data-ten="@(i.Value<string>("tenSP")?.ToLower())" data-saphet="@(sapHet ? "1" : "0")">
+                    <td class="fw-bold">@i["tenSP"]</td>
+                    <td class="text-center">@i["soLuongTon"]</td>
+                    <td class="text-center">@i["soLuongToiThieu"]</td>
+                    <td>
+                        @if (sapHet) { <span class="badge bg-danger"><i class="bi bi-exclamation-triangle me-1"></i>Sắp hết hàng</span> }
+                        else { <span class="badge bg-success">Ổn định</span> }
+                    </td>
+                    <td>
+                        <form asp-action="CapNhat" method="post" class="d-flex gap-2">
+                            <input type="hidden" name="productId" value="@i["productId"]" />
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text">Tồn</span>
+                                <input type="number" name="soLuongTon" value="@i["soLuongTon"]" min="0" class="form-control" aria-label="Số lượng tồn" />
+                            </div>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text">Tối thiểu</span>
+                                <input type="number" name="soLuongToiThieu" value="@i["soLuongToiThieu"]" min="0" class="form-control" aria-label="Số lượng tối thiểu" />
+                            </div>
+                            <button class="btn btn-sm btn-primary text-nowrap"><i class="bi bi-save me-1"></i>Lưu</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const tim = document.getElementById('timKho');
+            const chiSapHet = document.getElementById('chiSapHet');
+            function loc() {
+                const k = tim.value.trim().toLowerCase();
+                document.querySelectorAll('.dong-kho').forEach(tr => {
+                    const hien = (!k || tr.dataset.ten.includes(k)) && (!chiSapHet.checked || tr.dataset.saphet === '1');
+                    tr.style.display = hien ? '' : 'none';
+                });
+            }
+            tim.addEventListener('input', loc);
+            chiSapHet.addEventListener('change', loc);
+        })();
+    </script>
+}

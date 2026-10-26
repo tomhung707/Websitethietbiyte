@@ -48,7 +48,7 @@ public class PromotionsController : ControllerBase
     public async Task<IActionResult> GanSanPham(int id, int productId)
     {
         if (await _db.ProductPromotions.AnyAsync(x => x.PromotionId == id && x.ProductId == productId))
-            return BadRequest(new { message = "San pham da duoc gan khuyen mai nay" });
+            return BadRequest(new { message = "Sản phẩm đã được gắn khuyến mãi này" });
         _db.ProductPromotions.Add(new ProductPromotion { PromotionId = id, ProductId = productId });
         await _db.SaveChangesAsync();
         return Ok();

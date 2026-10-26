@@ -145,7 +145,7 @@ public class ProductsController : BaseAdminController
     public async Task<IActionResult> Delete(int id)
     {
         await _api.DeleteAsync($"api/products/{id}");
-        TempData["Thanhcong"] = "Da ngung kinh doanh san pham";
+        TempData["Thanhcong"] = "Đã ngừng kinh doanh sản phẩm";
         return RedirectToAction("Index");
     }
 

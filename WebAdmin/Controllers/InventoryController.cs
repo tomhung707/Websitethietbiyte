@@ -1,4 +1,4 @@
-using WebAdmin.Services;
+﻿using WebAdmin.Services;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json.Linq;
 namespace WebAdmin.Controllers;
@@ -16,8 +16,9 @@ public class InventoryController : BaseAdminController
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> CapNhat(int productId, int soLuongTon, int soLuongToiThieu)
     {
-        await _api.PutAsync($"api/inventory/{productId}", new CapNhatKhoVM { SoLuongTon = soLuongTon, SoLuongToiThieu = soLuongToiThieu });
-        TempData["Thanhcong"] = "Da cap nhat ton kho";
+        var (ok, loi) = await _api.PutAsync($"api/inventory/{productId}", new CapNhatKhoVM { SoLuongTon = soLuongTon, SoLuongToiThieu = soLuongToiThieu });
+        if (ok) TempData["Thanhcong"] = "Đã cập nhật tồn kho";
+        else TempData["Loi"] = "Cập nhật tồn kho thất bại: " + ApiClient.DocLoi(loi);
         return RedirectToAction("Index");
     }
 }

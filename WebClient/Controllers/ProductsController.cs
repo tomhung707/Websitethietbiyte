@@ -43,7 +43,7 @@ public class ProductsController : Controller
             var res = await (new HttpClient(new HttpClientHandler { ServerCertificateCustomValidationCallback = (a, b, c, d) => true }) { BaseAddress = new Uri("https://localhost:7001/") })
                 .GetAsync($"api/products/{id}");
             var raw = await res.Content.ReadAsStringAsync();
-            return Content($"API Loi: {res.StatusCode} - {raw}");
+            return Content($"Lỗi API: {res.StatusCode} - {raw}");
         }
         bool canReview = false;
         if (HttpContext.Session.GetString("Token") != null)

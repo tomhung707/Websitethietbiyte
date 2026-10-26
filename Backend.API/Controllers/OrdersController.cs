@@ -1,4 +1,4 @@
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using Backend.API.Data;
 using Backend.API.DTOs;
 using Backend.API.Models;
@@ -24,21 +24,33 @@ public class OrdersController : ControllerBase
     public async Task<IActionResult> GetAll()
     {
         var query = _db.Orders.Include(o => o.OrderDetails).ThenInclude(d => d.Product)
-            .Include(o => o.User).Include(o => o.Tinh).Include(o => o.PhuongXa).AsQueryable();
+            .Include(o => o.User).AsQueryable();
         if (CurrentRole == "KhachHang")
             query = query.Where(o => o.UserId == CurrentUserId);
         var list = await query.OrderByDescending(o => o.NgayDat).ToListAsync();
+        await NapDiaChiAsync(list);
         return Ok(list);
     }
     [HttpGet("{id}")]
     public async Task<IActionResult> GetById(int id)
     {
         var o = await _db.Orders.Include(x => x.OrderDetails).ThenInclude(d => d.Product)
-            .Include(x => x.User).Include(x => x.Tinh).Include(x => x.PhuongXa)
+            .Include(x => x.User)
             .FirstOrDefaultAsync(x => x.OrderId == id);
         if (o == null) return NotFound();
+        await NapDiaChiAsync(new[] { o });
         if (CurrentRole == "KhachHang" && o.UserId != CurrentUserId) return Forbid();
         return Ok(o);
+    }
+    // Không dùng Include(Tinh/PhuongXa): đó là INNER JOIN nên đơn cũ có PhuongXaId không hợp lệ
+    // (dữ liệu mẫu mặc định = 1) bị mất khỏi danh sách và mở chi tiết bị 404.
+    // Nạp riêng rồi để EF tự gắn vào các đơn đang được theo dõi.
+    private async Task NapDiaChiAsync(IEnumerable<Order> orders)
+    {
+        var tinhIds = orders.Select(o => o.TinhId).Distinct().ToList();
+        var phuongXaIds = orders.Select(o => o.PhuongXaId).Distinct().ToList();
+        await _db.Tinhs.Where(t => tinhIds.Contains(t.TinhId)).LoadAsync();
+        await _db.PhuongXas.Where(p => phuongXaIds.Contains(p.PhuongXaId)).LoadAsync();
     }
     [HttpPost]
     public async Task<IActionResult> Create(OrderCreateDto dto)

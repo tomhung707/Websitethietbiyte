@@ -25,7 +25,7 @@ public class AccountController : Controller
         }
         if (data.RoleName == "KhachHang")
         {
-            ViewBag.Loi = "Tai khoan khach hang khong duoc phep dang nhap trang quan tri.";
+            ViewBag.Loi = "Tài khoản khách hàng không được phép đăng nhập trang quản trị.";
             return View(vm);
         }
         HttpContext.Session.SetString("Token", data.Token);

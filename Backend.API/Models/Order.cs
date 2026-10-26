@@ -1,4 +1,4 @@
-namespace Backend.API.Models;
+﻿namespace Backend.API.Models;
 public static class OrderStatus
 {
     public const string ChoXacNhan = "ChoXacNhan";
@@ -37,6 +37,13 @@ public class Order
     public User? NhanVienXuLy { get; set; }
     public ICollection<OrderDetail> OrderDetails { get; set; } = new List<OrderDetail>();
 
+    // Địa chỉ dạng chuỗi tự do của các đơn cũ (trước khi chuẩn hoá Tỉnh -> Xã/Phường)
+    public string? DiaChiGiao { get; set; }
+
+    // Đơn cũ không có Xã/Phường hợp lệ thì hiển thị lại địa chỉ dạng chuỗi cũ
     public string DiaChiGiaoDayDu =>
-        $"{SoNhaTenDuongGiao}, {PhuongXa?.TenPhuongXa}, {Tinh?.TenTinh}";
+        PhuongXa == null && !string.IsNullOrWhiteSpace(DiaChiGiao)
+            ? DiaChiGiao!
+            : string.Join(", ", new[] { SoNhaTenDuongGiao, PhuongXa?.TenPhuongXa, Tinh?.TenTinh }
+                .Where(x => !string.IsNullOrWhiteSpace(x) && x != "N/A"));
 }

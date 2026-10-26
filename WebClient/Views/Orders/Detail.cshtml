@@ -1,4 +1,4 @@
-@using Newtonsoft.Json.Linq
+﻿@using Newtonsoft.Json.Linq
 @model JObject
 @{ ViewData["Title"] = "Chi tiết Đơn hàng"; }
 <div class="row justify-content-center mt-4">
@@ -12,7 +12,7 @@
                 <div class="row mb-3">
                     <div class="col-sm-6">
                         <p class="mb-1 text-muted">Trạng thái</p>
-                        <span class="badge bg-info text-dark fs-6">@Model["trangThai"]</span>
+                        <span class="badge @HienThi.MauTrangThaiDon(Model["trangThai"]?.ToString()) fs-6">@HienThi.TrangThaiDon(Model["trangThai"]?.ToString())</span>
                     </div>
                     <div class="col-sm-6">
                         <p class="mb-1 text-muted">Ngày đặt</p>
@@ -22,7 +22,7 @@
                 <div class="row mb-3">
                     <div class="col-sm-6">
                         <p class="mb-1 text-muted">Phương thức thanh toán</p>
-                        <span class="fw-bold">@Model["phuongThucThanhToan"]</span>
+                        <span class="fw-bold">@HienThi.PhuongThucThanhToan(Model["phuongThucThanhToan"]?.ToString())</span>
                         @if((bool)Model["daThanhToan"]!) { <span class="badge bg-success ms-2">Đã thanh toán</span> }
                         else { <span class="badge bg-warning text-dark ms-2">Chưa thanh toán</span> }
                     </div>

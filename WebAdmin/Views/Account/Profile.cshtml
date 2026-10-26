@@ -1,17 +1,9 @@
-@using Newtonsoft.Json.Linq
+﻿@using Newtonsoft.Json.Linq
 @model JObject
 @{ ViewData["Title"] = "Hồ sơ cá nhân"; }
 <div class="row justify-content-center">
     <div class="col-md-8 col-lg-6">
         <h3 class="fw-bold mb-4"><i class="bi bi-person-badge text-primary me-2"></i>Hồ sơ cá nhân</h3>
-        @if(TempData["Thanhcong"] != null)
-        {
-            <div class="alert alert-success"><i class="bi bi-check-circle me-2"></i>@TempData["Thanhcong"]</div>
-        }
-        @if(TempData["Loi"] != null)
-        {
-            <div class="alert alert-danger"><i class="bi bi-exclamation-circle me-2"></i>@TempData["Loi"]</div>
-        }
         <div class="card shadow-sm border-0 rounded-4 p-4">
             <form asp-action="Profile" method="post">
                 <div class="mb-3">
