@@ -78,4 +78,45 @@ public static class HienThi
         "CanChuY" => ("c-red", "bi-exclamation-octagon"),
         _ => ("c-gray", "bi-person")
     };
+
+    // ===== Phiếu hỗ trợ (CSKH) =====
+    public static string TrangThaiPhieu(string? ma) => ma switch
+    {
+        "Moi" => "Mới",
+        "DangXuLy" => "Đang xử lý",
+        "ChoKhachPhanHoi" => "Chờ khách phản hồi",
+        "DaGiaiQuyet" => "Đã giải quyết",
+        "DaDong" => "Đã đóng",
+        _ => ma ?? ""
+    };
+
+    public static string MauTrangThaiPhieu(string? ma) => ma switch
+    {
+        "Moi" => "bg-warning text-dark",
+        "DangXuLy" => "bg-info text-dark",
+        "ChoKhachPhanHoi" => "bg-primary",
+        "DaGiaiQuyet" => "bg-success",
+        "DaDong" => "bg-secondary",
+        _ => "bg-secondary"
+    };
+
+    public static string LoaiVanDe(string? ma) => ma switch
+    {
+        "DonHang" => "Đơn hàng",
+        "SanPham" => "Sản phẩm",
+        "GiaoHang" => "Giao hàng",
+        "ThanhToan" => "Thanh toán",
+        "TaiKhoan" => "Tài khoản",
+        "Khac" => "Khác",
+        _ => ma ?? ""
+    };
+
+    public static string UuTien(string? ma) => ma switch
+    {
+        "Thap" => "Thấp",
+        "TrungBinh" => "Trung bình",
+        "Cao" => "Cao",
+        "KhanCap" => "Khẩn cấp",
+        _ => ma ?? ""
+    };
 }

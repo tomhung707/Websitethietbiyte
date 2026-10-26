@@ -76,6 +76,7 @@
         </div>
 
         <div class="d-flex flex-wrap justify-content-end gap-2 mb-5">
+            <a asp-controller="Support" asp-action="Create" asp-route-orderId="@Model["orderId"]" class="btn btn-outline-primary rounded-pill px-4 me-auto"><i class="bi bi-headset me-1"></i>Cần hỗ trợ về đơn này?</a>
             @if (trangThai == "ChoXacNhan")
             {
                 <form asp-action="Cancel" method="post" asp-route-id="@Model["orderId"]" onsubmit="return confirm('Bạn có chắc chắn muốn hủy đơn hàng này không?');">

@@ -49,7 +49,7 @@ Tính toán từ dữ liệu có sẵn, **không thêm bảng**.
 - API khách: tạo ticket, xem ticket của mình, gửi tin nhắn. API CSKH: danh sách + lọc, nhận xử lý, trả lời, đổi trạng thái.
 - Test API bằng Swagger. **Chưa có giao diện** ở bước này nên không ảnh hưởng web.
 
-## Bước 5 — Ticket: giao diện khách (WebClient)  `[ ]`
+## Bước 5 — Ticket: giao diện khách (WebClient)  `[x]`
 - Trang "Hỗ trợ của tôi": danh sách ticket + nút "Gửi yêu cầu hỗ trợ" (chọn đơn hàng liên quan nếu có).
 - Trang chi tiết ticket dạng hội thoại.
 - Link trong menu tài khoản và trang chi tiết đơn ("Cần hỗ trợ về đơn này?").

@@ -1,0 +1,60 @@
+@model List<JObject>
+@{
+    ViewData["Title"] = "Hỗ trợ của tôi";
+    var dangMo = Model.Count(t => t.Value<string>("trangThai") is "Moi" or "DangXuLy" or "ChoKhachPhanHoi");
+}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+            <div>
+                <h3 class="fw-bold text-dark mb-1"><i class="bi bi-headset text-primary me-2"></i>Hỗ trợ của tôi</h3>
+                <div class="text-muted small">@Model.Count yêu cầu · @dangMo đang được xử lý</div>
+            </div>
+            <a asp-action="Create" class="btn btn-primary rounded-pill px-4"><i class="bi bi-plus-lg me-1"></i>Gửi yêu cầu hỗ trợ</a>
+        </div>
+
+        <div class="support-hint mb-4">
+            <i class="bi bi-lightbulb"></i>
+            <div>Muốn <b>bảo hành / đổi trả</b> sản phẩm? Dùng <a asp-controller="Warranty" asp-action="Index">Trung tâm Bảo hành</a> để được xử lý nhanh hơn. Các câu hỏi khác (đơn hàng, giao hàng, thanh toán, tài khoản…) gửi tại đây.</div>
+        </div>
+
+        @if (Model.Count == 0)
+        {
+            <div class="text-center py-5 bg-white rounded-4 border">
+                <i class="bi bi-chat-square-heart fs-1 text-muted opacity-50 d-block mb-3"></i>
+                <h6 class="text-muted mb-3">Bạn chưa gửi yêu cầu hỗ trợ nào</h6>
+                <a asp-action="Create" class="btn btn-primary rounded-pill px-4">Gửi yêu cầu đầu tiên</a>
+            </div>
+        }
+
+        @foreach (var t in Model)
+        {
+            var tt = t.Value<string>("trangThai");
+            var tinCuoi = t["tinCuoi"];
+            var choToi = tt == "ChoKhachPhanHoi";
+            <a asp-action="Detail" asp-route-id="@t["ticketId"]" class="support-item @(choToi ? "needs-me" : "")">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                    <div class="min-w-0">
+                        <div class="fw-bold text-dark text-truncate">@t["chuDe"]</div>
+                        <div class="small text-muted">
+                            #@t["ticketId"] · @HienThi.LoaiVanDe(t.Value<string>("loaiVanDe"))
+                            @if (t["orderId"]?.Type == JTokenType.Integer) { <span>· Đơn #@t["orderId"]</span> }
+                            · @(t.Value<DateTime>("ngayCapNhat").ToString("HH:mm dd/MM/yyyy"))
+                        </div>
+                    </div>
+                    <span class="badge rounded-pill @HienThi.MauTrangThaiPhieu(tt) px-3 py-2 text-nowrap">@HienThi.TrangThaiPhieu(tt)</span>
+                </div>
+                @if (tinCuoi != null && tinCuoi.Type != JTokenType.Null)
+                {
+                    <div class="support-last mt-2">
+                        <b>@(tinCuoi.Value<bool>("laNhanVien") ? "MedEquip" : "Bạn"):</b> @tinCuoi["noiDung"]
+                    </div>
+                }
+                @if (choToi)
+                {
+                    <div class="small fw-semibold mt-2" style="color: var(--primary-color)"><i class="bi bi-reply-fill me-1"></i>Nhân viên đã trả lời, đang chờ bạn phản hồi</div>
+                }
+            </a>
+        }
+    </div>
+</div>

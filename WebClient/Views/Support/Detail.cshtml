@@ -1,0 +1,78 @@
+@model JObject
+@{
+    var phieu = Model["phieu"]!;
+    var tinNhan = (JArray)Model["tinNhan"]!;
+    var tt = phieu.Value<string>("trangThai");
+    var daDong = tt == "DaDong";
+    ViewData["Title"] = "Hỗ trợ #" + phieu["ticketId"];
+}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <a asp-action="Index" class="text-decoration-none small text-muted"><i class="bi bi-arrow-left me-1"></i>Hỗ trợ của tôi</a>
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mt-2 mb-3">
+            <div class="min-w-0">
+                <h4 class="fw-bold text-dark mb-1">@phieu["chuDe"]</h4>
+                <div class="small text-muted">
+                    #@phieu["ticketId"] · @HienThi.LoaiVanDe(phieu.Value<string>("loaiVanDe"))
+                    @if (phieu["orderId"]?.Type == JTokenType.Integer) { <span>· <a asp-controller="Orders" asp-action="Detail" asp-route-id="@phieu["orderId"]">Đơn #@phieu["orderId"]</a></span> }
+                    · Gửi lúc @(phieu.Value<DateTime>("ngayTao").ToString("HH:mm dd/MM/yyyy"))
+                    @if (phieu["nhanVienPhuTrach"]?.Type == JTokenType.Object) { <span>· Phụ trách: <b>@phieu["nhanVienPhuTrach"]!["hoTen"]</b></span> }
+                </div>
+            </div>
+            <span class="badge rounded-pill @HienThi.MauTrangThaiPhieu(tt) fs-6 px-3 py-2">@HienThi.TrangThaiPhieu(tt)</span>
+        </div>
+
+        @if (TempData["Loi"] != null)
+        {
+            <div class="alert alert-danger rounded-3"><i class="bi bi-exclamation-circle me-2"></i>@TempData["Loi"]</div>
+        }
+
+        <div class="chat-box card border-0 shadow-sm rounded-4">
+            <div class="chat-thread">
+                @foreach (var m in tinNhan)
+                {
+                    var laNV = m.Value<bool>("laNhanVien");
+                    <div class="chat-row @(laNV ? "staff" : "me")">
+                        @if (laNV) { <span class="chat-avatar"><i class="bi bi-headset"></i></span> }
+                        <div class="chat-bubble">
+                            <div class="chat-meta">@(laNV ? $"{m["tenNguoiGui"]} · MedEquip" : "Bạn") · @(m.Value<DateTime>("ngayTao").ToString("HH:mm dd/MM"))</div>
+                            <div class="chat-text">@m["noiDung"]</div>
+                        </div>
+                    </div>
+                }
+                <div id="cuoi"></div>
+            </div>
+
+            @if (daDong)
+            {
+                <div class="chat-closed">
+                    <i class="bi bi-lock"></i> Yêu cầu này đã đóng. Cần hỗ trợ thêm? <a asp-action="Create" asp-route-orderId="@(phieu["orderId"]?.Type == JTokenType.Integer ? phieu["orderId"] : null)">Gửi yêu cầu mới</a>
+                </div>
+            }
+            else
+            {
+                <form asp-action="Reply" asp-route-id="@phieu["ticketId"]" method="post" class="chat-input">
+                    <textarea name="noiDung" class="form-control" rows="2" maxlength="4000" required placeholder="Nhập tin nhắn..." aria-label="Tin nhắn"></textarea>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 text-nowrap"><i class="bi bi-send-fill"></i><span class="d-none d-sm-inline ms-1">Gửi</span></button>
+                </form>
+            }
+        </div>
+
+        @if (!daDong)
+        {
+            <div class="d-flex justify-content-between align-items-center mt-3 small">
+                <span class="text-muted">@(tt == "DaGiaiQuyet" ? "Nhân viên đã đánh dấu vấn đề được giải quyết. Bạn có thể đóng yêu cầu hoặc nhắn thêm nếu cần." : "Nhân viên CSKH sẽ trả lời ngay tại đây.")</span>
+                <form asp-action="Close" asp-route-id="@phieu["ticketId"]" method="post" class="m-0" onsubmit="return confirm('Đóng yêu cầu hỗ trợ này? Sau khi đóng bạn sẽ không nhắn tiếp được.');">
+                    <button class="btn btn-sm btn-outline-secondary rounded-pill px-3"><i class="bi bi-check2-circle me-1"></i>Vấn đề đã xong, đóng yêu cầu</button>
+                </form>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    // Mở trang là cuộn tới tin nhắn mới nhất
+    (function () { const t = document.querySelector('.chat-thread'); if (t) t.scrollTop = t.scrollHeight; })();
+</script>
+}

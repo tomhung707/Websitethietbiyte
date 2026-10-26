@@ -35,6 +35,25 @@ public class ApiClient
         if (!res.IsSuccessStatusCode) return (false, json, default);
         return (true, null, JsonConvert.DeserializeObject<T>(json));
     }
+    // Lấy câu thông báo dễ đọc từ lỗi API: chuỗi JSON "...", { message } hoặc ValidationProblem { errors }
+    public static string DocLoi(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json)) return "Có lỗi xảy ra, vui lòng thử lại sau.";
+        try
+        {
+            var token = Newtonsoft.Json.Linq.JToken.Parse(json);
+            if (token.Type == Newtonsoft.Json.Linq.JTokenType.String) return token.ToString();
+            var message = token["message"]?.ToString();
+            if (!string.IsNullOrEmpty(message)) return message;
+            if (token["errors"] is Newtonsoft.Json.Linq.JObject errors)
+                return string.Join(" ", errors.Properties().SelectMany(p => p.Value.Select(v => v.ToString())));
+        }
+        catch (JsonException)
+        {
+            return json;
+        }
+        return "Có lỗi xảy ra, vui lòng thử lại sau.";
+    }
     public async Task<(bool ThanhCong, string? Loi)> PutAsync(string url, object body)
     {
         GanToken();
