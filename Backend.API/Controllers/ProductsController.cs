@@ -1,4 +1,4 @@
-using Backend.API.Data;
+﻿using Backend.API.Data;
 using Backend.API.DTOs;
 using Backend.API.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -24,7 +24,8 @@ public class ProductsController : ControllerBase
         [FromQuery] decimal? maxPrice,
         [FromQuery] string? sortOrder,
         [FromQuery] int page = 1,
-        [FromQuery] int pageSize = 12)
+        [FromQuery] int pageSize = 12,
+        [FromQuery] bool ghiNhan = true)
     {
         var query = _db.Products.Include(p => p.Category).Include(p => p.Supplier)
             .Include(p => p.Inventory).Include(p => p.Reviews)
@@ -70,12 +71,14 @@ public class ProductsController : ControllerBase
             })
             .ToListAsync();
             
-        if (!string.IsNullOrWhiteSpace(keyword) && User.Identity?.IsAuthenticated == true)
+        // Ghi hành vi "tìm kiếm" cho gợi ý: chỉ khi khách thật sự tìm (không phải gợi ý lúc đang gõ),
+        // chỉ trang đầu và 5 kết quả liên quan nhất để tránh dữ liệu nhiễu
+        if (ghiNhan && page == 1 && !string.IsNullOrWhiteSpace(keyword) && User.Identity?.IsAuthenticated == true)
         {
             var userIdStr = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
             if (int.TryParse(userIdStr, out int userId))
             {
-                var itemIds = items.Select(x => x.ProductId).ToList();
+                var itemIds = items.Take(5).Select(x => x.ProductId).ToList();
                 foreach (var pid in itemIds)
                 {
                     _db.UserBehaviors.Add(new UserBehavior
@@ -252,71 +255,21 @@ public class ProductsController : ControllerBase
         return Ok();
     }
 
+    // Gợi ý ở trang chi tiết sản phẩm: khách đã đăng nhập -> Top-K cá nhân (bỏ qua sản phẩm đang xem),
+    // khách vãng lai -> sản phẩm bán chạy
     [HttpGet("recommendations")]
-    public async Task<IActionResult> GetRecommendations([FromServices] Services.RecommendationService recService)
+    public async Task<IActionResult> GetRecommendations([FromServices] Services.RecommendationService recService,
+        [FromQuery] int? productId = null, [FromQuery] int k = 4)
     {
-        var hasUserId = int.TryParse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out int userId);
-        
-        List<ProductViewDto> items;
-        if (hasUserId)
+        k = Math.Clamp(k, 1, 20);
+        if (int.TryParse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out int userId))
         {
-            // Ideally we'd use RecommendationService, but for simplicity let's just return a mix of popular and recently viewed
-            // Assuming RecommendationService has a GetRecommendationsForUser method. Let's just fallback to best-sellers if it's not implemented yet.
-            var bestSellers = await _db.OrderDetails
-                .GroupBy(d => d.ProductId)
-                .Select(g => new { ProductId = g.Key, TotalSold = g.Sum(x => x.SoLuong) })
-                .OrderByDescending(x => x.TotalSold)
-                .Take(4)
-                .ToListAsync();
-            
-            var pIds = bestSellers.Select(b => b.ProductId).ToList();
-            items = await _db.Products.Include(p => p.Category).Include(p => p.Supplier).Include(p => p.Inventory).Include(p => p.Reviews)
-                .Where(p => p.TrangThai && pIds.Contains(p.ProductId))
-                .Select(p => new ProductViewDto {
-                    ProductId = p.ProductId, TenSP = p.TenSP, Gia = p.Gia, HinhAnh = p.HinhAnh, SoLuongTon = p.Inventory.SoLuongTon, DiemDanhGiaTB = p.Reviews.Any() ? p.Reviews.Average(r => r.SoSao) : 0, TenDanhMuc = p.Category.TenDanhMuc
-                }).ToListAsync();
+            var caNhan = await recService.GetTopKForUserAsync(userId, k, productId);
+            await recService.GhiNhatKyAsync(userId, caNhan.Select(p => p.ProductId));
+            return Ok(caNhan);
         }
-        else
-        {
-            var bestSellers = await _db.OrderDetails
-                .GroupBy(d => d.ProductId)
-                .Select(g => new { ProductId = g.Key, TotalSold = g.Sum(x => x.SoLuong) })
-                .OrderByDescending(x => x.TotalSold)
-                .Take(4)
-                .ToListAsync();
-            
-            var pIds = bestSellers.Select(b => b.ProductId).ToList();
-            items = await _db.Products.Include(p => p.Category).Include(p => p.Supplier).Include(p => p.Inventory).Include(p => p.Reviews)
-                .Where(p => p.TrangThai && pIds.Contains(p.ProductId))
-                .Select(p => new ProductViewDto {
-                    ProductId = p.ProductId, TenSP = p.TenSP, Gia = p.Gia, HinhAnh = p.HinhAnh, SoLuongTon = p.Inventory.SoLuongTon, DiemDanhGiaTB = p.Reviews.Any() ? p.Reviews.Average(r => r.SoSao) : 0, TenDanhMuc = p.Category.TenDanhMuc
-                }).ToListAsync();
-        }
-
-        if (items.Count < 4)
-        {
-            var moreItems = await _db.Products.Include(p => p.Category).Include(p => p.Inventory).Include(p => p.Reviews)
-                .Where(p => p.TrangThai && !items.Select(i => i.ProductId).Contains(p.ProductId))
-                .Take(4 - items.Count)
-                .Select(p => new ProductViewDto {
-                    ProductId = p.ProductId, TenSP = p.TenSP, Gia = p.Gia, HinhAnh = p.HinhAnh, SoLuongTon = p.Inventory.SoLuongTon, DiemDanhGiaTB = p.Reviews.Any() ? p.Reviews.Average(r => r.SoSao) : 0, TenDanhMuc = p.Category.TenDanhMuc
-                }).ToListAsync();
-            items.AddRange(moreItems);
-        }
-
-        if (hasUserId)
-        {
-            var logs = items.Select(i => new RecommendationLog
-            {
-                UserId = userId,
-                ProductId = i.ProductId,
-                ThoiGian = DateTime.Now
-            });
-            _db.RecommendationLogs.AddRange(logs);
-            await _db.SaveChangesAsync();
-        }
-
-        return Ok(items);
+        var boQua = productId.HasValue ? new HashSet<int> { productId.Value } : null;
+        return Ok(await recService.BanChayAsync(k, boQua));
     }
 
     [HttpGet("featured")]

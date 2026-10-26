@@ -5,6 +5,7 @@
     --primary-light: #3A8891;
     --accent-color: #3A8891;
     --light-accent: #E3F4F4;
+    --primary-gradient: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
     --background-light: #F8F9FA;
     --text-main: #2D3748;
     --text-muted: #718096;

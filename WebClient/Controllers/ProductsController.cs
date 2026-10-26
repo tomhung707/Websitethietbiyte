@@ -1,4 +1,4 @@
-using WebClient.Services;
+﻿using WebClient.Services;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json.Linq;
 namespace WebClient.Controllers;
@@ -28,7 +28,7 @@ public class ProductsController : Controller
     public async Task<IActionResult> SearchSuggest(string keyword)
     {
         if (string.IsNullOrWhiteSpace(keyword)) return Content("[]", "application/json");
-        var data = await _api.GetAsync<JObject>($"api/products?keyword={keyword}&pageSize=5");
+        var data = await _api.GetAsync<JObject>($"api/products?keyword={Uri.EscapeDataString(keyword)}&pageSize=5&ghiNhan=false");
         if (data != null && data["items"] != null)
         {
             return Content(data["items"].ToString(), "application/json");
@@ -59,7 +59,7 @@ public class ProductsController : Controller
         var reviews = await _api.GetAsync<List<JObject>>($"api/reviews/san-pham/{id}");
         ViewBag.Reviews = reviews ?? new List<JObject>();
         
-        var recommendations = await _api.GetAsync<List<JObject>>("api/products/recommendations");
+        var recommendations = await _api.GetAsync<List<JObject>>($"api/products/recommendations?productId={id}&k=4");
         ViewBag.Recommendations = recommendations ?? new List<JObject>();
         
         string categoryId = p["categoryId"]?.ToString() ?? "";
