@@ -295,3 +295,12 @@ body { font-family: 'Inter', sans-serif; background-color: var(--background-ligh
 .note-avatar { width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; background: #eeecfc; color: #6250d6; font-weight: 700; font-size: 0.85rem; }
 .note-text { white-space: pre-line; margin-top: 2px; }
 @media (max-width: 575.98px) { .note-form { flex-direction: column; } .note-form .btn { align-self: flex-end; } }
+
+/* ===== Phân nhóm khách hàng ===== */
+.seg-card { display: block; text-decoration: none; color: inherit; padding: 1.1rem 1.2rem; transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s; border: 2px solid transparent; }
+.seg-card:hover { transform: translateY(-2px); color: inherit; box-shadow: 0 12px 28px -14px rgba(15, 23, 42, 0.25); }
+.seg-card.active { border-color: var(--primary-color); background: #f6fbfb; }
+.seg-num { font-size: 1.6rem; font-weight: 800; color: #0f172a; margin-top: 10px; line-height: 1.1; }
+.seg-name { font-weight: 700; color: #0f172a; }
+.seg-desc { font-size: 0.75rem; color: #8a94a6; margin-top: 2px; line-height: 1.35; }
+.seg-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin: 2px 4px 2px 0; white-space: nowrap; }

@@ -128,9 +128,19 @@ public class UsersController : ControllerBase
             .Select(r => new { r.ReviewId, r.ProductId, r.Product.TenSP, r.SoSao, r.NoiDung, r.NgayDanhGia, DaPhanHoi = r.PhanHoi != null })
             .ToListAsync();
 
+        // Nhóm khách hàng (dùng chung quy tắc với trang Khách hàng)
+        object? phanNhom = null;
+        if (user.Role.RoleName == "KhachHang")
+        {
+            var soLieu = await CustomersController.TinhSoLieuAsync(_db, new List<(int, DateTime)> { (user.UserId, user.NgayTao) });
+            var (nhom, co, lyDo) = CustomerSegment.PhanLoai(soLieu[user.UserId], now);
+            phanNhom = new { nhom, co, lyDo };
+        }
+
         return Ok(new
         {
             user = new { user.UserId, user.HoTen, user.Email, user.SDT, user.Role.RoleName, user.NgayTao, user.TrangThai },
+            phanNhom,
             tongHop,
             sanPhamHayMua,
             baoHanh,

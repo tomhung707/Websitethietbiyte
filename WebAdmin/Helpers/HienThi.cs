@@ -55,4 +55,27 @@ public static class HienThi
         "GiaoHangHoaToc" => "Giao hàng hỏa tốc",
         _ => ma ?? ""
     };
+
+    public static string NhomKhach(string? ma) => ma switch
+    {
+        "VIP" => "VIP",
+        "ThanThiet" => "Thân thiết",
+        "Moi" => "Khách mới",
+        "KhachThuong" => "Khách thường",
+        "SapRoiBo" => "Sắp rời bỏ",
+        "CanChuY" => "Cần chú ý",
+        _ => ma ?? ""
+    };
+
+    // Lớp màu (dash-chip c-*) + icon cho từng nhóm khách
+    public static (string Mau, string Icon) KieuNhomKhach(string? ma) => ma switch
+    {
+        "VIP" => ("c-yellow", "bi-gem"),
+        "ThanThiet" => ("c-violet", "bi-heart-fill"),
+        "Moi" => ("c-aqua", "bi-stars"),
+        "KhachThuong" => ("c-blue", "bi-person"),
+        "SapRoiBo" => ("c-orange", "bi-hourglass-bottom"),
+        "CanChuY" => ("c-red", "bi-exclamation-octagon"),
+        _ => ("c-gray", "bi-person")
+    };
 }

@@ -1,0 +1,102 @@
+@using Newtonsoft.Json.Linq
+@model JObject
+@{
+    ViewData["Title"] = "Khách hàng";
+    var nhomChon = ViewBag.Nhom as string;
+    var tuKhoa = ViewBag.TuKhoa as string;
+    var demNhom = (JObject)Model["demNhom"]!;
+    var danhSach = (JArray)Model["danhSach"]!;
+    var cacNhom = new[]
+    {
+        ("VIP", "Chi tiêu ≥ 20 triệu hoặc ≥ 5 đơn đã giao"),
+        ("ThanThiet", "Từ 2 đơn đã giao"),
+        ("Moi", "Đăng ký ≤ 30 ngày hoặc chưa có đơn giao"),
+        ("KhachThuong", "Đã mua 1 lần"),
+        ("SapRoiBo", "Từng mua nhưng > 90 ngày chưa đặt đơn"),
+        ("CanChuY", "Hủy đơn nhiều, đánh giá ≤ 2 sao hoặc BH bị từ chối"),
+    };
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <h3 class="fw-bold text-dark mb-1"><i class="bi bi-person-heart text-primary me-2"></i>Khách hàng</h3>
+        <div class="text-muted small">@Model["tongSo"] khách hàng · nhóm được tính tự động từ lịch sử mua hàng</div>
+    </div>
+    <form method="get" asp-action="Index" class="dash-search">
+        @if (!string.IsNullOrEmpty(nhomChon)) { <input type="hidden" name="nhom" value="@nhomChon" /> }
+        <i class="bi bi-search"></i>
+        <input type="search" name="tuKhoa" value="@tuKhoa" placeholder="Tên, email hoặc SĐT..." aria-label="Tìm khách hàng" />
+    </form>
+</div>
+
+<div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-3 mb-4">
+    @foreach (var (ma, moTa) in cacNhom)
+    {
+        var (mau, icon) = HienThi.KieuNhomKhach(ma);
+        var dangChon = nhomChon == ma;
+        <div class="col">
+            <a asp-action="Index" asp-route-nhom="@(dangChon ? null : ma)" asp-route-tuKhoa="@tuKhoa"
+               class="dash-card seg-card h-100 @(dangChon ? "active" : "")" title="@moTa" aria-pressed="@(dangChon ? "true" : "false")">
+                <span class="dash-chip @mau"><i class="bi @icon"></i></span>
+                <div class="seg-num">@demNhom[ma]</div>
+                <div class="seg-name">@HienThi.NhomKhach(ma)</div>
+                <div class="seg-desc">@moTa</div>
+            </a>
+        </div>
+    }
+</div>
+
+<div class="dash-card">
+    <div class="dash-card-head">
+        <div>
+            <h5>@(string.IsNullOrEmpty(nhomChon) ? "Tất cả khách hàng" : "Nhóm: " + HienThi.NhomKhach(nhomChon))</h5>
+            <div class="dash-sub">@danhSach.Count khách · sắp xếp theo tổng chi tiêu</div>
+        </div>
+        @if (!string.IsNullOrEmpty(nhomChon) || !string.IsNullOrEmpty(tuKhoa))
+        {
+            <a asp-action="Index" class="dash-link"><i class="bi bi-x-circle me-1"></i>Bỏ lọc</a>
+        }
+    </div>
+    @if (danhSach.Count == 0)
+    {
+        <div class="dash-empty"><i class="bi bi-people"></i>Không có khách hàng phù hợp.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle mb-0 dash-table">
+                <thead>
+                    <tr><th>Khách hàng</th><th>Nhóm</th><th class="text-end">Tổng chi tiêu</th><th class="text-center">Đơn (giao / hủy)</th><th>Lần mua gần nhất</th><th></th></tr>
+                </thead>
+                <tbody>
+                @foreach (var k in danhSach)
+                {
+                    var nhom = k.Value<string>("nhom");
+                    var (mau, icon) = HienThi.KieuNhomKhach(nhom);
+                    var co = k["co"]!.Select(c => c.ToString()).ToList();
+                    var soNgay = k["soNgayTuLanMuaCuoi"]?.Type == JTokenType.Null ? (int?)null : k.Value<int?>("soNgayTuLanMuaCuoi");
+                    var lyDo = string.Join(" · ", k["lyDo"]!.Select(l => l.ToString()));
+                    <tr class="@(k.Value<bool>("trangThai") ? "" : "opacity-50")">
+                        <td>
+                            <a asp-controller="Users" asp-action="Details" asp-route-id="@k["userId"]" class="fw-semibold text-dark text-decoration-none">@k["hoTen"]</a>
+                            <div class="small text-muted">@k["email"]@(k["sdt"]?.Type == JTokenType.Null ? "" : " · " + k["sdt"])</div>
+                        </td>
+                        <td title="@lyDo">
+                            <span class="seg-badge @mau"><i class="bi @icon"></i>@HienThi.NhomKhach(nhom)</span>
+                            @foreach (var c in co)
+                            {
+                                var kieu = HienThi.KieuNhomKhach(c);
+                                <span class="seg-badge @kieu.Mau"><i class="bi @kieu.Icon"></i>@HienThi.NhomKhach(c)</span>
+                            }
+                        </td>
+                        <td class="text-end fw-semibold">@Convert.ToDecimal(k["tongChiTieu"]).ToString("N0") đ</td>
+                        <td class="text-center">@k["soDon"] <span class="text-muted small">(@k["soDonDaGiao"] / @k["soDonHuy"])</span></td>
+                        <td class="@(soNgay > 90 ? "text-danger fw-semibold" : "")">@(soNgay == null ? "Chưa mua" : soNgay == 0 ? "Hôm nay" : $"{soNgay} ngày trước")</td>
+                        <td class="text-end"><a asp-controller="Users" asp-action="Details" asp-route-id="@k["userId"]" class="btn btn-sm btn-outline-primary rounded-pill px-3">Hồ sơ</a></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

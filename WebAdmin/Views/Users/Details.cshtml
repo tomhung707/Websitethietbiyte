@@ -24,6 +24,16 @@
             <h3 class="fw-bold mb-0">@hoTen</h3>
             <span class="dash-pill gray">@HienThi.VaiTro(user.Value<string>("roleName"))</span>
             @if (user.Value<bool?>("trangThai") == false) { <span class="dash-pill red">Đã khóa</span> }
+            @{ var phanNhom = Model["phanNhom"]; }
+            @if (phanNhom != null && phanNhom.Type != JTokenType.Null)
+            {
+                var lyDoNhom = string.Join(" · ", phanNhom["lyDo"]!.Select(l => l.ToString()));
+                foreach (var ma in new[] { phanNhom.Value<string>("nhom") }.Concat(phanNhom["co"]!.Select(c => c.ToString())))
+                {
+                    var kieu = HienThi.KieuNhomKhach(ma);
+                    <a asp-controller="Customers" asp-action="Index" asp-route-nhom="@ma" class="seg-badge @kieu.Mau text-decoration-none" title="@lyDoNhom"><i class="bi @kieu.Icon"></i>@HienThi.NhomKhach(ma)</a>
+                }
+            }
         </div>
         <div class="d-flex flex-wrap gap-3 mt-2 text-muted small">
             <span><i class="bi bi-envelope me-1"></i>@user["email"]</span>

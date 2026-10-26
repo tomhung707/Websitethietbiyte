@@ -31,7 +31,7 @@ Nâng cấp trang `WebAdmin/Users/Details` có sẵn, **không thêm bảng**.
 - View: khung "Ghi chú nội bộ" trong hồ sơ 360° (thêm/xoá, hiện tên nhân viên + thời gian). Khách **không** thấy.
 - Xong khi: thêm ghi chú, tải lại trang vẫn còn; khách đăng nhập web không thấy.
 
-## Bước 3 — Phân nhóm khách hàng tự động  `[ ]`
+## Bước 3 — Phân nhóm khách hàng tự động  `[x]`
 Tính toán từ dữ liệu có sẵn, **không thêm bảng**.
 - Lớp `Backend.API/Models/CustomerSegment.cs` chứa quy tắc (dễ chỉnh ngưỡng):
   - **VIP:** tổng chi tiêu ≥ 20 triệu hoặc ≥ 5 đơn đã giao

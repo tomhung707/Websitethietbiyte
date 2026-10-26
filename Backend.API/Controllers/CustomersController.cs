@@ -19,6 +19,90 @@ public class CustomersController : ControllerBase
     private int CurrentUserId => int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
     private string? CurrentRole => User.FindFirst(ClaimTypes.Role)?.Value;
 
+    // Số liệu phân nhóm cho nhiều khách cùng lúc (mỗi chỉ số là 1 truy vấn GroupBy chạy trên SQL)
+    internal static async Task<Dictionary<int, CustomerStats>> TinhSoLieuAsync(AppDbContext db, List<(int UserId, DateTime NgayTao)> khach)
+    {
+        var ids = khach.Select(k => k.UserId).ToList();
+        var don = await db.Orders.Where(o => ids.Contains(o.UserId))
+            .GroupBy(o => o.UserId)
+            .Select(g => new
+            {
+                UserId = g.Key,
+                SoDon = g.Count(),
+                SoDonDaGiao = g.Count(o => o.TrangThai == OrderStatus.DaGiao),
+                SoDonHuy = g.Count(o => o.TrangThai == OrderStatus.DaHuy),
+                TongChiTieu = g.Where(o => o.TrangThai == OrderStatus.DaGiao).Sum(o => (decimal?)o.TongTien) ?? 0,
+                LanMuaGanNhat = g.Max(o => (DateTime?)o.NgayDat)
+            })
+            .ToDictionaryAsync(x => x.UserId);
+        var danhGiaThap = await db.Reviews.Where(r => ids.Contains(r.UserId) && r.SoSao <= CustomerSegment.SoSaoThap)
+            .GroupBy(r => r.UserId).Select(g => new { g.Key, SoLuong = g.Count() })
+            .ToDictionaryAsync(x => x.Key, x => x.SoLuong);
+        var bhTuChoi = await db.WarrantyRequests.Where(r => ids.Contains(r.UserId) && r.TrangThai == WarrantyRequestStatus.TuChoi)
+            .GroupBy(r => r.UserId).Select(g => new { g.Key, SoLuong = g.Count() })
+            .ToDictionaryAsync(x => x.Key, x => x.SoLuong);
+
+        return khach.ToDictionary(k => k.UserId, k =>
+        {
+            don.TryGetValue(k.UserId, out var d);
+            return new CustomerStats
+            {
+                NgayDangKy = k.NgayTao,
+                SoDon = d?.SoDon ?? 0,
+                SoDonDaGiao = d?.SoDonDaGiao ?? 0,
+                SoDonHuy = d?.SoDonHuy ?? 0,
+                TongChiTieu = d?.TongChiTieu ?? 0,
+                LanMuaGanNhat = d?.LanMuaGanNhat,
+                SoDanhGiaThap = danhGiaThap.GetValueOrDefault(k.UserId),
+                SoBaoHanhBiTuChoi = bhTuChoi.GetValueOrDefault(k.UserId)
+            };
+        });
+    }
+
+    // Danh sách khách hàng kèm nhóm. nhom = VIP | ThanThiet | Moi | KhachThuong | SapRoiBo | CanChuY
+    [HttpGet]
+    public async Task<IActionResult> GetCustomers([FromQuery] string? nhom, [FromQuery] string? tuKhoa)
+    {
+        var khach = await _db.Users.AsNoTracking()
+            .Where(u => u.Role.RoleName == "KhachHang")
+            .Select(u => new { u.UserId, u.HoTen, u.Email, u.SDT, u.NgayTao, u.TrangThai })
+            .ToListAsync();
+        var soLieu = await TinhSoLieuAsync(_db, khach.Select(k => (k.UserId, k.NgayTao)).ToList());
+        var now = DateTime.Now;
+
+        var tatCa = khach.Select(k =>
+        {
+            var s = soLieu[k.UserId];
+            var (nhomChinh, co, lyDo) = CustomerSegment.PhanLoai(s, now);
+            return new
+            {
+                k.UserId, k.HoTen, k.Email, k.SDT, k.NgayTao, k.TrangThai,
+                Nhom = nhomChinh, Co = co, LyDo = lyDo,
+                s.TongChiTieu, s.SoDon, s.SoDonDaGiao, s.SoDonHuy, s.LanMuaGanNhat,
+                SoNgayTuLanMuaCuoi = s.LanMuaGanNhat.HasValue ? (int?)(now.Date - s.LanMuaGanNhat.Value.Date).Days : null
+            };
+        }).ToList();
+
+        var demNhom = CustomerSegment.ThuTuNhom.Concat(CustomerSegment.ThuTuCo)
+            .ToDictionary(n => n, n => tatCa.Count(k => k.Nhom == n || k.Co.Contains(n)));
+
+        var ketQua = tatCa.AsEnumerable();
+        if (!string.IsNullOrWhiteSpace(nhom)) ketQua = ketQua.Where(k => k.Nhom == nhom || k.Co.Contains(nhom));
+        if (!string.IsNullOrWhiteSpace(tuKhoa))
+        {
+            var t = tuKhoa.Trim();
+            ketQua = ketQua.Where(k => k.HoTen.Contains(t, StringComparison.OrdinalIgnoreCase)
+                || k.Email.Contains(t, StringComparison.OrdinalIgnoreCase) || (k.SDT ?? "").Contains(t));
+        }
+
+        return Ok(new
+        {
+            tongSo = tatCa.Count,
+            demNhom,
+            danhSach = ketQua.OrderByDescending(k => k.TongChiTieu).ThenByDescending(k => k.LanMuaGanNhat).ToList()
+        });
+    }
+
     [HttpGet("{userId}/notes")]
     public async Task<IActionResult> GetNotes(int userId)
     {
