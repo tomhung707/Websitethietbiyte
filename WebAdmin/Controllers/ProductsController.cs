@@ -76,10 +76,12 @@ public class ProductsController : BaseAdminController
         }
         return null;
     }
+    // Tách theo dòng, hoặc theo dấu phẩy đứng ngay trước một link mới (http.../...).
+    // Không tách mọi dấu phẩy vì link ảnh có thể chứa dấu phẩy, vd. Amazon "..._AC_UF1000,1000_QL80_.jpg"
     private static List<string> TachLinks(string? links) =>
         string.IsNullOrWhiteSpace(links)
             ? new List<string>()
-            : links.Split(new[] { ',', '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries)
+            : System.Text.RegularExpressions.Regex.Split(links, @"[\r\n]+|,\s*(?=https?://|/)")
                    .Select(u => u.Trim())
                    .Where(u => !string.IsNullOrEmpty(u))
                    .ToList();
