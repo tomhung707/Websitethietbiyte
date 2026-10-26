@@ -1,151 +1,632 @@
-@using Newtonsoft.Json.Linq
-@model JObject
-@{ ViewData["Title"] = "Tổng quan hệ thống"; }
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h3 class="fw-bold text-dark">Tổng quan hệ thống</h3>
-    <div class="d-flex gap-2">
-        <form method="get" class="d-flex gap-2">
-            <select name="timeRange" class="form-select" onchange="this.form.submit()">
-                <option value="day" selected="@(ViewBag.TimeRange == "day")">Hôm nay</option>
-                <option value="week" selected="@(ViewBag.TimeRange == "week")">7 ngày qua</option>
-                <option value="month" selected="@(ViewBag.TimeRange == "month")">4 tuần qua</option>
-                <option value="year" selected="@(ViewBag.TimeRange == "year")">12 tháng qua</option>
-            </select>
-        </form>
-        <a href="@Url.Action("Export")" class="btn btn-primary rounded-pill px-4 text-nowrap"><i class="bi bi-file-earmark-spreadsheet me-2"></i>Xuất báo cáo</a>
-        <a href="@Url.Action("Backup")" class="btn btn-success rounded-pill px-4 text-nowrap"><i class="bi bi-cloud-arrow-down me-2"></i>Sao lưu dữ liệu (.bak)</a>
+﻿@using Newtonsoft.Json.Linq
+@model JObject?
+@{
+    ViewData["Title"] = "Tổng quan hệ thống";
+    var timeRange = (string)ViewBag.TimeRange;
+    var cacKy = new[] { ("day", "Hôm nay"), ("week", "7 ngày"), ("month", "30 ngày"), ("year", "12 tháng") };
+    var tenKyTruoc = timeRange switch { "day" => "hôm qua", "month" => "30 ngày trước đó", "year" => "12 tháng trước đó", _ => "7 ngày trước đó" };
+    var gioHienTai = DateTime.Now.Hour;
+    var loiChao = gioHienTai < 11 ? "Chào buổi sáng" : gioHienTai < 14 ? "Chào buổi trưa" : gioHienTai < 18 ? "Chào buổi chiều" : "Chào buổi tối";
+}
+@functions {
+    // 12.345.678 -> "12,3 tr"; số đầy đủ để ở title
+    static string RutGon(decimal v)
+    {
+        var vi = System.Globalization.CultureInfo.GetCultureInfo("vi-VN");
+        if (Math.Abs(v) >= 1_000_000_000) return (v / 1_000_000_000).ToString("0.##", vi) + " tỷ";
+        if (Math.Abs(v) >= 1_000_000) return (v / 1_000_000).ToString("0.#", vi) + " tr";
+        if (Math.Abs(v) >= 10_000) return (v / 1_000).ToString("0", vi) + "k";
+        return v.ToString("N0", vi);
+    }
+    static decimal So(JToken? t) => t == null || t.Type == JTokenType.Null ? 0 : t.Value<decimal>();
+    static string Pt(double v) => v.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+}
+
+<div class="dash-hero mb-4">
+    <div>
+        <div class="dash-hero-greet">@loiChao, @(Context.Session.GetString("HoTen") ?? "bạn") 👋</div>
+        <h3 class="fw-bold mb-1">Tổng quan hệ thống</h3>
+        @if (Model != null)
+        {
+            <div class="small opacity-75">
+                <i class="bi bi-calendar3 me-1"></i>
+                @(timeRange == "day" ? Model["ky"]!.Value<DateTime>("tu").ToString("dd/MM/yyyy")
+                    : $"{Model["ky"]!.Value<DateTime>("tu"):dd/MM/yyyy} – {Model["ky"]!.Value<DateTime>("den"):dd/MM/yyyy}")
+                · so sánh với @tenKyTruoc
+            </div>
+        }
+    </div>
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+        <div class="dash-range" role="group" aria-label="Chọn khoảng thời gian">
+            @foreach (var (ma, ten) in cacKy)
+            {
+                <a asp-action="Index" asp-route-timeRange="@ma" class="@(timeRange == ma ? "active" : "")" aria-current="@(timeRange == ma ? "true" : null)">@ten</a>
+            }
+        </div>
+        <a href="@Url.Action("Export")" class="btn btn-sm btn-light rounded-pill px-3"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Xuất báo cáo</a>
+        <a href="@Url.Action("Backup")" class="btn btn-sm btn-light rounded-pill px-3"><i class="bi bi-cloud-arrow-down me-1"></i>Sao lưu</a>
     </div>
 </div>
 
 @if (Model == null)
 {
-    <div class="alert alert-warning"><i class="bi bi-exclamation-triangle-fill me-2"></i> Không lấy được dữ liệu từ API. Vui lòng kiểm tra lại Backend.</div>
+    <div class="alert alert-warning rounded-4"><i class="bi bi-exclamation-triangle-fill me-2"></i>Không lấy được dữ liệu thống kê. Kiểm tra Backend.API đã chạy và tài khoản có quyền xem.</div>
+    return;
 }
-else
-{
-    <div class="row g-4 mb-4">
-        <div class="col-md-3">
-            <div class="card bg-primary text-white h-100 p-4 position-relative overflow-hidden">
-                <div class="position-relative z-1">
-                    <p class="text-white-50 mb-1 fw-semibold text-uppercase" style="font-size: 0.8rem;">Tổng doanh thu</p>
-                    <h3 class="fw-bold mb-0">@(Convert.ToDecimal(Model["tongDoanhThu"]).ToString("N0")) đ</h3>
+
+@{
+    var kpi = Model["kpi"]!;
+    var canXuLy = Model["canXuLy"]!;
+    // Mỗi chỉ số một màu nhận diện (chỉ dùng cho icon), không mang ý nghĩa tốt/xấu
+    var kpis = new[]
+    {
+        ("soDon", "Đơn hàng", "bi-receipt", true, "Tất cả đơn được đặt trong kỳ", "", "c-blue"),
+        ("giaTriTrungBinh", "Giá trị TB / đơn", "bi-basket2", true, "Doanh thu chia số đơn đã giao", "đ", "c-violet"),
+        ("sanPhamDaBan", "Sản phẩm đã bán", "bi-box-seam", true, "Tổng số lượng trong các đơn không bị hủy", "", "c-orange"),
+        ("khachHangMoi", "Khách hàng mới", "bi-person-plus", true, "Tài khoản khách hàng đăng ký trong kỳ", "", "c-aqua"),
+        ("tyLeHuy", "Tỷ lệ hủy đơn", "bi-x-octagon", false, "Số đơn bị hủy / tổng đơn trong kỳ", "%", "c-red"),
+    };
+    string Delta(string key, bool tangLaTot, bool trenNenToi = false)
+    {
+        var tok = kpi[key]!["thayDoi"];
+        if (tok == null || tok.Type == JTokenType.Null) return $"<span class=\"dash-delta neutral{(trenNenToi ? " on-dark" : "")}\">Kỳ trước: 0</span>";
+        var v = tok.Value<double>();
+        var lop = v == 0 ? "neutral" : (v > 0) == tangLaTot ? "up" : "down";
+        if (trenNenToi) lop += " on-dark";
+        var icon = v > 0 ? "bi-arrow-up-right" : v < 0 ? "bi-arrow-down-right" : "bi-dash";
+        return $"<span class=\"dash-delta {lop}\"><i class=\"bi {icon}\"></i> {(v > 0 ? "+" : "")}{v:0.#}%</span>";
+    }
+    var doanhThu = So(kpi["doanhThu"]!["giaTri"]);
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-xl-4 col-lg-12">
+        <div class="dash-card dash-revenue h-100" title="Tổng tiền các đơn đã giao trong kỳ">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="small opacity-75 fw-semibold">Doanh thu (đơn đã giao)</div>
+                    <div class="dash-revenue-value" title="@doanhThu.ToString("N0") đ">@RutGon(doanhThu) đ</div>
+                    <div class="d-flex align-items-center gap-2 mt-1">
+                        @Html.Raw(Delta("doanhThu", true, true))
+                        <span class="small opacity-75">so với kỳ trước</span>
+                    </div>
                 </div>
-                <i class="bi bi-cash-stack position-absolute opacity-25" style="font-size: 5rem; bottom: -10px; right: 10px;"></i>
+                <span class="dash-icon-lg"><i class="bi bi-cash-stack"></i></span>
             </div>
+            <div class="dash-spark"><canvas id="sparkDoanhThu" aria-hidden="true"></canvas></div>
         </div>
-        <div class="col-md-3">
-            <div class="card bg-success text-white h-100 p-4 position-relative overflow-hidden">
-                <div class="position-relative z-1">
-                    <p class="text-white-50 mb-1 fw-semibold text-uppercase" style="font-size: 0.8rem;">Tổng đơn hàng</p>
-                    <h3 class="fw-bold mb-0">@Model["tongSoDonHang"]</h3>
+    </div>
+    <div class="col-xl-8 col-lg-12">
+        <div class="row g-3 h-100">
+            @foreach (var (key, nhan, icon, tangLaTot, moTa, donVi, mau) in kpis)
+            {
+                var giaTri = So(kpi[key]!["giaTri"]);
+                var hienThi = donVi == "đ" ? RutGon(giaTri) + " đ" : donVi == "%" ? giaTri.ToString("0.#") + "%" : giaTri.ToString("N0");
+                <div class="col-6 col-md-4">
+                    <div class="dash-card dash-kpi h-100" title="@moTa">
+                        <span class="dash-chip @mau"><i class="bi @icon"></i></span>
+                        <div class="min-w-0">
+                            <div class="dash-kpi-label">@nhan</div>
+                            <div class="dash-kpi-value" title="@(donVi == "đ" ? giaTri.ToString("N0") + " đ" : hienThi)">@hienThi</div>
+                            @Html.Raw(Delta(key, tangLaTot))
+                        </div>
+                    </div>
                 </div>
-                <i class="bi bi-receipt-cutoff position-absolute opacity-25" style="font-size: 5rem; bottom: -10px; right: 10px;"></i>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card bg-info text-white h-100 p-4 position-relative overflow-hidden">
-                <div class="position-relative z-1">
-                    <p class="text-white-50 mb-1 fw-semibold text-uppercase" style="font-size: 0.8rem;">Sản phẩm đang bán</p>
-                    <h3 class="fw-bold mb-0">@Model["tongSanPham"]</h3>
+            }
+            <div class="col-6 col-md-4">
+                <div class="dash-card dash-kpi h-100" title="Điểm trung bình các đánh giá trong kỳ">
+                    <span class="dash-chip c-yellow"><i class="bi bi-star-fill"></i></span>
+                    <div class="min-w-0">
+                        <div class="dash-kpi-label">Đánh giá TB</div>
+                        <div class="dash-kpi-value">@(Model["danhGia"]!.Value<int>("soLuong") == 0 ? "—" : $"{Model["danhGia"]!["diemTB"]}/5")</div>
+                        <span class="dash-delta neutral">@Model["danhGia"]!["soLuong"] lượt đánh giá</span>
+                    </div>
                 </div>
-                <i class="bi bi-box-seam position-absolute opacity-25" style="font-size: 5rem; bottom: -10px; right: 10px;"></i>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card bg-danger text-white h-100 p-4 position-relative overflow-hidden">
-                <div class="position-relative z-1">
-                    <p class="text-white-50 mb-1 fw-semibold text-uppercase" style="font-size: 0.8rem;">Sắp hết hàng</p>
-                    <h3 class="fw-bold mb-0">@Model["sanPhamSapHetHang"]</h3>
-                </div>
-                <i class="bi bi-exclamation-circle position-absolute opacity-25" style="font-size: 5rem; bottom: -10px; right: 10px;"></i>
             </div>
         </div>
     </div>
-    <div class="row g-4 mb-4">
-        <div class="col-md-6">
-            <div class="card bg-secondary text-white h-100 p-4 position-relative overflow-hidden">
-                <div class="position-relative z-1">
-                    <p class="text-white-50 mb-1 fw-semibold text-uppercase" style="font-size: 0.8rem;">Lượt tương tác (Mô hình gợi ý)</p>
-                    <h3 class="fw-bold mb-0">@Model["totalBehaviors"] lượt</h3>
+</div>
+
+@{
+    var viecCanLam = new[]
+    {
+        ("Đơn chờ xác nhận", canXuLy.Value<int>("donChoXacNhan"), "bi-hourglass-split", Url.Action("Index", "Orders", new { trangThai = "ChoXacNhan" }), "c-orange"),
+        ("Bảo hành chờ duyệt", canXuLy.Value<int>("baoHanhChoDuyet"), "bi-shield-exclamation", Url.Action("Index", "Warranty", new { status = "ChoDuyet" }), "c-violet"),
+        ("Đánh giá chưa phản hồi", canXuLy.Value<int>("danhGiaChuaPhanHoi"), "bi-chat-heart", Url.Action("Index", "Reviews"), "c-blue"),
+        ("Sản phẩm sắp hết hàng", canXuLy.Value<int>("soSapHetHang"), "bi-exclamation-triangle", Url.Action("Index", "Inventory"), "c-red"),
+    };
+}
+<div class="dash-section-title"><i class="bi bi-lightning-charge-fill"></i>Cần xử lý</div>
+<div class="row g-3 mb-4">
+    @foreach (var (nhan, so, icon, link, mau) in viecCanLam)
+    {
+        <div class="col-6 col-xl-3">
+            <a href="@link" class="dash-card dash-todo h-100 @(so > 0 ? "has-items" : "")">
+                <span class="dash-chip @(so > 0 ? mau : "c-gray")"><i class="bi @icon"></i></span>
+                <div class="flex-grow-1 min-w-0">
+                    <div class="dash-todo-num">@so</div>
+                    <div class="small text-muted text-truncate">@nhan</div>
                 </div>
-                <i class="bi bi-graph-up position-absolute opacity-25" style="font-size: 5rem; bottom: -10px; right: 10px;"></i>
-            </div>
+                <i class="bi bi-arrow-right-circle dash-todo-go"></i>
+            </a>
         </div>
-        <div class="col-md-6">
-            <div class="card bg-dark text-white h-100 p-4 position-relative overflow-hidden">
-                <div class="position-relative z-1">
-                    <p class="text-white-50 mb-1 fw-semibold text-uppercase" style="font-size: 0.8rem;">Tổng SP Đã Bán (Đánh giá thuật toán)</p>
-                    <h3 class="fw-bold mb-0">@Model["recommendedSales"] SP</h3>
+    }
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-xl-8">
+        <div class="dash-card h-100">
+            <div class="dash-card-head">
+                <div>
+                    <h5 id="tieuDeThoiGian">Doanh thu theo thời gian</h5>
+                    <div class="dash-sub" id="moTaThoiGian">Đơn đã giao, theo ngày đặt</div>
                 </div>
-                <i class="bi bi-robot position-absolute opacity-25" style="font-size: 5rem; bottom: -10px; right: 10px;"></i>
+                <div class="dash-switch" role="group" aria-label="Chọn chỉ số">
+                    <button type="button" class="active" data-chi-so="doanhThu" aria-pressed="true">Doanh thu</button>
+                    <button type="button" data-chi-so="soDon" aria-pressed="false">Số đơn</button>
+                </div>
             </div>
+            <div class="dash-chart" style="height: 300px;"><canvas id="bieuDoThoiGian" aria-label="Biểu đồ theo thời gian" role="img"></canvas></div>
         </div>
     </div>
-    <div class="row g-4">
-        <div class="col-lg-8">
-            <div class="card h-100 p-4">
-                @{
-                    var chartTitle = "Biểu đồ doanh thu";
-                    if (ViewBag.TimeRange == "day") chartTitle += " Hôm nay";
-                    else if (ViewBag.TimeRange == "month") chartTitle += " 4 tuần qua";
-                    else if (ViewBag.TimeRange == "year") chartTitle += " 12 tháng qua";
-                    else chartTitle += " 7 ngày qua";
-                }
-                <h5 class="fw-bold text-dark mb-4">@chartTitle</h5>
-                <canvas id="revenueChart" style="max-height: 300px;"></canvas>
+    <div class="col-xl-4">
+        <div class="dash-card h-100">
+            <div class="dash-card-head">
+                <div>
+                    <h5>Đơn hàng theo trạng thái</h5>
+                    <div class="dash-sub">Các đơn đặt trong kỳ</div>
+                </div>
             </div>
-        </div>
-        <div class="col-lg-4">
-            <div class="card h-100 p-4">
-                <h5 class="fw-bold text-dark mb-4">Top 5 sản phẩm bán chạy</h5>
-                <ul class="list-group list-group-flush">
-                    @foreach (var sp in Model["topBanChay"]!)
+            @{
+                var trangThai = (JArray)Model["donTheoTrangThai"]!;
+                var tongDon = Math.Max(1, trangThai.Sum(t => t.Value<int>("soDon")));
+            }
+            @foreach (var t in trangThai)
+            {
+                var ma = t.Value<string>("trangThai");
+                var so = t.Value<int>("soDon");
+                var pt = so * 100.0 / tongDon;
+                <a href="@Url.Action("Index", "Orders", new { trangThai = ma })" class="dash-status-row">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="fw-semibold"><span class="dash-dot st-@ma"></span>@HienThi.TrangThaiDon(ma)</span>
+                        <span><b>@so</b> <span class="text-muted">· @pt.ToString("0")%</span></span>
+                    </div>
+                    <div class="dash-meter"><div class="dash-meter-fill st-@ma" style="width:@Pt(pt)%"></div></div>
+                </a>
+            }
+            @{
+                var thanhToan = (JArray)Model["thanhToan"]!;
+                var tongTT = Math.Max(1, thanhToan.Sum(t => t.Value<int>("soDon")));
+            }
+            <div class="dash-pay mt-3">
+                <div class="small fw-semibold mb-2"><i class="bi bi-wallet2 me-1 text-primary"></i>Phương thức thanh toán</div>
+                @if (!thanhToan.Any()) { <div class="small text-muted">Chưa có đơn trong kỳ.</div> }
+                else
+                {
+                    <div class="dash-split mb-2">
+                        @foreach (var t in thanhToan)
+                        {
+                            var pt = t.Value<int>("soDon") * 100.0 / tongTT;
+                            <span class="pay-@(t.Value<string>("phuongThuc"))" style="width:@Pt(pt)%" title="@HienThi.PhuongThucThanhToan(t.Value<string>("phuongThuc")): @pt.ToString("0")%"></span>
+                        }
+                    </div>
+                    @foreach (var t in thanhToan)
                     {
-                        <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-3 border-bottom-dashed">
-                            <div class="d-flex align-items-center">
-                                <div class="bg-light rounded p-2 me-3 text-primary"><i class="bi bi-award"></i></div>
-                                <div>
-                                    <h6 class="mb-0 fw-semibold text-dark text-truncate" style="max-width: 180px;">@sp["tenSP"]</h6>
-                                </div>
-                            </div>
-                            <span class="badge bg-primary rounded-pill px-3 py-2">@sp["soLuongBan"] đã bán</span>
-                        </li>
+                        var pt = t.Value<int>("soDon") * 100.0 / tongTT;
+                        <div class="d-flex justify-content-between small">
+                            <span><span class="dash-dot pay-@(t.Value<string>("phuongThuc"))"></span>@HienThi.PhuongThucThanhToan(t.Value<string>("phuongThuc"))</span>
+                            <span><b>@pt.ToString("0")%</b> <span class="text-muted">· @t["soDon"] đơn</span></span>
+                        </div>
                     }
-                </ul>
+                }
             </div>
         </div>
     </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-xl-7">
+        <div class="dash-card h-100">
+            <div class="dash-card-head">
+                <div>
+                    <h5>Top 10 sản phẩm</h5>
+                    <div class="dash-sub" id="moTaTop">Theo số lượng bán (không tính đơn hủy)</div>
+                </div>
+                <div class="dash-switch" role="group" aria-label="Xếp hạng theo">
+                    <button type="button" class="active" data-top="soLuong" aria-pressed="true">Lượt bán</button>
+                    <button type="button" data-top="doanhThu" aria-pressed="false">Doanh thu</button>
+                </div>
+            </div>
+            @if (!((JArray)Model["topSanPham"]!).Any())
+            {
+                <div class="dash-empty"><i class="bi bi-bar-chart"></i>Chưa có sản phẩm nào được bán trong kỳ này.</div>
+            }
+            else
+            {
+                <div class="dash-chart" style="height: 360px;"><canvas id="bieuDoTop" aria-label="Biểu đồ top sản phẩm" role="img"></canvas></div>
+            }
+        </div>
+    </div>
+    <div class="col-xl-5">
+        <div class="dash-card h-100">
+            <div class="dash-card-head">
+                <div>
+                    <h5>Doanh số theo danh mục</h5>
+                    <div class="dash-sub">Gộp theo danh mục cha, không tính đơn hủy</div>
+                </div>
+            </div>
+            @{
+                var danhMuc = (JArray)Model["doanhSoTheoDanhMuc"]!;
+                var tongDM = danhMuc.Sum(d => So(d["doanhSo"]));
+                var mauDanhMuc = new[] { "#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300" };
+            }
+            @if (!danhMuc.Any())
+            {
+                <div class="dash-empty"><i class="bi bi-pie-chart"></i>Chưa có dữ liệu trong kỳ này.</div>
+            }
+            else
+            {
+                <div class="dash-donut-wrap">
+                    <div class="dash-donut">
+                        <canvas id="bieuDoDanhMuc" aria-label="Biểu đồ tròn doanh số theo danh mục" role="img"></canvas>
+                        <div class="dash-donut-center"><div class="small text-muted">Tổng</div><div class="fw-bold">@RutGon(tongDM) đ</div></div>
+                    </div>
+                    <ul class="dash-legend">
+                        @for (int i = 0; i < danhMuc.Count; i++)
+                        {
+                            var d = danhMuc[i];
+                            var pt = tongDM == 0 ? 0 : (double)(So(d["doanhSo"]) * 100 / tongDM);
+                            <li>
+                                <span class="dash-dot" style="background:@(i < mauDanhMuc.Length ? mauDanhMuc[i] : "#9ca3af")"></span>
+                                <span class="flex-grow-1 text-truncate" title="@d["tenDanhMuc"]">@d["tenDanhMuc"]</span>
+                                <b>@pt.ToString("0")%</b>
+                                <span class="text-muted ms-2 text-nowrap">@RutGon(So(d["doanhSo"])) đ</span>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@{
+    var sanPham = (JArray)Model["sanPhamDaBan"]!;
+    var tongDoanhThuSP = sanPham.Sum(p => So(p["doanhThu"]));
+    // Thanh dài nhất = sản phẩm có tỷ trọng cao nhất, để dễ so sánh (con số % vẫn là tỷ trọng thật)
+    var tyTrongMax = Math.Max(0.01, sanPham.Select(p => p.Value<double>("tyTrong")).DefaultIfEmpty(0).Max());
 }
-<script>
-    document.addEventListener("DOMContentLoaded", function() {
-        const ctx = document.getElementById('revenueChart');
-        if (ctx) {
-            var labels = @Html.Raw(Model["chartLabels"]!.ToString());
-            var data = @Html.Raw(Model["chartData"]!.ToString());
-            new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        label: 'Doanh thu (VNĐ)',
-                        data: data,
-                        borderColor: '#0d6efd',
-                        backgroundColor: 'rgba(13, 110, 253, 0.1)',
-                        borderWidth: 3,
-                        tension: 0.4,
-                        fill: true
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: {
-                        y: { beginAtZero: true, grid: { borderDash: [5, 5] } },
-                        x: { grid: { display: false } }
-                    }
+<div class="dash-card mb-4">
+    <div class="dash-card-head">
+        <div>
+            <h5>Doanh thu theo từng sản phẩm</h5>
+            <div class="dash-sub">@sanPham.Count sản phẩm có phát sinh bán trong kỳ · bấm tiêu đề cột để sắp xếp</div>
+        </div>
+        <div class="dash-search"><i class="bi bi-search"></i><input type="search" id="timSanPham" placeholder="Tìm sản phẩm..." aria-label="Tìm sản phẩm" /></div>
+    </div>
+    @if (!sanPham.Any())
+    {
+        <div class="dash-empty"><i class="bi bi-table"></i>Chưa có sản phẩm nào được bán trong kỳ này.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle mb-0 dash-table" id="bangSanPham">
+                <thead>
+                    <tr>
+                        <th style="width:52px">#</th>
+                        <th data-sort="ten">Sản phẩm</th>
+                        <th class="text-end" data-sort="sl">SL bán</th>
+                        <th class="text-end" data-sort="gia">Giá bán TB</th>
+                        <th class="text-end" data-sort="ds" title="Tổng tiền các đơn không bị hủy">Doanh số</th>
+                        <th class="text-end" data-sort="dt" title="Tổng tiền các đơn đã giao">Doanh thu <i class="bi bi-sort-down"></i></th>
+                        <th style="min-width:170px" data-sort="dt">Tỷ trọng doanh thu</th>
+                        <th class="text-end" data-sort="ton">Tồn kho</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @for (int i = 0; i < sanPham.Count; i++)
+                {
+                    var p = sanPham[i];
+                    var tyTrong = p.Value<double>("tyTrong");
+                    <tr data-ten="@(p.Value<string>("tenSP")?.ToLower())" data-sl="@p["soLuongBan"]" data-gia="@So(p["giaBanTB"])" data-ds="@So(p["doanhSo"])" data-dt="@So(p["doanhThu"])" data-ton="@p["tonKho"]">
+                        <td><span class="dash-rank">@(i + 1)</span></td>
+                        <td><a asp-controller="Products" asp-action="ThongKe" asp-route-id="@p["productId"]" class="text-dark text-decoration-none fw-semibold">@p["tenSP"]</a></td>
+                        <td class="text-end">@p["soLuongBan"]</td>
+                        <td class="text-end text-muted">@So(p["giaBanTB"]).ToString("N0") đ</td>
+                        <td class="text-end">@So(p["doanhSo"]).ToString("N0") đ</td>
+                        <td class="text-end fw-bold dash-money">@So(p["doanhThu"]).ToString("N0") đ</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="dash-meter flex-grow-1"><div class="dash-meter-fill fill-aqua" style="width:@Pt(tyTrong / tyTrongMax * 100)%"></div></div>
+                                <span class="small text-muted text-end" style="width:44px">@tyTrong.ToString("0.#")%</span>
+                            </div>
+                        </td>
+                        <td class="text-end @(p.Value<int>("tonKho") <= 5 ? "text-danger fw-semibold" : "")">@p["tonKho"]</td>
+                    </tr>
                 }
-            });
+                </tbody>
+                <tfoot>
+                    <tr class="fw-bold">
+                        <td></td><td>Tổng cộng</td>
+                        <td class="text-end">@sanPham.Sum(p => p.Value<int>("soLuongBan"))</td>
+                        <td></td>
+                        <td class="text-end">@sanPham.Sum(p => So(p["doanhSo"])).ToString("N0") đ</td>
+                        <td class="text-end dash-money">@tongDoanhThuSP.ToString("N0") đ</td>
+                        <td colspan="2"></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        @if (sanPham.Count > 10)
+        {
+            <div class="text-center mt-3">
+                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-4" id="xemTatCaSP">Xem tất cả @sanPham.Count sản phẩm <i class="bi bi-chevron-down"></i></button>
+            </div>
+        }
+    }
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-xl-4 col-md-6">
+        <div class="dash-card h-100">
+            <div class="dash-card-head">
+                <div>
+                    <h5>Đơn theo thứ trong tuần</h5>
+                    <div class="dash-sub">Ngày nào khách đặt nhiều nhất</div>
+                </div>
+            </div>
+            <div class="dash-chart" style="height: 230px;"><canvas id="bieuDoThu" aria-label="Biểu đồ đơn hàng theo thứ" role="img"></canvas></div>
+        </div>
+    </div>
+    <div class="col-xl-4 col-md-6">
+        <div class="dash-card h-100">
+            <div class="dash-card-head">
+                <div>
+                    <h5>Sắp hết hàng</h5>
+                    <div class="dash-sub">Tồn kho ≤ mức tối thiểu</div>
+                </div>
+                <a asp-controller="Inventory" asp-action="Index" class="dash-link">Quản lý kho <i class="bi bi-arrow-right"></i></a>
+            </div>
+            @{ var sapHet = (JArray)Model["sapHetHang"]!; }
+            @if (!sapHet.Any())
+            {
+                <div class="dash-empty ok"><i class="bi bi-check2-circle"></i>Tồn kho đang ổn định.</div>
+            }
+            <ul class="dash-list">
+                @foreach (var s in sapHet)
+                {
+                    var het = s.Value<int>("soLuongTon") == 0;
+                    <li>
+                        <span class="dash-chip sm @(het ? "c-red" : "c-orange")"><i class="bi @(het ? "bi-x-circle" : "bi-exclamation-triangle")"></i></span>
+                        <span class="flex-grow-1 text-truncate" title="@s["tenSP"]">@s["tenSP"]</span>
+                        <span class="dash-pill @(het ? "red" : "orange")">@(het ? "Hết hàng" : $"Còn {s["soLuongTon"]}")</span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+    <div class="col-xl-4 col-md-12">
+        <div class="dash-card h-100">
+            @{ var chuaBan = Model["chuaBanDuoc"]!; }
+            <div class="dash-card-head">
+                <div>
+                    <h5>Chưa bán được trong kỳ</h5>
+                    <div class="dash-sub">@chuaBan["soLuong"] / @Model["tongSanPham"] sản phẩm đang bán chưa có đơn</div>
+                </div>
+            </div>
+            <ul class="dash-list">
+                @foreach (var s in (JArray)chuaBan["danhSach"]!)
+                {
+                    <li>
+                        <span class="dash-chip sm c-gray"><i class="bi bi-moon-stars"></i></span>
+                        <a asp-controller="Products" asp-action="Edit" asp-route-id="@s["productId"]" class="flex-grow-1 text-truncate text-decoration-none text-dark" title="@s["tenSP"]">@s["tenSP"]</a>
+                        <span class="dash-pill gray">Tồn @s["tonKho"]</span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="dash-section-title"><i class="bi bi-cpu-fill"></i>Hệ thống gợi ý sản phẩm</div>
+<div class="row g-3 mb-2">
+    <div class="col-md-6">
+        <div class="dash-card dash-kpi">
+            <span class="dash-chip c-violet"><i class="bi bi-graph-up-arrow"></i></span>
+            <div>
+                <div class="dash-kpi-label">Lượt tương tác ghi nhận cho mô hình</div>
+                <div class="dash-kpi-value">@So(Model["totalBehaviors"]).ToString("N0") lượt</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="dash-card dash-kpi">
+            <span class="dash-chip c-aqua"><i class="bi bi-robot"></i></span>
+            <div>
+                <div class="dash-kpi-label">Sản phẩm bán được nhờ gợi ý (đơn đã giao)</div>
+                <div class="dash-kpi-value">@So(Model["recommendedSales"]).ToString("N0") sản phẩm</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+// Chờ font Inter tải xong rồi mới vẽ, nếu không Chart.js đo chữ bằng font dự phòng và cắt mất chữ đầu nhãn trục
+(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () {
+    if (typeof Chart === 'undefined') return;
+    const MAU = { teal: '#0E5E6F', blue: '#2a78d6', aqua: '#1baf7a', violet: '#6250d6' };
+    const LUOI = '#eef0f4', CHU = '#8a94a6';
+    const DANH_MUC = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300'];
+    const vnd = new Intl.NumberFormat('vi-VN');
+    const rutGon = v => Math.abs(v) >= 1e9 ? (v / 1e9).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + ' tỷ'
+        : Math.abs(v) >= 1e6 ? (v / 1e6).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + ' tr'
+        : Math.abs(v) >= 1e3 ? (v / 1e3).toLocaleString('vi-VN', { maximumFractionDigits: 0 }) + 'k' : vnd.format(v);
+
+    Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+    Chart.defaults.color = CHU;
+    const tooltip = { backgroundColor: '#0f172a', padding: 12, cornerRadius: 12, displayColors: false, titleFont: { weight: '600' }, bodySpacing: 4 };
+    const truc = dinhDang => ({ grid: { color: LUOI, drawTicks: false }, border: { display: false }, ticks: { padding: 10, callback: dinhDang } });
+    const nenGradient = (ctx, mau, doDam) => {
+        const { chartArea, ctx: c } = ctx.chart;
+        if (!chartArea) return mau + '22';
+        const g = c.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+        g.addColorStop(0, mau + doDam); g.addColorStop(1, mau + '00');
+        return g;
+    };
+
+    const data = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(new {
+        thoiGian = Model["thoiGian"],
+        top = Model["topSanPham"],
+        topDoanhThu = Model["topDoanhThu"],
+        danhMuc = Model["doanhSoTheoDanhMuc"],
+        thu = Model["donTheoThu"]
+    }));
+
+    // Sparkline trong ô doanh thu: xu hướng của kỳ hiện tại
+    new Chart(document.getElementById('sparkDoanhThu'), {
+        type: 'line',
+        data: { labels: data.thoiGian.nhan, datasets: [{ data: data.thoiGian.doanhThu, borderColor: 'rgba(255,255,255,0.95)', borderWidth: 2, fill: true, backgroundColor: 'rgba(255,255,255,0.14)', pointRadius: 0, cubicInterpolationMode: 'monotone' }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { enabled: false } }, scales: { x: { display: false }, y: { display: false, beginAtZero: true } }, events: [] }
+    });
+
+    // 1. Theo thời gian: một chỉ số mỗi lần (Doanh thu hoặc Số đơn), không dùng 2 trục
+    const cauHinhChiSo = {
+        doanhThu: { tieuDe: 'Doanh thu theo thời gian', moTa: 'Đơn đã giao, theo ngày đặt', so: data.thoiGian.doanhThu, mau: MAU.teal, dinhDang: v => rutGon(v), tooltip: v => vnd.format(v) + ' đ' },
+        soDon: { tieuDe: 'Số đơn hàng theo thời gian', moTa: 'Tất cả đơn được đặt', so: data.thoiGian.soDon, mau: MAU.blue, dinhDang: v => Number.isInteger(v) ? v : '', tooltip: v => v + ' đơn' }
+    };
+    let chiSo = 'doanhThu';
+    const bdThoiGian = new Chart(document.getElementById('bieuDoThoiGian'), {
+        type: 'line',
+        data: { labels: data.thoiGian.nhan, datasets: [{
+            data: cauHinhChiSo.doanhThu.so, borderColor: () => cauHinhChiSo[chiSo].mau, borderWidth: 3, fill: true,
+            backgroundColor: c => nenGradient(c, cauHinhChiSo[chiSo].mau, '55'),
+            cubicInterpolationMode: 'monotone', pointRadius: 0, pointHoverRadius: 6,
+            pointHoverBackgroundColor: '#fff', pointHoverBorderWidth: 3, pointHoverBorderColor: () => cauHinhChiSo[chiSo].mau
+        }] },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: { legend: { display: false }, tooltip: { ...tooltip, callbacks: { label: c => cauHinhChiSo[chiSo].tooltip(c.parsed.y) } } },
+            scales: { y: { beginAtZero: true, ...truc(v => cauHinhChiSo[chiSo].dinhDang(v)) }, x: { grid: { display: false }, border: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 12 } } }
         }
     });
+    document.querySelectorAll('[data-chi-so]').forEach(btn => btn.addEventListener('click', () => {
+        chiSo = btn.dataset.chiSo;
+        document.querySelectorAll('[data-chi-so]').forEach(b => { b.classList.toggle('active', b === btn); b.setAttribute('aria-pressed', b === btn); });
+        document.getElementById('tieuDeThoiGian').textContent = cauHinhChiSo[chiSo].tieuDe;
+        document.getElementById('moTaThoiGian').textContent = cauHinhChiSo[chiSo].moTa;
+        bdThoiGian.data.datasets[0].data = cauHinhChiSo[chiSo].so;
+        bdThoiGian.update();
+    }));
+
+    // 2. Top 10: chuyển giữa xếp hạng theo lượt bán và theo doanh thu (mỗi chế độ 1 màu, 1 chuỗi)
+    const catNhan = t => t.length > 26 ? t.slice(0, 25) + '…' : t;
+    const cheDoTop = {
+        soLuong: { ds: data.top, giaTri: p => p.soLuongBan, mau: MAU.blue, moTa: 'Theo số lượng bán (không tính đơn hủy)', truc: v => Number.isInteger(v) ? v : '' },
+        doanhThu: { ds: data.topDoanhThu, giaTri: p => p.doanhThu, mau: MAU.aqua, moTa: 'Theo doanh thu thực thu (đơn đã giao)', truc: v => rutGon(v) }
+    };
+    let top = 'soLuong';
+    const elTop = document.getElementById('bieuDoTop');
+    if (elTop) {
+        const bdTop = new Chart(elTop, {
+            type: 'bar',
+            data: { labels: [], datasets: [{ data: [], borderRadius: 8, borderSkipped: false, maxBarThickness: 20, backgroundColor: () => cheDoTop[top].mau }] },
+            options: {
+                indexAxis: 'y', responsive: true, maintainAspectRatio: false, layout: { padding: { left: 4 } },
+                plugins: { legend: { display: false }, tooltip: { ...tooltip, callbacks: {
+                    title: items => cheDoTop[top].ds[items[0].dataIndex].tenSP,
+                    label: c => { const p = cheDoTop[top].ds[c.dataIndex]; return [`Đã bán: ${p.soLuongBan} (${p.soDon} đơn)`, `Doanh thu: ${vnd.format(p.doanhThu)} đ`, `Doanh số: ${vnd.format(p.doanhSo)} đ`, `Tồn kho: ${p.tonKho}`]; }
+                } } },
+                scales: { x: { beginAtZero: true, ...truc(v => cheDoTop[top].truc(v)) }, y: { grid: { display: false }, border: { display: false }, ticks: { color: '#374151' } } }
+            }
+        });
+        const veTop = () => {
+            const c = cheDoTop[top];
+            bdTop.data.labels = c.ds.map(p => catNhan(p.tenSP));
+            bdTop.data.datasets[0].data = c.ds.map(c.giaTri);
+            document.getElementById('moTaTop').textContent = c.moTa;
+            bdTop.update();
+        };
+        veTop();
+        document.querySelectorAll('[data-top]').forEach(btn => btn.addEventListener('click', () => {
+            top = btn.dataset.top;
+            document.querySelectorAll('[data-top]').forEach(b => { b.classList.toggle('active', b === btn); b.setAttribute('aria-pressed', b === btn); });
+            veTop();
+        }));
+    }
+
+    // 3. Doanh số theo danh mục: biểu đồ tròn (≤ 6 phần), nhãn + % nằm ở danh sách bên cạnh
+    const elDM = document.getElementById('bieuDoDanhMuc');
+    if (elDM) new Chart(elDM, {
+        type: 'doughnut',
+        data: { labels: data.danhMuc.map(d => d.tenDanhMuc), datasets: [{ data: data.danhMuc.map(d => d.doanhSo), backgroundColor: data.danhMuc.map((_, i) => DANH_MUC[i] || '#9ca3af'), borderColor: '#fff', borderWidth: 3, borderRadius: 6, hoverOffset: 6 }] },
+        options: {
+            responsive: true, maintainAspectRatio: false, cutout: '68%',
+            plugins: { legend: { display: false }, tooltip: { ...tooltip, displayColors: true, callbacks: { label: c => ` ${vnd.format(c.parsed)} đ` } } }
+        }
+    });
+
+    // 4. Đơn theo thứ trong tuần
+    const elThu = document.getElementById('bieuDoThu');
+    if (elThu) new Chart(elThu, {
+        type: 'bar',
+        data: { labels: data.thu.map(t => t.thu), datasets: [{ data: data.thu.map(t => t.soDon), backgroundColor: MAU.violet, borderRadius: 8, borderSkipped: false, maxBarThickness: 26 }] },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: { ...tooltip, callbacks: { label: c => c.parsed.y + ' đơn' } } },
+            scales: { y: { beginAtZero: true, ...truc(v => Number.isInteger(v) ? v : '') }, x: { grid: { display: false }, border: { display: false } } }
+        }
+    });
+});
+
+// Bảng doanh thu từng sản phẩm: tìm kiếm, sắp xếp, mặc định chỉ hiện 10 dòng đầu
+(function () {
+    const bang = document.getElementById('bangSanPham');
+    if (!bang) return;
+    const tbody = bang.tBodies[0];
+    const tim = document.getElementById('timSanPham');
+    const nutTatCa = document.getElementById('xemTatCaSP');
+    if (nutTatCa) nutTatCa.dataset.goc = nutTatCa.innerHTML;
+    let hienTatCa = false, cotSapXep = 'dt', tang = false;
+    function capNhat() {
+        const k = (tim.value || '').trim().toLowerCase();
+        const dong = Array.from(tbody.rows);
+        dong.sort((a, b) => {
+            const x = a.dataset[cotSapXep], y = b.dataset[cotSapXep];
+            const r = cotSapXep === 'ten' ? x.localeCompare(y, 'vi') : parseFloat(x) - parseFloat(y);
+            return tang ? r : -r;
+        });
+        let stt = 0;
+        dong.forEach(tr => {
+            tbody.appendChild(tr);
+            const khop = !k || tr.dataset.ten.includes(k);
+            if (khop) stt++;
+            tr.style.display = khop && (hienTatCa || k || stt <= 10) ? '' : 'none';
+            const rank = tr.querySelector('.dash-rank');
+            rank.textContent = stt;
+            rank.className = 'dash-rank' + (khop && stt <= 3 ? ' top' + stt : '');
+        });
+    }
+    bang.querySelectorAll('th[data-sort]').forEach(th => {
+        th.style.cursor = 'pointer';
+        th.addEventListener('click', () => {
+            const cot = th.dataset.sort;
+            tang = cot === cotSapXep ? !tang : cot === 'ten';
+            cotSapXep = cot;
+            bang.querySelectorAll('th i.bi-sort-down, th i.bi-sort-up').forEach(i => i.remove());
+            th.insertAdjacentHTML('beforeend', ` <i class="bi ${tang ? 'bi-sort-up' : 'bi-sort-down'}"></i>`);
+            capNhat();
+        });
+    });
+    tim.addEventListener('input', capNhat);
+    if (nutTatCa) nutTatCa.addEventListener('click', () => {
+        hienTatCa = !hienTatCa;
+        nutTatCa.innerHTML = hienTatCa ? 'Thu gọn <i class="bi bi-chevron-up"></i>' : nutTatCa.dataset.goc;
+        capNhat();
+    });
+    capNhat();
+})();
 </script>
+}

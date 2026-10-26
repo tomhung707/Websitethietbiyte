@@ -16,6 +16,8 @@ public class OrdersController : Controller
     }
     public async Task<IActionResult> Detail(int id)
     {
+        if (HttpContext.Session.GetString("Token") == null)
+            return RedirectToAction("Login", "Account", new { returnUrl = $"/Orders/Detail/{id}" });
         var order = await _api.GetAsync<JObject>($"api/orders/{id}");
         if (order == null) return NotFound();
         return View(order);

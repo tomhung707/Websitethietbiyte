@@ -1,104 +1,59 @@
 @model List<JObject>
-@{ ViewData["Title"] = "Đơn hàng của tôi"; }
-
-<style>
-    .order-card { border: 1px solid #e0e0e0; border-radius: 4px; background: #fff; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-    .order-header { border-bottom: 1px solid #f1f1f1; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; }
-    .shop-info { display: flex; align-items: center; font-weight: 500; }
-    .shop-info i { color: #ee4d2d; margin-right: 8px; font-size: 1.1rem; }
-    .order-status { color: #ee4d2d; text-transform: uppercase; font-weight: 500; font-size: 0.9rem; }
-    .order-product { display: flex; padding: 16px 24px; border-bottom: 1px solid #f9f9f9; text-decoration: none; color: inherit; }
-    .order-product:hover { background-color: #fafafa; }
-    .product-img { width: 80px; height: 80px; object-fit: contain; border: 1px solid #e1e1e1; margin-right: 15px; background: #fff; }
-    .product-details { flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; }
-    .product-name { font-size: 1rem; color: #333; margin-bottom: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .product-meta { color: #757575; font-size: 0.85rem; }
-    .product-price { color: #ee4d2d; font-weight: 500; }
-    .order-footer { background-color: #fff; padding: 20px 24px; text-align: right; }
-    .order-total-row { display: flex; justify-content: flex-end; align-items: center; margin-bottom: 16px; }
-    .order-total-label { color: #333; font-size: 0.95rem; margin-right: 10px; }
-    .order-total-value { color: #ee4d2d; font-size: 1.5rem; font-weight: 500; }
-    .order-actions .btn { min-width: 130px; padding: 8px 15px; border-radius: 2px; font-weight: 500; font-size: 0.9rem; margin-left: 10px; }
-    .btn-shopee-primary { background-color: #ee4d2d; color: #fff; border: 1px solid #ee4d2d; }
-    .btn-shopee-primary:hover { background-color: #d73211; color: #fff; }
-    .btn-shopee-outline { background-color: #fff; color: #555; border: 1px solid #ccc; }
-    .btn-shopee-outline:hover { background-color: #f8f8f8; color: #555; border-color: #bbb; }
-    
-    /* Header action links */
-    .shop-actions .badge { font-weight: normal; font-size: 0.75rem; padding: 4px 8px; cursor: pointer; }
-    .bg-shopee-light { background-color: #ffeee8; color: #ee4d2d; border: 1px solid #ee4d2d; }
-</style>
+@{
+    ViewData["Title"] = "Đơn hàng của tôi";
+    var dangXuLy = Model.Where(o => o.Value<string>("trangThai") is "ChoXacNhan" or "DaXacNhan" or "DangGiao").ToList();
+    var daGiao = Model.Where(o => o.Value<string>("trangThai") == "DaGiao").ToList();
+    var daHuy = Model.Where(o => o.Value<string>("trangThai") == "DaHuy").ToList();
+    var cacTab = new[]
+    {
+        ("dang-xu-ly", "Đang xử lý", "bi-hourglass-split", dangXuLy, "Không có đơn hàng nào đang xử lý"),
+        ("da-giao", "Đã giao", "bi-check2-circle", daGiao, "Chưa có đơn hàng nào được giao"),
+        ("da-huy", "Đã hủy", "bi-x-circle", daHuy, "Không có đơn hàng bị hủy"),
+        ("tat-ca", "Tất cả", "bi-list-ul", Model, "Bạn chưa có đơn hàng nào")
+    };
+}
 
 <div class="row justify-content-center">
     <div class="col-lg-10">
-        <h4 class="mb-4 text-dark fw-bold">Quản lý Đơn hàng</h4>
-        
-        @{
-            var currentOrders = Model.Where(o => o["trangThai"]?.ToString() != "DaGiao" && o["trangThai"]?.ToString() != "DaHuy").ToList();
-            var historyOrders = Model.Where(o => o["trangThai"]?.ToString() == "DaGiao" || o["trangThai"]?.ToString() == "DaHuy").ToList();
-        }
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+            <h3 class="fw-bold text-dark mb-0"><i class="bi bi-receipt text-primary me-2"></i>Đơn hàng của tôi</h3>
+            <a asp-controller="Warranty" asp-action="Index" class="btn btn-outline-primary rounded-pill btn-sm px-3"><i class="bi bi-shield-check me-1"></i>Bảo hành & Đổi trả</a>
+        </div>
 
-        <ul class="nav nav-tabs mb-4 border-0" id="orderTabs" role="tablist">
-            <li class="nav-item" role="presentation">
-                <button class="nav-link active fw-bold fs-5 border-0" style="color: #ee4d2d; background-color: transparent; border-bottom: 3px solid #ee4d2d !important;" id="current-tab" data-bs-toggle="tab" data-bs-target="#current" type="button" role="tab" aria-controls="current" aria-selected="true">Đơn hàng hiện tại (@currentOrders.Count)</button>
-            </li>
-            <li class="nav-item" role="presentation">
-                <button class="nav-link fw-bold fs-5 border-0 text-secondary" style="background-color: transparent;" id="history-tab" data-bs-toggle="tab" data-bs-target="#history" type="button" role="tab" aria-controls="history" aria-selected="false">Lịch sử đơn hàng (@historyOrders.Count)</button>
-            </li>
+        <ul class="nav order-tabs mb-4" id="orderTabs" role="tablist">
+            @for (int i = 0; i < cacTab.Length; i++)
+            {
+                var (id, ten, icon, ds, _) = cacTab[i];
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link @(i == 0 ? "active" : "")" id="tab-@id" data-bs-toggle="tab" data-bs-target="#@id" type="button" role="tab" aria-controls="@id" aria-selected="@(i == 0 ? "true" : "false")">
+                        <i class="bi @icon me-1"></i>@ten <span class="badge rounded-pill ms-1">@ds.Count</span>
+                    </button>
+                </li>
+            }
         </ul>
 
-        <script>
-            document.addEventListener("DOMContentLoaded", function() {
-                var tabs = document.querySelectorAll('#orderTabs .nav-link');
-                tabs.forEach(t => {
-                    t.addEventListener('click', function() {
-                        tabs.forEach(tab => {
-                            tab.style.color = '#6c757d'; 
-                            tab.style.borderBottom = 'none';
-                        });
-                        this.style.color = '#ee4d2d'; 
-                        this.style.borderBottom = '3px solid #ee4d2d';
-                    });
-                });
-            });
-        </script>
-
-        <div class="tab-content" id="orderTabsContent">
-            <!-- CURRENT ORDERS TAB -->
-            <div class="tab-pane fade show active" id="current" role="tabpanel" aria-labelledby="current-tab">
-                @if (currentOrders.Count == 0)
-                {
-                    <div class="text-center py-5 bg-white shadow-sm rounded">
-                        <i class="bi bi-box-seam fs-1 text-muted mb-3 d-block"></i>
-                        <h5 class="text-muted">Không có đơn hàng nào đang xử lý</h5>
-                    </div>
-                }
-                else
-                {
-                    @foreach (var o in currentOrders)
+        <div class="tab-content">
+            @for (int i = 0; i < cacTab.Length; i++)
+            {
+                var (id, _, icon, ds, rong) = cacTab[i];
+                <div class="tab-pane fade @(i == 0 ? "show active" : "")" id="@id" role="tabpanel" aria-labelledby="tab-@id">
+                    @if (ds.Count == 0)
                     {
-                        <partial name="_OrderCard" model="o" />
+                        <div class="text-center py-5 bg-white rounded-4 border">
+                            <i class="bi @icon fs-1 text-muted opacity-50 d-block mb-3"></i>
+                            <h6 class="text-muted mb-3">@rong</h6>
+                            <a asp-controller="Products" asp-action="Index" class="btn btn-primary rounded-pill px-4">Tiếp tục mua sắm</a>
+                        </div>
                     }
-                }
-            </div>
-            
-            <!-- HISTORY ORDERS TAB -->
-            <div class="tab-pane fade" id="history" role="tabpanel" aria-labelledby="history-tab">
-                @if (historyOrders.Count == 0)
-                {
-                    <div class="text-center py-5 bg-white shadow-sm rounded">
-                        <i class="bi bi-clock-history fs-1 text-muted mb-3 d-block"></i>
-                        <h5 class="text-muted">Chưa có lịch sử đơn hàng</h5>
-                    </div>
-                }
-                else
-                {
-                    @foreach (var o in historyOrders)
+                    else
                     {
-                        <partial name="_OrderCard" model="o" />
+                        foreach (var o in ds)
+                        {
+                            <partial name="_OrderCard" model="o" />
+                        }
                     }
-                }
-            </div>
+                </div>
+            }
         </div>
     </div>
 </div>

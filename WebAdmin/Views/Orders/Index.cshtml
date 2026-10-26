@@ -35,10 +35,10 @@
         </a>
     }
 </div>
-<div class="card p-3">
+<div class="card dash-card p-0 overflow-hidden">
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead class="table-light"><tr><th>Mã ĐH</th><th>Khách hàng</th><th>Ngày đặt</th><th class="text-center">Số SP</th><th class="text-end">Tổng tiền</th><th>Thanh toán</th><th>Trạng thái</th><th></th></tr></thead>
+        <table class="table table-hover align-middle mb-0 order-table">
+            <thead class="table-light"><tr><th class="ps-4">Mã ĐH</th><th>Khách hàng</th><th>Ngày đặt</th><th class="text-center">Số SP</th><th class="text-end">Tổng tiền</th><th>Thanh toán</th><th>Trạng thái</th><th></th></tr></thead>
             <tbody>
             @if (Model.Count == 0)
             {
@@ -47,9 +47,8 @@
             @foreach (var o in Model)
             {
                 var tt = o.Value<string>("trangThai");
-                var info = trangThais.FirstOrDefault(x => x.Item1 == tt);
-                <tr>
-                    <td class="fw-semibold">#@o["orderId"]</td>
+                <tr class="order-row" data-href="@Url.Action("Detail", new { id = o["orderId"]!.ToString() })" tabindex="0">
+                    <td class="fw-semibold ps-4">#@o["orderId"]</td>
                     <td>
                         @o["user"]?["hoTen"]
                         <div class="small text-muted">@o["sdtNhan"]</div>
@@ -58,14 +57,24 @@
                     <td class="text-center">@(o["orderDetails"]?.Sum(d => d.Value<int>("soLuong")) ?? 0)</td>
                     <td class="text-end fw-semibold text-danger">@Convert.ToDecimal(o["tongTien"]).ToString("N0") đ</td>
                     <td>
-                        <span class="small">@(o.Value<string>("phuongThucThanhToan") == "Transfer" ? "Chuyển khoản" : o.Value<string>("phuongThucThanhToan"))</span>
+                        <span class="small">@(o.Value<string>("phuongThucThanhToan") == "Transfer" ? "Chuyển khoản" : "COD")</span>
                         @if (o.Value<bool>("daThanhToan")) { <span class="badge bg-success-subtle text-success ms-1">Đã TT</span> }
                     </td>
-                    <td><span class="badge @(info.Item3 ?? "bg-secondary")">@(info.Item2 ?? tt)</span></td>
-                    <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-action="Detail" asp-route-id="@o["orderId"]">Chi tiết</a></td>
+                    <td><span class="badge rounded-pill @HienThi.MauTrangThaiDon(tt)">@HienThi.TrangThaiDon(tt)</span></td>
+                    <td class="text-end pe-4"><a class="btn btn-sm btn-outline-primary rounded-pill px-3" asp-action="Detail" asp-route-id="@o["orderId"]">Chi tiết</a></td>
                 </tr>
             }
             </tbody>
         </table>
     </div>
 </div>
+
+@section Scripts {
+<script>
+    // Bấm vào cả dòng (hoặc Enter khi đang chọn dòng) để mở chi tiết đơn
+    document.querySelectorAll('.order-row').forEach(function (tr) {
+        tr.addEventListener('click', function (e) { if (!e.target.closest('a, button')) location.href = tr.dataset.href; });
+        tr.addEventListener('keydown', function (e) { if (e.key === 'Enter') location.href = tr.dataset.href; });
+    });
+</script>
+}

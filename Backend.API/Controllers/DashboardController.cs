@@ -1,4 +1,4 @@
-using Backend.API.Data;
+﻿using Backend.API.Data;
 using Backend.API.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -6,102 +6,189 @@ using Microsoft.EntityFrameworkCore;
 namespace Backend.API.Controllers;
 [ApiController]
 [Route("api/[controller]")]
-// [Authorize(Roles = "Admin,NhanVienKho,NhanVienCSKH")]
+[Authorize(Roles = "Admin,NhanVienKho,NhanVienCSKH")]
 public class DashboardController : ControllerBase
 {
     private readonly AppDbContext _db;
     public DashboardController(AppDbContext db) => _db = db;
+    // Khoảng thời gian của kỳ hiện tại và kỳ liền trước (cùng độ dài) để so sánh
+    private static (DateTime Tu, DateTime Den, DateTime TuKyTruoc) TinhKy(string timeRange)
+    {
+        var den = DateTime.Today.AddDays(1); // hết ngày hôm nay
+        DateTime tu = timeRange switch
+        {
+            "day" => DateTime.Today,
+            "month" => DateTime.Today.AddDays(-29),
+            "year" => new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1).AddMonths(-11),
+            _ => DateTime.Today.AddDays(-6) // week: 7 ngày gần nhất tính cả hôm nay
+        };
+        var tuKyTruoc = timeRange == "year" ? tu.AddMonths(-12) : tu - (den - tu);
+        return (tu, den, tuKyTruoc);
+    }
+
+    private static double? PhanTramThayDoi(decimal hienTai, decimal truoc) =>
+        truoc == 0 ? (hienTai == 0 ? 0 : null) : (double)Math.Round((hienTai - truoc) / truoc * 100, 1);
+
     [HttpGet("tong-quan")]
     public async Task<IActionResult> TongQuan([FromQuery] string timeRange = "week")
     {
-        try
+        var (tu, den, tuKyTruoc) = TinhKy(timeRange);
+
+        // Dữ liệu nhỏ (vài trăm đơn) nên tải 2 kỳ một lần rồi tính trên bộ nhớ cho gọn
+        var orders = await _db.Orders.AsNoTracking()
+            .Include(o => o.OrderDetails).ThenInclude(d => d.Product)
+            .Where(o => o.NgayDat >= tuKyTruoc && o.NgayDat < den)
+            .ToListAsync();
+        var kyNay = orders.Where(o => o.NgayDat >= tu).ToList();
+        var kyTruoc = orders.Where(o => o.NgayDat < tu).ToList();
+
+        // Doanh thu = đơn đã giao (tiền thực thu); Doanh số / SL bán = mọi đơn không bị hủy
+        decimal DoanhThu(List<Order> ds) => ds.Where(o => o.TrangThai == OrderStatus.DaGiao).Sum(o => o.TongTien);
+        int SoDonGiao(List<Order> ds) => ds.Count(o => o.TrangThai == OrderStatus.DaGiao);
+        int SlBan(List<Order> ds) => ds.Where(o => o.TrangThai != OrderStatus.DaHuy).SelectMany(o => o.OrderDetails).Sum(d => d.SoLuong);
+        decimal TyLeHuy(List<Order> ds) => ds.Count == 0 ? 0 : Math.Round(ds.Count(o => o.TrangThai == OrderStatus.DaHuy) * 100m / ds.Count, 1);
+        decimal GiaTriTB(List<Order> ds) => SoDonGiao(ds) == 0 ? 0 : Math.Round(DoanhThu(ds) / SoDonGiao(ds), 0);
+
+        var khachRole = await _db.Roles.Where(r => r.RoleName == "KhachHang").Select(r => r.RoleId).FirstOrDefaultAsync();
+        var khachMoiKyNay = await _db.Users.CountAsync(u => u.RoleId == khachRole && u.NgayTao >= tu && u.NgayTao < den);
+        var khachMoiKyTruoc = await _db.Users.CountAsync(u => u.RoleId == khachRole && u.NgayTao >= tuKyTruoc && u.NgayTao < tu);
+
+        object Kpi(decimal hienTai, decimal truoc) => new { giaTri = hienTai, kyTruoc = truoc, thayDoi = PhanTramThayDoi(hienTai, truoc) };
+        var kpi = new
         {
-            DateTime startDate = DateTime.Today;
-            if (timeRange == "day") startDate = DateTime.Today;
-            else if (timeRange == "week") startDate = DateTime.Today.AddDays(-7);
-            else if (timeRange == "month") startDate = DateTime.Today.AddMonths(-1);
-            else if (timeRange == "year") startDate = DateTime.Today.AddYears(-1);
-            var tongDoanhThu = await _db.Orders
-                .Where(o => o.TrangThai == OrderStatus.DaGiao && o.NgayDat >= startDate)
-                .SumAsync(o => (decimal?)o.TongTien) ?? 0;
-            var tongSoDonHang = await _db.Orders.CountAsync(o => o.NgayDat >= startDate);
-            var tongSanPham = await _db.Products.CountAsync(p => p.TrangThai);
-            var sanPhamSapHetHang = await _db.Inventories.CountAsync(i => i.SoLuongTon <= i.SoLuongToiThieu);
-            var topBanChayRaw = await _db.OrderDetails
-                .GroupBy(d => d.ProductId)
-                .Select(g => new { ProductId = g.Key, SoLuongBan = g.Sum(x => x.SoLuong) })
-                .OrderByDescending(x => x.SoLuongBan)
-                .Take(5)
-                .ToListAsync();
-            var productIds = topBanChayRaw.Select(x => x.ProductId).ToList();
-            var products = await _db.Products
-                .Where(p => productIds.Contains(p.ProductId))
-                .ToDictionaryAsync(p => p.ProductId, p => p.TenSP);
-            var topBanChay = topBanChayRaw.Select(x => new
-            {
-                TenSP = products.GetValueOrDefault(x.ProductId, "Sản phẩm không tồn tại"),
-                SoLuongBan = x.SoLuongBan
-            }).ToList();
-            var ordersInPeriod = await _db.Orders
-                .Where(o => o.TrangThai == OrderStatus.DaGiao && o.NgayDat >= startDate)
-                .ToListAsync();
-            List<string> chartLabels = new();
-            List<decimal> chartData = new();
-            if (timeRange == "day")
-            {
-                chartLabels.Add("Hôm nay");
-                chartData.Add(ordersInPeriod.Sum(o => o.TongTien));
-            }
-            else if (timeRange == "week")
-            {
-                for (int i = 6; i >= 0; i--)
-                {
-                    var d = DateTime.Today.AddDays(-i);
-                    chartLabels.Add(d.ToString("dd/MM"));
-                    chartData.Add(ordersInPeriod.Where(o => o.NgayDat.Date == d).Sum(o => o.TongTien));
-                }
-            }
-            else if (timeRange == "month")
-            {
-                for (int i = 4; i >= 0; i--)
-                {
-                    var startOfWeek = DateTime.Today.AddDays(-((int)DateTime.Today.DayOfWeek)).AddDays(-(i*7));
-                    chartLabels.Add("Tuần " + startOfWeek.ToString("dd/MM"));
-                    chartData.Add(ordersInPeriod.Where(o => o.NgayDat >= startOfWeek && o.NgayDat < startOfWeek.AddDays(7)).Sum(o => o.TongTien));
-                }
-            }
-            else if (timeRange == "year")
-            {
-                for (int i = 11; i >= 0; i--)
-                {
-                    var m = DateTime.Today.AddMonths(-i);
-                    chartLabels.Add(m.ToString("MM/yyyy"));
-                    chartData.Add(ordersInPeriod.Where(o => o.NgayDat.Month == m.Month && o.NgayDat.Year == m.Year).Sum(o => o.TongTien));
-                }
-            }
-            var totalBehaviors = await _db.UserBehaviors.CountAsync();
-            var recommendedSales = await _db.OrderDetails
-                .Include(d => d.Order)
-                .Where(d => d.Order.TrangThai == OrderStatus.DaGiao &&
-                            _db.RecommendationLogs.Any(rl => rl.UserId == d.Order.UserId && rl.ProductId == d.ProductId && rl.ThoiGian <= d.Order.NgayDat))
-                .SumAsync(d => (int?)d.SoLuong) ?? 0;
-            return Ok(new
-            {
-                tongDoanhThu,
-                tongSoDonHang,
-                tongSanPham,
-                sanPhamSapHetHang,
-                topBanChay,
-                chartLabels,
-                chartData,
-                totalBehaviors,
-                recommendedSales
-            });
-        }
-        catch (Exception ex)
+            doanhThu = Kpi(DoanhThu(kyNay), DoanhThu(kyTruoc)),
+            soDon = Kpi(kyNay.Count, kyTruoc.Count),
+            giaTriTrungBinh = Kpi(GiaTriTB(kyNay), GiaTriTB(kyTruoc)),
+            sanPhamDaBan = Kpi(SlBan(kyNay), SlBan(kyTruoc)),
+            khachHangMoi = Kpi(khachMoiKyNay, khachMoiKyTruoc),
+            tyLeHuy = Kpi(TyLeHuy(kyNay), TyLeHuy(kyTruoc))
+        };
+
+        // Biểu đồ theo thời gian: giờ (hôm nay), ngày (7/30 ngày), tháng (12 tháng)
+        var nhanThoiGian = new List<string>();
+        var doanhThuTheoMoc = new List<decimal>();
+        var soDonTheoMoc = new List<int>();
+        void ThemMoc(string nhan, Func<Order, bool> thuoc)
         {
-            return StatusCode(500, new { loi = ex.ToString() });
+            var ds = kyNay.Where(thuoc).ToList();
+            nhanThoiGian.Add(nhan);
+            doanhThuTheoMoc.Add(DoanhThu(ds));
+            soDonTheoMoc.Add(ds.Count);
         }
+        if (timeRange == "day")
+            for (int h = 0; h < 24; h++) { var gio = h; ThemMoc($"{h:00}h", o => o.NgayDat.Hour == gio); }
+        else if (timeRange == "year")
+            for (var m = tu; m < den; m = m.AddMonths(1)) { var thang = m; ThemMoc(m.ToString("MM/yyyy"), o => o.NgayDat.Year == thang.Year && o.NgayDat.Month == thang.Month); }
+        else
+            for (var d = tu; d < den; d = d.AddDays(1)) { var ngay = d; ThemMoc(d.ToString("dd/MM"), o => o.NgayDat.Date == ngay); }
+
+        var chiTietKhongHuy = kyNay.Where(o => o.TrangThai != OrderStatus.DaHuy).SelectMany(o => o.OrderDetails).ToList();
+
+        var tonKho = await _db.Inventories.AsNoTracking().ToDictionaryAsync(i => i.ProductId, i => i.SoLuongTon);
+        // Doanh thu từng sản phẩm: doanhSo = mọi đơn không hủy, doanhThu = chỉ đơn đã giao (khớp ô Doanh thu)
+        var daGiaoIds = kyNay.Where(o => o.TrangThai == OrderStatus.DaGiao).Select(o => o.OrderId).ToHashSet();
+        var tongDoanhThuKy = DoanhThu(kyNay);
+        var sanPhamDaBan = chiTietKhongHuy
+            .GroupBy(d => d.ProductId)
+            .Select(g =>
+            {
+                var doanhThu = g.Where(x => daGiaoIds.Contains(x.OrderId)).Sum(x => x.SoLuong * x.DonGia);
+                var soLuong = g.Sum(x => x.SoLuong);
+                var doanhSo = g.Sum(x => x.SoLuong * x.DonGia);
+                return new
+                {
+                    productId = g.Key,
+                    tenSP = g.First().Product.TenSP,
+                    soLuongBan = soLuong,
+                    doanhSo,
+                    doanhThu,
+                    tyTrong = tongDoanhThuKy == 0 ? 0 : Math.Round(doanhThu * 100 / tongDoanhThuKy, 1),
+                    giaBanTB = soLuong == 0 ? 0 : Math.Round(doanhSo / soLuong, 0),
+                    soDon = g.Select(x => x.OrderId).Distinct().Count(),
+                    tonKho = tonKho.GetValueOrDefault(g.Key)
+                };
+            })
+            .OrderByDescending(x => x.doanhThu).ThenByDescending(x => x.doanhSo)
+            .ToList();
+        var topSanPham = sanPhamDaBan.OrderByDescending(x => x.soLuongBan).ThenByDescending(x => x.doanhSo).Take(10).ToList();
+        var topDoanhThu = sanPhamDaBan.Take(10).ToList();
+
+        // Gộp về danh mục cha để biểu đồ không quá nhiều cột
+        var danhMuc = await _db.Categories.AsNoTracking().ToDictionaryAsync(c => c.CategoryId);
+        string TenDanhMucCha(int id)
+        {
+            if (!danhMuc.TryGetValue(id, out var c)) return "Khác";
+            return c.DanhMucChaId.HasValue && danhMuc.TryGetValue(c.DanhMucChaId.Value, out var cha) ? cha.TenDanhMuc : c.TenDanhMuc;
+        }
+        var doanhSoTheoDanhMuc = chiTietKhongHuy
+            .GroupBy(d => TenDanhMucCha(d.Product.CategoryId))
+            .Select(g => new { tenDanhMuc = g.Key, doanhSo = g.Sum(x => x.SoLuong * x.DonGia), soLuongBan = g.Sum(x => x.SoLuong) })
+            .OrderByDescending(x => x.doanhSo)
+            .ToList();
+
+        var thuTuTrangThai = new[] { OrderStatus.ChoXacNhan, OrderStatus.DaXacNhan, OrderStatus.DangGiao, OrderStatus.DaGiao, OrderStatus.DaHuy };
+        var donTheoTrangThai = thuTuTrangThai.Select(t => new { trangThai = t, soDon = kyNay.Count(o => o.TrangThai == t) }).ToList();
+
+        var thanhToan = kyNay.GroupBy(o => o.PhuongThucThanhToan)
+            .Select(g => new { phuongThuc = g.Key, soDon = g.Count() }).OrderByDescending(x => x.soDon).ToList();
+
+        // Thứ 2 -> Chủ nhật
+        var tenThu = new[] { "T2", "T3", "T4", "T5", "T6", "T7", "CN" };
+        var donTheoThu = Enumerable.Range(0, 7).Select(i => new
+        {
+            thu = tenThu[i],
+            soDon = kyNay.Count(o => ((int)o.NgayDat.DayOfWeek + 6) % 7 == i)
+        }).ToList();
+
+        var sapHetHang = await _db.Inventories.AsNoTracking()
+            .Where(i => i.SoLuongTon <= i.SoLuongToiThieu && i.Product.TrangThai)
+            .OrderBy(i => i.SoLuongTon)
+            .Select(i => new { i.ProductId, i.Product.TenSP, i.SoLuongTon, i.SoLuongToiThieu })
+            .Take(8)
+            .ToListAsync();
+        var soSapHetHang = await _db.Inventories.CountAsync(i => i.SoLuongTon <= i.SoLuongToiThieu && i.Product.TrangThai);
+
+        var daBanIds = chiTietKhongHuy.Select(d => d.ProductId).Distinct().ToList();
+        var chuaBanDuoc = await _db.Products.AsNoTracking()
+            .Where(p => p.TrangThai && !daBanIds.Contains(p.ProductId))
+            .OrderByDescending(p => p.Inventory != null ? p.Inventory.SoLuongTon : 0)
+            .Select(p => new { p.ProductId, p.TenSP, tonKho = p.Inventory != null ? p.Inventory.SoLuongTon : 0 })
+            .ToListAsync();
+
+        var danhGia = await _db.Reviews.AsNoTracking().Where(r => r.NgayDanhGia >= tu && r.NgayDanhGia < den).Select(r => r.SoSao).ToListAsync();
+
+        var totalBehaviors = await _db.UserBehaviors.CountAsync();
+        var recommendedSales = await _db.OrderDetails
+            .Where(d => d.Order.TrangThai == OrderStatus.DaGiao &&
+                        _db.RecommendationLogs.Any(rl => rl.UserId == d.Order.UserId && rl.ProductId == d.ProductId && rl.ThoiGian <= d.Order.NgayDat))
+            .SumAsync(d => (int?)d.SoLuong) ?? 0;
+
+        return Ok(new
+        {
+            ky = new { tu, den = den.AddDays(-1), tuKyTruoc, timeRange },
+            kpi,
+            canXuLy = new
+            {
+                donChoXacNhan = await _db.Orders.CountAsync(o => o.TrangThai == OrderStatus.ChoXacNhan),
+                baoHanhChoDuyet = await _db.WarrantyRequests.CountAsync(r => r.TrangThai == WarrantyRequestStatus.ChoDuyet),
+                danhGiaChuaPhanHoi = await _db.Reviews.CountAsync(r => r.PhanHoi == null),
+                soSapHetHang
+            },
+            tongSanPham = await _db.Products.CountAsync(p => p.TrangThai),
+            thoiGian = new { nhan = nhanThoiGian, doanhThu = doanhThuTheoMoc, soDon = soDonTheoMoc },
+            topSanPham,
+            topDoanhThu,
+            sanPhamDaBan,
+            doanhSoTheoDanhMuc,
+            donTheoTrangThai,
+            thanhToan,
+            donTheoThu,
+            sapHetHang,
+            chuaBanDuoc = new { soLuong = chuaBanDuoc.Count, danhSach = chuaBanDuoc.Take(8) },
+            danhGia = new { soLuong = danhGia.Count, diemTB = danhGia.Count == 0 ? 0 : Math.Round(danhGia.Average(), 1) },
+            totalBehaviors,
+            recommendedSales
+        });
     }
 
     [HttpPost("seed-data")]

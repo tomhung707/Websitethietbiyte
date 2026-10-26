@@ -143,14 +143,33 @@ public class OrdersController : ControllerBase
     [Authorize(Roles = "Admin,NhanVienCSKH")]
     public async Task<IActionResult> CapNhatTrangThai(int id, OrderStatusUpdateDto dto)
     {
-        var order = await _db.Orders.FindAsync(id);
+        var order = await _db.Orders.Include(o => o.OrderDetails).FirstOrDefaultAsync(o => o.OrderId == id);
         if (order == null) return NotFound();
-        
+
+        var hopLe = new[] { OrderStatus.ChoXacNhan, OrderStatus.DaXacNhan, OrderStatus.DangGiao, OrderStatus.DaGiao, OrderStatus.DaHuy };
+        if (!hopLe.Contains(dto.TrangThai)) return BadRequest(new { message = "Trạng thái không hợp lệ." });
+        if (order.TrangThai == dto.TrangThai) return Ok(order);
+        // Đơn đã hủy đã được hoàn kho -> không cho mở lại, tránh lệch tồn kho
+        if (order.TrangThai == OrderStatus.DaHuy)
+            return BadRequest(new { message = "Đơn hàng đã hủy không thể chuyển sang trạng thái khác. Hãy tạo đơn mới." });
+
+        if (dto.TrangThai == OrderStatus.DaHuy)
+        {
+            // Hoàn lại tồn kho giống như khi khách tự hủy
+            foreach (var detail in order.OrderDetails)
+            {
+                var inv = await _db.Inventories.FirstOrDefaultAsync(i => i.ProductId == detail.ProductId);
+                if (inv != null) inv.SoLuongTon += detail.SoLuong;
+            }
+        }
+
         order.TrangThai = dto.TrangThai;
         if (dto.TrangThai == OrderStatus.DaGiao && order.NgayGiaoThanhCong == null)
         {
             order.NgayGiaoThanhCong = DateTime.Now;
         }
+        // COD: giao thành công nghĩa là đã thu tiền
+        if (dto.TrangThai == OrderStatus.DaGiao) order.DaThanhToan = true;
 
         if (dto.NhanVienXuLyId.HasValue) order.NhanVienXuLyId = dto.NhanVienXuLyId;
         await _db.SaveChangesAsync();

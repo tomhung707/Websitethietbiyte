@@ -1,0 +1,43 @@
+@using Newtonsoft.Json.Linq
+@model JToken
+@* Thanh tiến trình đơn hàng: Đặt hàng -> Đã xác nhận -> Đang giao -> Đã giao (đơn hủy hiển thị riêng) *@
+@{
+    var trangThai = Model.Value<string>("trangThai");
+    var ngayDat = Model.Value<DateTime>("ngayDat");
+    var ngayGiaoTok = Model["ngayGiaoThanhCong"];
+    DateTime? ngayGiao = ngayGiaoTok == null || ngayGiaoTok.Type == JTokenType.Null ? null : ngayGiaoTok.Value<DateTime>();
+    var cacBuoc = new[]
+    {
+        ("ChoXacNhan", "Đặt hàng", "bi-receipt"),
+        ("DaXacNhan", "Đã xác nhận", "bi-clipboard-check"),
+        ("DangGiao", "Đang giao", "bi-truck"),
+        ("DaGiao", "Đã giao", "bi-box-seam")
+    };
+    var buocHienTai = Array.FindIndex(cacBuoc, b => b.Item1 == trangThai);
+}
+@if (trangThai == "DaHuy")
+{
+    <div class="order-steps-cancel">
+        <i class="bi bi-x-circle-fill"></i>
+        <div>
+            <div class="fw-semibold">Đơn hàng đã bị hủy</div>
+            <div class="small">Đặt lúc @ngayDat.ToString("HH:mm dd/MM/yyyy")</div>
+        </div>
+    </div>
+}
+else
+{
+    <ol class="order-steps" aria-label="Tiến trình đơn hàng">
+        @for (int i = 0; i < cacBuoc.Length; i++)
+        {
+            var (_, ten, icon) = cacBuoc[i];
+            var lop = i < buocHienTai ? "done" : i == buocHienTai ? "current" : "";
+            <li class="order-step @lop" aria-current="@(i == buocHienTai ? "step" : null)">
+                <span class="order-step-dot"><i class="bi @(i < buocHienTai || (i == buocHienTai && i == cacBuoc.Length - 1) ? "bi-check-lg" : icon)"></i></span>
+                <span class="order-step-label">@ten</span>
+                @if (i == 0) { <span class="order-step-time">@ngayDat.ToString("dd/MM HH:mm")</span> }
+                @if (i == cacBuoc.Length - 1 && ngayGiao.HasValue) { <span class="order-step-time">@ngayGiao.Value.ToString("dd/MM HH:mm")</span> }
+            </li>
+        }
+    </ol>
+}

@@ -8,11 +8,10 @@ public class DashboardController : BaseAdminController
     public DashboardController(ApiClient api) => _api = api;
     public async Task<IActionResult> Index(string timeRange = "week")
     {
+        if (timeRange is not ("day" or "week" or "month" or "year")) timeRange = "week";
         ViewBag.TimeRange = timeRange;
-
-        
-        var list = await _api.GetAsync<JObject>($"api/dashboard/tong-quan?timeRange={timeRange}");
-        return View(list ?? JObject.Parse(@"{ ""tongDoanhThu"": 0, ""tongSoDonHang"": 0, ""tongSanPham"": 0, ""sanPhamSapHetHang"": 0, ""topBanChay"": [], ""chartLabels"": [], ""chartData"": [], ""totalBehaviors"": 0, ""recommendedSales"": 0 }"));
+        var data = await _api.GetAsync<JObject>($"api/dashboard/tong-quan?timeRange={timeRange}");
+        return View(data);
     }
     
     [HttpPost]
