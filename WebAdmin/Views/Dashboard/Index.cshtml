@@ -6,7 +6,7 @@
     var cacKy = new[]
     {
         ("day", "Hôm nay"), ("week", "7 ngày qua"), ("month", "30 ngày qua"),
-        ("3m", "3 tháng qua"), ("6m", "6 tháng qua"), ("9m", "9 tháng qua"), ("year", "12 tháng qua")
+        ("3m", "3 tháng qua"), ("6m", "6 tháng qua"), ("9m", "9 tháng qua"), ("year", "12 tháng qua"), ("all", "Tất cả")
     };
     var tenKyTruoc = timeRange switch
     {
@@ -40,7 +40,7 @@
                 <i class="bi bi-calendar3 me-1"></i>
                 @(timeRange == "day" ? Model["ky"]!.Value<DateTime>("tu").ToString("dd/MM/yyyy")
                     : $"{Model["ky"]!.Value<DateTime>("tu"):dd/MM/yyyy} – {Model["ky"]!.Value<DateTime>("den"):dd/MM/yyyy}")
-                · so sánh với @tenKyTruoc
+                · @(timeRange == "all" ? "toàn bộ thời gian hoạt động" : "so sánh với " + tenKyTruoc)
             </div>
         }
     </div>
@@ -80,6 +80,8 @@
     };
     string Delta(string key, bool tangLaTot, bool trenNenToi = false)
     {
+        // "Tất cả" không có kỳ trước để so sánh
+        if (timeRange == "all") return $"<span class=\"dash-delta neutral{(trenNenToi ? " on-dark" : "")}\">Toàn bộ thời gian</span>";
         var tok = kpi[key]!["thayDoi"];
         if (tok == null || tok.Type == JTokenType.Null) return $"<span class=\"dash-delta neutral{(trenNenToi ? " on-dark" : "")}\">Kỳ trước: 0</span>";
         var v = tok.Value<double>();
@@ -100,7 +102,7 @@
                     <div class="dash-revenue-value" title="@doanhThu.ToString("N0") đ">@RutGon(doanhThu) đ</div>
                     <div class="d-flex align-items-center gap-2 mt-1">
                         @Html.Raw(Delta("doanhThu", true, true))
-                        <span class="small opacity-75">so với kỳ trước</span>
+                        @if (timeRange != "all") { <span class="small opacity-75">so với kỳ trước</span> }
                     </div>
                 </div>
                 <span class="dash-icon-lg"><i class="bi bi-cash-stack"></i></span>

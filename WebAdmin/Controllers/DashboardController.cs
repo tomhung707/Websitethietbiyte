@@ -8,7 +8,7 @@ public class DashboardController : BaseAdminController
     public DashboardController(ApiClient api) => _api = api;
     public async Task<IActionResult> Index(string timeRange = "week")
     {
-        if (timeRange is not ("day" or "week" or "month" or "3m" or "6m" or "9m" or "year")) timeRange = "week";
+        if (timeRange is not ("day" or "week" or "month" or "3m" or "6m" or "9m" or "year" or "all")) timeRange = "week";
         ViewBag.TimeRange = timeRange;
         var data = await _api.GetAsync<JObject>($"api/dashboard/tong-quan?timeRange={timeRange}");
         return View(data);

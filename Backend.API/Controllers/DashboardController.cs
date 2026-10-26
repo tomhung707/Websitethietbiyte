@@ -47,6 +47,13 @@ public class DashboardController : ControllerBase
     public async Task<IActionResult> TongQuan([FromQuery] string timeRange = "week")
     {
         var (tu, den, tuKyTruoc) = TinhKy(timeRange);
+        if (timeRange == "all")
+        {
+            // Toàn bộ thời gian: từ tháng có đơn đầu tiên, không có kỳ trước để so sánh
+            var donDauTien = await _db.Orders.MinAsync(o => (DateTime?)o.NgayDat) ?? DateTime.Today;
+            tu = new DateTime(donDauTien.Year, donDauTien.Month, 1);
+            tuKyTruoc = tu;
+        }
 
         // Dữ liệu nhỏ (vài trăm đơn) nên tải 2 kỳ một lần rồi tính trên bộ nhớ cho gọn
         var orders = await _db.Orders.AsNoTracking()
@@ -91,7 +98,7 @@ public class DashboardController : ControllerBase
         }
         if (timeRange == "day")
             for (int h = 0; h < 24; h++) { var gio = h; ThemMoc($"{h:00}h", o => o.NgayDat.Hour == gio); }
-        else if (SoThang(timeRange) != null)
+        else if (SoThang(timeRange) != null || timeRange == "all")
             for (var m = tu; m < den; m = m.AddMonths(1)) { var thang = m; ThemMoc(m.ToString("MM/yyyy"), o => o.NgayDat.Year == thang.Year && o.NgayDat.Month == thang.Month); }
         else if (timeRange == "3m")
             // Theo tuần (7 ngày một cột), cột cuối có thể ngắn hơn 7 ngày
