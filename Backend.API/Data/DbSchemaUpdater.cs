@@ -67,6 +67,18 @@ public static class DbSchemaUpdater
                 MediaType nvarchar(max) NOT NULL,
                 NgayTao datetime2(7) NOT NULL);
           END",
+
+        // CSKH: ghi chú nội bộ về khách hàng
+        @"IF OBJECT_ID('dbo.CustomerNotes', 'U') IS NULL
+          BEGIN
+            CREATE TABLE dbo.CustomerNotes(
+                NoteId int IDENTITY(1,1) NOT NULL CONSTRAINT PK_CustomerNotes PRIMARY KEY,
+                UserId int NOT NULL CONSTRAINT FK_CustomerNotes_Users_UserId REFERENCES dbo.Users(UserId) ON DELETE CASCADE,
+                NhanVienId int NOT NULL CONSTRAINT FK_CustomerNotes_Users_NhanVienId REFERENCES dbo.Users(UserId),
+                NoiDung nvarchar(2000) NOT NULL,
+                NgayTao datetime2(7) NOT NULL);
+            CREATE INDEX IX_CustomerNotes_UserId ON dbo.CustomerNotes(UserId);
+          END",
     };
 
     public static void EnsureUpToDate(AppDbContext db, ILogger logger)

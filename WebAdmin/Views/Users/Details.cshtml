@@ -87,6 +87,50 @@
     </div>
 </div>
 
+@{ var ghiChu = ViewBag.GhiChu as JArray; }
+@if (ghiChu != null)
+{
+    <div class="dash-card mb-4" id="ghi-chu">
+        <div class="dash-card-head">
+            <div>
+                <h5><i class="bi bi-journal-text text-primary me-2"></i>Ghi chú nội bộ</h5>
+                <div class="dash-sub">Chỉ nhân viên nhìn thấy · khách hàng không xem được</div>
+            </div>
+            <span class="dash-pill gray">@ghiChu.Count ghi chú</span>
+        </div>
+        <form asp-action="ThemGhiChu" asp-route-id="@user["userId"]" method="post" class="note-form mb-3">
+            <textarea name="noiDung" class="form-control" rows="2" maxlength="2000" required placeholder="VD: Khách thích được gọi điện buổi chiều; đã tư vấn đổi sang máy đo loại khác..."></textarea>
+            <button class="btn btn-primary rounded-pill px-4 text-nowrap"><i class="bi bi-plus-lg me-1"></i>Thêm</button>
+        </form>
+        @if (ghiChu.Count == 0)
+        {
+            <div class="small text-muted">Chưa có ghi chú nào về khách hàng này.</div>
+        }
+        <ul class="note-list">
+            @foreach (var n in ghiChu)
+            {
+                <li>
+                    <span class="note-avatar">@(string.Concat((n.Value<string>("tenNhanVien") ?? "?").Split(' ', StringSplitOptions.RemoveEmptyEntries).TakeLast(1).Select(w => char.ToUpper(w[0]))))</span>
+                    <div class="flex-grow-1 min-w-0">
+                        <div class="small">
+                            <b>@n["tenNhanVien"]</b>
+                            <span class="text-muted ms-1">@(n.Value<DateTime>("ngayTao").ToString("HH:mm dd/MM/yyyy"))</span>
+                        </div>
+                        <div class="note-text">@n["noiDung"]</div>
+                    </div>
+                    @if (n.Value<bool>("coTheXoa"))
+                    {
+                        <form asp-action="XoaGhiChu" asp-route-id="@user["userId"]" method="post" class="m-0" onsubmit="return confirm('Xoá ghi chú này?');">
+                            <input type="hidden" name="noteId" value="@n["noteId"]" />
+                            <button class="btn btn-sm btn-link text-muted p-0" title="Xoá ghi chú" aria-label="Xoá ghi chú"><i class="bi bi-trash3"></i></button>
+                        </form>
+                    }
+                </li>
+            }
+        </ul>
+    </div>
+}
+
 <div class="dash-card">
     <ul class="nav profile-tabs mb-3" role="tablist">
         <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-don" type="button" role="tab"><i class="bi bi-receipt me-1"></i>Đơn hàng <span class="badge rounded-pill">@orders.Count</span></button></li>

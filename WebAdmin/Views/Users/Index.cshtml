@@ -31,7 +31,7 @@
                             <td class="fw-semibold text-dark">@user["hoTen"]</td>
                             <td>@user["email"]</td>
                             <td>@user["sdt"]</td>
-                            <td><span class="badge bg-info text-dark rounded-pill px-3">@user["roleName"]</span></td>
+                            <td><span class="badge bg-info text-dark rounded-pill px-3">@HienThi.VaiTro(user["roleName"]?.ToString())</span></td>
                             <td>@Convert.ToDateTime(user["ngayTao"]).ToString("dd/MM/yyyy")</td>
                             <td class="text-center">
                                 @if (isAct)

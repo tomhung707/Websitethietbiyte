@@ -31,6 +31,28 @@ public class UsersController : BaseAdminController
             TempData["Loi"] = "Bạn không có quyền xem thông tin tài khoản này.";
             return RedirectToAction(nameof(Index));
         }
+        // Ghi chú nội bộ: null nghĩa là tài khoản hiện tại không có quyền CSKH (vd. nhân viên kho)
+        ViewBag.GhiChu = await _api.GetAsync<JArray>($"api/customers/{id}/notes");
         return View(result);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ThemGhiChu(int id, string? noiDung)
+    {
+        var (ok, loi, _) = await _api.PostAsync<JObject>($"api/customers/{id}/notes", new { NoiDung = noiDung });
+        if (ok) TempData["Thanhcong"] = "Đã thêm ghi chú.";
+        else TempData["Loi"] = "Không thêm được ghi chú: " + ApiClient.DocLoi(loi);
+        return Redirect(Url.Action(nameof(Details), new { id }) + "#ghi-chu");
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> XoaGhiChu(int id, int noteId)
+    {
+        var (ok, loi) = await _api.DeleteAsync($"api/customers/{id}/notes/{noteId}");
+        if (ok) TempData["Thanhcong"] = "Đã xoá ghi chú.";
+        else TempData["Loi"] = "Không xoá được ghi chú: " + ApiClient.DocLoi(loi);
+        return Redirect(Url.Action(nameof(Details), new { id }) + "#ghi-chu");
     }
 }

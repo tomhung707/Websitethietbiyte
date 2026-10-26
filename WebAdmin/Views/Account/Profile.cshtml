@@ -8,7 +8,7 @@
             <form asp-action="Profile" method="post">
                 <div class="mb-3">
                     <label class="form-label fw-medium">Vai trò</label>
-                    <input class="form-control bg-light" value="@(Model["roleName"] ?? Model["RoleName"])" readonly />
+                    <input class="form-control bg-light" value="@HienThi.VaiTro((Model["roleName"] ?? Model["RoleName"])?.ToString())" readonly />
                 </div>
                 <div class="mb-3">
                     <label class="form-label fw-medium">Email (Đăng nhập)</label>

@@ -1,4 +1,4 @@
-using Backend.API.Models;
+﻿using Backend.API.Models;
 using Microsoft.EntityFrameworkCore;
 namespace Backend.API.Data;
 public class AppDbContext : DbContext
@@ -24,6 +24,7 @@ public class AppDbContext : DbContext
     public DbSet<UserAddress> UserAddresses => Set<UserAddress>();
     public DbSet<WarrantyRequest> WarrantyRequests => Set<WarrantyRequest>();
     public DbSet<WarrantyMedia> WarrantyMedias => Set<WarrantyMedia>();
+    public DbSet<CustomerNote> CustomerNotes => Set<CustomerNote>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -85,5 +86,10 @@ public class AppDbContext : DbContext
             .HasForeignKey<Inventory>(i => i.ProductId);
         modelBuilder.Entity<WarrantyMedia>().HasKey(wm => wm.MediaId);
         modelBuilder.Entity<WarrantyRequest>().HasKey(w => w.RequestId);
+        modelBuilder.Entity<CustomerNote>().HasKey(n => n.NoteId);
+        modelBuilder.Entity<CustomerNote>()
+            .HasOne(n => n.User).WithMany().HasForeignKey(n => n.UserId).OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<CustomerNote>()
+            .HasOne(n => n.NhanVien).WithMany().HasForeignKey(n => n.NhanVienId).OnDelete(DeleteBehavior.Restrict);
     }
 }

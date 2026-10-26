@@ -25,7 +25,7 @@ Nâng cấp trang `WebAdmin/Users/Details` có sẵn, **không thêm bảng**.
 - View: hàng ô chỉ số trên cùng + các tab "Đơn hàng / Bảo hành / Đánh giá / Sản phẩm hay mua".
 - Xong khi: mở hồ sơ 1 khách thấy đủ số liệu, khớp với trang Đơn hàng.
 
-## Bước 2 — Ghi chú nội bộ cho khách  `[ ]`
+## Bước 2 — Ghi chú nội bộ cho khách  `[x]`
 - **Bảng mới** `CustomerNotes` (NoteId, UserId, NhanVienId, NoiDung, NgayTao) — thêm vào `DbSchemaUpdater` + model + `AppDbContext`.
 - API: `GET/POST/DELETE api/customers/{userId}/notes` (CSKH/Admin).
 - View: khung "Ghi chú nội bộ" trong hồ sơ 360° (thêm/xoá, hiện tên nhân viên + thời gian). Khách **không** thấy.
