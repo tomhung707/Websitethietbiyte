@@ -1,4 +1,4 @@
-using Backend.API.Data;
+﻿using Backend.API.Data;
 using Backend.API.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -18,7 +18,27 @@ public class SupportController : ControllerBase
     private const int DoDaiNoiDung = 4000;
 
     private readonly AppDbContext _db;
-    public SupportController(AppDbContext db) => _db = db;
+    private readonly Services.EmailService _email;
+    public SupportController(AppDbContext db, Services.EmailService email)
+    {
+        _db = db;
+        _email = email;
+    }
+
+    // Báo cho khách qua email khi nhân viên trả lời / giải quyết / đóng phiếu.
+    // EmailService tự bỏ qua nếu chưa cấu hình EmailSettings nên không ảnh hưởng luồng chính.
+    private async Task GuiEmailChoKhachAsync(SupportTicket t, string tieuDe, string noiDungHtml)
+    {
+        var khach = await _db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.UserId == t.UserId);
+        if (khach == null || string.IsNullOrEmpty(khach.Email)) return;
+        Func<string?, string?> e = System.Net.WebUtility.HtmlEncode;
+        var body = $"<h3>Xin chào {e(khach.HoTen)},</h3>" +
+                   $"<p>Yêu cầu hỗ trợ <strong>#{t.TicketId} – {e(t.ChuDe)}</strong> của bạn có cập nhật mới:</p>" +
+                   noiDungHtml +
+                   "<p>Vui lòng đăng nhập MedEquip, vào <strong>Tài khoản → Hỗ trợ của tôi</strong> để xem chi tiết và phản hồi.</p>" +
+                   "<p>Trân trọng,<br/>Đội ngũ Chăm sóc khách hàng MedEquip.</p>";
+        await _email.SendEmailAsync(khach.Email, $"[MedEquip] {tieuDe} – Yêu cầu hỗ trợ #{t.TicketId}", body);
+    }
 
     private int CurrentUserId => int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
     private bool LaNhanVien => User.IsInRole("Admin") || User.IsInRole("NhanVienCSKH");
@@ -144,6 +164,13 @@ public class SupportController : ControllerBase
         }
         t.NgayCapNhat = now;
         await _db.SaveChangesAsync();
+
+        if (laNhanVienTraLoi)
+        {
+            var trich = System.Net.WebUtility.HtmlEncode(noiDung.Length > 500 ? noiDung[..500] + "…" : noiDung).Replace("\n", "<br/>");
+            await GuiEmailChoKhachAsync(t, t.TrangThai == TicketStatus.DaGiaiQuyet ? "Đã giải quyết" : "Có phản hồi mới",
+                $"<blockquote style=\"border-left:3px solid #0E5E6F;padding-left:12px;color:#333\">{trich}</blockquote>");
+        }
         return Ok(new { message = "Đã gửi tin nhắn.", trangThai = t.TrangThai });
     }
 
@@ -196,6 +223,19 @@ public class SupportController : ControllerBase
         });
     }
 
+    // Danh sách nhân viên có thể nhận phiếu (để chọn người phụ trách)
+    [HttpGet("admin/staff")]
+    [Authorize(Roles = "Admin,NhanVienCSKH")]
+    public async Task<IActionResult> NhanVien()
+    {
+        var ds = await _db.Users.AsNoTracking()
+            .Where(u => u.TrangThai && (u.Role.RoleName == "Admin" || u.Role.RoleName == "NhanVienCSKH"))
+            .OrderBy(u => u.HoTen)
+            .Select(u => new { u.UserId, u.HoTen, u.Role.RoleName })
+            .ToListAsync();
+        return Ok(ds);
+    }
+
     [HttpPost("admin/tickets/{id}/nhan")]
     [Authorize(Roles = "Admin,NhanVienCSKH")]
     public async Task<IActionResult> NhanXuLy(int id)
@@ -217,6 +257,7 @@ public class SupportController : ControllerBase
         var t = await _db.SupportTickets.FirstOrDefaultAsync(x => x.TicketId == id);
         if (t == null) return NotFound(new { message = "Không tìm thấy phiếu hỗ trợ." });
 
+        var trangThaiCu = t.TrangThai;
         if (dto.TrangThai != null)
         {
             if (!TicketStatus.TatCa.Contains(dto.TrangThai)) return BadRequest(new { message = "Trạng thái không hợp lệ." });
@@ -235,6 +276,14 @@ public class SupportController : ControllerBase
         }
         t.NgayCapNhat = DateTime.Now;
         await _db.SaveChangesAsync();
+
+        if (t.TrangThai != trangThaiCu && t.TrangThai is TicketStatus.DaGiaiQuyet or TicketStatus.DaDong)
+        {
+            await GuiEmailChoKhachAsync(t, t.TrangThai == TicketStatus.DaGiaiQuyet ? "Đã giải quyết" : "Đã đóng",
+                t.TrangThai == TicketStatus.DaGiaiQuyet
+                    ? "<p>Yêu cầu của bạn đã được đánh dấu <strong>đã giải quyết</strong>. Nếu vẫn còn vấn đề, bạn chỉ cần nhắn thêm vào yêu cầu này.</p>"
+                    : "<p>Yêu cầu của bạn đã được <strong>đóng</strong>. Nếu cần hỗ trợ thêm, vui lòng gửi yêu cầu mới.</p>");
+        }
         return Ok(new { message = "Đã cập nhật phiếu hỗ trợ." });
     }
 }

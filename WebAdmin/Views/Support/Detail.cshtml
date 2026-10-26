@@ -1,0 +1,133 @@
+@using Newtonsoft.Json.Linq
+@model JObject
+@{
+    var phieu = Model["phieu"]!;
+    var tinNhan = (JArray)Model["tinNhan"]!;
+    var nhanVien = (JArray)ViewBag.NhanVien;
+    var tt = phieu.Value<string>("trangThai");
+    var ut = phieu.Value<string>("mucDoUuTien");
+    var khach = phieu["khachHang"]!;
+    var nv = phieu["nhanVienPhuTrach"];
+    var chuaAiNhan = nv == null || nv.Type == JTokenType.Null;
+    var nvId = chuaAiNhan ? (int?)null : nv!.Value<int>("userId");
+    var daDong = tt == "DaDong";
+    ViewData["Title"] = "Phiếu hỗ trợ #" + phieu["ticketId"];
+}
+<a asp-action="Index" class="text-decoration-none small text-muted"><i class="bi bi-arrow-left me-1"></i>Danh sách phiếu hỗ trợ</a>
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mt-2 mb-4">
+    <div class="min-w-0">
+        <h3 class="fw-bold text-dark mb-1">@phieu["chuDe"]</h3>
+        <div class="small text-muted">
+            #@phieu["ticketId"] · @HienThi.LoaiVanDe(phieu.Value<string>("loaiVanDe")) · tạo lúc @(phieu.Value<DateTime>("ngayTao").ToString("HH:mm dd/MM/yyyy"))
+        </div>
+    </div>
+    <div class="d-flex gap-2 align-items-center">
+        <span class="prio-pill prio-@ut">@HienThi.UuTien(ut)</span>
+        <span class="badge rounded-pill @HienThi.MauTrangThaiPhieu(tt) fs-6 px-3 py-2">@HienThi.TrangThaiPhieu(tt)</span>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-8">
+        <div class="dash-card p-0 overflow-hidden">
+            <div class="chat-thread">
+                @foreach (var m in tinNhan)
+                {
+                    var laNV = m.Value<bool>("laNhanVien");
+                    <div class="chat-row @(laNV ? "staff" : "customer")">
+                        @if (!laNV) { <span class="chat-avatar customer">@(string.Concat((m.Value<string>("tenNguoiGui") ?? "?").Split(' ', StringSplitOptions.RemoveEmptyEntries).TakeLast(1).Select(w => char.ToUpper(w[0]))))</span> }
+                        <div class="chat-bubble">
+                            <div class="chat-meta">@m["tenNguoiGui"] @(laNV ? "· Nhân viên" : "· Khách hàng") · @(m.Value<DateTime>("ngayTao").ToString("HH:mm dd/MM"))</div>
+                            <div class="chat-text">@m["noiDung"]</div>
+                        </div>
+                    </div>
+                }
+                <div id="cuoi"></div>
+            </div>
+            @if (daDong)
+            {
+                <div class="chat-closed"><i class="bi bi-lock me-1"></i>Phiếu đã đóng. Có thể mở lại bằng cách đổi trạng thái ở khung bên phải.</div>
+            }
+            else
+            {
+                <form asp-action="Reply" asp-route-id="@phieu["ticketId"]" method="post" class="chat-reply">
+                    <textarea name="noiDung" class="form-control" rows="3" maxlength="4000" required placeholder="Nhập câu trả lời cho khách... (khách sẽ nhận email thông báo)" aria-label="Trả lời khách"></textarea>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2">
+                        <div class="d-flex align-items-center gap-2 small">
+                            <label for="trangThaiSauKhiGui" class="text-muted text-nowrap">Sau khi gửi:</label>
+                            <select name="trangThaiSauKhiGui" id="trangThaiSauKhiGui" class="form-select form-select-sm rounded-pill" style="width:auto">
+                                <option value="ChoKhachPhanHoi">Chờ khách phản hồi</option>
+                                <option value="DangXuLy">Vẫn đang xử lý</option>
+                                <option value="DaGiaiQuyet">Đã giải quyết</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary rounded-pill px-4 text-nowrap"><i class="bi bi-send-fill me-1"></i>Gửi trả lời</button>
+                    </div>
+                </form>
+            }
+        </div>
+    </div>
+
+    <div class="col-xl-4">
+        <div class="dash-card mb-3">
+            <h6 class="fw-bold mb-3"><i class="bi bi-person text-primary me-2"></i>Khách hàng</h6>
+            <div class="fw-semibold">@khach["hoTen"]</div>
+            <div class="small text-muted">@khach["email"]</div>
+            @if (khach["sdt"]?.Type == JTokenType.String) { <div class="small text-muted">@khach["sdt"]</div> }
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                <a asp-controller="Users" asp-action="Details" asp-route-id="@khach["userId"]" class="btn btn-sm btn-outline-primary rounded-pill">Hồ sơ 360°</a>
+                @if (phieu["orderId"]?.Type == JTokenType.Integer)
+                {
+                    <a asp-controller="Orders" asp-action="Detail" asp-route-id="@phieu["orderId"]" class="btn btn-sm btn-outline-secondary rounded-pill"><i class="bi bi-receipt me-1"></i>Đơn #@phieu["orderId"]</a>
+                }
+            </div>
+        </div>
+
+        <div class="dash-card">
+            <h6 class="fw-bold mb-3"><i class="bi bi-sliders text-primary me-2"></i>Xử lý phiếu</h6>
+            <div class="small mb-3">
+                Phụ trách:
+                @if (chuaAiNhan) { <b class="text-danger">Chưa ai nhận</b> }
+                else { <b>@nv!["hoTen"]</b> }
+            </div>
+            @if (chuaAiNhan && !daDong)
+            {
+                <form asp-action="Nhan" asp-route-id="@phieu["ticketId"]" method="post" class="mb-3">
+                    <button class="btn btn-primary rounded-pill w-100"><i class="bi bi-hand-index-thumb me-1"></i>Nhận xử lý phiếu này</button>
+                </form>
+            }
+            <form asp-action="CapNhat" asp-route-id="@phieu["ticketId"]" method="post">
+                <label class="form-label small text-muted mb-1" for="trangThai">Trạng thái</label>
+                <select name="trangThai" id="trangThai" class="form-select form-select-sm mb-2">
+                    @foreach (var s in new[] { "Moi", "DangXuLy", "ChoKhachPhanHoi", "DaGiaiQuyet", "DaDong" })
+                    {
+                        <option value="@s" selected="@(tt == s)">@HienThi.TrangThaiPhieu(s)</option>
+                    }
+                </select>
+                <label class="form-label small text-muted mb-1" for="mucDoUuTien">Mức ưu tiên</label>
+                <select name="mucDoUuTien" id="mucDoUuTien" class="form-select form-select-sm mb-2">
+                    @foreach (var u in new[] { "KhanCap", "Cao", "TrungBinh", "Thap" })
+                    {
+                        <option value="@u" selected="@(ut == u)">@HienThi.UuTien(u)</option>
+                    }
+                </select>
+                <label class="form-label small text-muted mb-1" for="nhanVienPhuTrachId">Người phụ trách</label>
+                <select name="nhanVienPhuTrachId" id="nhanVienPhuTrachId" class="form-select form-select-sm mb-3">
+                    <option value="">— Giữ nguyên —</option>
+                    @foreach (var n in nhanVien)
+                    {
+                        <option value="@n["userId"]" selected="@(nvId == n.Value<int>("userId"))">@n["hoTen"] (@HienThi.VaiTro(n.Value<string>("roleName")))</option>
+                    }
+                </select>
+                <button class="btn btn-outline-primary rounded-pill w-100">Lưu thay đổi</button>
+            </form>
+            <div class="small text-muted mt-3"><i class="bi bi-envelope me-1"></i>Khách nhận email khi có trả lời mới hoặc khi phiếu được giải quyết / đóng.</div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    (function () { const t = document.querySelector('.chat-thread'); if (t) t.scrollTop = t.scrollHeight; })();
+</script>
+}

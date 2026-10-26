@@ -1,4 +1,4 @@
-using Backend.API.Data;
+﻿using Backend.API.Data;
 using Backend.API.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -128,6 +128,12 @@ public class UsersController : ControllerBase
             .Select(r => new { r.ReviewId, r.ProductId, r.Product.TenSP, r.SoSao, r.NoiDung, r.NgayDanhGia, DaPhanHoi = r.PhanHoi != null })
             .ToListAsync();
 
+        var phieuHoTro = await _db.SupportTickets.AsNoTracking()
+            .Where(t => t.UserId == id)
+            .OrderByDescending(t => t.NgayCapNhat)
+            .Select(t => new { t.TicketId, t.ChuDe, t.LoaiVanDe, t.MucDoUuTien, t.TrangThai, t.OrderId, t.NgayTao, t.NgayCapNhat, SoTinNhan = t.Messages.Count })
+            .ToListAsync();
+
         // Nhóm khách hàng (dùng chung quy tắc với trang Khách hàng)
         object? phanNhom = null;
         if (user.Role.RoleName == "KhachHang")
@@ -141,6 +147,7 @@ public class UsersController : ControllerBase
         {
             user = new { user.UserId, user.HoTen, user.Email, user.SDT, user.Role.RoleName, user.NgayTao, user.TrangThai },
             phanNhom,
+            phieuHoTro,
             tongHop,
             sanPhamHayMua,
             baoHanh,

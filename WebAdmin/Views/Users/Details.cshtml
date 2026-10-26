@@ -9,6 +9,7 @@
     var baoHanh = (JArray)Model["baoHanh"]!;
     var danhGia = Model["danhGia"]!;
     var dsDanhGia = (JArray)danhGia["danhSach"]!;
+    var phieuHoTro = Model["phieuHoTro"] as JArray ?? new JArray();
     var hoTen = user.Value<string>("hoTen") ?? "";
     var chuCaiDau = string.Concat(hoTen.Split(' ', StringSplitOptions.RemoveEmptyEntries).TakeLast(2).Select(w => char.ToUpper(w[0])));
     DateTime? Ngay(JToken? t) => t == null || t.Type == JTokenType.Null ? null : t.Value<DateTime>();
@@ -147,6 +148,7 @@
         <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-sp" type="button" role="tab"><i class="bi bi-heart me-1"></i>Hay mua <span class="badge rounded-pill">@sanPhamHayMua.Count</span></button></li>
         <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-bh" type="button" role="tab"><i class="bi bi-shield-check me-1"></i>Bảo hành <span class="badge rounded-pill">@baoHanh.Count</span></button></li>
         <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-dg" type="button" role="tab"><i class="bi bi-star me-1"></i>Đánh giá <span class="badge rounded-pill">@dsDanhGia.Count</span></button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-ht" type="button" role="tab"><i class="bi bi-headset me-1"></i>Hỗ trợ <span class="badge rounded-pill">@phieuHoTro.Count</span></button></li>
     </ul>
 
     <div class="tab-content">
@@ -265,6 +267,31 @@
                     </table>
                 </div>
             }
+        </div>
+
+        <div class="tab-pane fade" id="tab-ht" role="tabpanel">
+            @if (phieuHoTro.Count == 0)
+            {
+                <div class="dash-empty"><i class="bi bi-headset"></i>Khách chưa gửi phiếu hỗ trợ nào.</div>
+            }
+            <div class="ticket-list">
+                @foreach (var t in phieuHoTro)
+                {
+                    var ttp = t.Value<string>("trangThai");
+                    var utp = t.Value<string>("mucDoUuTien");
+                    var donLienQuan = t["orderId"]?.Type == JTokenType.Integer ? " · Đơn #" + t["orderId"] : "";
+                    <a asp-controller="Support" asp-action="Detail" asp-route-id="@t["ticketId"]" class="dash-card ticket-row prio-@utp">
+                        <div class="ticket-main min-w-0">
+                            <div class="fw-bold text-dark text-truncate"><span class="text-muted small me-2">#@t["ticketId"]</span>@t["chuDe"]</div>
+                            <div class="small text-muted">@HienThi.LoaiVanDe(t.Value<string>("loaiVanDe"))@donLienQuan · @t["soTinNhan"] tin nhắn</div>
+                        </div>
+                        <div class="ticket-side">
+                            <span class="badge rounded-pill @HienThi.MauTrangThaiPhieu(ttp)">@HienThi.TrangThaiPhieu(ttp)</span>
+                            <span class="small text-muted">@(t.Value<DateTime>("ngayCapNhat").ToString("dd/MM/yyyy"))</span>
+                        </div>
+                    </a>
+                }
+            </div>
         </div>
 
         <div class="tab-pane fade" id="tab-dg" role="tabpanel">

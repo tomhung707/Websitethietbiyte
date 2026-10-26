@@ -63,6 +63,9 @@
                         <li class="nav-item">
                             <a class="nav-link @(currentController == "Customers" ? "active" : "")" asp-controller="Customers" asp-action="Index"><i class="bi bi-person-heart"></i> Khách hàng</a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(currentController == "Support" ? "active" : "")" asp-controller="Support" asp-action="Index"><i class="bi bi-headset"></i> Hỗ trợ KH</a>
+                        </li>
                     }
                     <li class="nav-item">
                         <a class="nav-link @(currentController == "Users" ? "active" : "")" asp-controller="Users" asp-action="Index"><i class="bi bi-people"></i> Người dùng</a>

@@ -1,0 +1,94 @@
+@using Newtonsoft.Json.Linq
+@model JObject
+@{
+    ViewData["Title"] = "Hỗ trợ khách hàng";
+    var trangThai = ViewBag.TrangThai as string;
+    var uuTien = ViewBag.UuTien as string;
+    var cuaToi = (bool)ViewBag.CuaToi;
+    var tuKhoa = ViewBag.TuKhoa as string;
+    var dem = (JObject)Model["demTheoTrangThai"]!;
+    var danhSach = (JArray)Model["danhSach"]!;
+    var tabs = new List<(string Ma, string Ten, int So)>
+    {
+        ("DangMo", "Đang mở", Model.Value<int>("soDangMo")),
+        ("Moi", "Mới", dem.Value<int>("Moi")),
+        ("DangXuLy", "Đang xử lý", dem.Value<int>("DangXuLy")),
+        ("ChoKhachPhanHoi", "Chờ khách", dem.Value<int>("ChoKhachPhanHoi")),
+        ("DaGiaiQuyet", "Đã giải quyết", dem.Value<int>("DaGiaiQuyet")),
+        ("DaDong", "Đã đóng", dem.Value<int>("DaDong")),
+        ("", "Tất cả", dem.Properties().Sum(p => p.Value.Value<int>()))
+    };
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <h3 class="fw-bold text-dark mb-1"><i class="bi bi-headset text-primary me-2"></i>Hỗ trợ khách hàng</h3>
+        <div class="text-muted small">Phiếu đang mở xếp trước, sau đó theo mức ưu tiên</div>
+    </div>
+    <form method="get" asp-action="Index" class="d-flex flex-wrap gap-2 align-items-center">
+        <input type="hidden" name="trangThai" value="@trangThai" />
+        <select name="uuTien" class="form-select form-select-sm rounded-pill" style="width:auto" onchange="this.form.submit()" aria-label="Lọc mức ưu tiên">
+            <option value="">Mọi mức ưu tiên</option>
+            @foreach (var u in new[] { "KhanCap", "Cao", "TrungBinh", "Thap" })
+            {
+                <option value="@u" selected="@(uuTien == u)">@HienThi.UuTien(u)</option>
+            }
+        </select>
+        <div class="form-check form-switch mb-0">
+            <input class="form-check-input" type="checkbox" name="cuaToi" value="true" id="cuaToi" checked="@cuaToi" onchange="this.form.submit()" />
+            <label class="form-check-label small" for="cuaToi">Phiếu của tôi</label>
+        </div>
+        <div class="dash-search"><i class="bi bi-search"></i><input type="search" name="tuKhoa" value="@tuKhoa" placeholder="Mã phiếu, chủ đề, tên khách..." aria-label="Tìm phiếu" /></div>
+    </form>
+</div>
+
+<ul class="nav profile-tabs mb-3">
+    @foreach (var (ma, ten, so) in tabs)
+    {
+        <li class="nav-item">
+            <a asp-action="Index" asp-route-trangThai="@ma" asp-route-uuTien="@uuTien" asp-route-cuaToi="@cuaToi" asp-route-tuKhoa="@tuKhoa"
+               class="nav-link @(trangThai == ma || (string.IsNullOrEmpty(trangThai) && ma == "") ? "active" : "")">@ten <span class="badge rounded-pill">@so</span></a>
+        </li>
+    }
+</ul>
+
+@if (danhSach.Count == 0)
+{
+    <div class="dash-card dash-empty"><i class="bi bi-inbox"></i>Không có phiếu hỗ trợ nào phù hợp.</div>
+}
+<div class="ticket-list">
+    @foreach (var t in danhSach)
+    {
+        var tt = t.Value<string>("trangThai");
+        var ut = t.Value<string>("mucDoUuTien");
+        var tinCuoi = t["tinCuoi"];
+        var nv = t["nhanVienPhuTrach"];
+        var khachChoTraLoi = tt is "Moi" or "DangXuLy";
+        <a asp-action="Detail" asp-route-id="@t["ticketId"]" class="dash-card ticket-row prio-@ut @(khachChoTraLoi ? "waiting" : "")">
+            <div class="ticket-main min-w-0">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                    <span class="text-muted small fw-semibold">#@t["ticketId"]</span>
+                    <span class="fw-bold text-dark text-truncate">@t["chuDe"]</span>
+                </div>
+                <div class="small text-muted">
+                    <i class="bi bi-person me-1"></i>@t["khachHang"]!["hoTen"]
+                    · @HienThi.LoaiVanDe(t.Value<string>("loaiVanDe"))
+                    @if (t["orderId"]?.Type == JTokenType.Integer) { <span>· Đơn #@t["orderId"]</span> }
+                    · <i class="bi bi-chat-dots ms-1 me-1"></i>@t["soTinNhan"]
+                </div>
+                @if (tinCuoi != null && tinCuoi.Type != JTokenType.Null)
+                {
+                    <div class="ticket-last"><b>@(tinCuoi.Value<bool>("laNhanVien") ? "NV" : "Khách"):</b> @tinCuoi["noiDung"]</div>
+                }
+            </div>
+            <div class="ticket-side">
+                <span class="badge rounded-pill @HienThi.MauTrangThaiPhieu(tt)">@HienThi.TrangThaiPhieu(tt)</span>
+                <span class="prio-pill prio-@ut">@HienThi.UuTien(ut)</span>
+                <span class="small text-muted text-nowrap">@(t.Value<DateTime>("ngayCapNhat").ToString("HH:mm dd/MM"))</span>
+                <span class="small text-nowrap @(nv == null || nv.Type == JTokenType.Null ? "text-danger fw-semibold" : "text-muted")">
+                    @(nv == null || nv.Type == JTokenType.Null ? "Chưa ai nhận" : nv["hoTen"])
+                </span>
+            </div>
+        </a>
+    }
+</div>

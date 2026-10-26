@@ -172,6 +172,8 @@ public class DashboardController : ControllerBase
                 donChoXacNhan = await _db.Orders.CountAsync(o => o.TrangThai == OrderStatus.ChoXacNhan),
                 baoHanhChoDuyet = await _db.WarrantyRequests.CountAsync(r => r.TrangThai == WarrantyRequestStatus.ChoDuyet),
                 danhGiaChuaPhanHoi = await _db.Reviews.CountAsync(r => r.PhanHoi == null),
+                phieuHoTroMo = await _db.SupportTickets.CountAsync(t => TicketStatus.DangMo.Contains(t.TrangThai)),
+                phieuHoTroMoi = await _db.SupportTickets.CountAsync(t => t.TrangThai == TicketStatus.Moi),
                 soSapHetHang
             },
             tongSanPham = await _db.Products.CountAsync(p => p.TrangThai),

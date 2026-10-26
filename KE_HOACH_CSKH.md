@@ -54,7 +54,7 @@ Tính toán từ dữ liệu có sẵn, **không thêm bảng**.
 - Trang chi tiết ticket dạng hội thoại.
 - Link trong menu tài khoản và trang chi tiết đơn ("Cần hỗ trợ về đơn này?").
 
-## Bước 6 — Ticket: giao diện CSKH (WebAdmin) + email  `[ ]`
+## Bước 6 — Ticket: giao diện CSKH (WebAdmin) + email  `[x]`
 - Trang "Hỗ trợ khách hàng": lọc theo trạng thái / ưu tiên / "của tôi", nhận xử lý, trả lời, đổi trạng thái.
 - Gửi email cho khách khi nhân viên trả lời hoặc đóng ticket (dùng lại `EmailService`).
 - Thêm "Ticket mới" vào ô **Cần xử lý** trên Dashboard; ticket hiện trong hồ sơ 360°.
