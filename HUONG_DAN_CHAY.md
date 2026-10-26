@@ -18,7 +18,8 @@ Hệ thống bao gồm 4 thành phần chính, tất cả nằm chung trong Solu
 ### Bước 2: Tạo Database
 1. Mở SSMS, kết nối vào SQL Server (thường là `.\SQLEXPRESS` hoặc `localhost`).
 2. Mở file `Database/CreateDatabase.sql` bằng SSMS và nhấn **F5 (Execute)**.
-3. Script sẽ tự tạo database tên `WebsiteTrangThietBiYTe`, tạo 13 bảng và chèn sẵn dữ liệu mẫu (38 sản phẩm, danh mục, đơn hàng, người dùng...).
+3. Script sẽ tự tạo database tên `WebsiteTrangThietBiYTe`, tạo 25 bảng và chèn sẵn dữ liệu mẫu (80 sản phẩm, danh mục, đơn hàng, người dùng, địa chỉ hành chính...).
+4. Nếu máy bạn **đã có** database `WebsiteTrangThietBiYTe` từ trước thì script sẽ không tạo lại bảng. Muốn lấy dữ liệu mới nhất: xoá database cũ trong SSMS rồi chạy lại script. Nếu chỉ thiếu bảng/cột mới thì không cần xoá — `Backend.API` tự bổ sung khi khởi động.
 
 ### Bước 3: Cấu hình kết nối Database trong Project
 1. Mở file `MedEquip.sln` bằng Visual Studio 2022.
@@ -62,12 +63,22 @@ Bạn cần chạy API lên trước để các hệ thống khác có dữ li�
   4. Vào phần **Đơn hàng** để xem lại đơn vừa đặt.
 
 ### 2. Luồng Web Quản Trị (Admin)
-- **Tài khoản Demo:** `admin1@medequip.vn` / `123456` (Hoặc nhân viên kho: `nhanvienkho1@medequip.vn`)
+- **Tài khoản Demo:** `admin1@medequip.vn` / `123456` (nhân viên kho: `khonv1@medequip.vn`, nhân viên CSKH: `cskh1@medequip.vn`)
 - **Các bước Test:**
   1. Đăng nhập vào hệ thống quản trị WebAdmin.
   2. Vào phần **Đơn hàng**: Sẽ thấy đơn hàng bạn vừa đặt từ App Mobile / WebClient xuất hiện. Tiến hành **Duyệt đơn**.
   3. Vào phần **Sản phẩm**: Thử sửa mô tả, thêm mới sản phẩm. Ngay lập tức App/WebClient sẽ cập nhật.
-  4. Xem bảng điều khiển (Dashboard) hiển thị tổng doanh thu và sản phẩm bán chạy.
+  4. Xem bảng điều khiển (Dashboard): doanh thu so với kỳ trước, top sản phẩm, doanh thu từng sản phẩm, các việc cần xử lý.
+
+### 3. Luồng Chăm sóc khách hàng (CSKH)
+- **Tài khoản:** nhân viên CSKH `cskh1@medequip.vn` / `123456` (Admin cũng dùng được). Nhân viên kho không thấy các mục này.
+- **Các bước Test:**
+  1. **Khách hàng** (menu admin): xem khách theo nhóm VIP / Thân thiết / Khách mới / Khách thường và cờ Sắp rời bỏ / Cần chú ý. Bấm **Hồ sơ** để xem hồ sơ 360° (chi tiêu, sản phẩm hay mua, bảo hành, đánh giá, phiếu hỗ trợ) và thêm **ghi chú nội bộ**.
+  2. **Phiếu hỗ trợ:** đăng nhập WebClient bằng tài khoản khách → menu tài khoản → **Hỗ trợ của tôi** → gửi yêu cầu (hoặc bấm *Cần hỗ trợ về đơn này?* trong chi tiết đơn hàng).
+  3. Đăng nhập WebAdmin bằng tài khoản CSKH → **Hỗ trợ KH** → mở phiếu → **Nhận xử lý** → trả lời (chọn trạng thái sau khi gửi). Khách thấy câu trả lời ngay trong trang hội thoại.
+  4. **Cần chăm sóc** (menu admin): danh sách việc tự động (chưa đánh giá, sắp hết bảo hành, gợi ý mua lại vật tư, khách sắp rời bỏ). Bấm **Đã liên hệ** (ghi kết quả → lưu vào ghi chú nội bộ), **Gửi email nhắc** hoặc **Bỏ qua**.
+- **Email thông báo** (trả lời phiếu, nhắc chăm sóc, bảo hành) chỉ gửi được khi đã cấu hình `EmailSettings` trong `Backend.API/appsettings.Local.json` (Gmail + App Password). Chưa cấu hình thì hệ thống vẫn chạy bình thường, chỉ bỏ qua bước gửi email.
+- Quy tắc phân nhóm khách nằm ở `Backend.API/Models/CustomerSegment.cs`, ngưỡng việc cần chăm sóc ở `Backend.API/Services/CareService.cs` — muốn đổi ngưỡng thì sửa tại đó.
 
 ---
 
@@ -75,12 +86,13 @@ Bạn cần chạy API lên trước để các hệ thống khác có dữ li�
 
 - Ảnh do admin/khách tải lên (sản phẩm, sự kiện, đánh giá, bảo hành) đều được `Backend.API` lưu vào `Backend.API/wwwroot/images/...` và `Backend.API/wwwroot/uploads/...`. Sau khi thêm sản phẩm/ảnh mới mà muốn máy khác cũng thấy, hãy **commit cả các file ảnh mới trong thư mục này**.
 - Dữ liệu (sản phẩm, đơn hàng...) nằm trong SQL Server của từng máy, không tự đồng bộ qua git. Muốn chia sẻ dữ liệu mới thì export lại `Database/CreateDatabase.sql` (SSMS → Generate Scripts → Schema and data) rồi commit.
+- **Không cần EF migration:** bảng/cột mới được khai báo trong `Backend.API/Data/DbSchemaUpdater.cs` và tự tạo khi API khởi động.
 - Luôn `git pull` trước khi bắt đầu làm và trước khi push để tránh code bị lệch giữa các máy.
 
 ## CÁC LỖI THƯỜNG GẶP KHI TEST
 
 1. **Lỗi `0xe0434352` khi tạo máy ảo Android:** Tắt Visual Studio, nhấp chuột phải vào icon Visual Studio chọn **Run as Administrator**, sau đó vào Tools -> Android Device Manager để tạo lại máy ảo.
 2. **App Mobile không gọi được API / Không đăng nhập được:** Đảm bảo `Backend.API` ĐÃ ĐƯỢC CHẠY (Ctrl+F5) TRƯỚC KHI mở App. App được cấu hình kết nối tự động tới `https://10.0.2.2:7001` (trỏ vào localhost của máy tính).
-3. **Lỗi Database khi chạy API:** Kiểm tra lại kĩ chuỗi kết nối trong `appsettings.json`, nếu vẫn lỗi hãy mở SSMS lên kiểm tra xem database `WebsiteTrangThietBiYTe` đã có đủ 38 sản phẩm trong bảng Products chưa.
+3. **Lỗi Database khi chạy API:** Kiểm tra lại kĩ chuỗi kết nối trong `appsettings.json`, nếu vẫn lỗi hãy mở SSMS lên kiểm tra xem database `WebsiteTrangThietBiYTe` đã có đủ 80 sản phẩm trong bảng Products chưa. Xem log khi API khởi động: nếu có dòng "Không cập nhật được schema DB" thì tài khoản SQL đang dùng không có quyền tạo bảng.
 
 *Chúc nhóm kiểm thử và bảo vệ Khóa Luận thành công!*

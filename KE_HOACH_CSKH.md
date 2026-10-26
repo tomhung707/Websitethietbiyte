@@ -1,4 +1,4 @@
-# Kế hoạch: Chăm sóc khách hàng (Nhóm A)
+﻿# Kế hoạch: Chăm sóc khách hàng (Nhóm A)
 
 Mục tiêu: thêm 4 tính năng chăm sóc khách hàng mà **không làm vỡ phần đang chạy**.
 Mỗi bước dưới đây **tự hoàn chỉnh**: làm xong → build → test → commit. Dừng ở bất kỳ bước nào thì dự án vẫn chạy bình thường.
@@ -68,7 +68,7 @@ Tính toán từ dữ liệu có sẵn, **không thêm bảng**.
 - **Bảng mới** `CareActivities` (UserId, LoaiViec, ThamChieuId, KetQua, NhanVienId, NgayThucHien) để đánh dấu "đã liên hệ" → không hiện lại.
 - Nút gửi email nhắc nhanh theo mẫu.
 
-## Bước 8 — Hoàn tất  `[ ]`
+## Bước 8 — Hoàn tất  `[x]`
 - Export lại `Database/CreateDatabase.sql`, cập nhật `HUONG_DAN_CHAY.md` (tài khoản demo CSKH, đường dẫn trang mới).
 - Commit + push.
 
