@@ -3,8 +3,16 @@
 @{
     ViewData["Title"] = "Tổng quan hệ thống";
     var timeRange = (string)ViewBag.TimeRange;
-    var cacKy = new[] { ("day", "Hôm nay"), ("week", "7 ngày"), ("month", "30 ngày"), ("year", "12 tháng") };
-    var tenKyTruoc = timeRange switch { "day" => "hôm qua", "month" => "30 ngày trước đó", "year" => "12 tháng trước đó", _ => "7 ngày trước đó" };
+    var cacKy = new[]
+    {
+        ("day", "Hôm nay"), ("week", "7 ngày qua"), ("month", "30 ngày qua"),
+        ("3m", "3 tháng qua"), ("6m", "6 tháng qua"), ("9m", "9 tháng qua"), ("year", "12 tháng qua")
+    };
+    var tenKyTruoc = timeRange switch
+    {
+        "day" => "hôm qua", "month" => "30 ngày trước đó", "3m" => "3 tháng trước đó",
+        "6m" => "6 tháng trước đó", "9m" => "9 tháng trước đó", "year" => "12 tháng trước đó", _ => "7 ngày trước đó"
+    };
     var gioHienTai = DateTime.Now.Hour;
     var loiChao = gioHienTai < 11 ? "Chào buổi sáng" : gioHienTai < 14 ? "Chào buổi trưa" : gioHienTai < 18 ? "Chào buổi chiều" : "Chào buổi tối";
 }
@@ -37,12 +45,16 @@
         }
     </div>
     <div class="d-flex flex-wrap gap-2 align-items-center">
-        <div class="dash-range" role="group" aria-label="Chọn khoảng thời gian">
-            @foreach (var (ma, ten) in cacKy)
-            {
-                <a asp-action="Index" asp-route-timeRange="@ma" class="@(timeRange == ma ? "active" : "")" aria-current="@(timeRange == ma ? "true" : null)">@ten</a>
-            }
-        </div>
+        <form method="get" asp-action="Index" class="dash-range-select">
+            <i class="bi bi-calendar-range" aria-hidden="true"></i>
+            <select name="timeRange" onchange="this.form.submit()" aria-label="Chọn khoảng thời gian">
+                @foreach (var (ma, ten) in cacKy)
+                {
+                    <option value="@ma" selected="@(timeRange == ma)">@ten</option>
+                }
+            </select>
+            <noscript><button type="submit" class="btn btn-sm btn-light rounded-pill">Xem</button></noscript>
+        </form>
         <a href="@Url.Action("Export")" class="btn btn-sm btn-light rounded-pill px-3"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Xuất báo cáo</a>
         <a href="@Url.Action("Backup")" class="btn btn-sm btn-light rounded-pill px-3"><i class="bi bi-cloud-arrow-down me-1"></i>Sao lưu</a>
     </div>
@@ -146,7 +158,7 @@
                 <span class="dash-chip @(so > 0 ? mau : "c-gray")"><i class="bi @icon"></i></span>
                 <div class="flex-grow-1 min-w-0">
                     <div class="dash-todo-num">@so</div>
-                    <div class="small text-muted text-truncate">@nhan</div>
+                    <div class="small text-muted lh-sm">@nhan</div>
                 </div>
                 <i class="bi bi-arrow-right-circle dash-todo-go"></i>
             </a>

@@ -113,10 +113,16 @@ body { font-family: 'Inter', sans-serif; background-color: var(--background-ligh
     box-shadow: 0 12px 30px -14px rgba(14, 94, 111, 0.55);
 }
 .dash-hero-greet { font-size: 0.9rem; opacity: 0.85; margin-bottom: 2px; }
-.dash-range { display: inline-flex; background: rgba(255,255,255,0.16); border-radius: 999px; padding: 4px; backdrop-filter: blur(4px); }
-.dash-range a { color: #fff; text-decoration: none; font-size: 0.85rem; font-weight: 600; padding: 6px 14px; border-radius: 999px; opacity: 0.85; }
-.dash-range a:hover { opacity: 1; background: rgba(255,255,255,0.12); }
-.dash-range a.active { background: #fff; color: var(--primary-color); opacity: 1; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
+/* Dropdown chọn khoảng thời gian trên nền hero */
+.dash-range-select { position: relative; display: inline-flex; align-items: center; margin: 0; }
+.dash-range-select > i { position: absolute; left: 14px; color: var(--primary-color); pointer-events: none; font-size: 0.95rem; }
+.dash-range-select select {
+    appearance: none; -webkit-appearance: none; cursor: pointer;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'%3E%3Cpath fill='%230E5E6F' d='M1.6 5.2 8 11.6l6.4-6.4-1.1-1.1L8 9.4 2.7 4.1z'/%3E%3C/svg%3E") no-repeat right 14px center;
+    border: 0; border-radius: 999px; padding: 7px 38px 7px 38px; font-size: 0.875rem; font-weight: 600; color: var(--primary-color);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12); min-width: 170px;
+}
+.dash-range-select select:focus-visible { outline: 3px solid rgba(255,255,255,0.6); outline-offset: 2px; }
 
 /* Màu nhận diện cho icon (nền nhạt + icon đậm) */
 .dash-chip {

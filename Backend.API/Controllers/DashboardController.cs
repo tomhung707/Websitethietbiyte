@@ -12,18 +12,32 @@ public class DashboardController : ControllerBase
     private readonly AppDbContext _db;
     public DashboardController(AppDbContext db) => _db = db;
     // Khoảng thời gian của kỳ hiện tại và kỳ liền trước (cùng độ dài) để so sánh
+    // Số tháng của các khoảng tính theo tháng (biểu đồ chia theo tháng, kỳ trước lùi đúng số tháng)
+    private static int? SoThang(string timeRange) => timeRange switch
+    {
+        "6m" => 6,
+        "9m" => 9,
+        "year" => 12,
+        _ => null
+    };
+
     private static (DateTime Tu, DateTime Den, DateTime TuKyTruoc) TinhKy(string timeRange)
     {
         var den = DateTime.Today.AddDays(1); // hết ngày hôm nay
+        var dauThangNay = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+        if (SoThang(timeRange) is int n)
+        {
+            var tuThang = dauThangNay.AddMonths(-(n - 1));
+            return (tuThang, den, tuThang.AddMonths(-n));
+        }
         DateTime tu = timeRange switch
         {
             "day" => DateTime.Today,
             "month" => DateTime.Today.AddDays(-29),
-            "year" => new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1).AddMonths(-11),
+            "3m" => DateTime.Today.AddDays(-90), // 13 tuần trọn + hôm nay
             _ => DateTime.Today.AddDays(-6) // week: 7 ngày gần nhất tính cả hôm nay
         };
-        var tuKyTruoc = timeRange == "year" ? tu.AddMonths(-12) : tu - (den - tu);
-        return (tu, den, tuKyTruoc);
+        return (tu, den, tu - (den - tu));
     }
 
     private static double? PhanTramThayDoi(decimal hienTai, decimal truoc) =>
@@ -77,8 +91,15 @@ public class DashboardController : ControllerBase
         }
         if (timeRange == "day")
             for (int h = 0; h < 24; h++) { var gio = h; ThemMoc($"{h:00}h", o => o.NgayDat.Hour == gio); }
-        else if (timeRange == "year")
+        else if (SoThang(timeRange) != null)
             for (var m = tu; m < den; m = m.AddMonths(1)) { var thang = m; ThemMoc(m.ToString("MM/yyyy"), o => o.NgayDat.Year == thang.Year && o.NgayDat.Month == thang.Month); }
+        else if (timeRange == "3m")
+            // Theo tuần (7 ngày một cột), cột cuối có thể ngắn hơn 7 ngày
+            for (var w = tu; w < den; w = w.AddDays(7))
+            {
+                var batDau = w; var ketThuc = w.AddDays(7) < den ? w.AddDays(7) : den;
+                ThemMoc($"{batDau:dd/MM}", o => o.NgayDat >= batDau && o.NgayDat < ketThuc);
+            }
         else
             for (var d = tu; d < den; d = d.AddDays(1)) { var ngay = d; ThemMoc(d.ToString("dd/MM"), o => o.NgayDat.Date == ngay); }
 
