@@ -22,4 +22,27 @@ public class CustomersController : BaseAdminController
         ViewBag.TuKhoa = tuKhoa;
         return View(data);
     }
+
+    // Việc cần chăm sóc sau mua: chưa đánh giá, sắp hết bảo hành, gợi ý mua lại vật tư, khách sắp rời bỏ
+    public async Task<IActionResult> Care(string? loai)
+    {
+        var data = await _api.GetAsync<JObject>("api/customers/care?loai=" + Uri.EscapeDataString(loai ?? ""));
+        if (data == null)
+        {
+            TempData["Loi"] = "Bạn không có quyền xem mục này hoặc không kết nối được API.";
+            return RedirectToAction("Index", "Dashboard");
+        }
+        ViewBag.Loai = loai;
+        return View(data);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> GhiNhanChamSoc(string loai, int thamChieuId, string ketQua, string? ghiChu, string? locLoai)
+    {
+        var (ok, loi, data) = await _api.PostAsync<JObject>("api/customers/care", new { Loai = loai, ThamChieuId = thamChieuId, KetQua = ketQua, GhiChu = ghiChu });
+        if (ok) TempData["Thanhcong"] = data?.Value<string>("message") ?? "Đã ghi nhận.";
+        else TempData["Loi"] = ApiClient.DocLoi(loi);
+        return RedirectToAction(nameof(Care), new { loai = locLoai });
+    }
 }

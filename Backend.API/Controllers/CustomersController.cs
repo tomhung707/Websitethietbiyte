@@ -1,4 +1,4 @@
-using Backend.API.Data;
+﻿using Backend.API.Data;
 using Backend.API.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -14,7 +14,14 @@ namespace Backend.API.Controllers;
 public class CustomersController : ControllerBase
 {
     private readonly AppDbContext _db;
-    public CustomersController(AppDbContext db) => _db = db;
+    private readonly Services.CareService _care;
+    private readonly Services.EmailService _email;
+    public CustomersController(AppDbContext db, Services.CareService care, Services.EmailService email)
+    {
+        _db = db;
+        _care = care;
+        _email = email;
+    }
 
     private int CurrentUserId => int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
     private string? CurrentRole => User.FindFirst(ClaimTypes.Role)?.Value;
@@ -103,6 +110,52 @@ public class CustomersController : ControllerBase
         });
     }
 
+    // ===== Cần chăm sóc sau mua =====
+
+    [HttpGet("care")]
+    public async Task<IActionResult> CanChamSoc([FromQuery] string? loai)
+    {
+        var tatCa = await _care.LayDanhSachAsync();
+        var ds = string.IsNullOrEmpty(loai) ? tatCa : tatCa.Where(t => t.Loai == loai).ToList();
+        var homNay = DateTime.Today;
+        return Ok(new
+        {
+            demTheoLoai = CareTaskType.TatCa.ToDictionary(l => l, l => tatCa.Count(t => t.Loai == l)),
+            tongSo = tatCa.Count,
+            daXuLyHomNay = await _db.CareActivities.CountAsync(c => c.NgayThucHien >= homNay),
+            danhSach = ds.OrderBy(t => t.Loai == CareTaskType.SapHetBaoHanh ? t.SoNgay : 0).ThenByDescending(t => t.Loai == CareTaskType.SapHetBaoHanh ? 0 : t.SoNgay)
+        });
+    }
+
+    [HttpPost("care")]
+    public async Task<IActionResult> GhiNhanChamSoc([FromBody] ChamSocDto dto)
+    {
+        if (!CareTaskType.TatCa.Contains(dto.Loai)) return BadRequest(new { message = "Loại việc không hợp lệ." });
+        if (!CareResult.TatCa.Contains(dto.KetQua)) return BadRequest(new { message = "Kết quả không hợp lệ." });
+        var task = (await _care.LayDanhSachAsync()).FirstOrDefault(t => t.Loai == dto.Loai && t.ThamChieuId == dto.ThamChieuId);
+        if (task == null) return NotFound(new { message = "Việc này không còn trong danh sách (có thể đã được xử lý)." });
+
+        if (dto.KetQua == CareResult.DaGuiEmail)
+        {
+            var (tieuDe, noiDung) = Services.CareService.MauEmail(task);
+            var daGui = await _email.SendEmailAsync(task.Email, "[MedEquip] " + tieuDe, noiDung);
+            if (!daGui) return BadRequest(new { message = "Không gửi được email (chưa cấu hình EmailSettings hoặc lỗi SMTP). Hãy liên hệ khách bằng cách khác rồi chọn 'Đã liên hệ'." });
+        }
+
+        var ghiChu = dto.GhiChu?.Trim();
+        _db.CareActivities.Add(new CareActivity
+        {
+            UserId = task.UserId, LoaiViec = task.Loai, ThamChieuId = task.ThamChieuId, KetQua = dto.KetQua,
+            GhiChu = string.IsNullOrEmpty(ghiChu) ? null : ghiChu[..Math.Min(ghiChu.Length, 1000)],
+            NhanVienId = CurrentUserId, NgayThucHien = DateTime.Now
+        });
+        // Có ghi chú thì lưu luôn vào ghi chú nội bộ để xem trong hồ sơ 360°
+        if (!string.IsNullOrEmpty(ghiChu) && dto.KetQua != CareResult.BoQua)
+            _db.CustomerNotes.Add(new CustomerNote { UserId = task.UserId, NhanVienId = CurrentUserId, NoiDung = $"[Chăm sóc] {task.TieuDe}: {ghiChu}", NgayTao = DateTime.Now });
+        await _db.SaveChangesAsync();
+        return Ok(new { message = dto.KetQua == CareResult.DaGuiEmail ? "Đã gửi email nhắc cho khách." : "Đã ghi nhận." });
+    }
+
     [HttpGet("{userId}/notes")]
     public async Task<IActionResult> GetNotes(int userId)
     {
@@ -148,6 +201,14 @@ public class CustomersController : ControllerBase
         await _db.SaveChangesAsync();
         return NoContent();
     }
+}
+
+public class ChamSocDto
+{
+    public string Loai { get; set; } = null!;
+    public int ThamChieuId { get; set; }
+    public string KetQua { get; set; } = CareResult.DaLienHe;
+    public string? GhiChu { get; set; }
 }
 
 public class CustomerNoteDto

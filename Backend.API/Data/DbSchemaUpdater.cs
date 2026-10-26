@@ -109,6 +109,21 @@ public static class DbSchemaUpdater
                 NgayTao datetime2(7) NOT NULL);
             CREATE INDEX IX_SupportMessages_TicketId ON dbo.SupportMessages(TicketId);
           END",
+
+        // CSKH: nhật ký chăm sóc sau mua (việc đã xử lý thì không hiện lại)
+        @"IF OBJECT_ID('dbo.CareActivities', 'U') IS NULL
+          BEGIN
+            CREATE TABLE dbo.CareActivities(
+                CareId int IDENTITY(1,1) NOT NULL CONSTRAINT PK_CareActivities PRIMARY KEY,
+                UserId int NOT NULL CONSTRAINT FK_CareActivities_Users_UserId REFERENCES dbo.Users(UserId),
+                LoaiViec nvarchar(30) NOT NULL,
+                ThamChieuId int NOT NULL,
+                KetQua nvarchar(20) NOT NULL,
+                GhiChu nvarchar(1000) NULL,
+                NhanVienId int NOT NULL CONSTRAINT FK_CareActivities_Users_NhanVienId REFERENCES dbo.Users(UserId),
+                NgayThucHien datetime2(7) NOT NULL);
+            CREATE INDEX IX_CareActivities_LoaiViec_ThamChieuId ON dbo.CareActivities(LoaiViec, ThamChieuId);
+          END",
     };
 
     public static void EnsureUpToDate(AppDbContext db, ILogger logger)

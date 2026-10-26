@@ -26,6 +26,7 @@
             <div class="py-3">
                 @{
                     var currentController = ViewContext.RouteData.Values["Controller"]?.ToString();
+                    var currentAction = ViewContext.RouteData.Values["Action"]?.ToString();
                 }
                 <ul class="nav flex-column">
                     <li class="nav-item">
@@ -61,10 +62,13 @@
                     @if (Context.Session.GetString("RoleName") is "Admin" or "NhanVienCSKH")
                     {
                         <li class="nav-item">
-                            <a class="nav-link @(currentController == "Customers" ? "active" : "")" asp-controller="Customers" asp-action="Index"><i class="bi bi-person-heart"></i> Khách hàng</a>
+                            <a class="nav-link @(currentController == "Customers" && currentAction != "Care" ? "active" : "")" asp-controller="Customers" asp-action="Index"><i class="bi bi-person-heart"></i> Khách hàng</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link @(currentController == "Support" ? "active" : "")" asp-controller="Support" asp-action="Index"><i class="bi bi-headset"></i> Hỗ trợ KH</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(currentController == "Customers" && currentAction == "Care" ? "active" : "")" asp-controller="Customers" asp-action="Care"><i class="bi bi-heart-pulse"></i> Cần chăm sóc</a>
                         </li>
                     }
                     <li class="nav-item">

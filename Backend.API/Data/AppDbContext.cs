@@ -27,6 +27,7 @@ public class AppDbContext : DbContext
     public DbSet<CustomerNote> CustomerNotes => Set<CustomerNote>();
     public DbSet<SupportTicket> SupportTickets => Set<SupportTicket>();
     public DbSet<SupportMessage> SupportMessages => Set<SupportMessage>();
+    public DbSet<CareActivity> CareActivities => Set<CareActivity>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -106,5 +107,11 @@ public class AppDbContext : DbContext
             .HasOne(m => m.Ticket).WithMany(t => t.Messages).HasForeignKey(m => m.TicketId).OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<SupportMessage>()
             .HasOne(m => m.NguoiGui).WithMany().HasForeignKey(m => m.NguoiGuiId).OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<CareActivity>().HasKey(c => c.CareId);
+        modelBuilder.Entity<CareActivity>()
+            .HasOne(c => c.User).WithMany().HasForeignKey(c => c.UserId).OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<CareActivity>()
+            .HasOne(c => c.NhanVien).WithMany().HasForeignKey(c => c.NhanVienId).OnDelete(DeleteBehavior.Restrict);
     }
 }

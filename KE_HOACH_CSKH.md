@@ -59,11 +59,11 @@ Tính toán từ dữ liệu có sẵn, **không thêm bảng**.
 - Gửi email cho khách khi nhân viên trả lời hoặc đóng ticket (dùng lại `EmailService`).
 - Thêm "Ticket mới" vào ô **Cần xử lý** trên Dashboard; ticket hiện trong hồ sơ 360°.
 
-## Bước 7 — Nhắc việc chăm sóc sau mua  `[ ]`
+## Bước 7 — Nhắc việc chăm sóc sau mua  `[x]`
 - Trang "Cần chăm sóc" trong admin, các tab tính tự động:
-  - Đơn giao 3–14 ngày chưa đánh giá → nhắc khách đánh giá
+  - Đơn giao 3–30 ngày chưa đánh giá → nhắc khách đánh giá
   - Bảo hành sắp hết hạn trong 30 ngày (dùng `WarrantyPolicy` có sẵn)
-  - Vật tư tiêu hao mua > 30 ngày → gợi ý mua lại
+  - Vật tư tiêu hao mua lần cuối 30–180 ngày → gợi ý mua lại
   - Khách nhóm "Sắp rời bỏ" (từ bước 3)
 - **Bảng mới** `CareActivities` (UserId, LoaiViec, ThamChieuId, KetQua, NhanVienId, NgayThucHien) để đánh dấu "đã liên hệ" → không hiện lại.
 - Nút gửi email nhắc nhanh theo mẫu.

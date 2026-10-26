@@ -336,3 +336,12 @@ body { font-family: 'Inter', sans-serif; background-color: var(--background-ligh
 .chat-reply textarea { border-radius: 14px; resize: vertical; }
 .chat-closed { padding: 1rem 1.25rem; border-top: 1px solid #eef1f5; background: #fff; color: #6b7280; font-size: 0.9rem; }
 @media (max-width: 767.98px) { .ticket-row { flex-direction: column; } .ticket-side { flex-direction: row; flex-wrap: wrap; align-items: center; } }
+
+/* ===== Cần chăm sóc sau mua ===== */
+.care-list { display: flex; flex-direction: column; }
+.care-item { display: flex; gap: 14px; align-items: flex-start; padding: 14px 0; border-top: 1px solid #f3f4f6; }
+.care-item:first-child { border-top: 0; }
+.care-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end; flex-shrink: 0; }
+.care-note { display: flex; gap: 8px; max-width: 640px; }
+.care-note input { border-radius: 999px; }
+@media (max-width: 991.98px) { .care-item { flex-wrap: wrap; } .care-actions { width: 100%; justify-content: flex-start; padding-left: 60px; } }

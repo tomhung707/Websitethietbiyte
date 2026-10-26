@@ -1,0 +1,105 @@
+@using Newtonsoft.Json.Linq
+@model JObject
+@{
+    ViewData["Title"] = "Cần chăm sóc";
+    var loaiChon = ViewBag.Loai as string;
+    var dem = (JObject)Model["demTheoLoai"]!;
+    var danhSach = (JArray)Model["danhSach"]!;
+    var cacLoai = new[]
+    {
+        ("ChuaDanhGia", "Chưa đánh giá", "bi-star-half", "c-yellow", "Đơn đã nhận 3–30 ngày, còn sản phẩm chưa đánh giá"),
+        ("SapHetBaoHanh", "Sắp hết bảo hành", "bi-shield-exclamation", "c-orange", "Còn dưới 30 ngày bảo hành"),
+        ("MuaLaiVatTu", "Gợi ý mua lại", "bi-arrow-repeat", "c-aqua", "Vật tư tiêu hao mua lần cuối 30–180 ngày trước"),
+        ("SapRoiBo", "Sắp rời bỏ", "bi-hourglass-bottom", "c-red", "Từng mua nhưng > 90 ngày chưa đặt đơn"),
+    };
+    var kieu = cacLoai.ToDictionary(x => x.Item1, x => (Ten: x.Item2, Icon: x.Item3, Mau: x.Item4));
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <h3 class="fw-bold text-dark mb-1"><i class="bi bi-heart-pulse text-primary me-2"></i>Cần chăm sóc</h3>
+        <div class="text-muted small">@Model["tongSo"] việc đang chờ · @Model["daXuLyHomNay"] việc đã xử lý hôm nay · việc đã xử lý sẽ không hiện lại</div>
+    </div>
+    <a asp-action="Index" class="btn btn-sm btn-outline-primary rounded-pill px-3"><i class="bi bi-person-heart me-1"></i>Danh sách khách hàng</a>
+</div>
+
+<div class="row row-cols-2 row-cols-xl-4 g-3 mb-4">
+    @foreach (var (ma, ten, icon, mau, moTa) in cacLoai)
+    {
+        var dangChon = loaiChon == ma;
+        <div class="col">
+            <a asp-action="Care" asp-route-loai="@(dangChon ? null : ma)" class="dash-card seg-card h-100 @(dangChon ? "active" : "")" aria-pressed="@(dangChon ? "true" : "false")">
+                <span class="dash-chip @mau"><i class="bi @icon"></i></span>
+                <div class="seg-num">@dem[ma]</div>
+                <div class="seg-name">@ten</div>
+                <div class="seg-desc">@moTa</div>
+            </a>
+        </div>
+    }
+</div>
+
+<div class="dash-card">
+    <div class="dash-card-head">
+        <div>
+            <h5>@(string.IsNullOrEmpty(loaiChon) ? "Tất cả việc cần làm" : kieu[loaiChon].Ten)</h5>
+            <div class="dash-sub">@danhSach.Count việc · liên hệ khách rồi bấm "Đã liên hệ", hoặc gửi email nhắc theo mẫu</div>
+        </div>
+        @if (!string.IsNullOrEmpty(loaiChon)) { <a asp-action="Care" class="dash-link"><i class="bi bi-x-circle me-1"></i>Bỏ lọc</a> }
+    </div>
+
+    @if (danhSach.Count == 0)
+    {
+        <div class="dash-empty ok"><i class="bi bi-check2-circle"></i>Không còn việc nào cần chăm sóc. Tuyệt vời!</div>
+    }
+    <div class="care-list">
+        @for (int i = 0; i < danhSach.Count; i++)
+        {
+            var t = danhSach[i];
+            var loai = t.Value<string>("loai")!;
+            var k = kieu[loai];
+            var id = $"care-{loai}-{t["thamChieuId"]}";
+            <div class="care-item">
+                <span class="dash-chip @k.Mau"><i class="bi @k.Icon"></i></span>
+                <div class="flex-grow-1 min-w-0">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <span class="fw-bold text-dark">@t["tieuDe"]</span>
+                        <span class="dash-pill gray">@k.Ten</span>
+                    </div>
+                    <div class="small text-muted">@t["moTa"]</div>
+                    <div class="small mt-1">
+                        <a asp-controller="Users" asp-action="Details" asp-route-id="@t["userId"]" class="fw-semibold text-decoration-none"><i class="bi bi-person me-1"></i>@t["hoTen"]</a>
+                        <span class="text-muted">· @t["email"]@(t["sdt"]?.Type == JTokenType.String ? " · " + t["sdt"] : "")</span>
+                        @if (t["orderId"]?.Type == JTokenType.Integer) { <a asp-controller="Orders" asp-action="Detail" asp-route-id="@t["orderId"]" class="ms-1 text-decoration-none">· Đơn #@t["orderId"]</a> }
+                    </div>
+                    <div class="collapse mt-2" id="@id">
+                        <form asp-action="GhiNhanChamSoc" method="post" class="care-note">
+                            <input type="hidden" name="loai" value="@loai" />
+                            <input type="hidden" name="thamChieuId" value="@t["thamChieuId"]" />
+                            <input type="hidden" name="ketQua" value="DaLienHe" />
+                            <input type="hidden" name="locLoai" value="@loaiChon" />
+                            <input type="text" name="ghiChu" class="form-control form-control-sm" maxlength="1000" placeholder="Kết quả liên hệ (tuỳ chọn, sẽ lưu vào ghi chú nội bộ)..." aria-label="Ghi chú kết quả liên hệ" />
+                            <button class="btn btn-sm btn-primary rounded-pill px-3 text-nowrap">Lưu</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="care-actions">
+                    <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 text-nowrap" data-bs-toggle="collapse" data-bs-target="#@id" aria-expanded="false" aria-controls="@id"><i class="bi bi-telephone me-1"></i>Đã liên hệ</button>
+                    <form asp-action="GhiNhanChamSoc" method="post" class="m-0">
+                        <input type="hidden" name="loai" value="@loai" />
+                        <input type="hidden" name="thamChieuId" value="@t["thamChieuId"]" />
+                        <input type="hidden" name="ketQua" value="DaGuiEmail" />
+                        <input type="hidden" name="locLoai" value="@loaiChon" />
+                        <button class="btn btn-sm btn-outline-primary rounded-pill px-3 text-nowrap"><i class="bi bi-envelope me-1"></i>Gửi email nhắc</button>
+                    </form>
+                    <form asp-action="GhiNhanChamSoc" method="post" class="m-0">
+                        <input type="hidden" name="loai" value="@loai" />
+                        <input type="hidden" name="thamChieuId" value="@t["thamChieuId"]" />
+                        <input type="hidden" name="ketQua" value="BoQua" />
+                        <input type="hidden" name="locLoai" value="@loaiChon" />
+                        <button class="btn btn-sm btn-link text-muted text-nowrap" title="Không cần chăm sóc việc này">Bỏ qua</button>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+</div>

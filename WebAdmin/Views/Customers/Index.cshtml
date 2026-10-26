@@ -1,4 +1,4 @@
-@using Newtonsoft.Json.Linq
+﻿@using Newtonsoft.Json.Linq
 @model JObject
 @{
     ViewData["Title"] = "Khách hàng";
@@ -22,6 +22,7 @@
         <h3 class="fw-bold text-dark mb-1"><i class="bi bi-person-heart text-primary me-2"></i>Khách hàng</h3>
         <div class="text-muted small">@Model["tongSo"] khách hàng · nhóm được tính tự động từ lịch sử mua hàng</div>
     </div>
+    <a asp-action="Care" class="btn btn-sm btn-primary rounded-pill px-3 ms-auto"><i class="bi bi-heart-pulse me-1"></i>Việc cần chăm sóc</a>
     <form method="get" asp-action="Index" class="dash-search">
         @if (!string.IsNullOrEmpty(nhomChon)) { <input type="hidden" name="nhom" value="@nhomChon" /> }
         <i class="bi bi-search"></i>

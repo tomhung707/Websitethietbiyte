@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using Backend.API.Data;
 using Backend.API.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -35,6 +35,7 @@ builder.Services.AddMemoryCache();
 builder.Services.AddScoped<TokenService>();
 builder.Services.AddScoped<EmailService>();
 builder.Services.AddScoped<RecommendationService>();
+builder.Services.AddScoped<CareService>();
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowWebApps", policy =>
