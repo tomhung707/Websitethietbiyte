@@ -1,4 +1,4 @@
-@model JObject
+﻿@model JObject
 @{ ViewData["Title"] = Model["tenSP"]?.ToString(); }
 
 <style>
@@ -366,6 +366,18 @@
                         </div>
                     </div>
                 }
+
+                <div class="col-12 col-md-6">
+                    <a asp-controller="Warranty" asp-action="Policy" class="feature-box d-flex align-items-center h-100 text-decoration-none">
+                        <div class="feature-icon-wrapper bg-warning bg-opacity-10 text-warning">
+                            <i class="bi bi-arrow-repeat"></i>
+                        </div>
+                        <div>
+                            <div class="text-muted small fw-medium">Đổi trả trong 15 ngày</div>
+                            <div class="fw-bold text-dark">Xem quy định <i class="bi bi-chevron-right small"></i></div>
+                        </div>
+                    </a>
+                </div>
                 
                 <div class="col-12 col-md-6">
                     <div class="feature-box d-flex align-items-center h-100">

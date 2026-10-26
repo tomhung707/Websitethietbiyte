@@ -18,7 +18,7 @@ public class SuppliersController : BaseAdminController
     public async Task<IActionResult> Create(SupplierVM vm)
     {
         var (ok, loi, _) = await _api.PostAsync<object>("api/suppliers", vm);
-        if (!ok) { ViewBag.Loi = loi; return View(vm); }
+        if (!ok) { ViewBag.Loi = ApiClient.DocLoi(loi); return View(vm); }
         TempData["Thanhcong"] = "Thêm nhà cung cấp thành công";
         return RedirectToAction("Index");
     }
@@ -33,7 +33,7 @@ public class SuppliersController : BaseAdminController
     public async Task<IActionResult> Edit(int id, SupplierVM vm)
     {
         var (ok, loi) = await _api.PutAsync($"api/suppliers/{id}", vm);
-        if (!ok) { ViewBag.Loi = loi; return View(vm); }
+        if (!ok) { ViewBag.Loi = ApiClient.DocLoi(loi); return View(vm); }
         TempData["Thanhcong"] = "Cập nhật nhà cung cấp thành công";
         return RedirectToAction("Index");
     }

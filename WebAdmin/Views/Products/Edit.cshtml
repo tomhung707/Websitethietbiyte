@@ -34,7 +34,7 @@
             </div>
             <div class="col-md-6 mb-3">
                 <label class="form-label">Danh mục con</label>
-                <select asp-for="CategoryId" class="form-select" id="subCategory">
+                <select asp-for="CategoryId" class="form-select" id="subCategory" required>
                     <option value="">-- Chọn danh mục con --</option>
                 </select>
             </div>
@@ -111,21 +111,8 @@
         }
     });
 </script>
-<style>
-    .tox-notifications-container { display: none !important; }
-</style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/tinymce/6.8.2/tinymce.min.js" referrerpolicy="origin"></script>
+<partial name="_RichEditor" />
 <script>
-    tinymce.init({
-        selector: '.rich-editor',
-        height: 350,
-        menubar: false,
-        plugins: 'lists link image code',
-        toolbar: 'undo redo | blocks | bold italic forecolor backcolor | alignleft aligncenter alignright alignjustify | bullist numlist | removeformat | code',
-        promotion: false,
-        branding: false
-    });
-</script><script>
     function previewImages(input) {
         const container = document.getElementById('imagePreviewContainer');
         if (input.files && input.files.length > 0) {

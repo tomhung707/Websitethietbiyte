@@ -1,4 +1,4 @@
-using System.Net.Http.Headers;
+﻿using System.Net.Http.Headers;
 using System.Text;
 using Newtonsoft.Json;
 namespace WebClient.Services;
@@ -42,6 +42,25 @@ public class ApiClient
         var res = await _http.PutAsync(url, content);
         var json = await res.Content.ReadAsStringAsync();
         return res.IsSuccessStatusCode ? (true, null) : (false, json);
+    }
+    // Gửi ảnh lên Backend.API lưu vào wwwroot/images/{folder}, trả về danh sách đường dẫn "/images/{folder}/..."
+    public async Task<(List<string> Urls, string? Loi)> UploadAnhAsync(string folder, IEnumerable<IFormFile?>? files)
+    {
+        var list = files?.Where(f => f != null && f.Length > 0).Select(f => f!).ToList() ?? new List<IFormFile>();
+        if (list.Count == 0) return (new List<string>(), null);
+        GanToken();
+        using var content = new MultipartFormDataContent();
+        foreach (var f in list)
+        {
+            var part = new StreamContent(f.OpenReadStream());
+            part.Headers.ContentType = new MediaTypeHeaderValue(string.IsNullOrEmpty(f.ContentType) ? "application/octet-stream" : f.ContentType);
+            content.Add(part, "files", f.FileName);
+        }
+        var res = await _http.PostAsync($"api/uploads/{folder}", content);
+        var json = await res.Content.ReadAsStringAsync();
+        if (!res.IsSuccessStatusCode) return (new List<string>(), json);
+        var urls = Newtonsoft.Json.Linq.JObject.Parse(json)["urls"]?.ToObject<List<string>>() ?? new List<string>();
+        return (urls, null);
     }
     public async Task<(bool ThanhCong, string? Loi, T? DuLieu)> PostMultipartAsync<T>(string url, MultipartFormDataContent content)
     {

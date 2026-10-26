@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Http;
 
 namespace WebAdmin.Models;
@@ -64,6 +64,7 @@ public class ProductVM
     [Range(0, double.MaxValue, ErrorMessage = "Giá sản phẩm phải hợp lệ")]
     public decimal Gia { get; set; }
     
+    [MaxLength(1000, ErrorMessage = "Đường dẫn hình ảnh quá dài (tối đa 1000 ký tự)")]
     public string? HinhAnh { get; set; }
     
     [Newtonsoft.Json.JsonIgnore]
@@ -79,7 +80,11 @@ public class ProductVM
     public string? HinhAnhPhuLinks { get; set; }
     
     public bool TrangThai { get; set; } = true;
+
+    [Range(1, int.MaxValue, ErrorMessage = "Vui lòng chọn danh mục con cho sản phẩm")]
     public int CategoryId { get; set; }
+
+    [Range(1, int.MaxValue, ErrorMessage = "Vui lòng chọn nhà cung cấp")]
     public int SupplierId { get; set; }
     
     [Range(0, int.MaxValue, ErrorMessage = "Số lượng tồn kho không hợp lệ")]

@@ -1,4 +1,4 @@
-using WebAdmin.Models;
+﻿using WebAdmin.Models;
 using WebAdmin.Services;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json.Linq;
@@ -34,54 +34,11 @@ public class ProductsController : BaseAdminController
             return View(vm);
         }
         
-        if (vm.HinhAnhUpload != null)
-        {
-            var filename = Guid.NewGuid().ToString() + System.IO.Path.GetExtension(vm.HinhAnhUpload.FileName);
-            var apiPath = System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "..", "Backend.API", "wwwroot", "images", "products");
-            System.IO.Directory.CreateDirectory(apiPath);
-            var filePath = System.IO.Path.Combine(apiPath, filename);
-            using (var stream = new System.IO.FileStream(filePath, System.IO.FileMode.Create))
-            {
-                await vm.HinhAnhUpload.CopyToAsync(stream);
-            }
-            vm.HinhAnh = "/images/products/" + filename;
-        }
-        else
-        {
-            if (!string.IsNullOrWhiteSpace(vm.HinhAnhPhuLinks))
-            {
-                var urls = vm.HinhAnhPhuLinks.Split(new[] { ',', '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries)
-                                            .Select(u => u.Trim())
-                                            .Where(u => !string.IsNullOrEmpty(u))
-                                            .ToList();
-                if (urls.Count > 0)
-                {
-                    vm.HinhAnh = urls[0];
-                    urls.RemoveAt(0);
-                    vm.HinhAnhPhuLinks = string.Join("\n", urls);
-                }
-            }
-            else if (vm.HinhAnhPhu != null && vm.HinhAnhPhu.Count > 0)
-            {
-                var firstFile = vm.HinhAnhPhu[0];
-                if (firstFile.Length > 0)
-                {
-                    var filename = Guid.NewGuid().ToString() + System.IO.Path.GetExtension(firstFile.FileName);
-                    var apiPath = System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "..", "Backend.API", "wwwroot", "images", "products");
-                    System.IO.Directory.CreateDirectory(apiPath);
-                    var filePath = System.IO.Path.Combine(apiPath, filename);
-                    using (var stream = new System.IO.FileStream(filePath, System.IO.FileMode.Create))
-                    {
-                        await firstFile.CopyToAsync(stream);
-                    }
-                    vm.HinhAnh = "/images/products/" + filename;
-                    vm.HinhAnhPhu.RemoveAt(0);
-                }
-            }
-        }
-        
+        var loiAnh = await XuLyAnhDaiDienAsync(vm);
+        if (loiAnh != null) { ViewBag.Loi = loiAnh; await NapDanhSachChonAsync(); return View(vm); }
+
         var (ok, loi, result) = await _api.PostAsync<JObject>("api/products", vm);
-        if (!ok) { ViewBag.Loi = loi; await NapDanhSachChonAsync(); return View(vm); }
+        if (!ok) { ViewBag.Loi = ApiClient.DocLoi(loi); await NapDanhSachChonAsync(); return View(vm); }
         var newId = result?.Value<int>("productId") ?? 0;
         if (newId > 0)
         {
@@ -91,33 +48,50 @@ public class ProductsController : BaseAdminController
         TempData["Thanhcong"] = "Thêm sản phẩm thành công";
         return RedirectToAction("Index");
     }
+    // Ảnh đại diện: ưu tiên file tải lên, rồi đến đường dẫn đã nhập; nếu vẫn trống thì lấy link
+    // ảnh phụ đầu tiên hoặc file ảnh phụ đầu tiên. Trả về thông báo lỗi nếu upload thất bại.
+    private async Task<string?> XuLyAnhDaiDienAsync(ProductVM vm)
+    {
+        if (vm.HinhAnhUpload != null && vm.HinhAnhUpload.Length > 0)
+        {
+            var (urls, loi) = await _api.UploadAnhAsync("products", new[] { vm.HinhAnhUpload });
+            if (loi != null) return ApiClient.DocLoi(loi);
+            vm.HinhAnh = urls.FirstOrDefault();
+            return null;
+        }
+        if (!string.IsNullOrEmpty(vm.HinhAnh)) return null;
+
+        var links = TachLinks(vm.HinhAnhPhuLinks);
+        if (links.Count > 0)
+        {
+            vm.HinhAnh = links[0];
+            vm.HinhAnhPhuLinks = string.Join("\n", links.Skip(1));
+        }
+        else if (vm.HinhAnhPhu != null && vm.HinhAnhPhu.Count > 0 && vm.HinhAnhPhu[0].Length > 0)
+        {
+            var (urls, loi) = await _api.UploadAnhAsync("products", new[] { vm.HinhAnhPhu[0] });
+            if (loi != null) return ApiClient.DocLoi(loi);
+            vm.HinhAnh = urls.FirstOrDefault();
+            vm.HinhAnhPhu.RemoveAt(0);
+        }
+        return null;
+    }
+    private static List<string> TachLinks(string? links) =>
+        string.IsNullOrWhiteSpace(links)
+            ? new List<string>()
+            : links.Split(new[] { ',', '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries)
+                   .Select(u => u.Trim())
+                   .Where(u => !string.IsNullOrEmpty(u))
+                   .ToList();
     private async Task LuuAnhPhuAsync(int productId, List<IFormFile>? files)
     {
-        if (files == null || files.Count == 0) return;
-        var urls = new List<string>();
-        var apiPath = System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "..", "Backend.API", "wwwroot", "images", "products");
-        System.IO.Directory.CreateDirectory(apiPath);
-        foreach (var file in files)
-        {
-            if (file.Length == 0) continue;
-            var filename = Guid.NewGuid().ToString() + System.IO.Path.GetExtension(file.FileName);
-            var filePath = System.IO.Path.Combine(apiPath, filename);
-            using (var stream = new System.IO.FileStream(filePath, System.IO.FileMode.Create))
-            {
-                await file.CopyToAsync(stream);
-            }
-            urls.Add("/images/products/" + filename);
-        }
+        var (urls, _) = await _api.UploadAnhAsync("products", files);
         if (urls.Count > 0)
             await _api.PostAsync<object>($"api/products/{productId}/anh", urls);
     }
     private async Task LuuAnhPhuLinksAsync(int productId, string? links)
     {
-        if (string.IsNullOrWhiteSpace(links)) return;
-        var urls = links.Split(new[] { ',', '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries)
-                        .Select(u => u.Trim())
-                        .Where(u => !string.IsNullOrEmpty(u))
-                        .ToList();
+        var urls = TachLinks(links);
         if (urls.Count > 0)
             await _api.PostAsync<object>($"api/products/{productId}/anh", urls);
     }
@@ -154,54 +128,11 @@ public class ProductsController : BaseAdminController
             return View(vm);
         }
         
-        if (vm.HinhAnhUpload != null)
-        {
-            var filename = Guid.NewGuid().ToString() + System.IO.Path.GetExtension(vm.HinhAnhUpload.FileName);
-            var apiPath = System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "..", "Backend.API", "wwwroot", "images", "products");
-            System.IO.Directory.CreateDirectory(apiPath);
-            var filePath = System.IO.Path.Combine(apiPath, filename);
-            using (var stream = new System.IO.FileStream(filePath, System.IO.FileMode.Create))
-            {
-                await vm.HinhAnhUpload.CopyToAsync(stream);
-            }
-            vm.HinhAnh = "/images/products/" + filename;
-        }
-        else if (string.IsNullOrEmpty(vm.HinhAnh))
-        {
-            if (!string.IsNullOrWhiteSpace(vm.HinhAnhPhuLinks))
-            {
-                var urls = vm.HinhAnhPhuLinks.Split(new[] { ',', '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries)
-                                            .Select(u => u.Trim())
-                                            .Where(u => !string.IsNullOrEmpty(u))
-                                            .ToList();
-                if (urls.Count > 0)
-                {
-                    vm.HinhAnh = urls[0];
-                    urls.RemoveAt(0);
-                    vm.HinhAnhPhuLinks = string.Join("\n", urls);
-                }
-            }
-            else if (vm.HinhAnhPhu != null && vm.HinhAnhPhu.Count > 0)
-            {
-                var firstFile = vm.HinhAnhPhu[0];
-                if (firstFile.Length > 0)
-                {
-                    var filename = Guid.NewGuid().ToString() + System.IO.Path.GetExtension(firstFile.FileName);
-                    var apiPath = System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "..", "Backend.API", "wwwroot", "images", "products");
-                    System.IO.Directory.CreateDirectory(apiPath);
-                    var filePath = System.IO.Path.Combine(apiPath, filename);
-                    using (var stream = new System.IO.FileStream(filePath, System.IO.FileMode.Create))
-                    {
-                        await firstFile.CopyToAsync(stream);
-                    }
-                    vm.HinhAnh = "/images/products/" + filename;
-                    vm.HinhAnhPhu.RemoveAt(0);
-                }
-            }
-        }
+        var loiAnh = await XuLyAnhDaiDienAsync(vm);
+        if (loiAnh != null) { ViewBag.Loi = loiAnh; await NapDanhSachChonAsync(); return View(vm); }
 
         var (ok, loi) = await _api.PutAsync($"api/products/{id}", vm);
-        if (!ok) { ViewBag.Loi = loi; await NapDanhSachChonAsync(); return View(vm); }
+        if (!ok) { ViewBag.Loi = ApiClient.DocLoi(loi); await NapDanhSachChonAsync(); return View(vm); }
         await LuuAnhPhuAsync(id, vm.HinhAnhPhu);
         await LuuAnhPhuLinksAsync(id, vm.HinhAnhPhuLinks);
         TempData["Thanhcong"] = "Cập nhật sản phẩm thành công";

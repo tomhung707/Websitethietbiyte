@@ -1,4 +1,5 @@
 using Backend.API.Data;
+using Backend.API.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -43,21 +44,46 @@ public class UsersController : ControllerBase
             return StatusCode(403, new { message = "Bạn không có quyền xem thông tin tài khoản Admin." });
         }
         
-        var orders = await _db.Orders
+        var orderEntities = await _db.Orders
             .Include(o => o.OrderDetails)
             .ThenInclude(od => od.Product)
             .Where(o => o.UserId == id)
             .OrderByDescending(o => o.NgayDat)
-            .Select(o => new {
+            .ToListAsync();
+
+        var detailIds = orderEntities.SelectMany(o => o.OrderDetails).Select(od => od.OrderDetailId).ToList();
+        var warrantyRequests = await _db.WarrantyRequests
+            .Where(r => detailIds.Contains(r.OrderDetailId))
+            .Select(r => new { r.RequestId, r.OrderDetailId, r.LoaiYeuCau, r.TrangThai, r.NgayTao })
+            .ToListAsync();
+
+        var now = DateTime.Now;
+        var orders = orderEntities.Select(o =>
+        {
+            var ngayNhan = WarrantyPolicy.NgayNhanHang(o);
+            return new
+            {
                 o.OrderId,
                 o.NgayDat,
+                NgayGiao = ngayNhan,
                 o.TongTien,
                 o.TrangThai,
-                Items = o.OrderDetails.Select(od => new { od.Product.TenSP, od.SoLuong, od.DonGia })
-            })
-            .ToListAsync();
-            
-        return Ok(new { user = new { user.UserId, user.HoTen, user.Email, user.SDT, user.Role.RoleName }, orders });
+                Items = o.OrderDetails.Select(od => new
+                {
+                    od.OrderDetailId,
+                    od.ProductId,
+                    od.Product.TenSP,
+                    od.SoLuong,
+                    od.DonGia,
+                    od.Product.BaoHanhThang,
+                    // Chỉ đơn đã giao mới tính thời hạn đổi trả / bảo hành
+                    ThoiHan = ngayNhan.HasValue ? WarrantyPolicy.TinhThoiHan(ngayNhan.Value, od.Product.BaoHanhThang, now) : null,
+                    YeuCau = warrantyRequests.Where(r => r.OrderDetailId == od.OrderDetailId).OrderByDescending(r => r.NgayTao)
+                })
+            };
+        }).ToList();
+
+        return Ok(new { user = new { user.UserId, user.HoTen, user.Email, user.SDT, user.Role.RoleName, user.NgayTao }, orders });
     }
 
     [HttpPut("{id}/toggle-status")]

@@ -23,7 +23,7 @@ public class PromotionsController : BaseAdminController
             return View(vm);
         }
         var (ok, loi, _) = await _api.PostAsync<object>("api/promotions", vm);
-        if (!ok) { ViewBag.Loi = loi; return View(vm); }
+        if (!ok) { ViewBag.Loi = ApiClient.DocLoi(loi); return View(vm); }
         TempData["Thanhcong"] = "Thêm khuyến mãi thành công";
         return RedirectToAction("Index");
     }
@@ -43,7 +43,7 @@ public class PromotionsController : BaseAdminController
             return View(vm);
         }
         var (ok, loi) = await _api.PutAsync($"api/promotions/{id}", vm);
-        if (!ok) { ViewBag.Loi = loi; return View(vm); }
+        if (!ok) { ViewBag.Loi = ApiClient.DocLoi(loi); return View(vm); }
         TempData["Thanhcong"] = "Cập nhật khuyến mãi thành công";
         return RedirectToAction("Index");
     }

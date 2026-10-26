@@ -1,4 +1,4 @@
-using WebAdmin.Models;
+﻿using WebAdmin.Models;
 using WebAdmin.Services;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json.Linq;
@@ -34,15 +34,13 @@ public class EventsController : BaseAdminController
             
         if (vm.HinhAnhUpload != null)
         {
-            var filename = Guid.NewGuid().ToString() + System.IO.Path.GetExtension(vm.HinhAnhUpload.FileName);
-            var apiPath = System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "..", "Backend.API", "wwwroot", "images", "events");
-            System.IO.Directory.CreateDirectory(apiPath);
-            var filePath = System.IO.Path.Combine(apiPath, filename);
-            using (var stream = new System.IO.FileStream(filePath, System.IO.FileMode.Create))
+            var (urls, loiAnh) = await _api.UploadAnhAsync("events", new[] { vm.HinhAnhUpload });
+            if (loiAnh != null)
             {
-                await vm.HinhAnhUpload.CopyToAsync(stream);
+                ModelState.AddModelError("HinhAnhUpload", ApiClient.DocLoi(loiAnh));
+                return View(vm);
             }
-            vm.HinhAnh = "/images/events/" + filename;
+            vm.HinhAnh = urls.First();
         }
         else
         {
@@ -106,15 +104,13 @@ public class EventsController : BaseAdminController
             
         if (vm.HinhAnhUpload != null)
         {
-            var filename = Guid.NewGuid().ToString() + System.IO.Path.GetExtension(vm.HinhAnhUpload.FileName);
-            var apiPath = System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "..", "Backend.API", "wwwroot", "images", "events");
-            System.IO.Directory.CreateDirectory(apiPath);
-            var filePath = System.IO.Path.Combine(apiPath, filename);
-            using (var stream = new System.IO.FileStream(filePath, System.IO.FileMode.Create))
+            var (urls, loiAnh) = await _api.UploadAnhAsync("events", new[] { vm.HinhAnhUpload });
+            if (loiAnh != null)
             {
-                await vm.HinhAnhUpload.CopyToAsync(stream);
+                ModelState.AddModelError("HinhAnhUpload", ApiClient.DocLoi(loiAnh));
+                return View(vm);
             }
-            vm.HinhAnh = "/images/events/" + filename;
+            vm.HinhAnh = urls.First();
         }
         
         var apiPayload = new

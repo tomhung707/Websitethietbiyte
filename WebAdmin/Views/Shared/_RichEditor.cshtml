@@ -1,0 +1,24 @@
+@* Trình soạn thảo định dạng (in đậm, tiêu đề, màu chữ...) cho các textarea có class "rich-editor".
+   TinyMCE được lưu sẵn trong wwwroot/lib/tinymce (đã commit lên git) nên máy nào clone về cũng chạy được,
+   không phụ thuộc CDN / mạng trường / trình chặn quảng cáo. *@
+<style>
+    .tox-notifications-container { display: none !important; }
+</style>
+<script src="~/lib/tinymce/tinymce.min.js" asp-append-version="true"></script>
+<script>
+    tinymce.init({
+        selector: '.rich-editor',
+        base_url: '@Url.Content("~/lib/tinymce")',
+        suffix: '.min',
+        height: 350,
+        menubar: false,
+        plugins: 'lists link image code table autolink',
+        toolbar: 'undo redo | blocks | bold italic underline forecolor backcolor | alignleft aligncenter alignright alignjustify | bullist numlist | link image table | removeformat | code',
+        promotion: false,
+        branding: false,
+        setup: function (editor) {
+            // Luôn đồng bộ nội dung về textarea để form submit không bị mất định dạng
+            editor.on('change keyup', function () { editor.save(); });
+        }
+    });
+</script>

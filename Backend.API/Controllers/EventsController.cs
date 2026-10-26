@@ -1,4 +1,4 @@
-using Backend.API.Data;
+﻿using Backend.API.Data;
 using Backend.API.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -49,6 +49,7 @@ namespace Backend.API.Controllers
 
         // PUT: api/Events/5
         [HttpPut("{id}")]
+        [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin,NhanVienKho,NhanVienCSKH")]
         public async Task<IActionResult> PutEvent(int id, Event evt)
         {
             if (id != evt.EventId)
@@ -79,6 +80,7 @@ namespace Backend.API.Controllers
 
         // POST: api/Events
         [HttpPost]
+        [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin,NhanVienKho,NhanVienCSKH")]
         public async Task<ActionResult<Event>> PostEvent(Event evt)
         {
             _context.Events.Add(evt);
@@ -89,6 +91,7 @@ namespace Backend.API.Controllers
 
         // DELETE: api/Events/5
         [HttpDelete("{id}")]
+        [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin,NhanVienKho,NhanVienCSKH")]
         public async Task<IActionResult> DeleteEvent(int id)
         {
             var evt = await _context.Events.FindAsync(id);

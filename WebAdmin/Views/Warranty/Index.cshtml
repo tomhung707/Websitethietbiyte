@@ -1,4 +1,4 @@
-@model List<Newtonsoft.Json.Linq.JObject>
+﻿@model List<Newtonsoft.Json.Linq.JObject>
 @{
     ViewData["Title"] = "Quản lý Bảo hành & Đổi trả";
     var currentStatus = ViewBag.CurrentStatus as string;
@@ -27,12 +27,12 @@
     <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
         <h6 class="m-0 font-weight-bold text-primary">Danh sách Yêu cầu</h6>
         <div class="btn-group" role="group">
-            <a href="/Warranty" class="btn btn-sm @(string.IsNullOrEmpty(currentStatus) ? "btn-primary" : "btn-outline-primary")">Tất cả</a>
-            <a href="/Warranty?status=ChoDuyet" class="btn btn-sm @(currentStatus == "ChoDuyet" ? "btn-primary" : "btn-outline-primary")">Chờ duyệt</a>
-            <a href="/Warranty?status=DangXuLy" class="btn btn-sm @(currentStatus == "DangXuLy" ? "btn-primary" : "btn-outline-primary")">Đang xử lý</a>
-            <a href="/Warranty?status=DaDuyet" class="btn btn-sm @(currentStatus == "DaDuyet" ? "btn-primary" : "btn-outline-primary")">Đã duyệt</a>
-            <a href="/Warranty?status=TuChoi" class="btn btn-sm @(currentStatus == "TuChoi" ? "btn-primary" : "btn-outline-primary")">Từ chối</a>
-            <a href="/Warranty?status=HoanThanh" class="btn btn-sm @(currentStatus == "HoanThanh" ? "btn-primary" : "btn-outline-primary")">Hoàn thành</a>
+            <a href="/Warranty/Index" class="btn btn-sm @(string.IsNullOrEmpty(currentStatus) ? "btn-primary" : "btn-outline-primary")">Tất cả</a>
+            <a href="/Warranty/Index?status=ChoDuyet" class="btn btn-sm @(currentStatus == "ChoDuyet" ? "btn-primary" : "btn-outline-primary")">Chờ duyệt</a>
+            <a href="/Warranty/Index?status=DangXuLy" class="btn btn-sm @(currentStatus == "DangXuLy" ? "btn-primary" : "btn-outline-primary")">Đang xử lý</a>
+            <a href="/Warranty/Index?status=DaDuyet" class="btn btn-sm @(currentStatus == "DaDuyet" ? "btn-primary" : "btn-outline-primary")">Đã duyệt</a>
+            <a href="/Warranty/Index?status=TuChoi" class="btn btn-sm @(currentStatus == "TuChoi" ? "btn-primary" : "btn-outline-primary")">Từ chối</a>
+            <a href="/Warranty/Index?status=HoanThanh" class="btn btn-sm @(currentStatus == "HoanThanh" ? "btn-primary" : "btn-outline-primary")">Hoàn thành</a>
         </div>
     </div>
     <div class="card-body">
@@ -43,6 +43,7 @@
                         <th>Mã YC</th>
                         <th>Khách hàng</th>
                         <th>Sản phẩm</th>
+                        <th>Thời hạn (hiện tại)</th>
                         <th>Loại yêu cầu</th>
                         <th>Vấn đề</th>
                         <th>Trạng thái</th>
@@ -72,10 +73,18 @@
                                 </td>
                                 <td>
                                     <div class="text-truncate" style="max-width: 200px;" title="@tenSP">@tenSP</div>
+                                    <small class="text-muted">Đơn #@item["order"]?["orderId"] · mua @(item["order"]?["ngayMua"] != null ? Convert.ToDateTime(item["order"]!["ngayMua"]).ToString("dd/MM/yyyy") : "")</small>
+                                </td>
+                                <td>
+                                    @if (item["thoiHan"] != null) { @await Html.PartialAsync("_ThoiHanBaoHanh", item["thoiHan"]) }
                                 </td>
                                 <td>
                                     @if (loaiYc == "BaoHanh") { <span class="badge bg-primary text-white">Bảo hành</span> }
                                     else { <span class="badge bg-success text-white">Đổi trả</span> }
+                                    @if (item["thoiHan"]?.Value<bool>("hopLeLucGui") == false)
+                                    {
+                                        <br /><span class="badge bg-warning text-dark mt-1" title="Lúc khách gửi yêu cầu, sản phẩm đã quá thời hạn theo quy định"><i class="bi bi-exclamation-triangle"></i> Quá hạn lúc gửi</span>
+                                    }
                                 </td>
                                 <td>@vanDe</td>
                                 <td>
@@ -97,7 +106,7 @@
                     else
                     {
                         <tr>
-                            <td colspan="8" class="text-center">Không có dữ liệu</td>
+                            <td colspan="9" class="text-center">Không có dữ liệu</td>
                         </tr>
                     }
                 </tbody>
@@ -141,6 +150,50 @@
                             <p class="mb-1">Trạng thái hiện tại: <strong>@trangThai</strong></p>
                         </div>
                     </div>
+
+                    @{
+                        var order = item["order"];
+                        var thoiHan = item["thoiHan"];
+                    }
+                    @if (order != null && thoiHan != null)
+                    {
+                        var ngayMua = Convert.ToDateTime(order["ngayMua"]);
+                        var ngayGiao = Convert.ToDateTime(order["ngayGiao"]);
+                        var hopLe = thoiHan.Value<bool>("hopLeLucGui");
+                        <h6>Thời hạn đổi trả / bảo hành</h6>
+                        <table class="table table-sm table-bordered mb-3">
+                            <tbody>
+                                <tr><th style="width:45%">Đơn hàng</th><td>#@order["orderId"] (SL: @order["soLuong"], đơn giá @Convert.ToDecimal(order["donGia"]).ToString("N0") đ)</td></tr>
+                                <tr><th>Ngày mua</th><td>@ngayMua.ToString("dd/MM/yyyy HH:mm")</td></tr>
+                                <tr>
+                                    <th>Ngày nhận hàng</th>
+                                    <td>
+                                        @ngayGiao.ToString("dd/MM/yyyy HH:mm")
+                                        @if (order.Value<bool>("coNgayGiaoChinhXac") == false) { <small class="text-muted">(đơn cũ chưa lưu ngày giao, tạm tính theo ngày đặt)</small> }
+                                    </td>
+                                </tr>
+                                <tr><th>Số ngày đã nhận hàng (lúc gửi / hiện tại)</th><td>@thoiHan["soNgayLucGui"] ngày / @thoiHan["soNgayDaSuDung"] ngày</td></tr>
+                                <tr><th>Hạn đổi trả (15 ngày)</th><td>@Convert.ToDateTime(thoiHan["hanDoiTra"]).ToString("dd/MM/yyyy") @(thoiHan.Value<bool>("conHanDoiTra") ? $"- còn {thoiHan["soNgayConDoiTra"]} ngày" : "- đã hết hạn")</td></tr>
+                                <tr>
+                                    <th>Hạn bảo hành</th>
+                                    <td>
+                                        @if (thoiHan.Value<int>("baoHanhThang") == 0) { <span>Sản phẩm không bảo hành</span> }
+                                        else { <span>@thoiHan["baoHanhThang"] tháng, đến @Convert.ToDateTime(thoiHan["hanBaoHanh"]).ToString("dd/MM/yyyy") @(thoiHan.Value<bool>("conHanBaoHanh") ? $"- còn {thoiHan["soNgayConBaoHanh"]} ngày" : "- đã hết hạn")</span> }
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="alert @(hopLe ? "alert-success" : "alert-warning") py-2">
+                            @if (hopLe)
+                            {
+                                <span><i class="bi bi-check-circle me-1"></i>Yêu cầu <strong>@(loaiYc == "BaoHanh" ? "bảo hành" : "đổi trả")</strong> được gửi trong thời hạn quy định.</span>
+                            }
+                            else
+                            {
+                                <span><i class="bi bi-exclamation-triangle me-1"></i>Lúc gửi, sản phẩm đã <strong>quá hạn @(loaiYc == "BaoHanh" ? "bảo hành" : "đổi trả")</strong> theo quy định — cân nhắc từ chối.</span>
+                            }
+                        </div>
+                    }
                     
                     <h6>Vấn đề gặp phải</h6>
                     <div class="alert alert-secondary">

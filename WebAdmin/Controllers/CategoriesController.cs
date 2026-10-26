@@ -24,7 +24,7 @@ public class CategoriesController : BaseAdminController
         var (ok, loi, data) = await _api.PostAsync<JObject>("api/categories", vm);
         if (!ok) 
         { 
-            ViewBag.Loi = loi; 
+            ViewBag.Loi = ApiClient.DocLoi(loi); 
             return View(vm); 
         }
         if (data != null && !string.IsNullOrWhiteSpace(vm.DanhSachDanhMucCon))
@@ -55,7 +55,7 @@ public class CategoriesController : BaseAdminController
         var (ok, loi) = await _api.PutAsync($"api/categories/{id}", vm);
         if (!ok) 
         { 
-            ViewBag.Loi = loi; 
+            ViewBag.Loi = ApiClient.DocLoi(loi); 
             ViewBag.Categories = await _api.GetAsync<List<JObject>>("api/categories") ?? new List<JObject>();
             return View(vm); 
         }

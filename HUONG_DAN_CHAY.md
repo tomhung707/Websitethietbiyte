@@ -1,4 +1,4 @@
-# HƯỚNG DẪN CHẠY PROJECT TỔNG HỢP - HỆ SINH THÁI MEDEQUIP (KLCN106)
+﻿# HƯỚNG DẪN CHẠY PROJECT TỔNG HỢP - HỆ SINH THÁI MEDEQUIP (KLCN106)
 
 Hệ thống bao gồm 4 thành phần chính, tất cả nằm chung trong Solution `MedEquip.sln`:
 1. **Backend.API** — ASP.NET Core Web API (.NET 8) xử lý logic và DB — chạy cổng `https://localhost:7001`
@@ -22,9 +22,11 @@ Hệ thống bao gồm 4 thành phần chính, tất cả nằm chung trong Solu
 
 ### Bước 3: Cấu hình kết nối Database trong Project
 1. Mở file `MedEquip.sln` bằng Visual Studio 2022.
-2. Mở file `Backend.API/appsettings.json`, sửa dòng `DefaultConnection` cho khớp với SQL Server của bạn. 
-   - *Ví dụ:* Nếu dùng bản Express thì để nguyên `Server=.\SQLEXPRESS;...`
-   - *Ví dụ:* Nếu máy báo lỗi kết nối, đổi thành `Server=.;Database=WebsiteTrangThietBiYTe;Trusted_Connection=True;TrustServerCertificate=True;`
+2. **Không sửa** `Backend.API/appsettings.json` (file chung của cả nhóm). Thay vào đó, copy file `Backend.API/appsettings.Local.example.json` thành `Backend.API/appsettings.Local.json` rồi sửa `DefaultConnection` cho khớp SQL Server của máy bạn. File `appsettings.Local.json` đã được `.gitignore`, nên mỗi người giữ cấu hình riêng mà không ghi đè của nhau khi push/pull.
+   - *Ví dụ:* SQL Express: `Server=.\SQLEXPRESS;Database=WebsiteTrangThietBiYTe;Trusted_Connection=True;TrustServerCertificate=True;`
+   - *Ví dụ:* Dùng tài khoản sa: `Server=TEN-MAY;Database=WebsiteTrangThietBiYTe;User Id=sa;Password=...;TrustServerCertificate=True;`
+   - Muốn gửi email thông báo bảo hành thì thêm vào cùng file: `"EmailSettings": { "SenderEmail": "...@gmail.com", "SenderPassword": "<App Password>" }`.
+3. Khi `Backend.API` khởi động, hệ thống **tự bổ sung các bảng/cột còn thiếu** (bảo hành, địa chỉ, ngày giao...) nếu database của bạn được tạo từ bản script cũ, nên không cần tạo lại database sau mỗi lần pull code.
 
 ---
 
@@ -68,6 +70,12 @@ Bạn cần chạy API lên trước để các hệ thống khác có dữ li�
   4. Xem bảng điều khiển (Dashboard) hiển thị tổng doanh thu và sản phẩm bán chạy.
 
 ---
+
+## LƯU Ý KHI LÀM VIỆC NHÓM (ĐỂ MÁY NÀO CŨNG CHẠY GIỐNG NHAU)
+
+- Ảnh do admin/khách tải lên (sản phẩm, sự kiện, đánh giá, bảo hành) đều được `Backend.API` lưu vào `Backend.API/wwwroot/images/...` và `Backend.API/wwwroot/uploads/...`. Sau khi thêm sản phẩm/ảnh mới mà muốn máy khác cũng thấy, hãy **commit cả các file ảnh mới trong thư mục này**.
+- Dữ liệu (sản phẩm, đơn hàng...) nằm trong SQL Server của từng máy, không tự đồng bộ qua git. Muốn chia sẻ dữ liệu mới thì export lại `Database/CreateDatabase.sql` (SSMS → Generate Scripts → Schema and data) rồi commit.
+- Luôn `git pull` trước khi bắt đầu làm và trước khi push để tránh code bị lệch giữa các máy.
 
 ## CÁC LỖI THƯỜNG GẶP KHI TEST
 

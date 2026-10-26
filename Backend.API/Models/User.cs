@@ -5,6 +5,8 @@ public class User
     public string HoTen { get; set; } = null!;
     public string Email { get; set; } = null!;
     public string? SDT { get; set; }
+    // Không bao giờ trả hash mật khẩu ra JSON (vd. chi tiết sản phẩm có kèm User của đánh giá)
+    [System.Text.Json.Serialization.JsonIgnore]
     public string PasswordHash { get; set; } = null!;
 
     // Địa chỉ mặc định (tự điền khi đặt hàng) - 2 cấp: Tỉnh -> Xã/Phường

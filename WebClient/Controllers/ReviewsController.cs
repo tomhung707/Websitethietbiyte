@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using WebClient.Services;
 namespace WebClient.Controllers;
 public class ReviewsController : Controller
@@ -15,15 +15,13 @@ public class ReviewsController : Controller
         string? hinhAnhPath = null;
         if (HinhAnhUpload != null && HinhAnhUpload.Length > 0)
         {
-            var filename = Guid.NewGuid().ToString() + System.IO.Path.GetExtension(HinhAnhUpload.FileName);
-            var apiPath = System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "..", "Backend.API", "wwwroot", "images", "reviews");
-            System.IO.Directory.CreateDirectory(apiPath);
-            var filePath = System.IO.Path.Combine(apiPath, filename);
-            using (var stream = new System.IO.FileStream(filePath, System.IO.FileMode.Create))
+            var (urls, loiAnh) = await _api.UploadAnhAsync("reviews", new[] { HinhAnhUpload });
+            if (loiAnh != null)
             {
-                await HinhAnhUpload.CopyToAsync(stream);
+                TempData["Loi"] = "Không tải được ảnh đánh giá: chỉ chấp nhận file ảnh dưới 10MB.";
+                return Redirect($"/Products/Detail/{productId}#danh-gia-sp");
             }
-            hinhAnhPath = "/images/reviews/" + filename;
+            hinhAnhPath = urls.First();
         }
             
         var (thanhCong, loi, data) = await _api.PostAsync<Newtonsoft.Json.Linq.JObject>("api/reviews", new { ProductId = productId, SoSao = soSao, NoiDung = noiDung, HinhAnh = hinhAnhPath });

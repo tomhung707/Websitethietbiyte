@@ -1,0 +1,37 @@
+@using Newtonsoft.Json.Linq
+@model JToken
+@* Hiển thị nhanh: đã nhận hàng bao nhiêu ngày, còn hạn đổi trả / bảo hành không. Model = object "thoiHan" từ API *@
+@{
+    var soNgay = Model.Value<int>("soNgayDaSuDung");
+    var baoHanhThang = Model.Value<int>("baoHanhThang");
+    var conDoiTra = Model.Value<bool>("conHanDoiTra");
+    var soNgayConDoiTra = Model.Value<int>("soNgayConDoiTra");
+    var hanDoiTra = Model.Value<DateTime>("hanDoiTra");
+    var conBaoHanh = Model.Value<bool>("conHanBaoHanh");
+    var hanBaoHanh = Model.Value<DateTime?>("hanBaoHanh");
+    var soNgayConBaoHanh = Model.Value<int>("soNgayConBaoHanh");
+}
+<div class="small text-nowrap">
+    <div class="fw-semibold"><i class="bi bi-calendar-check me-1"></i>Đã nhận @soNgay ngày</div>
+    @if (conDoiTra)
+    {
+        <span class="badge bg-success" title="Hạn đổi trả: @hanDoiTra.ToString("dd/MM/yyyy")">Đổi trả: còn @soNgayConDoiTra ngày</span>
+    }
+    else
+    {
+        <span class="badge bg-secondary" title="Hạn đổi trả: @hanDoiTra.ToString("dd/MM/yyyy")">Hết hạn đổi trả</span>
+    }
+    <br />
+    @if (baoHanhThang == 0)
+    {
+        <span class="badge bg-light text-muted border">Không bảo hành</span>
+    }
+    else if (conBaoHanh)
+    {
+        <span class="badge bg-primary" title="Bảo hành @baoHanhThang tháng">BH đến @hanBaoHanh?.ToString("dd/MM/yyyy") (còn @soNgayConBaoHanh ngày)</span>
+    }
+    else
+    {
+        <span class="badge bg-danger" title="Bảo hành @baoHanhThang tháng">Hết BH từ @hanBaoHanh?.ToString("dd/MM/yyyy")</span>
+    }
+</div>

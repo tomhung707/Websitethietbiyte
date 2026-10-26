@@ -33,6 +33,19 @@ public class WarrantyController : ControllerBase
         return 0;
     }
 
+    [HttpGet("policy")]
+    [AllowAnonymous]
+    public IActionResult GetPolicy()
+    {
+        return Ok(new
+        {
+            WarrantyPolicy.SoNgayDoiTra,
+            WarrantyPolicy.SoFileToiDa,
+            DungLuongToiDaMoiFileMB = WarrantyPolicy.DungLuongToiDaMoiFile / (1024 * 1024)
+        });
+    }
+
+    // Tất cả sản phẩm khách đã nhận, kèm thời hạn đổi trả / bảo hành còn lại
     [HttpGet("eligible-products")]
     public async Task<IActionResult> GetEligibleProducts()
     {
@@ -41,35 +54,51 @@ public class WarrantyController : ControllerBase
 
         var now = DateTime.Now;
 
-        // Chỉ lấy các order detail của các đơn hàng đã giao thành công
-        var eligibleOrderDetails = await _context.OrderDetails
+        var orderDetails = await _context.OrderDetails
             .Include(od => od.Product)
             .Include(od => od.Order)
-            .Where(od => od.Order.UserId == userId && od.Order.TrangThai == OrderStatus.DaGiao && od.Order.NgayGiaoThanhCong != null)
-            .Select(od => new
-            {
-                OrderDetailId = od.OrderDetailId,
-                OrderId = od.OrderId,
-                ProductId = od.ProductId,
-                TenSP = od.Product.TenSP,
-                HinhAnh = od.Product.HinhAnh,
-                SoLuong = od.SoLuong,
-                NgayGiao = od.Order.NgayGiaoThanhCong,
-                BaoHanhThang = od.Product.BaoHanhThang,
-                // Cho phép đổi trả trong vòng 15 ngày
-                CoTheDoiTra = od.Order.NgayGiaoThanhCong.Value.AddDays(15) >= now,
-                // Cho phép bảo hành trong hạn bảo hành
-                CoTheBaoHanh = od.Product.BaoHanhThang > 0 && od.Order.NgayGiaoThanhCong.Value.AddMonths(od.Product.BaoHanhThang) >= now
-            })
+            .Where(od => od.Order.UserId == userId && od.Order.TrangThai == OrderStatus.DaGiao)
+            .OrderByDescending(od => od.Order.NgayGiaoThanhCong ?? od.Order.NgayDat)
             .ToListAsync();
 
-        // Lọc những sản phẩm có thể đổi trả hoặc bảo hành
-        var result = eligibleOrderDetails.Where(x => x.CoTheDoiTra || x.CoTheBaoHanh).ToList();
+        var detailIds = orderDetails.Select(od => od.OrderDetailId).ToList();
+        var openRequests = await _context.WarrantyRequests
+            .Where(r => detailIds.Contains(r.OrderDetailId) && WarrantyPolicy.TrangThaiDangMo.Contains(r.TrangThai))
+            .Select(r => new { r.OrderDetailId, r.RequestId })
+            .ToListAsync();
+
+        var result = orderDetails.Select(od =>
+        {
+            var t = WarrantyPolicy.TinhThoiHan(WarrantyPolicy.NgayNhanHang(od.Order)!.Value, od.Product.BaoHanhThang, now);
+            var dangMo = openRequests.FirstOrDefault(r => r.OrderDetailId == od.OrderDetailId);
+            return new
+            {
+                od.OrderDetailId,
+                od.OrderId,
+                od.ProductId,
+                od.Product.TenSP,
+                od.Product.HinhAnh,
+                od.SoLuong,
+                NgayMua = od.Order.NgayDat,
+                NgayGiao = t.NgayNhanHang,
+                t.SoNgayDaSuDung,
+                t.BaoHanhThang,
+                t.HanDoiTra,
+                t.SoNgayConDoiTra,
+                t.HanBaoHanh,
+                t.SoNgayConBaoHanh,
+                CoTheDoiTra = t.ConHanDoiTra,
+                CoTheBaoHanh = t.ConHanBaoHanh,
+                YeuCauDangMoId = dangMo?.RequestId
+            };
+        }).ToList();
 
         return Ok(result);
     }
 
     [HttpPost("requests")]
+    [RequestSizeLimit(200 * 1024 * 1024)]
+    [RequestFormLimits(MultipartBodyLengthLimit = 200 * 1024 * 1024)]
     public async Task<IActionResult> SubmitRequest([FromForm] WarrantySubmitDto dto)
     {
         var userId = GetCurrentUserId();
@@ -81,25 +110,49 @@ public class WarrantyController : ControllerBase
             .Include(od => od.Product)
             .FirstOrDefaultAsync(od => od.OrderDetailId == dto.OrderDetailId && od.Order.UserId == userId);
 
-        if (orderDetail == null || orderDetail.Order.TrangThai != OrderStatus.DaGiao || orderDetail.Order.NgayGiaoThanhCong == null)
+        var ngayNhan = orderDetail == null ? null : WarrantyPolicy.NgayNhanHang(orderDetail.Order);
+        if (orderDetail == null || ngayNhan == null)
         {
             return BadRequest("Sản phẩm không hợp lệ hoặc chưa được giao.");
         }
 
         var now = DateTime.Now;
+        var t = WarrantyPolicy.TinhThoiHan(ngayNhan.Value, orderDetail.Product.BaoHanhThang, now);
         if (dto.LoaiYeuCau == WarrantyRequestType.DoiTra)
         {
-            if (orderDetail.Order.NgayGiaoThanhCong.Value.AddDays(15) < now)
-                return BadRequest("Sản phẩm đã quá hạn đổi trả (15 ngày).");
+            if (!t.ConHanDoiTra)
+                return BadRequest($"Sản phẩm đã quá hạn đổi trả ({WarrantyPolicy.SoNgayDoiTra} ngày kể từ ngày nhận hàng, đã nhận được {t.SoNgayDaSuDung} ngày).");
         }
         else if (dto.LoaiYeuCau == WarrantyRequestType.BaoHanh)
         {
-            if (orderDetail.Product.BaoHanhThang == 0 || orderDetail.Order.NgayGiaoThanhCong.Value.AddMonths(orderDetail.Product.BaoHanhThang) < now)
-                return BadRequest("Sản phẩm đã hết hạn bảo hành.");
+            if (t.BaoHanhThang == 0)
+                return BadRequest("Sản phẩm này không áp dụng bảo hành.");
+            if (!t.ConHanBaoHanh)
+                return BadRequest($"Sản phẩm đã hết hạn bảo hành (hết hạn ngày {t.HanBaoHanh:dd/MM/yyyy}).");
         }
         else
         {
             return BadRequest("Loại yêu cầu không hợp lệ.");
+        }
+
+        if (string.IsNullOrWhiteSpace(dto.VanDeGapPhai) || string.IsNullOrWhiteSpace(dto.MoTaChiTiet))
+            return BadRequest("Vui lòng chọn vấn đề gặp phải và mô tả chi tiết.");
+
+        var daCoYeuCau = await _context.WarrantyRequests.AnyAsync(r =>
+            r.OrderDetailId == dto.OrderDetailId && WarrantyPolicy.TrangThaiDangMo.Contains(r.TrangThai));
+        if (daCoYeuCau)
+            return BadRequest("Sản phẩm này đang có yêu cầu hỗ trợ chưa xử lý xong. Vui lòng theo dõi trong Lịch sử Bảo hành.");
+
+        var files = dto.Images?.Where(f => f.Length > 0).ToList() ?? new List<IFormFile>();
+        if (files.Count > WarrantyPolicy.SoFileToiDa)
+            return BadRequest($"Chỉ được tải lên tối đa {WarrantyPolicy.SoFileToiDa} file.");
+        foreach (var file in files)
+        {
+            var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
+            if (!WarrantyPolicy.DuoiAnhHopLe.Contains(ext) && !WarrantyPolicy.DuoiVideoHopLe.Contains(ext))
+                return BadRequest($"File \"{Path.GetFileName(file.FileName)}\" không đúng định dạng ảnh/video cho phép.");
+            if (file.Length > WarrantyPolicy.DungLuongToiDaMoiFile)
+                return BadRequest($"File \"{Path.GetFileName(file.FileName)}\" vượt quá {WarrantyPolicy.DungLuongToiDaMoiFile / (1024 * 1024)}MB.");
         }
 
         var request = new WarrantyRequest
@@ -116,36 +169,32 @@ public class WarrantyController : ControllerBase
         _context.WarrantyRequests.Add(request);
         await _context.SaveChangesAsync(); // Để lấy RequestId
 
-        // Xử lý upload ảnh
-        if (dto.Images != null && dto.Images.Count > 0)
+        // Xử lý upload ảnh / video
+        if (files.Count > 0)
         {
             var uploadsFolder = Path.Combine(_env.WebRootPath, "uploads", "warranties");
             if (!Directory.Exists(uploadsFolder))
                 Directory.CreateDirectory(uploadsFolder);
 
-            foreach (var file in dto.Images)
+            foreach (var file in files)
             {
-                if (file.Length > 0)
+                // Không dùng tên file gốc của người dùng để tránh ký tự lạ / đường dẫn
+                var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
+                var uniqueFileName = Guid.NewGuid().ToString() + ext;
+                var filePath = Path.Combine(uploadsFolder, uniqueFileName);
+                using (var stream = new FileStream(filePath, FileMode.Create))
                 {
-                    var uniqueFileName = Guid.NewGuid().ToString() + "_" + file.FileName;
-                    var filePath = Path.Combine(uploadsFolder, uniqueFileName);
-                    using (var stream = new FileStream(filePath, FileMode.Create))
-                    {
-                        await file.CopyToAsync(stream);
-                    }
-
-                    var ext = Path.GetExtension(file.FileName).ToLower();
-                    var isVideo = ext == ".mp4" || ext == ".webm" || ext == ".mov" || ext == ".avi";
-
-                    var media = new WarrantyMedia
-                    {
-                        RequestId = request.RequestId,
-                        FilePath = "/uploads/warranties/" + uniqueFileName,
-                        MediaType = isVideo ? WarrantyMediaType.Video : WarrantyMediaType.Image,
-                        NgayTao = now
-                    };
-                    _context.WarrantyMedias.Add(media);
+                    await file.CopyToAsync(stream);
                 }
+
+                var media = new WarrantyMedia
+                {
+                    RequestId = request.RequestId,
+                    FilePath = "/uploads/warranties/" + uniqueFileName,
+                    MediaType = WarrantyPolicy.DuoiVideoHopLe.Contains(ext) ? WarrantyMediaType.Video : WarrantyMediaType.Image,
+                    NgayTao = now
+                };
+                _context.WarrantyMedias.Add(media);
             }
             await _context.SaveChangesAsync();
         }
@@ -167,6 +216,7 @@ public class WarrantyController : ControllerBase
             .Select(r => new
             {
                 RequestId = r.RequestId,
+                OrderId = r.OrderDetail.OrderId,
                 Product = new {
                     TenSP = r.OrderDetail.Product.TenSP,
                     HinhAnh = r.OrderDetail.Product.HinhAnh
@@ -191,6 +241,7 @@ public class WarrantyController : ControllerBase
         var query = _context.WarrantyRequests
             .Include(r => r.User)
             .Include(r => r.OrderDetail).ThenInclude(od => od.Product)
+            .Include(r => r.OrderDetail).ThenInclude(od => od.Order)
             .Include(r => r.WarrantyMedias)
             .AsQueryable();
 
@@ -199,27 +250,61 @@ public class WarrantyController : ControllerBase
             query = query.Where(r => r.TrangThai == status);
         }
 
-        var result = await query.OrderByDescending(r => r.NgayTao).Select(r => new
+        var requests = await query.OrderByDescending(r => r.NgayTao).ToListAsync();
+        var now = DateTime.Now;
+
+        var result = requests.Select(r =>
         {
-            RequestId = r.RequestId,
-            User = new {
-                HoTen = r.User.HoTen,
-                SoDienThoai = r.User.SDT,
-                Email = r.User.Email
-            },
-            Product = new {
-                TenSP = r.OrderDetail.Product.TenSP,
-                HinhAnh = r.OrderDetail.Product.HinhAnh
-            },
-            LoaiYeuCau = r.LoaiYeuCau,
-            VanDeGapPhai = r.VanDeGapPhai,
-            MoTaChiTiet = r.MoTaChiTiet,
-            TrangThai = r.TrangThai,
-            LyDoTuChoi = r.LyDoTuChoi,
-            NgayTao = r.NgayTao,
-            NgayCapNhat = r.NgayCapNhat,
-            Medias = r.WarrantyMedias.Select(m => new { m.FilePath, m.MediaType })
-        }).ToListAsync();
+            var order = r.OrderDetail.Order;
+            var ngayNhan = WarrantyPolicy.NgayNhanHang(order) ?? order.NgayDat;
+            // Thời hạn tính tại thời điểm hiện tại và tại lúc khách gửi yêu cầu
+            var hienTai = WarrantyPolicy.TinhThoiHan(ngayNhan, r.OrderDetail.Product.BaoHanhThang, now);
+            var lucGui = WarrantyPolicy.TinhThoiHan(ngayNhan, r.OrderDetail.Product.BaoHanhThang, r.NgayTao);
+            return new
+            {
+                r.RequestId,
+                User = new {
+                    r.User.UserId,
+                    r.User.HoTen,
+                    SoDienThoai = r.User.SDT,
+                    r.User.Email
+                },
+                Product = new {
+                    r.OrderDetail.Product.ProductId,
+                    r.OrderDetail.Product.TenSP,
+                    r.OrderDetail.Product.HinhAnh
+                },
+                Order = new {
+                    order.OrderId,
+                    NgayMua = order.NgayDat,
+                    NgayGiao = ngayNhan,
+                    CoNgayGiaoChinhXac = order.NgayGiaoThanhCong.HasValue,
+                    r.OrderDetail.SoLuong,
+                    r.OrderDetail.DonGia
+                },
+                ThoiHan = new {
+                    hienTai.SoNgayDaSuDung,
+                    SoNgayLucGui = lucGui.SoNgayDaSuDung,
+                    hienTai.BaoHanhThang,
+                    hienTai.HanDoiTra,
+                    hienTai.ConHanDoiTra,
+                    hienTai.SoNgayConDoiTra,
+                    hienTai.HanBaoHanh,
+                    hienTai.ConHanBaoHanh,
+                    hienTai.SoNgayConBaoHanh,
+                    // Yêu cầu có nằm trong thời hạn theo quy định tại lúc khách gửi hay không
+                    HopLeLucGui = r.LoaiYeuCau == WarrantyRequestType.DoiTra ? lucGui.ConHanDoiTra : lucGui.ConHanBaoHanh
+                },
+                r.LoaiYeuCau,
+                r.VanDeGapPhai,
+                r.MoTaChiTiet,
+                r.TrangThai,
+                r.LyDoTuChoi,
+                r.NgayTao,
+                r.NgayCapNhat,
+                Medias = r.WarrantyMedias.Select(m => new { m.FilePath, m.MediaType })
+            };
+        }).ToList();
 
         return Ok(result);
     }
@@ -230,6 +315,12 @@ public class WarrantyController : ControllerBase
     {
         var request = await _context.WarrantyRequests.FindAsync(id);
         if (request == null) return NotFound("Không tìm thấy yêu cầu.");
+
+        var trangThaiHopLe = new[] { WarrantyRequestStatus.ChoDuyet, WarrantyRequestStatus.DangXuLy, WarrantyRequestStatus.DaDuyet, WarrantyRequestStatus.TuChoi, WarrantyRequestStatus.HoanThanh };
+        if (!trangThaiHopLe.Contains(dto.TrangThai))
+        {
+            return BadRequest("Trạng thái không hợp lệ.");
+        }
 
         if (dto.TrangThai == WarrantyRequestStatus.TuChoi && string.IsNullOrEmpty(dto.LyDoTuChoi))
         {
@@ -246,7 +337,7 @@ public class WarrantyController : ControllerBase
             // Nếu không phải từ chối thì xóa lý do từ chối cũ nếu có
             request.LyDoTuChoi = null;
         }
-        
+
         request.NgayCapNhat = DateTime.Now;
         await _context.SaveChangesAsync();
 
@@ -266,12 +357,12 @@ public class WarrantyController : ControllerBase
                 default: statusStr = request.TrangThai; break;
             }
 
-            string body = $"<h3>Xin chào {user.HoTen},</h3>" +
+            string body = $"<h3>Xin chào {System.Net.WebUtility.HtmlEncode(user.HoTen)},</h3>" +
                           $"<p>Yêu cầu <strong>{loaiYc}</strong> của bạn (Mã #{request.RequestId}) vừa được cập nhật trạng thái thành: <strong>{statusStr}</strong>.</p>";
 
             if (request.TrangThai == WarrantyRequestStatus.TuChoi && !string.IsNullOrEmpty(request.LyDoTuChoi))
             {
-                body += $"<p><strong>Lý do:</strong> {request.LyDoTuChoi}</p>";
+                body += $"<p><strong>Lý do:</strong> {System.Net.WebUtility.HtmlEncode(request.LyDoTuChoi)}</p>";
             }
 
             body += "<p>Vui lòng đăng nhập vào hệ thống để xem chi tiết.</p><p>Trân trọng,<br/>Đội ngũ MedEquip.</p>";

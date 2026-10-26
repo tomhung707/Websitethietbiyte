@@ -18,7 +18,13 @@ public class EmailService
         var emailMessage = new MimeMessage();
         var fromEmail = _config["EmailSettings:SenderEmail"] ?? "test@example.com";
         var password = _config["EmailSettings:SenderPassword"] ?? "";
-        
+        if (string.IsNullOrEmpty(password))
+        {
+            // Chưa cấu hình EmailSettings (appsettings.Local.json) thì bỏ qua, tránh chờ kết nối SMTP vô ích
+            Console.WriteLine($"Bỏ qua gửi email tới {toEmail}: chưa cấu hình EmailSettings:SenderPassword");
+            return false;
+        }
+
         emailMessage.From.Add(new MailboxAddress("MedEquip", fromEmail));
         emailMessage.To.Add(new MailboxAddress("", toEmail));
         emailMessage.Subject = subject;

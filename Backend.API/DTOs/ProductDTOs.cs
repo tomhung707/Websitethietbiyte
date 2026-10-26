@@ -16,6 +16,7 @@ public class ProductCreateDto
 
     [Range(0, 1000000000, ErrorMessage = "Giá sản phẩm phải hợp lệ")]
     public decimal Gia { get; set; }
+    [MaxLength(1000, ErrorMessage = "Đường dẫn hình ảnh quá dài (tối đa 1000 ký tự)")]
     public string? HinhAnh { get; set; }
     public int CategoryId { get; set; }
     public int SupplierId { get; set; }
@@ -33,6 +34,7 @@ public class ProductUpdateDto
     public DateTime? HanSuDung { get; set; }
     public int BaoHanhThang { get; set; } = 0;
     public decimal Gia { get; set; }
+    [MaxLength(1000, ErrorMessage = "Đường dẫn hình ảnh quá dài (tối đa 1000 ký tự)")]
     public string? HinhAnh { get; set; }
     public int CategoryId { get; set; }
     public int SupplierId { get; set; }

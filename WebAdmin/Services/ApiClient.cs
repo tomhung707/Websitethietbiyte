@@ -1,4 +1,4 @@
-using System.Net.Http.Headers;
+﻿using System.Net.Http.Headers;
 using System.Text;
 using Newtonsoft.Json;
 namespace WebAdmin.Services;
@@ -42,6 +42,45 @@ public class ApiClient
         var res = await _http.PutAsync(url, content);
         var json = await res.Content.ReadAsStringAsync();
         return res.IsSuccessStatusCode ? (true, null) : (false, json);
+    }
+    // Gửi ảnh lên Backend.API lưu vào wwwroot/images/{folder}, trả về danh sách đường dẫn "/images/{folder}/..."
+    public async Task<(List<string> Urls, string? Loi)> UploadAnhAsync(string folder, IEnumerable<IFormFile?>? files)
+    {
+        var list = files?.Where(f => f != null && f.Length > 0).Select(f => f!).ToList() ?? new List<IFormFile>();
+        if (list.Count == 0) return (new List<string>(), null);
+        GanToken();
+        using var content = new MultipartFormDataContent();
+        foreach (var f in list)
+        {
+            var part = new StreamContent(f.OpenReadStream());
+            part.Headers.ContentType = new MediaTypeHeaderValue(string.IsNullOrEmpty(f.ContentType) ? "application/octet-stream" : f.ContentType);
+            content.Add(part, "files", f.FileName);
+        }
+        var res = await _http.PostAsync($"api/uploads/{folder}", content);
+        var json = await res.Content.ReadAsStringAsync();
+        if (!res.IsSuccessStatusCode) return (new List<string>(), json);
+        var urls = Newtonsoft.Json.Linq.JObject.Parse(json)["urls"]?.ToObject<List<string>>() ?? new List<string>();
+        return (urls, null);
+    }
+    // Lấy câu thông báo dễ đọc từ JSON lỗi của API ({ message }, ValidationProblem { errors } hoặc chuỗi thường)
+    public static string DocLoi(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json)) return "Có lỗi xảy ra, vui lòng thử lại.";
+        try
+        {
+            var token = Newtonsoft.Json.Linq.JToken.Parse(json);
+            if (token.Type == Newtonsoft.Json.Linq.JTokenType.String) return token.ToString();
+            var errors = token["errors"] as Newtonsoft.Json.Linq.JObject;
+            if (errors != null)
+                return string.Join(" ", errors.Properties().SelectMany(p => p.Value.Select(v => v.ToString())));
+            var message = token["message"]?.ToString();
+            if (!string.IsNullOrEmpty(message)) return message;
+        }
+        catch (JsonException)
+        {
+            return json;
+        }
+        return json;
     }
     public async Task<(bool ThanhCong, string? Loi)> DeleteAsync(string url)
     {

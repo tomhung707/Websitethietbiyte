@@ -1,4 +1,4 @@
-using WebClient.Services;
+﻿using WebClient.Services;
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 builder.Services.AddHttpContextAccessor();
@@ -22,12 +22,15 @@ if (!app.Environment.IsDevelopment())
 }
 app.UseHttpsRedirection();
 
-// Redirect product images to Backend.API
+// Ảnh do người dùng tải lên nằm ở wwwroot của Backend.API -> chuyển hướng sang đó
+var apiBaseUrl = builder.Configuration["ApiBaseUrl"]!.TrimEnd('/');
 app.Use(async (context, next) =>
 {
-    if (context.Request.Path.StartsWithSegments("/images/products") || context.Request.Path.StartsWithSegments("/images/events") || context.Request.Path.StartsWithSegments("/images/brands"))
+    var path = context.Request.Path;
+    if (path.StartsWithSegments("/images/products") || path.StartsWithSegments("/images/events") || path.StartsWithSegments("/images/brands")
+        || path.StartsWithSegments("/images/reviews") || path.StartsWithSegments("/uploads"))
     {
-        context.Response.Redirect("https://localhost:7001" + context.Request.Path);
+        context.Response.Redirect(apiBaseUrl + path);
         return;
     }
     await next();

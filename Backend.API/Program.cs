@@ -5,6 +5,10 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 var builder = WebApplication.CreateBuilder(args);
+// Cấu hình riêng từng máy (chuỗi kết nối SQL Server...), file này không commit lên git
+// để các thành viên không ghi đè cấu hình của nhau. Biến môi trường vẫn được ưu tiên cao nhất.
+builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
+builder.Configuration.AddEnvironmentVariables();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 var jwtKey = builder.Configuration["Jwt:Key"]!;
@@ -66,6 +70,11 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 var app = builder.Build();
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    DbSchemaUpdater.EnsureUpToDate(db, app.Logger);
+}
 app.UseExceptionHandler(errorApp =>
 {
     errorApp.Run(async context =>

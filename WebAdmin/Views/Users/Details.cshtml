@@ -1,9 +1,27 @@
-@using Newtonsoft.Json.Linq
+﻿@using Newtonsoft.Json.Linq
 @model JObject
 @{
     ViewData["Title"] = "Chi tiết Người dùng";
     var user = Model["user"];
     var orders = (JArray)Model["orders"]!;
+    string TenTrangThai(string? t) => t switch
+    {
+        "ChoXacNhan" => "Chờ xác nhận",
+        "DaXacNhan" => "Đã xác nhận",
+        "DangGiao" => "Đang giao",
+        "DaGiao" => "Đã giao",
+        "DaHuy" => "Đã hủy",
+        _ => t ?? ""
+    };
+    string TenTrangThaiYc(string? t) => t switch
+    {
+        "ChoDuyet" => "Chờ duyệt",
+        "DangXuLy" => "Đang xử lý",
+        "DaDuyet" => "Đã duyệt",
+        "TuChoi" => "Từ chối",
+        "HoanThanh" => "Hoàn thành",
+        _ => t ?? ""
+    };
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
@@ -72,7 +90,10 @@
                                     <div class="accordion-body">
                                         <div class="d-flex justify-content-between mb-3 text-muted small">
                                             <span>Ngày đặt: @Convert.ToDateTime(order["ngayDat"]).ToString("dd/MM/yyyy HH:mm")</span>
-                                            <span>Trạng thái: @order["trangThai"]</span>
+                                            <span>
+                                                @if (order["ngayGiao"]?.Type == JTokenType.Date) { <span class="me-3">Ngày nhận: @Convert.ToDateTime(order["ngayGiao"]).ToString("dd/MM/yyyy")</span> }
+                                                Trạng thái: <strong>@TenTrangThai(order["trangThai"]?.ToString())</strong>
+                                            </span>
                                         </div>
                                         <div class="table-responsive">
                                             <table class="table table-sm table-borderless align-middle mb-0">
@@ -81,6 +102,7 @@
                                                         <th>Sản phẩm</th>
                                                         <th class="text-center">Số lượng</th>
                                                         <th class="text-end">Đơn giá</th>
+                                                        <th>Đổi trả / Bảo hành</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
@@ -90,6 +112,22 @@
                                                             <td class="fw-medium">@item["tenSP"]</td>
                                                             <td class="text-center">@item["soLuong"]</td>
                                                             <td class="text-end">@Convert.ToDecimal(item["donGia"]).ToString("N0") đ</td>
+                                                            <td>
+                                                                @if (item["thoiHan"] != null && item["thoiHan"]!.Type != JTokenType.Null)
+                                                                {
+                                                                    @await Html.PartialAsync("_ThoiHanBaoHanh", item["thoiHan"])
+                                                                }
+                                                                else
+                                                                {
+                                                                    <span class="small text-muted">Chưa giao hàng</span>
+                                                                }
+                                                                @foreach (var yc in item["yeuCau"] ?? new JArray())
+                                                                {
+                                                                    <a href="/Warranty/Index" class="d-block small mt-1 text-decoration-none">
+                                                                        <i class="bi bi-shield-exclamation"></i> YC #@yc["requestId"] (@(yc["loaiYeuCau"]?.ToString() == "BaoHanh" ? "Bảo hành" : "Đổi trả")): @TenTrangThaiYc(yc["trangThai"]?.ToString())
+                                                                    </a>
+                                                                }
+                                                            </td>
                                                         </tr>
                                                     }
                                                 </tbody>

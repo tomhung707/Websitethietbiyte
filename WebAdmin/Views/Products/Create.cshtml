@@ -1,7 +1,7 @@
 ﻿@using Newtonsoft.Json.Linq
 @model ProductVM
-@{ ViewData["Title"] = "Them Sản phẩm"; }
-<h3>Them Sản phẩm</h3>
+@{ ViewData["Title"] = "Thêm Sản phẩm"; }
+<h3>Thêm Sản phẩm</h3>
 @if (ViewBag.Loi != null) { <div class="alert alert-danger">@ViewBag.Loi</div> }
 <div class="card p-4" style="max-width:700px">
     <div asp-validation-summary="All" class="text-danger mb-3 fw-bold"></div><form asp-action="Create" method="post" enctype="multipart/form-data">
@@ -44,7 +44,7 @@
                 <span asp-validation-for="Gia" class="text-danger"></span>
             </div>
             <div class="col-md-6 mb-3">
-                <label class="form-label">Số lượng ton ban dau</label>
+                <label class="form-label">Số lượng tồn ban đầu</label>
                 <input asp-for="SoLuongTonBanDau" type="number" min="0" class="form-control" />
                 <span asp-validation-for="SoLuongTonBanDau" class="text-danger"></span>
             </div>
@@ -62,9 +62,10 @@
             </div>
             <div class="col-md-6 mb-3">
                 <label class="form-label">Danh mục con</label>
-                <select asp-for="CategoryId" class="form-select" id="subCategory">
+                <select asp-for="CategoryId" class="form-select" id="subCategory" required>
                     <option value="">-- Chọn danh mục con --</option>
                 </select>
+                <span asp-validation-for="CategoryId" class="text-danger"></span>
             </div>
             <div class="col-md-6 mb-3">
                 <label class="form-label">Nhà cung cấp</label>
@@ -104,7 +105,8 @@
 </div>
 <script>
     const categoriesData = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Categories));
-    function loadSubCategories() {
+    const currentCategoryId = @Model.CategoryId;
+    function loadSubCategories(selectedId) {
         const parentId = document.getElementById("parentCategory").value;
         const subSelect = document.getElementById("subCategory");
         subSelect.innerHTML = '<option value="">-- Chọn danh mục con --</option>';
@@ -115,26 +117,23 @@
                 const opt = document.createElement("option");
                 opt.value = con.categoryId;
                 opt.textContent = con.tenDanhMuc;
+                if (con.categoryId == selectedId) opt.selected = true;
                 subSelect.appendChild(opt);
             });
         }
     }
-</script>
-<style>
-    .tox-notifications-container { display: none !important; }
-</style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/tinymce/6.8.2/tinymce.min.js" referrerpolicy="origin"></script>
-<script>
-    tinymce.init({
-        selector: '.rich-editor',
-        height: 350,
-        menubar: false,
-        plugins: 'lists link image code',
-        toolbar: 'undo redo | blocks | bold italic forecolor backcolor | alignleft aligncenter alignright alignjustify | bullist numlist | removeformat | code',
-        promotion: false,
-        branding: false
+    // Khi form bị trả về do lỗi, chọn lại danh mục cha/con người dùng đã chọn trước đó
+    document.addEventListener("DOMContentLoaded", function () {
+        if (!currentCategoryId) return;
+        const parent = categoriesData.find(c => c.danhMucCon && c.danhMucCon.some(sub => sub.categoryId == currentCategoryId));
+        if (parent) {
+            document.getElementById("parentCategory").value = parent.categoryId;
+            loadSubCategories(currentCategoryId);
+        }
     });
 </script>
+<partial name="_RichEditor" />
+
 <script>
     function previewImages(input) {
         const container = document.getElementById('imagePreviewContainer');
