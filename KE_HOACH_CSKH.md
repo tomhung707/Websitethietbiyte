@@ -43,7 +43,7 @@ Tính toán từ dữ liệu có sẵn, **không thêm bảng**.
 - View: trang "Khách hàng" mới trong menu admin (thẻ đếm theo nhóm + bảng lọc), nhãn nhóm hiện trong hồ sơ 360°.
 - Xong khi: tổng số khách ở các nhóm hợp lý, bấm thẻ nhóm lọc đúng.
 
-## Bước 4 — Phiếu hỗ trợ (ticket): backend  `[ ]`
+## Bước 4 — Phiếu hỗ trợ (ticket): backend  `[x]`
 - **Bảng mới** `SupportTickets` (TicketId, UserId, OrderId?, ChuDe, LoaiVanDe, MucDoUuTien, TrangThai, NhanVienPhuTrachId?, NgayTao, NgayCapNhat) và `SupportMessages` (MessageId, TicketId, NguoiGuiId, LaNhanVien, NoiDung, NgayTao).
 - Trạng thái: `Moi → DangXuLy → ChoKhachPhanHoi → DaGiaiQuyet → DaDong`.
 - API khách: tạo ticket, xem ticket của mình, gửi tin nhắn. API CSKH: danh sách + lọc, nhận xử lý, trả lời, đổi trạng thái.

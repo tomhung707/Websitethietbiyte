@@ -25,6 +25,8 @@ public class AppDbContext : DbContext
     public DbSet<WarrantyRequest> WarrantyRequests => Set<WarrantyRequest>();
     public DbSet<WarrantyMedia> WarrantyMedias => Set<WarrantyMedia>();
     public DbSet<CustomerNote> CustomerNotes => Set<CustomerNote>();
+    public DbSet<SupportTicket> SupportTickets => Set<SupportTicket>();
+    public DbSet<SupportMessage> SupportMessages => Set<SupportMessage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -91,5 +93,18 @@ public class AppDbContext : DbContext
             .HasOne(n => n.User).WithMany().HasForeignKey(n => n.UserId).OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<CustomerNote>()
             .HasOne(n => n.NhanVien).WithMany().HasForeignKey(n => n.NhanVienId).OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<SupportTicket>().HasKey(t => t.TicketId);
+        modelBuilder.Entity<SupportTicket>()
+            .HasOne(t => t.User).WithMany().HasForeignKey(t => t.UserId).OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<SupportTicket>()
+            .HasOne(t => t.Order).WithMany().HasForeignKey(t => t.OrderId).OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<SupportTicket>()
+            .HasOne(t => t.NhanVienPhuTrach).WithMany().HasForeignKey(t => t.NhanVienPhuTrachId).OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<SupportMessage>().HasKey(m => m.MessageId);
+        modelBuilder.Entity<SupportMessage>()
+            .HasOne(m => m.Ticket).WithMany(t => t.Messages).HasForeignKey(m => m.TicketId).OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<SupportMessage>()
+            .HasOne(m => m.NguoiGui).WithMany().HasForeignKey(m => m.NguoiGuiId).OnDelete(DeleteBehavior.Restrict);
     }
 }

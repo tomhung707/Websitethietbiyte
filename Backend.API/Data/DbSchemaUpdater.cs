@@ -79,6 +79,36 @@ public static class DbSchemaUpdater
                 NgayTao datetime2(7) NOT NULL);
             CREATE INDEX IX_CustomerNotes_UserId ON dbo.CustomerNotes(UserId);
           END",
+
+        // CSKH: phiếu hỗ trợ + tin nhắn trong phiếu
+        @"IF OBJECT_ID('dbo.SupportTickets', 'U') IS NULL
+          BEGIN
+            CREATE TABLE dbo.SupportTickets(
+                TicketId int IDENTITY(1,1) NOT NULL CONSTRAINT PK_SupportTickets PRIMARY KEY,
+                UserId int NOT NULL CONSTRAINT FK_SupportTickets_Users_UserId REFERENCES dbo.Users(UserId),
+                OrderId int NULL CONSTRAINT FK_SupportTickets_Orders_OrderId REFERENCES dbo.Orders(OrderId),
+                ChuDe nvarchar(200) NOT NULL,
+                LoaiVanDe nvarchar(30) NOT NULL,
+                MucDoUuTien nvarchar(20) NOT NULL,
+                TrangThai nvarchar(30) NOT NULL,
+                NhanVienPhuTrachId int NULL CONSTRAINT FK_SupportTickets_Users_NhanVienPhuTrachId REFERENCES dbo.Users(UserId),
+                NgayTao datetime2(7) NOT NULL,
+                NgayCapNhat datetime2(7) NOT NULL);
+            CREATE INDEX IX_SupportTickets_UserId ON dbo.SupportTickets(UserId);
+            CREATE INDEX IX_SupportTickets_TrangThai ON dbo.SupportTickets(TrangThai);
+          END",
+
+        @"IF OBJECT_ID('dbo.SupportMessages', 'U') IS NULL
+          BEGIN
+            CREATE TABLE dbo.SupportMessages(
+                MessageId int IDENTITY(1,1) NOT NULL CONSTRAINT PK_SupportMessages PRIMARY KEY,
+                TicketId int NOT NULL CONSTRAINT FK_SupportMessages_SupportTickets_TicketId REFERENCES dbo.SupportTickets(TicketId) ON DELETE CASCADE,
+                NguoiGuiId int NOT NULL CONSTRAINT FK_SupportMessages_Users_NguoiGuiId REFERENCES dbo.Users(UserId),
+                LaNhanVien bit NOT NULL,
+                NoiDung nvarchar(4000) NOT NULL,
+                NgayTao datetime2(7) NOT NULL);
+            CREATE INDEX IX_SupportMessages_TicketId ON dbo.SupportMessages(TicketId);
+          END",
     };
 
     public static void EnsureUpToDate(AppDbContext db, ILogger logger)
