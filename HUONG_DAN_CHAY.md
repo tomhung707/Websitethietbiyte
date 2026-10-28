@@ -10,6 +10,14 @@ Hệ thống bao gồm 4 thành phần chính, tất cả nằm chung trong Solu
 
 ## PHẦN 1: CÀI ĐẶT MÔI TRƯỜNG & DATABASE
 
+### Bước 0: Tải code về (quan trọng với Windows)
+```
+git clone https://github.com/tomhung707/Websitethietbiyte.git C:\MedEquip
+```
+- **Hãy clone vào thư mục có đường dẫn ngắn** như `C:\MedEquip` (dưới ~60 ký tự). Thư mục ảnh sản phẩm có đường dẫn dài tới ~195 ký tự; nếu thư mục cha quá sâu (vd. `Documents\...\đồ án\...`) Windows sẽ báo lỗi **`Filename too long`** và clone thất bại giữa chừng.
+- Nếu buộc phải để ở thư mục sâu, bật hỗ trợ đường dẫn dài **trước khi clone**: `git config --global core.longpaths true`.
+- Nếu lỡ clone lỗi giữa chừng, chạy `git restore --source=HEAD :/` sau khi bật `core.longpaths`.
+
 ### Bước 1: Công cụ cần thiết
 1. **Visual Studio 2022** (cài sẵn workload *ASP.NET and web development* và *.NET Multi-platform App UI development*).
 2. **SQL Server** (Express hoặc Developer) và SQL Server Management Studio (SSMS).
@@ -87,12 +95,14 @@ Bạn cần chạy API lên trước để các hệ thống khác có dữ li�
 - Ảnh do admin/khách tải lên (sản phẩm, sự kiện, đánh giá, bảo hành) đều được `Backend.API` lưu vào `Backend.API/wwwroot/images/...` và `Backend.API/wwwroot/uploads/...`. Sau khi thêm sản phẩm/ảnh mới mà muốn máy khác cũng thấy, hãy **commit cả các file ảnh mới trong thư mục này**.
 - Dữ liệu (sản phẩm, đơn hàng...) nằm trong SQL Server của từng máy, không tự đồng bộ qua git. Muốn chia sẻ dữ liệu mới thì export lại `Database/CreateDatabase.sql` (SSMS → Generate Scripts → Schema and data) rồi commit.
 - **Không cần EF migration:** bảng/cột mới được khai báo trong `Backend.API/Data/DbSchemaUpdater.cs` và tự tạo khi API khởi động.
+- File `Backend.API/appsettings.Local.json` (chuỗi kết nối riêng của từng máy) **không có trên GitHub** nên mỗi người phải tự tạo từ `appsettings.Local.example.json`.
 - Luôn `git pull` trước khi bắt đầu làm và trước khi push để tránh code bị lệch giữa các máy.
 
 ## CÁC LỖI THƯỜNG GẶP KHI TEST
 
 1. **Lỗi `0xe0434352` khi tạo máy ảo Android:** Tắt Visual Studio, nhấp chuột phải vào icon Visual Studio chọn **Run as Administrator**, sau đó vào Tools -> Android Device Manager để tạo lại máy ảo.
 2. **App Mobile không gọi được API / Không đăng nhập được:** Đảm bảo `Backend.API` ĐÃ ĐƯỢC CHẠY (Ctrl+F5) TRƯỚC KHI mở App. App được cấu hình kết nối tự động tới `https://10.0.2.2:7001` (trỏ vào localhost của máy tính).
-3. **Lỗi Database khi chạy API:** Kiểm tra lại kĩ chuỗi kết nối trong `appsettings.json`, nếu vẫn lỗi hãy mở SSMS lên kiểm tra xem database `WebsiteTrangThietBiYTe` đã có đủ 80 sản phẩm trong bảng Products chưa. Xem log khi API khởi động: nếu có dòng "Không cập nhật được schema DB" thì tài khoản SQL đang dùng không có quyền tạo bảng.
+3. **Lỗi `Filename too long` khi clone/pull:** xem *Bước 0* ở đầu file (clone vào thư mục ngắn hoặc bật `core.longpaths`).
+4. **Lỗi Database khi chạy API:** Kiểm tra lại kĩ chuỗi kết nối trong `appsettings.json`, nếu vẫn lỗi hãy mở SSMS lên kiểm tra xem database `WebsiteTrangThietBiYTe` đã có đủ 80 sản phẩm trong bảng Products chưa. Xem log khi API khởi động: nếu có dòng "Không cập nhật được schema DB" thì tài khoản SQL đang dùng không có quyền tạo bảng.
 
 *Chúc nhóm kiểm thử và bảo vệ Khóa Luận thành công!*
