@@ -43,8 +43,16 @@ public class RegisterRequest
     public string Otp { get; set; } = "";
 }
 
-public class Category
+public class Category : CommunityToolkit.Mvvm.ComponentModel.ObservableObject
 {
+    private bool _isSelected;
+    // Đang được chọn làm bộ lọc ở trang chủ (để tô màu chip)
+    public bool IsSelected
+    {
+        get => _isSelected;
+        set => SetProperty(ref _isSelected, value);
+    }
+
     public int CategoryId { get; set; }
     public string TenDanhMuc { get; set; }
     public string Name => TenDanhMuc;
@@ -181,6 +189,20 @@ public class OrderDetail
     public string MainImageUrl { get; set; }
     public int Quantity { get; set; }
     public decimal UnitPrice { get; set; }
+}
+
+public class Tinh
+{
+    public int TinhId { get; set; }
+    public string TenTinh { get; set; } = string.Empty;
+    public override string ToString() => TenTinh;
+}
+
+public class PhuongXa
+{
+    public int PhuongXaId { get; set; }
+    public string TenPhuongXa { get; set; } = string.Empty;
+    public override string ToString() => TenPhuongXa;
 }
 
 public class OrderCreateDto

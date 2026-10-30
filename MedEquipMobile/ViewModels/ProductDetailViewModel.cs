@@ -42,6 +42,10 @@ public class ProductDetailViewModel : BaseViewModel
         {
             Product = await _apiService.GetProductDetailAsync(ProductId);
             Title = Product?.Name ?? "Chi tiết sản phẩm";
+            if (Product != null)
+            {
+                _ = _apiService.RecordProductViewAsync(ProductId);
+            }
         }
         finally
         {

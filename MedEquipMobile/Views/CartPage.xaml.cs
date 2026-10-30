@@ -13,9 +13,9 @@ public partial class CartPage : ContentPage
         _viewModel = viewModel;
     }
 
-    protected override void OnAppearing()
+    protected override async void OnAppearing()
     {
         base.OnAppearing();
-        _viewModel.LoadCartCommand.Execute(null);
+        await _viewModel.LoadCartCommand.ExecuteAsync(null);
     }
 }
