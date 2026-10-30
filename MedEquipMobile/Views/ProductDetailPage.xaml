@@ -46,7 +46,7 @@
                         <VerticalStackLayout Spacing="10">
                             <Label Text="Mô tả sản phẩm" FontAttributes="Bold" FontSize="16" TextColor="{StaticResource TextPrimary}" />
                             <BoxView HeightRequest="1" Color="{StaticResource Secondary}"/>
-                            <Label TextType="Html" Text="{Binding Product.RawHtmlDescription}" TextColor="{StaticResource TextSecondary}" FontSize="14" LineHeight="1.3"/>
+                            <Label Text="{Binding Product.Description}" TextColor="{StaticResource TextSecondary}" FontSize="14" LineHeight="1.3"/>
                         </VerticalStackLayout>
                     </Border>
                     

@@ -32,19 +32,33 @@ public partial class HomeViewModel : BaseViewModel
         {
             IsBusy = true;
             
-            var catsTask = _apiService.GetCategoriesAsync();
-            var latestTask = _apiService.GetLatestProductsAsync();
+            // Khi chạy cùng lúc với Backend.API, app có thể mở trước khi API sẵn sàng → thử lại vài lần
+            List<Category> cats = null;
+            List<Product> latest = null;
+            for (int lan = 0; lan < 5; lan++)
+            {
+                var catsTask = _apiService.GetCategoriesAsync();
+                var latestTask = _apiService.GetLatestProductsAsync();
+                await Task.WhenAll(catsTask, latestTask);
+                cats = await catsTask;
+                latest = await latestTask;
+                if (latest.Count > 0) break;
+                await Task.Delay(3000);
+            }
 
-            await Task.WhenAll(catsTask, latestTask);
+            if (latest == null || latest.Count == 0)
+            {
+                await Application.Current.MainPage.DisplayAlert("Không tải được sản phẩm",
+                    $"Không kết nối được máy chủ {Constants.BaseUrl}. Hãy chạy Backend.API trước rồi bấm \"Tìm\" để tải lại.", "OK");
+            }
 
-            var cats = await catsTask;
+
             Categories.Clear();
             if (cats != null)
             {
                 foreach (var c in cats) Categories.Add(c);
             }
 
-            var latest = await latestTask;
             LatestProducts.Clear();
             if (latest != null)
             {

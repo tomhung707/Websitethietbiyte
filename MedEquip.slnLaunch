@@ -1,0 +1,24 @@
+[
+  {
+    "Name": "Chạy toàn bộ (API + Web + App Windows)",
+    "Projects": [
+      {
+        "Path": "Backend.API\\Backend.API.csproj",
+        "Action": "StartWithoutDebugging"
+      },
+      {
+        "Path": "WebAdmin\\WebAdmin.csproj",
+        "Action": "StartWithoutDebugging"
+      },
+      {
+        "Path": "WebClient\\WebClient.csproj",
+        "Action": "StartWithoutDebugging"
+      },
+      {
+        "Path": "MedEquipMobile\\MedEquipMobile.csproj",
+        "Action": "Start",
+        "DebugTarget": "Windows Machine"
+      }
+    ]
+  }
+]

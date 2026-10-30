@@ -97,7 +97,12 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
-app.UseHttpsRedirection();
+// App mobile (máy ảo Android) gọi http://10.0.2.2:7000 — nếu chuyển hướng sang https thì
+// chứng chỉ dev không hợp lệ với 10.0.2.2, app nhận lỗi và hiện danh sách trống
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 app.UseStaticFiles();
 app.UseCors("AllowWebApps");
 app.UseAuthentication();

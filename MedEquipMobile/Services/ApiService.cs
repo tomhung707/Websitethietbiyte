@@ -17,7 +17,8 @@ public class ApiService
         _httpClient = handler != null ? new HttpClient(handler) : new HttpClient();
         
         _httpClient.BaseAddress = new Uri(Constants.ApiUrl + "/");
-        _httpClient.Timeout = TimeSpan.FromSeconds(5);
+        // Lần gọi đầu sau khi API vừa khởi động có thể chậm (EF Core khởi tạo), 5 giây là không đủ
+        _httpClient.Timeout = TimeSpan.FromSeconds(15);
 
         // Load token if saved in preferences
         var savedToken = Preferences.Get("AuthToken", string.Empty);
@@ -122,7 +123,8 @@ public class ApiService
     {
         try 
         {
-            var res = await _httpClient.GetAsync($"Recommendation/{userId}");
+            // API gợi ý Top-K lấy khách từ token đăng nhập, userId chỉ để biết đã đăng nhập hay chưa
+            var res = await _httpClient.GetAsync("Recommendation/top-k?k=6");
             if (res.IsSuccessStatusCode)
             {
                 var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };

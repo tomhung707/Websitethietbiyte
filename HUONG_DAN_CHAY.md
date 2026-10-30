@@ -43,6 +43,11 @@ git clone https://github.com/tomhung707/Websitethietbiyte.git C:\MedEquip
 
 Để test đồng bộ toàn bộ luồng (Ví dụ: Khách mua hàng trên App Mobile -> Quản lý vào Web Admin thấy đơn hàng mới), hãy chạy theo cách tối ưu nhất sau đây:
 
+### Cách nhanh: chạy tất cả bằng 1 nút (Visual Studio 2022 bản 17.11 trở lên)
+Trên thanh công cụ, xổ ô chọn Startup Project → chọn **`Chạy toàn bộ (API + Web + App Windows)`** → nhấn **F5**. Visual Studio sẽ mở API, WebAdmin (`https://localhost:7002`), WebClient (`https://localhost:7004`) và app MedEquipMobile chạy dạng cửa sổ Windows.
+- App tự thử lại trong ~15 giây nếu API chưa khởi động xong. Nếu vẫn báo *"Không tải được sản phẩm"*, đợi trang Swagger của API mở ra rồi bấm nút **Tìm** trên app để tải lại.
+- Không thấy hồ sơ này (VS bản cũ) thì làm theo Bước 1 và Bước 2 bên dưới.
+
 ### Bước 1: Chạy 3 hệ thống Web (Chạy ngầm)
 Bạn cần chạy API lên trước để các hệ thống khác có dữ liệu.
 1. Ở cột **Solution Explorer** bên phải, nhấp chuột phải vào project **`Backend.API`** -> chọn **Debug** -> **Start Without Debugging** (hoặc nhấn `Ctrl + F5`). (Trang API Swagger sẽ mở ra, cứ để đó).
@@ -52,7 +57,7 @@ Bạn cần chạy API lên trước để các hệ thống khác có dữ li�
 
 ### Bước 2: Chạy App Mobile (.NET MAUI)
 1. Chuột phải vào project **`MedEquipMobile`** -> Chọn **Set as Startup Project** (để tên project in đậm).
-2. Trên thanh công cụ ở trên cùng, xổ mục thiết bị chạy (Run dropdown) -> Chọn **Android Emulators** -> Chọn máy ảo Android của bạn (VD: `Pixel 5 - API 34`).
+2. Trên thanh công cụ ở trên cùng, xổ mục thiết bị chạy (Run dropdown) -> Chọn **Windows Machine** (chạy app ngay trên máy tính, không cần máy ảo), hoặc **Android Emulators** -> Chọn máy ảo Android của bạn (VD: `Pixel 5 - API 34`).
 3. Nhấn **F5** (hoặc nút Run màu xanh). 
 4. Đợi Visual Studio cài app vào máy ảo và mở lên (lần chạy đầu tiên sẽ mất 1-3 phút).
 
@@ -101,7 +106,7 @@ Bạn cần chạy API lên trước để các hệ thống khác có dữ li�
 ## CÁC LỖI THƯỜNG GẶP KHI TEST
 
 1. **Lỗi `0xe0434352` khi tạo máy ảo Android:** Tắt Visual Studio, nhấp chuột phải vào icon Visual Studio chọn **Run as Administrator**, sau đó vào Tools -> Android Device Manager để tạo lại máy ảo.
-2. **App Mobile không gọi được API / Không đăng nhập được:** Đảm bảo `Backend.API` ĐÃ ĐƯỢC CHẠY (Ctrl+F5) TRƯỚC KHI mở App. App được cấu hình kết nối tự động tới `https://10.0.2.2:7001` (trỏ vào localhost của máy tính).
+2. **App Mobile không gọi được API / Không đăng nhập được:** Đảm bảo `Backend.API` ĐÃ ĐƯỢC CHẠY (Ctrl+F5) TRƯỚC KHI mở App. App được cấu hình kết nối tự động tới `http://10.0.2.2:7000` (trỏ vào localhost của máy tính). Nếu chạy app trên **điện thoại thật** thì `10.0.2.2` không dùng được — phải dùng máy ảo Android.
 3. **Lỗi `Filename too long` khi clone/pull:** xem *Bước 0* ở đầu file (clone vào thư mục ngắn hoặc bật `core.longpaths`).
 4. **Lỗi Database khi chạy API:** Kiểm tra lại kĩ chuỗi kết nối trong `appsettings.json`, nếu vẫn lỗi hãy mở SSMS lên kiểm tra xem database `WebsiteTrangThietBiYTe` đã có đủ 80 sản phẩm trong bảng Products chưa. Xem log khi API khởi động: nếu có dòng "Không cập nhật được schema DB" thì tài khoản SQL đang dùng không có quyền tạo bảng.
 
