@@ -9,84 +9,79 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="~/css/site.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 
 </head>
 <body>
 @if (Context.Session.GetString("Token") != null)
 {
+    var currentController = ViewContext.RouteData.Values["Controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["Action"]?.ToString();
+    string Active(string controller) => currentController == controller ? "active" : "";
+    var hoTen = ViewBag.HoTen as string ?? "";
+    var chuCaiDau = hoTen.Split(' ', StringSplitOptions.RemoveEmptyEntries).LastOrDefault()?.Substring(0, 1).ToUpper() ?? "?";
+    var laCskh = Context.Session.GetString("RoleName") is "Admin" or "NhanVienCSKH";
+
     <div class="d-flex">
-        <div class="sidebar">
+        <aside class="sidebar" id="sidebar">
             <div class="sidebar-brand d-flex align-items-center">
                 <div class="bg-primary text-white rounded p-2 me-2 d-flex align-items-center justify-content-center" style="width:36px; height:36px;">
                     <i class="bi bi-heart-pulse-fill"></i>
                 </div>
                 <h5 class="mb-0 fw-bold text-dark">MedEquip</h5>
+                <button type="button" class="btn-close ms-auto d-lg-none" aria-label="Đóng menu" data-sidebar-toggle></button>
             </div>
-            <div class="py-3">
-                @{
-                    var currentController = ViewContext.RouteData.Values["Controller"]?.ToString();
-                    var currentAction = ViewContext.RouteData.Values["Action"]?.ToString();
-                }
+            <nav class="sidebar-nav py-2">
                 <ul class="nav flex-column">
-                    <li class="nav-item">
-                        <a class="nav-link @(currentController == "Dashboard" ? "active" : "")" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-grid-1x2"></i> Tổng quan</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link @(currentController == "Products" ? "active" : "")" asp-controller="Products" asp-action="Index"><i class="bi bi-box-seam"></i> Sản phẩm</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link @(currentController == "Categories" ? "active" : "")" asp-controller="Categories" asp-action="Index"><i class="bi bi-tags"></i> Danh mục</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link @(currentController == "Suppliers" ? "active" : "")" asp-controller="Suppliers" asp-action="Index"><i class="bi bi-building"></i> Nhà cung cấp</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link @(currentController == "Inventory" ? "active" : "")" asp-controller="Inventory" asp-action="Index"><i class="bi bi-archive"></i> Tồn kho</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link @(currentController == "Orders" ? "active" : "")" asp-controller="Orders" asp-action="Index"><i class="bi bi-receipt"></i> Đơn hàng</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link @(currentController == "Warranty" ? "active" : "")" asp-controller="Warranty" asp-action="Index"><i class="bi bi-shield-check"></i> Bảo hành & Đổi trả</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link @(currentController == "Promotions" ? "active" : "")" asp-controller="Promotions" asp-action="Index"><i class="bi bi-percent"></i> Khuyến mãi</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link @(currentController == "Events" ? "active" : "")" asp-controller="Events" asp-action="Index"><i class="bi bi-calendar-event"></i> Sự kiện</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link @(currentController == "Reviews" ? "active" : "")" asp-controller="Reviews" asp-action="Index"><i class="bi bi-star-half"></i> Đánh giá</a>
-                    </li>
-                    @if (Context.Session.GetString("RoleName") is "Admin" or "NhanVienCSKH")
+                    <li class="nav-item"><a class="nav-link @Active("Dashboard")" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-grid-1x2"></i> Tổng quan</a></li>
+
+                    <li class="sidebar-group">Bán hàng</li>
+                    <li class="nav-item"><a class="nav-link @Active("Orders")" asp-controller="Orders" asp-action="Index"><i class="bi bi-receipt"></i> Đơn hàng</a></li>
+                    <li class="nav-item"><a class="nav-link @Active("Warranty")" asp-controller="Warranty" asp-action="Index"><i class="bi bi-shield-check"></i> Bảo hành & Đổi trả</a></li>
+                    <li class="nav-item"><a class="nav-link @Active("Reviews")" asp-controller="Reviews" asp-action="Index"><i class="bi bi-star-half"></i> Đánh giá</a></li>
+
+                    <li class="sidebar-group">Hàng hoá</li>
+                    <li class="nav-item"><a class="nav-link @Active("Products")" asp-controller="Products" asp-action="Index"><i class="bi bi-box-seam"></i> Sản phẩm</a></li>
+                    <li class="nav-item"><a class="nav-link @Active("Categories")" asp-controller="Categories" asp-action="Index"><i class="bi bi-tags"></i> Danh mục</a></li>
+                    <li class="nav-item"><a class="nav-link @Active("Suppliers")" asp-controller="Suppliers" asp-action="Index"><i class="bi bi-building"></i> Nhà cung cấp</a></li>
+                    <li class="nav-item"><a class="nav-link @Active("Inventory")" asp-controller="Inventory" asp-action="Index"><i class="bi bi-archive"></i> Tồn kho</a></li>
+
+                    <li class="sidebar-group">Marketing</li>
+                    <li class="nav-item"><a class="nav-link @Active("Promotions")" asp-controller="Promotions" asp-action="Index"><i class="bi bi-percent"></i> Khuyến mãi</a></li>
+                    <li class="nav-item"><a class="nav-link @Active("Events")" asp-controller="Events" asp-action="Index"><i class="bi bi-calendar-event"></i> Sự kiện</a></li>
+
+                    @if (laCskh)
                     {
-                        <li class="nav-item">
-                            <a class="nav-link @(currentController == "Customers" && currentAction != "Care" ? "active" : "")" asp-controller="Customers" asp-action="Index"><i class="bi bi-person-heart"></i> Khách hàng</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link @(currentController == "Support" ? "active" : "")" asp-controller="Support" asp-action="Index"><i class="bi bi-headset"></i> Hỗ trợ KH</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link @(currentController == "Customers" && currentAction == "Care" ? "active" : "")" asp-controller="Customers" asp-action="Care"><i class="bi bi-heart-pulse"></i> Cần chăm sóc</a>
-                        </li>
+                        <li class="sidebar-group">Chăm sóc khách hàng</li>
+                        <li class="nav-item"><a class="nav-link @(currentController == "Customers" && currentAction != "Care" ? "active" : "")" asp-controller="Customers" asp-action="Index"><i class="bi bi-person-heart"></i> Khách hàng</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Support")" asp-controller="Support" asp-action="Index"><i class="bi bi-headset"></i> Hỗ trợ KH</a></li>
+                        <li class="nav-item"><a class="nav-link @(currentController == "Customers" && currentAction == "Care" ? "active" : "")" asp-controller="Customers" asp-action="Care"><i class="bi bi-heart-pulse"></i> Cần chăm sóc</a></li>
                     }
-                    <li class="nav-item">
-                        <a class="nav-link @(currentController == "Users" ? "active" : "")" asp-controller="Users" asp-action="Index"><i class="bi bi-people"></i> Người dùng</a>
-                    </li>
+
+                    <li class="sidebar-group">Hệ thống</li>
+                    <li class="nav-item"><a class="nav-link @Active("Users")" asp-controller="Users" asp-action="Index"><i class="bi bi-people"></i> Người dùng</a></li>
                 </ul>
-            </div>
-        </div>
+            </nav>
+        </aside>
+        <div class="sidebar-backdrop" data-sidebar-toggle></div>
         <div class="main-content">
             <div class="topbar">
+                <div class="d-flex align-items-center gap-2 min-w-0">
+                    <button type="button" class="btn btn-light border-0 d-lg-none" aria-label="Mở menu" data-sidebar-toggle><i class="bi bi-list fs-5"></i></button>
+                    <div class="topbar-title text-truncate">
+                        <span class="text-muted d-none d-sm-inline">Quản trị</span>
+                        <i class="bi bi-chevron-right text-muted small mx-1 d-none d-sm-inline"></i>
+                        <span class="fw-semibold text-dark">@ViewData["Title"]</span>
+                    </div>
+                </div>
                 <div class="d-flex align-items-center">
-                    <div class="me-3 text-end">
-                        <div class="fw-bold text-dark">@ViewBag.HoTen</div>
+                    <div class="me-3 text-end d-none d-sm-block">
+                        <div class="fw-bold text-dark">@hoTen</div>
                         <div class="text-muted small">@HienThi.VaiTro(ViewBag.RoleName as string)</div>
                     </div>
                     <div class="dropdown">
-                        <a href="#" class="d-block link-dark text-decoration-none dropdown-toggle" id="dropdownUser" data-bs-toggle="dropdown" aria-expanded="false">
-                            <img src="https://ui-avatars.com/api/?name=@(ViewBag.HoTen)&background=0d6efd&color=fff" alt="mdo" width="40" height="40" class="rounded-circle">
+                        <a href="#" class="d-flex align-items-center link-dark text-decoration-none dropdown-toggle" id="dropdownUser" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Tài khoản">
+                            <span class="avatar-initial">@chuCaiDau</span>
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end shadow border-0" aria-labelledby="dropdownUser">
                             <li><a class="dropdown-item" asp-controller="Account" asp-action="Profile"><i class="bi bi-person me-2"></i>Hồ sơ</a></li>
@@ -124,6 +119,12 @@ else
 <script src="~/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    // Mở/đóng sidebar trên màn hình nhỏ
+    document.querySelectorAll('[data-sidebar-toggle]').forEach(el =>
+        el.addEventListener('click', () => document.body.classList.toggle('sidebar-open')));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') document.body.classList.remove('sidebar-open'); });
+</script>
 @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
