@@ -185,8 +185,9 @@ public class UsersController : ControllerBase
         if (user.Role.RoleName == "Admin")
             return StatusCode(403, new { message = "Không thể khóa tài khoản Admin." });
             
-        if (currentUserRole != "Admin" && user.Role.RoleName == currentUserRole)
-            return StatusCode(403, new { message = "Bạn không thể khóa tài khoản cùng cấp." });
+        // Nhân viên CSKH chỉ khoá / mở khoá tài khoản khách hàng; tài khoản nhân viên do Admin quản lý
+        if (currentUserRole != "Admin" && user.Role.RoleName != "KhachHang")
+            return StatusCode(403, new { message = "Bạn chỉ có quyền khoá tài khoản khách hàng." });
 
         user.TrangThai = !user.TrangThai;
         await _db.SaveChangesAsync();

@@ -47,3 +47,16 @@ public class ForgotPasswordRequest
 {
     public string Email { get; set; } = null!;
 }
+public class ResetPasswordRequest
+{
+    [Required(ErrorMessage = "Vui lòng nhập email"), EmailAddress(ErrorMessage = "Email không hợp lệ")]
+    public string Email { get; set; } = null!;
+
+    [Required(ErrorMessage = "Vui lòng nhập mã xác nhận")]
+    public string Otp { get; set; } = null!;
+
+    [Required(ErrorMessage = "Vui lòng nhập mật khẩu mới")]
+    [MinLength(6, ErrorMessage = "Mật khẩu tối thiểu 6 ký tự")]
+    [MaxLength(100, ErrorMessage = "Mật khẩu tối đa 100 ký tự")]
+    public string MatKhauMoi { get; set; } = null!;
+}

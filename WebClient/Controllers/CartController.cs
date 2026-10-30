@@ -84,16 +84,7 @@ public class CartController : Controller
         var cart = _cart.LayGioHang();
         if (cart.Items.Count == 0) return RedirectToAction("Index");
 
-        var promotions = await _api.GetAsync<List<JObject>>("api/promotions");
-        if (promotions != null)
-        {
-            ViewBag.Promotions = promotions.Where(p =>
-                p.Value<bool>("trangThai") &&
-                p.Value<DateTime>("ngayBatDau") <= DateTime.Now &&
-                p.Value<DateTime>("ngayKetThuc") >= DateTime.Now).ToList();
-        }
-
-        ViewBag.DanhSachTinh = await _api.GetAsync<List<JObject>>("api/diachi/tinh") ?? new List<JObject>();
+        await NapDuLieuCheckoutAsync();
 
         var vm = new CheckoutVM();
         var profile = await _api.GetAsync<JObject>("api/auth/profile");
@@ -115,7 +106,7 @@ public class CartController : Controller
         if (cart.Items.Count == 0) return RedirectToAction("Index");
         if (!ModelState.IsValid)
         {
-            ViewBag.DanhSachTinh = await _api.GetAsync<List<JObject>>("api/diachi/tinh") ?? new List<JObject>();
+            await NapDuLieuCheckoutAsync();
             return View(vm);
         }
         var body = new
@@ -129,17 +120,25 @@ public class CartController : Controller
             PhuongThucThanhToan = vm.PhuongThucThanhToan,
             PhuongThucGiaoHang = vm.PhuongThucGiaoHang,
             ChiNhanhId = cart.ChiNhanhId,
+            PromotionId = vm.PromotionId,
             ChiTiet = cart.Items.Select(i => new { ProductId = i.ProductId, SoLuong = i.SoLuong })
         };
         var (thanhCong, loi, order) = await _api.PostAsync<JObject>("api/orders", body);
         if (!thanhCong)
         {
-            ViewBag.Loi = loi ?? "Đặt hàng không thành công, vui lòng thử lại.";
-            ViewBag.DanhSachTinh = await _api.GetAsync<List<JObject>>("api/diachi/tinh") ?? new List<JObject>();
+            ViewBag.Loi = ApiClient.DocLoi(loi);
+            await NapDuLieuCheckoutAsync();
             return View(vm);
         }
         _cart.XoaHetGio();
         return RedirectToAction("ThanhCong", new { id = order!.Value<int>("orderId") });
     }
     public IActionResult ThanhCong(int id) => View(id);
+
+    // Mã giảm giá còn hiệu lực + danh sách tỉnh cho trang thanh toán (dùng cả khi trả lại form bị lỗi)
+    private async Task NapDuLieuCheckoutAsync()
+    {
+        ViewBag.Promotions = await _api.GetAsync<List<JObject>>("api/promotions/hieu-luc") ?? new List<JObject>();
+        ViewBag.DanhSachTinh = await _api.GetAsync<List<JObject>>("api/diachi/tinh") ?? new List<JObject>();
+    }
 }

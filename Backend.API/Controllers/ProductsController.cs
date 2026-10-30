@@ -99,6 +99,15 @@ public class ProductsController : ControllerBase
     }
     public static string MaSPMacDinh(int productId) => $"SP{productId:0000}";
 
+    // Sản phẩm phải thuộc danh mục cuối (không có danh mục con) và nhà cung cấp có thật
+    private async Task<string?> KiemTraDanhMucNccAsync(int categoryId, int supplierId)
+    {
+        if (!await _db.Categories.AnyAsync(c => c.CategoryId == categoryId)) return "Danh mục không tồn tại.";
+        if (await _db.Categories.AnyAsync(c => c.DanhMucChaId == categoryId)) return "Hãy chọn danh mục con (danh mục này đang có danh mục con).";
+        if (!await _db.Suppliers.AnyAsync(s => s.SupplierId == supplierId)) return "Nhà cung cấp không tồn tại.";
+        return null;
+    }
+
     [HttpGet("{id}")]
     public async Task<IActionResult> GetById(int id)
     {
@@ -119,6 +128,9 @@ public class ProductsController : ControllerBase
     {
         if (dto.Gia < 0) return BadRequest(new { message = "Giá sản phẩm không được là số âm." });
         if (dto.SoLuongTonBanDau < 0) return BadRequest(new { message = "Số lượng tồn kho ban đầu không được là số âm." });
+        if (dto.HanSuDung.HasValue && dto.HanSuDung.Value.Date < DateTime.Today)
+            return BadRequest(new { message = "Hạn sử dụng phải từ hôm nay trở đi." });
+        if (await KiemTraDanhMucNccAsync(dto.CategoryId, dto.SupplierId) is string loiDm) return BadRequest(new { message = loiDm });
         var maSP = string.IsNullOrWhiteSpace(dto.MaSP) ? null : dto.MaSP.Trim();
         if (maSP != null && await _db.Products.AnyAsync(p => p.MaSP == maSP))
             return BadRequest(new { message = $"Mã sản phẩm {maSP} đã tồn tại." });
@@ -165,6 +177,7 @@ public class ProductsController : ControllerBase
         
         var p = await _db.Products.FindAsync(id);
         if (p == null) return NotFound();
+        if (await KiemTraDanhMucNccAsync(dto.CategoryId, dto.SupplierId) is string loiDm) return BadRequest(new { message = loiDm });
         if (!string.IsNullOrWhiteSpace(dto.MaSP))
         {
             var maSP = dto.MaSP.Trim();

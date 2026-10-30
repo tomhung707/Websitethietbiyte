@@ -31,10 +31,13 @@ public class CategoriesController : BaseAdminController
         {
             int newParentId = data.Value<int>("categoryId");
             var subs = vm.DanhSachDanhMucCon.Split(',').Select(s => s.Trim()).Where(s => !string.IsNullOrEmpty(s));
-            foreach (var sub in subs)
+            var loiCon = new List<string>();
+            foreach (var sub in subs.Distinct(StringComparer.OrdinalIgnoreCase))
             {
-                await _api.PostAsync<object>("api/categories", new CategoryVM { TenDanhMuc = sub, DanhMucChaId = newParentId });
+                var (okCon, loiC, _) = await _api.PostAsync<object>("api/categories", new CategoryVM { TenDanhMuc = sub, DanhMucChaId = newParentId });
+                if (!okCon) loiCon.Add($"{sub}: {ApiClient.DocLoi(loiC)}");
             }
+            if (loiCon.Count > 0) TempData["Loi"] = "Không tạo được danh mục con: " + string.Join("; ", loiCon);
         }
         TempData["Thanhcong"] = "Thêm danh mục thành công";
         return RedirectToAction("Index");
@@ -70,7 +73,7 @@ public class CategoriesController : BaseAdminController
         if (ok)
             TempData["Thanhcong"] = "Đã xóa danh mục";
         else
-            TempData["Loi"] = "Lỗi khi xóa: " + loi;
+            TempData["Loi"] = "Lỗi khi xóa: " + ApiClient.DocLoi(loi);
         return RedirectToAction("Index");
     }
 }

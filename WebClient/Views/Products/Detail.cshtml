@@ -598,7 +598,7 @@
                             <div class="mb-4">
                                 <label class="form-label fw-bold text-dark">Mức độ hài lòng</label>
                                 <div class="rating-select-wrapper">
-                                    <select name="soSao" class="form-select form-select-lg border-0 shadow-sm">
+                                    <select name="soSao" class="form-select form-select-lg border-0 shadow-sm" required>
                                         <option value="5">⭐⭐⭐⭐⭐ (Rất hài lòng)</option>
                                         <option value="4">⭐⭐⭐⭐ (Hài lòng)</option>
                                         <option value="3">⭐⭐⭐ (Bình thường)</option>
@@ -609,11 +609,11 @@
                             </div>
                             <div class="mb-4">
                                 <label class="form-label fw-bold text-dark">Nhận xét chi tiết</label>
-                                <textarea name="noiDung" class="form-control border-0 shadow-sm p-3" rows="4" placeholder="Sản phẩm này thế nào? Chia sẻ trải nghiệm của bạn nhé..."></textarea>
+                                <textarea name="noiDung" class="form-control border-0 shadow-sm p-3" rows="4" maxlength="1000" placeholder="Sản phẩm này thế nào? Chia sẻ trải nghiệm của bạn nhé..."></textarea>
                             </div>
                             <div class="mb-4">
                                 <label class="form-label fw-bold text-dark">Hình ảnh thực tế (không bắt buộc)</label>
-                                <input type="file" name="HinhAnhUpload" class="form-control border-0 shadow-sm p-2" accept="image/*" />
+                                <input type="file" name="HinhAnhUpload" class="form-control border-0 shadow-sm p-2" accept=".jpg,.jpeg,.png,.gif,.webp,.bmp" />
                             </div>
                             <button class="btn btn-primary btn-lg rounded-pill fw-bold shadow-sm px-5">Gửi đánh giá</button>
                         </form>
@@ -623,8 +623,16 @@
                         <div class="alert alert-secondary rounded-4 border-0 d-flex align-items-center p-4">
                             <i class="bi bi-info-circle-fill fs-2 text-secondary me-3 opacity-50"></i> 
                             <div>
-                                <h6 class="fw-bold mb-1">Chưa thể đánh giá</h6>
-                                <p class="mb-0 text-muted small">Chỉ khách hàng đã mua và nhận thành công sản phẩm này mới có thể viết đánh giá để đảm bảo tính minh bạch.</p>
+                                @if (ViewBag.DaDanhGia == true)
+                                {
+                                    <h6 class="fw-bold mb-1">Bạn đã đánh giá sản phẩm này</h6>
+                                    <p class="mb-0 text-muted small">Mỗi khách hàng đánh giá một sản phẩm một lần. Cảm ơn bạn đã chia sẻ!</p>
+                                }
+                                else
+                                {
+                                    <h6 class="fw-bold mb-1">Chưa thể đánh giá</h6>
+                                    <p class="mb-0 text-muted small">Chỉ khách hàng đã mua và nhận thành công sản phẩm này mới có thể viết đánh giá để đảm bảo tính minh bạch.</p>
+                                }
                             </div>
                         </div>
                     }

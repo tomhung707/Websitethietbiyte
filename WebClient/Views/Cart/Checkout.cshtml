@@ -104,16 +104,32 @@
 
                 <h5 class="fw-bold mb-3">4. Mã giảm giá</h5>
                 <div class="mb-4">
-                    <select id="promotionSelect" class="form-select" onchange="calculateTotal()">
-                        <option value="0">-- Chọn mã giảm giá --</option>
-                        @if (ViewBag.Promotions != null)
+                    @{
+                        // Tính trước số tiền giảm của từng mã theo đúng quy tắc của server:
+                        // mã có gắn sản phẩm chỉ giảm cho các sản phẩm đó, mã không gắn sản phẩm giảm cả giỏ
+                        var dsMa = new List<(int Id, string Ten, int PhanTram, decimal Giam, bool GioiHan)>();
+                        foreach (var p in (List<Newtonsoft.Json.Linq.JObject>)ViewBag.Promotions)
                         {
-                            foreach (var p in (List<Newtonsoft.Json.Linq.JObject>)ViewBag.Promotions)
-                            {
-                                <option value="@p["phanTramGiam"]">@p["tenKM"] - Giảm @p["phanTramGiam"]%</option>
-                            }
+                            var spApDung = p["sanPham"]?.ToObject<List<int>>() ?? new List<int>();
+                            var tienApDung = cart.Items.Where(i => spApDung.Count == 0 || spApDung.Contains(i.ProductId)).Sum(i => i.ThanhTien);
+                            var giam = Math.Round(tienApDung * p.Value<int>("phanTramGiam") / 100m, 0, MidpointRounding.AwayFromZero);
+                            if (giam > 0) dsMa.Add((p.Value<int>("promotionId"), p.Value<string>("tenKM")!, p.Value<int>("phanTramGiam"), giam, spApDung.Count > 0));
                         }
-                    </select>
+                    }
+                    @if (dsMa.Count == 0)
+                    {
+                        <div class="text-muted small"><i class="bi bi-info-circle me-1"></i>Hiện không có mã giảm giá áp dụng cho giỏ hàng này.</div>
+                    }
+                    else
+                    {
+                        <select id="promotionSelect" name="PromotionId" class="form-select" onchange="calculateTotal()" aria-label="Mã giảm giá">
+                            <option value="" data-giam="0">-- Chọn mã giảm giá --</option>
+                            @foreach (var m in dsMa.OrderByDescending(x => x.Giam))
+                            {
+                                <option value="@m.Id" data-giam="@m.Giam" selected="@(Model?.PromotionId == m.Id)">@m.Ten: giảm @m.PhanTram%@(m.GioiHan ? " (một số sản phẩm)" : "") = -@m.Giam.ToString("N0") đ</option>
+                            }
+                        </select>
+                    }
                 </div>
                 
                 @if (cart.TenChiNhanh != null)
@@ -180,17 +196,19 @@
         var url = `https://img.vietqr.io/image/970422-000000000-compact2.png?amount=${currentTotal}&addInfo=ThanhToanDonHang`;
         document.getElementById('qrCodeImg').src = url;
     }
-    function calculateTotalValue() {
+    // Số tiền giảm đã được tính sẵn ở server cho từng mã (data-giam), JS chỉ hiển thị
+    function tienGiam() {
         var pSelect = document.getElementById('promotionSelect');
-        var phanTram = pSelect ? parseFloat(pSelect.value) : 0;
-        var discount = baseTotal * (phanTram / 100);
+        return pSelect ? parseFloat(pSelect.selectedOptions[0].dataset.giam || '0') : 0;
+    }
+    function calculateTotalValue() {
+        var discount = tienGiam();
         var shippingCost = document.getElementById('shipExpress').checked ? 50000 : 30000;
         return baseTotal - discount + shippingCost;
     }
     function calculateTotal() {
         var currentTotal = calculateTotalValue();
-        var pSelect = document.getElementById('promotionSelect');
-        var phanTram = pSelect ? parseFloat(pSelect.value) : 0;
+        var phanTram = tienGiam();
         var shippingCost = document.getElementById('shipExpress').checked ? 50000 : 30000;
         
         document.getElementById('shippingDisplay').innerText = shippingCost.toLocaleString('vi-VN') + " đ";

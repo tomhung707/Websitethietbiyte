@@ -223,6 +223,8 @@ public class NhapKhoExcelService
                 {
                     cat = TimDanhMuc(d.DanhMuc, danhMuc, danhMucMoi, out var loiDm);
                     if (loiDm != null) d.Loi.Add(loiDm);
+                    else if (cat != null && cat.CategoryId != 0 && danhMuc.Any(c => c.DanhMucChaId == cat.CategoryId))
+                        d.Loi.Add($"\"{cat.TenDanhMuc}\" có danh mục con, hãy ghi dạng \"{cat.TenDanhMuc} > Tên danh mục con\"");
                 }
                 khoa = "moi:" + (d.MaSP ?? d.TenSP ?? "").ToLowerInvariant();
 

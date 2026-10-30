@@ -29,6 +29,9 @@ public class OrderCreateDto
     // Chi nhánh lấy hàng; bỏ trống thì hệ thống tự chọn chi nhánh đủ hàng
     public int? ChiNhanhId { get; set; }
 
+    // Mã giảm giá khách chọn (tuỳ chọn)
+    public int? PromotionId { get; set; }
+
     [MinLength(1, ErrorMessage = "Đơn hàng phải có ít nhất 1 sản phẩm")]
     public List<OrderItemDto> ChiTiet { get; set; } = new();
 }

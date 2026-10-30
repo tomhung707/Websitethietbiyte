@@ -47,6 +47,7 @@ public class ProductsController : Controller
             if (cr != null && cr["canReview"] != null)
             {
                 canReview = (bool)cr["canReview"]!;
+                ViewBag.DaDanhGia = cr.Value<bool?>("daDanhGia") == true;
             }
         }
         ViewBag.CanReview = canReview;

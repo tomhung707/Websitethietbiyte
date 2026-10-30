@@ -16,7 +16,7 @@ public class ProductCreateDto
     [Range(0, 240, ErrorMessage = "Thời hạn bảo hành (tháng) không hợp lệ")]
     public int BaoHanhThang { get; set; } = 0;
 
-    [Range(0, 1000000000, ErrorMessage = "Giá sản phẩm phải hợp lệ")]
+    [Range(1, 1000000000, ErrorMessage = "Giá sản phẩm phải lớn hơn 0")]
     public decimal Gia { get; set; }
     [MaxLength(1000, ErrorMessage = "Đường dẫn hình ảnh quá dài (tối đa 1000 ký tự)")]
     public string? HinhAnh { get; set; }
@@ -33,12 +33,16 @@ public class ProductUpdateDto
 {
     [MaxLength(50, ErrorMessage = "Mã sản phẩm tối đa 50 ký tự")]
     public string? MaSP { get; set; }
+    [Required(ErrorMessage = "Tên sản phẩm là bắt buộc")]
+    [MaxLength(200, ErrorMessage = "Tên sản phẩm quá dài")]
     public string TenSP { get; set; } = null!;
     public string? MoTa { get; set; }
     public string? ThongSoKyThuat { get; set; }
     public string? HuongDanSuDung { get; set; }
     public DateTime? HanSuDung { get; set; }
+    [Range(0, 240, ErrorMessage = "Thời hạn bảo hành (tháng) không hợp lệ")]
     public int BaoHanhThang { get; set; } = 0;
+    [Range(1, 1000000000, ErrorMessage = "Giá sản phẩm phải lớn hơn 0")]
     public decimal Gia { get; set; }
     [MaxLength(1000, ErrorMessage = "Đường dẫn hình ảnh quá dài (tối đa 1000 ký tự)")]
     public string? HinhAnh { get; set; }

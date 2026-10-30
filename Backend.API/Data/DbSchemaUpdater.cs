@@ -174,6 +174,44 @@ public static class DbSchemaUpdater
                 NgayNhap datetime2(7) NOT NULL);
             CREATE INDEX IX_LichSuNhapKho_ChiNhanhId ON dbo.LichSuNhapKho(ChiNhanhId);
           END",
+
+        // Mã giảm giá được tính ở server và lưu vào đơn
+        @"IF COL_LENGTH('dbo.Orders', 'PromotionId') IS NULL
+            ALTER TABLE dbo.Orders ADD PromotionId int NULL
+                CONSTRAINT FK_Orders_Promotions_PromotionId REFERENCES dbo.Promotions(PromotionId) ON DELETE SET NULL;",
+        @"IF COL_LENGTH('dbo.Orders', 'SoTienGiam') IS NULL
+            ALTER TABLE dbo.Orders ADD SoTienGiam decimal(18,0) NOT NULL CONSTRAINT DF_Orders_SoTienGiam DEFAULT (0);",
+
+        // Dọn danh mục cấp 3 rỗng (tạo nhầm khi API chưa chặn quá 2 cấp; giao diện không hiển thị được).
+        // Chỉ xoá danh mục không có sản phẩm và không có con, để danh mục cấp 2 phía trên trở lại là danh mục cuối.
+        @"DELETE c FROM dbo.Categories c
+          WHERE EXISTS (SELECT 1 FROM dbo.Categories cha WHERE cha.CategoryId = c.DanhMucChaId AND cha.DanhMucChaId IS NOT NULL)
+            AND NOT EXISTS (SELECT 1 FROM dbo.Products p WHERE p.CategoryId = c.CategoryId)
+            AND NOT EXISTS (SELECT 1 FROM dbo.Categories con WHERE con.DanhMucChaId = c.CategoryId);",
+
+        // Ràng buộc dữ liệu ở mức DB (lớp bảo vệ cuối, kể cả khi ai đó sửa thẳng DB hoặc code quên kiểm tra).
+        // Chỉ thêm khi dữ liệu hiện có đã hợp lệ, để API vẫn khởi động được trên máy có dữ liệu cũ bị lỗi.
+        @"IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_Users_Email' AND object_id = OBJECT_ID('dbo.Users'))
+            AND NOT EXISTS (SELECT 1 FROM dbo.Users GROUP BY Email HAVING COUNT(*) > 1)
+            CREATE UNIQUE INDEX UX_Users_Email ON dbo.Users(Email);",
+        @"IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_Reviews_UserId_ProductId' AND object_id = OBJECT_ID('dbo.Reviews'))
+            AND NOT EXISTS (SELECT 1 FROM dbo.Reviews GROUP BY UserId, ProductId HAVING COUNT(*) > 1)
+            CREATE UNIQUE INDEX UX_Reviews_UserId_ProductId ON dbo.Reviews(UserId, ProductId);",
+        @"IF OBJECT_ID('CK_Reviews_SoSao', 'C') IS NULL AND NOT EXISTS (SELECT 1 FROM dbo.Reviews WHERE SoSao NOT BETWEEN 1 AND 5)
+            ALTER TABLE dbo.Reviews ADD CONSTRAINT CK_Reviews_SoSao CHECK (SoSao BETWEEN 1 AND 5);",
+        @"IF OBJECT_ID('CK_Products_Gia', 'C') IS NULL AND NOT EXISTS (SELECT 1 FROM dbo.Products WHERE Gia < 0 OR BaoHanhThang < 0)
+            ALTER TABLE dbo.Products ADD CONSTRAINT CK_Products_Gia CHECK (Gia >= 0 AND BaoHanhThang >= 0);",
+        @"IF OBJECT_ID('CK_Inventory_SoLuong', 'C') IS NULL AND NOT EXISTS (SELECT 1 FROM dbo.Inventory WHERE SoLuongTon < 0 OR SoLuongToiThieu < 0)
+            ALTER TABLE dbo.Inventory ADD CONSTRAINT CK_Inventory_SoLuong CHECK (SoLuongTon >= 0 AND SoLuongToiThieu >= 0);",
+        @"IF OBJECT_ID('CK_Promotions_HopLe', 'C') IS NULL
+            AND NOT EXISTS (SELECT 1 FROM dbo.Promotions WHERE PhanTramGiam NOT BETWEEN 0 AND 100 OR NgayKetThuc < NgayBatDau)
+            ALTER TABLE dbo.Promotions ADD CONSTRAINT CK_Promotions_HopLe CHECK (PhanTramGiam BETWEEN 0 AND 100 AND NgayKetThuc >= NgayBatDau);",
+        @"IF OBJECT_ID('CK_OrderDetails_SoLuong', 'C') IS NULL AND NOT EXISTS (SELECT 1 FROM dbo.OrderDetails WHERE SoLuong <= 0 OR DonGia < 0)
+            ALTER TABLE dbo.OrderDetails ADD CONSTRAINT CK_OrderDetails_SoLuong CHECK (SoLuong > 0 AND DonGia >= 0);",
+        @"IF OBJECT_ID('CK_Orders_Tien', 'C') IS NULL AND NOT EXISTS (SELECT 1 FROM dbo.Orders WHERE TongTien < 0 OR SoTienGiam < 0)
+            ALTER TABLE dbo.Orders ADD CONSTRAINT CK_Orders_Tien CHECK (TongTien >= 0 AND SoTienGiam >= 0);",
+        @"IF OBJECT_ID('CK_Events_Ngay', 'C') IS NULL AND NOT EXISTS (SELECT 1 FROM dbo.Events WHERE NgayKetThuc < NgayBatDau)
+            ALTER TABLE dbo.Events ADD CONSTRAINT CK_Events_Ngay CHECK (NgayKetThuc >= NgayBatDau);",
     };
 
     public static void EnsureUpToDate(AppDbContext db, ILogger logger)

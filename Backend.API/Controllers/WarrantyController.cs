@@ -153,6 +153,8 @@ public class WarrantyController : ControllerBase
                 return BadRequest($"File \"{Path.GetFileName(file.FileName)}\" không đúng định dạng ảnh/video cho phép.");
             if (file.Length > WarrantyPolicy.DungLuongToiDaMoiFile)
                 return BadRequest($"File \"{Path.GetFileName(file.FileName)}\" vượt quá {WarrantyPolicy.DungLuongToiDaMoiFile / (1024 * 1024)}MB.");
+            if (WarrantyPolicy.DuoiAnhHopLe.Contains(ext) && !Backend.API.Services.KiemTraFile.LaAnhThat(file))
+                return BadRequest($"File \"{Path.GetFileName(file.FileName)}\" không phải là ảnh thật.");
         }
 
         var request = new WarrantyRequest

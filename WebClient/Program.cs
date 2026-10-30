@@ -9,10 +9,11 @@ builder.Services.AddSession(options =>
     options.Cookie.IsEssential = true;
     options.Cookie.Name = ".WebClient.Session";
 });
+builder.Services.AddTransient<PhienHetHanHandler>();
 builder.Services.AddHttpClient<ApiClient>(client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["ApiBaseUrl"]!);
-});
+}).AddHttpMessageHandler<PhienHetHanHandler>();
 builder.Services.AddScoped<CartService>();
 var app = builder.Build();
 if (!app.Environment.IsDevelopment())

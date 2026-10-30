@@ -17,10 +17,11 @@ builder.Services.AddSession(options =>
     options.Cookie.IsEssential = true;
     options.Cookie.Name = ".WebAdmin.Session";
 });
+builder.Services.AddTransient<PhienHetHanHandler>();
 builder.Services.AddHttpClient<ApiClient>(client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["ApiBaseUrl"]!);
-});
+}).AddHttpMessageHandler<PhienHetHanHandler>();
 var app = builder.Build();
 if (!app.Environment.IsDevelopment())
 {

@@ -76,18 +76,39 @@ public class AccountController : Controller
     {
         return View();
     }
+    // Bước 1: gửi mã xác nhận về email (mật khẩu chưa thay đổi)
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ForgotPassword(string email)
     {
-        if (string.IsNullOrEmpty(email))
+        ViewBag.Email = email;
+        if (string.IsNullOrWhiteSpace(email))
         {
             ViewBag.Loi = "Vui lòng nhập email.";
             return View();
         }
-        var (thanhCong, loi, data) = await _api.PostAsync<dynamic>("api/auth/forgot-password", new { Email = email });
-        ViewBag.ThanhCong = "Nếu email tồn tại trong hệ thống, mật khẩu của bạn đã được khởi tạo lại thành 123456 (Tính năng Demo).";
+        var (thanhCong, loi, data) = await _api.PostAsync<Newtonsoft.Json.Linq.JObject>("api/auth/forgot-password", new { Email = email.Trim() });
+        if (!thanhCong) { ViewBag.Loi = ApiClient.DocLoi(loi); return View(); }
+        ViewBag.ThongBao = data?.Value<string>("message");
+        ViewBag.BuocNhapMa = true;
         return View();
+    }
+    // Bước 2: nhập mã xác nhận + mật khẩu mới
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ResetPassword(string email, string otp, string matKhauMoi, string nhapLai)
+    {
+        ViewBag.Email = email;
+        ViewBag.BuocNhapMa = true;
+        if (string.IsNullOrWhiteSpace(matKhauMoi) || matKhauMoi != nhapLai)
+        {
+            ViewBag.Loi = "Mật khẩu nhập lại không khớp.";
+            return View("ForgotPassword");
+        }
+        var (thanhCong, loi, data) = await _api.PostAsync<Newtonsoft.Json.Linq.JObject>("api/auth/reset-password", new { Email = email, Otp = otp, MatKhauMoi = matKhauMoi });
+        if (!thanhCong) { ViewBag.Loi = ApiClient.DocLoi(loi); return View("ForgotPassword"); }
+        TempData["Thanhcong"] = data?.Value<string>("message") ?? "Đặt lại mật khẩu thành công.";
+        return RedirectToAction("Login");
     }
     [HttpGet]
     public async Task<IActionResult> Profile()

@@ -69,6 +69,10 @@ public class AppDbContext : DbContext
             .Property(p => p.Gia).HasColumnType("decimal(18,0)");
         modelBuilder.Entity<Order>()
             .Property(o => o.TongTien).HasColumnType("decimal(18,0)");
+        modelBuilder.Entity<Order>()
+            .Property(o => o.SoTienGiam).HasColumnType("decimal(18,0)");
+        modelBuilder.Entity<Order>()
+            .HasOne(o => o.Promotion).WithMany().HasForeignKey(o => o.PromotionId).OnDelete(DeleteBehavior.SetNull);
         modelBuilder.Entity<OrderDetail>()
             .Property(o => o.DonGia).HasColumnType("decimal(18,0)");
         modelBuilder.Entity<Order>()

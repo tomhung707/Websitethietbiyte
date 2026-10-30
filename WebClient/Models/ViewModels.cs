@@ -47,6 +47,8 @@ public class CheckoutVM
 
     public string? GhiChu { get; set; }
     public string PhuongThucThanhToan { get; set; } = "COD";
+    // Mã giảm giá (server tự kiểm tra và tính số tiền giảm)
+    public int? PromotionId { get; set; }
     public string PhuongThucGiaoHang { get; set; } = "GiaoHangTieuChuan";
 }
 public class CartItem

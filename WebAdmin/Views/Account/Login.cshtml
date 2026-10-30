@@ -25,7 +25,7 @@
             overflow: hidden;
         }
         .login-img {
-            background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+            background: linear-gradient(135deg, #0E5E6F 0%, #3A8891 100%);
             position: relative;
             display: flex;
             align-items: center;
@@ -56,7 +56,8 @@
         }
         .form-control:focus {
             background: #fff;
-            box-shadow: 0 0 0 0.25rem rgba(13,110,253,0.15);
+            box-shadow: 0 0 0 0.25rem rgba(14,94,111,0.15);
+            border-color: #3A8891;
         }
         .btn-login {
             border-radius: 10px;
@@ -67,8 +68,12 @@
         }
         .btn-login:hover {
             transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(13,110,253,0.3);
+            box-shadow: 0 5px 15px rgba(14,94,111,0.3);
         }
+        .btn-primary { background: #0E5E6F; border-color: #0E5E6F; }
+        .btn-primary:hover, .btn-primary:focus { background: #093e49; border-color: #093e49; }
+        .text-primary { color: #0E5E6F !important; }
+        a { color: #0E5E6F; }
         .input-group-text {
             background: transparent;
             border-color: #e2e8f0;
@@ -93,6 +98,10 @@
                                 <h3 class="fw-bold text-dark mb-2">Đăng nhập Admin</h3>
                                 <p class="text-muted mb-4">Vui lòng đăng nhập để vào bảng điều khiển</p>
                                 
+                                @if (TempData["Thanhcong"] != null)
+                                {
+                                    <div class="alert alert-success rounded-3"><i class="bi bi-check-circle-fill me-2"></i>@TempData["Thanhcong"]</div>
+                                }
                                 @if (ViewBag.Loi != null)
                                 {
                                     <div class="alert alert-danger rounded-3 d-flex align-items-center">
