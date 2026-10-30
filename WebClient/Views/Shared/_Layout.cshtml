@@ -1,6 +1,14 @@
-﻿<!DOCTYPE html>
+﻿@inject WebClient.Services.CartService GioHang
+@{
+    var dangNhap = Context.Session.GetString("Token") != null;
+    var hoTen = Context.Session.GetString("HoTen") ?? "";
+    var chuCaiDau = hoTen.Split(' ', StringSplitOptions.RemoveEmptyEntries).LastOrDefault()?.Substring(0, 1).ToUpper() ?? "?";
+    var soLuongGio = GioHang.LayGioHang().Items.Sum(i => i.SoLuong);
+}
+<!DOCTYPE html>
 <html lang="vi">
 <head>
+    <script>document.documentElement.classList.add('js');</script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - MedEquip</title>
@@ -34,11 +42,15 @@
                 </div>
             </form>
             <div class="d-flex align-items-center gap-4">
-                <a class="text-dark text-decoration-none nav-icon-link d-flex align-items-center" asp-controller="Cart" asp-action="Index">
+                <a class="text-dark text-decoration-none nav-icon-link d-flex align-items-center position-relative" asp-controller="Cart" asp-action="Index" aria-label="Giỏ hàng (@soLuongGio sản phẩm)">
                     <i class="bi bi-cart3 fs-4 me-1"></i>
+                    @if (soLuongGio > 0)
+                    {
+                        <span class="cart-badge">@(soLuongGio > 99 ? "99+" : soLuongGio.ToString())</span>
+                    }
                     <span class="d-none d-xl-inline">Giỏ hàng</span>
                 </a>
-                @if (Context.Session.GetString("Token") != null)
+                @if (dangNhap)
                 {
                     <a class="text-dark text-decoration-none nav-icon-link d-flex align-items-center" asp-controller="Orders" asp-action="Index">
                         <i class="bi bi-receipt fs-4 me-1"></i>
@@ -46,8 +58,8 @@
                     </a>
                     <div class="dropdown">
                         <a href="#" class="text-dark text-decoration-none nav-icon-link d-flex align-items-center dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-                            <img src="https://ui-avatars.com/api/?name=@(Context.Session.GetString("HoTen"))&background=f0f0f0&color=333" width="32" height="32" class="rounded-circle me-2">
-                            <span class="fw-medium text-truncate" style="max-width: 100px;">@Context.Session.GetString("HoTen")</span>
+                            <span class="avatar-initial me-2">@chuCaiDau</span>
+                            <span class="fw-medium text-truncate" style="max-width: 100px;">@hoTen</span>
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2 rounded-3">
                             <li><a class="dropdown-item py-2" asp-controller="Account" asp-action="Profile"><i class="bi bi-person me-2"></i>Hồ sơ cá nhân</a></li>
@@ -68,9 +80,25 @@
                     </div>
                 }
             </div>
+            <ul class="list-unstyled d-lg-none mt-3 mb-1 border-top pt-2 subnav">
+                <li><a asp-controller="Products" asp-action="Index"><i class="bi bi-grid"></i> Tất cả sản phẩm</a></li>
+                <li><a asp-controller="Warranty" asp-action="Policy"><i class="bi bi-shield-check"></i> Bảo hành & đổi trả</a></li>
+                <li><a asp-controller="Support" asp-action="Index"><i class="bi bi-headset"></i> Hỗ trợ khách hàng</a></li>
+                <li><a asp-controller="Home" asp-action="HuongDan"><i class="bi bi-question-circle"></i> Hướng dẫn mua hàng</a></li>
+                <li><a href="tel:19001234" class="subnav-hotline"><i class="bi bi-telephone"></i> Hotline 1900 1234</a></li>
+            </ul>
         </div>
     </div>
 </nav>
+<div class="subnav bg-white d-none d-lg-block">
+    <div class="container d-flex align-items-center gap-4">
+        <a asp-controller="Products" asp-action="Index"><i class="bi bi-grid"></i> Tất cả sản phẩm</a>
+        <a asp-controller="Warranty" asp-action="Policy"><i class="bi bi-shield-check"></i> Bảo hành & đổi trả</a>
+        <a asp-controller="Support" asp-action="Index"><i class="bi bi-headset"></i> Hỗ trợ khách hàng</a>
+        <a asp-controller="Home" asp-action="HuongDan"><i class="bi bi-question-circle"></i> Hướng dẫn mua hàng</a>
+        <a href="tel:19001234" class="subnav-hotline ms-auto"><i class="bi bi-telephone"></i> Hotline 1900 1234 <span class="text-muted fw-normal">(8:00 – 21:00)</span></a>
+    </div>
+</div>
 <div class="flex-grow-1">
     <div class="container my-4 py-2">
         @if (TempData["Thanhcong"] != null)
@@ -78,6 +106,13 @@
             <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm rounded-3" role="alert">
                 <i class="bi bi-check-circle-fill me-2"></i> @TempData["Thanhcong"]
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @if (TempData["Loi"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm rounded-3" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["Loi"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
             </div>
         }
         @RenderBody()
@@ -98,8 +133,8 @@
             <div class="col-lg-2 col-6">
                 <h6 class="text-white mb-3">Chính sách</h6>
                 <ul class="list-unstyled small mb-0">
-                    <li class="mb-2"><a href="#" class="text-white-50 text-decoration-none hover-primary">Chính sách bảo mật</a></li>
-                    <li class="mb-2"><a href="#" class="text-white-50 text-decoration-none hover-primary">Điều khoản dịch vụ</a></li>
+                    <li class="mb-2"><a asp-controller="Home" asp-action="ChinhSach" asp-fragment="bao-mat" class="text-white-50 text-decoration-none hover-primary">Chính sách bảo mật</a></li>
+                    <li class="mb-2"><a asp-controller="Home" asp-action="ChinhSach" asp-fragment="dieu-khoan" class="text-white-50 text-decoration-none hover-primary">Điều khoản dịch vụ</a></li>
                     <li class="mb-2"><a asp-controller="Warranty" asp-action="Policy" class="text-white-50 text-decoration-none hover-primary">Chính sách bảo hành & đổi trả</a></li>
                 </ul>
             </div>
@@ -107,7 +142,7 @@
                 <h6 class="text-white mb-3">Hỗ trợ khách hàng</h6>
                 <ul class="list-unstyled small mb-0">
                     <li class="mb-2"><a asp-controller="Support" asp-action="Index" class="text-white-50 text-decoration-none hover-primary">Trung tâm trợ giúp</a></li>
-                    <li class="mb-2"><a href="#" class="text-white-50 text-decoration-none hover-primary">Hướng dẫn mua hàng</a></li>
+                    <li class="mb-2"><a asp-controller="Home" asp-action="HuongDan" class="text-white-50 text-decoration-none hover-primary">Hướng dẫn mua hàng</a></li>
                     <li class="mb-2"><a asp-controller="Orders" asp-action="Index" class="text-white-50 text-decoration-none hover-primary">Theo dõi đơn hàng</a></li>
                 </ul>
             </div>
@@ -126,9 +161,9 @@
                 &copy; 2026 - Đồ án Khóa luận CNTT-KLCN106. Xây dựng Website mua bán trang thiết bị y tế.
             </div>
             <div class="col-md-6 text-center text-md-end">
-                <a href="#" class="text-white-50 me-3 hover-primary"><i class="bi bi-facebook fs-5"></i></a>
-                <a href="#" class="text-white-50 me-3 hover-primary"><i class="bi bi-youtube fs-5"></i></a>
-                <a href="#" class="text-white-50 hover-primary"><i class="bi bi-tiktok fs-5"></i></a>
+                <a href="https://www.facebook.com" target="_blank" rel="noopener" aria-label="Facebook" class="text-white-50 me-3 hover-primary"><i class="bi bi-facebook fs-5"></i></a>
+                <a href="https://www.youtube.com" target="_blank" rel="noopener" aria-label="YouTube" class="text-white-50 me-3 hover-primary"><i class="bi bi-youtube fs-5"></i></a>
+                <a href="https://www.tiktok.com" target="_blank" rel="noopener" aria-label="TikTok" class="text-white-50 hover-primary"><i class="bi bi-tiktok fs-5"></i></a>
             </div>
         </div>
     </div>
@@ -172,20 +207,22 @@
                             if (data && data.length > 0) {
                                 suggestionsBox.innerHTML = '';
                                 data.forEach(item => {
+                                    // Ảnh /images/... được WebClient chuyển hướng sang Backend.API (Program.cs)
                                     let img = item.hinhAnh || '/images/no-image.png';
-                                    if (img.startsWith('/images/')) img = "https://localhost:7001" + img;
                                     let price = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(item.gia);
-                                    
+
                                     const a = document.createElement('a');
                                     a.href = `/Products/Detail/${item.productId}`;
                                     a.className = 'd-flex align-items-center p-3 text-decoration-none text-dark border-bottom hover-bg-light';
                                     a.innerHTML = `
-                                        <img src="${img}" class="rounded me-3" style="width: 50px; height: 50px; object-fit: cover;" onerror="this.src='/images/no-image.png'">
+                                        <img class="rounded me-3" alt="" style="width: 50px; height: 50px; object-fit: contain;" onerror="this.onerror=null;this.src='/images/no-image.png'">
                                         <div class="flex-grow-1 overflow-hidden">
-                                            <div class="fw-bold text-truncate" style="font-size: 0.95rem;">${item.tenSP}</div>
+                                            <div class="fw-bold text-truncate" style="font-size: 0.95rem;"></div>
                                             <div class="text-danger fw-bold small">${price}</div>
                                         </div>
                                     `;
+                                    a.querySelector('img').src = img;
+                                    a.querySelector('.fw-bold').textContent = item.tenSP;
                                     suggestionsBox.appendChild(a);
                                 });
                                 suggestionsBox.classList.remove('d-none');

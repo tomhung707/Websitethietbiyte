@@ -1,11 +1,13 @@
 @model Cart
 @{ ViewData["Title"] = "Giỏ hàng"; }
-<div class="container py-4 fade-in-up">
+<div class="container py-2 fade-in-up">
+    <partial name="_CheckoutSteps" model="1" />
+
     <div class="d-flex align-items-center mb-4">
         <h3 class="fw-bold text-dark mb-0"><i class="bi bi-cart3 text-primary me-2"></i>Giỏ hàng của bạn</h3>
         @if (Model.Items.Count > 0)
         {
-            <span class="badge bg-primary rounded-pill ms-3 fs-6">@Model.Items.Count sản phẩm</span>
+            <span class="badge bg-primary rounded-pill ms-3 fs-6">@Model.Items.Sum(i => i.SoLuong) sản phẩm</span>
         }
     </div>
 
@@ -25,95 +27,56 @@
     else
     {
         <div class="row g-4">
-            <!-- Cột danh sách sản phẩm -->
             <div class="col-lg-8">
                 <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
-                    <div class="card-header bg-white border-bottom border-light py-3 px-4">
-                        <h5 class="fw-bold text-dark mb-0">Danh sách sản phẩm</h5>
-                    </div>
-                    <div class="card-body p-0">
-                        <div class="table-responsive">
-                            <table class="table table-hover align-middle mb-0" style="min-width: 600px;">
-                                <thead class="bg-light-accent text-muted small text-uppercase" style="letter-spacing: 0.5px;">
-                                    <tr>
-                                        <th class="ps-4 py-3 border-0">Sản phẩm</th>
-                                        <th class="py-3 border-0 text-center">Đơn giá</th>
-                                        <th class="py-3 border-0 text-center">Số lượng</th>
-                                        <th class="py-3 border-0 text-end">Thành tiền</th>
-                                        <th class="pe-4 py-3 border-0 text-center"></th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach (var i in Model.Items)
-                                    {
-                                        <tr class="border-bottom border-light">
-                                            <td class="ps-4 py-3">
-                                                <div class="d-flex align-items-center gap-3">
-                                                    <div class="bg-white rounded-3 p-1 border shadow-sm" style="width: 70px; height: 70px; display: flex; align-items: center; justify-content: center;">
-                                                        <img src="@(string.IsNullOrEmpty(i.HinhAnh) ? "/images/no-image.png" : i.HinhAnh)" onerror="this.onerror=null;this.src='/images/no-image.png';" class="img-fluid rounded" style="max-height: 100%; max-width: 100%; object-fit: contain;" />
-                                                    </div>
-                                                    <div>
-                                                        <a asp-controller="Products" asp-action="Detail" asp-route-id="@i.ProductId" class="text-decoration-none fw-bold text-dark hover-primary" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">@i.TenSP</a>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td class="py-3 text-center fw-medium text-dark">
-                                                @(i.Gia.ToString("N0")) đ
-                                            </td>
-                                            <td class="py-3">
-                                                <form asp-action="CapNhat" method="post" class="d-flex justify-content-center align-items-center">
-                                                    <input type="hidden" name="productId" value="@i.ProductId" />
-                                                    <div class="input-group input-group-sm" style="width: 120px;">
-                                                        <input type="number" name="soLuong" value="@i.SoLuong" min="1" class="form-control text-center fw-bold" onchange="this.form.submit()" />
-                                                    </div>
-                                                </form>
-                                            </td>
-                                            <td class="py-3 text-end fw-bold text-danger">
-                                                @(i.ThanhTien.ToString("N0")) đ
-                                            </td>
-                                            <td class="pe-4 py-3 text-center">
-                                                <form asp-action="Xoa" method="post">
-                                                    <input type="hidden" name="productId" value="@i.ProductId" />
-                                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-circle shadow-sm" style="width: 32px; height: 32px; padding: 0;" title="Xóa sản phẩm">
-                                                        <i class="bi bi-trash3-fill"></i>
-                                                    </button>
-                                                </form>
-                                            </td>
-                                        </tr>
-                                    }
-                                </tbody>
-                            </table>
+                    @foreach (var i in Model.Items)
+                    {
+                        <div class="cart-line">
+                            <a asp-controller="Products" asp-action="Detail" asp-route-id="@i.ProductId" class="cart-line-img">
+                                <img src="@(string.IsNullOrEmpty(i.HinhAnh) ? "/images/no-image.png" : i.HinhAnh)" alt="@i.TenSP" onerror="this.onerror=null;this.src='/images/no-image.png';" />
+                            </a>
+                            <div class="cart-line-info">
+                                <a asp-controller="Products" asp-action="Detail" asp-route-id="@i.ProductId" class="cart-line-name">@i.TenSP</a>
+                                <div class="small text-muted mt-1">Đơn giá: @(i.Gia.ToString("N0")) đ</div>
+                            </div>
+                            <div class="cart-line-ctrl">
+                                <form asp-action="CapNhat" method="post">
+                                    <input type="hidden" name="productId" value="@i.ProductId" />
+                                    <div class="qty-stepper">
+                                        <button type="button" data-step="-1" aria-label="Giảm số lượng"><i class="bi bi-dash"></i></button>
+                                        <input type="number" name="soLuong" value="@i.SoLuong" min="1" aria-label="Số lượng" onchange="this.form.submit()" />
+                                        <button type="button" data-step="1" aria-label="Tăng số lượng"><i class="bi bi-plus"></i></button>
+                                    </div>
+                                </form>
+                                <div class="cart-line-total">@(i.ThanhTien.ToString("N0")) đ</div>
+                                <form asp-action="Xoa" method="post" class="js-xoa" data-ten="@i.TenSP">
+                                    <input type="hidden" name="productId" value="@i.ProductId" />
+                                    <button type="submit" class="cart-line-del" title="Xoá khỏi giỏ" aria-label="Xoá @i.TenSP khỏi giỏ"><i class="bi bi-trash3"></i></button>
+                                </form>
+                            </div>
                         </div>
-                    </div>
+                    }
                 </div>
+                <a asp-controller="Products" asp-action="Index" class="text-decoration-none fw-medium"><i class="bi bi-arrow-left me-1"></i>Tiếp tục mua sắm</a>
             </div>
 
-            <!-- Cột tổng kết đơn hàng -->
             <div class="col-lg-4">
-                <div class="card border-0 shadow-sm rounded-4 sticky-top" style="top: 80px; z-index: 10;">
+                <div class="card border-0 shadow-sm rounded-4 sticky-lg-top" style="top: 96px; z-index: 10;">
                     <div class="card-header bg-white border-bottom border-light py-3 px-4">
                         <h5 class="fw-bold text-dark mb-0">Tóm tắt đơn hàng</h5>
                     </div>
                     <div class="card-body p-4">
-                        <div class="d-flex justify-content-between mb-3">
-                            <span class="text-muted">Tạm tính:</span>
-                            <span class="fw-medium text-dark">@(Model.TongTien.ToString("N0")) đ</span>
-                        </div>
                         <div class="d-flex justify-content-between mb-3 pb-3 border-bottom border-light">
                             <span class="text-muted">Phí vận chuyển:</span>
-                            <span class="fw-medium text-success">Miễn phí</span>
+                            <span class="fw-medium text-muted small">Từ 30.000 đ, chọn ở bước sau</span>
                         </div>
                         <div class="d-flex justify-content-between align-items-center mb-4">
-                            <span class="fw-bold text-dark fs-5">Tổng tiền:</span>
+                            <span class="fw-bold text-dark fs-5">Tạm tính:</span>
                             <span class="fw-bold text-danger fs-4">@(Model.TongTien.ToString("N0")) đ</span>
                         </div>
-                        <p class="small text-muted mb-4"><i class="bi bi-shield-check text-success me-1"></i> Thanh toán an toàn và bảo mật.</p>
-                        
-                        <a class="btn btn-primary btn-rounded w-100 py-3 fw-bold fs-6 shadow-sm mb-3" asp-action="Checkout">
-                            <i class="bi bi-credit-card me-2"></i> Tiến hành đặt hàng
-                        </a>
-                        <a asp-controller="Products" asp-action="Index" class="btn btn-light w-100 py-2 fw-medium text-muted hover-primary border">
-                            Tiếp tục mua sắm
+                        <p class="small text-muted mb-4"><i class="bi bi-shield-check text-success me-1"></i> Mã giảm giá áp dụng ở bước thanh toán.</p>
+                        <a class="btn btn-primary btn-rounded w-100 py-3 fw-bold fs-6 shadow-sm" asp-action="Checkout">
+                            Tiến hành đặt hàng <i class="bi bi-arrow-right ms-2"></i>
                         </a>
                     </div>
                 </div>
@@ -121,3 +84,33 @@
         </div>
     }
 </div>
+@section Scripts {
+<script>
+    // Nút +/- : đổi số lượng rồi gửi form cập nhật
+    document.querySelectorAll('.qty-stepper button[data-step]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const input = btn.parentNode.querySelector('input');
+            const moi = (parseInt(input.value) || 1) + parseInt(btn.dataset.step);
+            if (moi < 1) return;
+            input.value = moi;
+            input.form.submit();
+        });
+    });
+    // Hỏi lại trước khi xoá sản phẩm
+    document.querySelectorAll('form.js-xoa').forEach(f => {
+        f.addEventListener('submit', e => {
+            e.preventDefault();
+            Swal.fire({
+                title: 'Xoá sản phẩm?',
+                text: f.dataset.ten,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Xoá',
+                cancelButtonText: 'Giữ lại',
+                confirmButtonColor: '#dc3545',
+                customClass: { popup: 'rounded-4' }
+            }).then(r => { if (r.isConfirmed) f.submit(); });
+        });
+    });
+</script>
+}

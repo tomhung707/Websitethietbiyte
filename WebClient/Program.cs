@@ -20,6 +20,7 @@ if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
+app.UseStatusCodePagesWithReExecute("/Home/Error", "?code={0}");
 app.UseHttpsRedirection();
 
 // Ảnh do người dùng tải lên nằm ở wwwroot của Backend.API -> chuyển hướng sang đó

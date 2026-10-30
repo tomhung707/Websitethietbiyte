@@ -1,0 +1,18 @@
+@model int
+@* Bước hiện tại: 1 = Giỏ hàng, 2 = Thanh toán, 3 = Hoàn tất *@
+@{
+    var buoc = new[] { "Giỏ hàng", "Thanh toán", "Hoàn tất" };
+}
+<div class="checkout-steps" aria-label="Tiến trình mua hàng">
+    @for (int i = 1; i <= buoc.Length; i++)
+    {
+        if (i > 1)
+        {
+            <span class="checkout-step-line @(i <= Model ? "done" : "")"></span>
+        }
+        <span class="checkout-step @(i < Model ? "done" : i == Model ? "current" : "")" aria-current="@(i == Model ? "step" : null)">
+            <span class="checkout-step-num">@if (i < Model) { <i class="bi bi-check-lg"></i> } else { @i }</span>
+            <span class="checkout-step-label">@buoc[i - 1]</span>
+        </span>
+    }
+</div>
