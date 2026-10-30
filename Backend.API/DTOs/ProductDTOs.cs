@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Http;
 namespace Backend.API.DTOs;
 public class ProductCreateDto
 {
+    [MaxLength(50, ErrorMessage = "Mã sản phẩm tối đa 50 ký tự")]
+    public string? MaSP { get; set; }
     [Required(ErrorMessage = "Tên sản phẩm là bắt buộc")]
     [MaxLength(200, ErrorMessage = "Tên sản phẩm quá dài")]
     public string TenSP { get; set; } = null!;
@@ -24,9 +26,13 @@ public class ProductCreateDto
 
     [Range(0, 100000, ErrorMessage = "Số lượng tồn kho không hợp lệ")]
     public int SoLuongTonBanDau { get; set; } = 0;
+    // Chi nhánh nhận tồn kho ban đầu (bỏ trống = chi nhánh 1)
+    public int? ChiNhanhId { get; set; }
 }
 public class ProductUpdateDto
 {
+    [MaxLength(50, ErrorMessage = "Mã sản phẩm tối đa 50 ký tự")]
+    public string? MaSP { get; set; }
     public string TenSP { get; set; } = null!;
     public string? MoTa { get; set; }
     public string? ThongSoKyThuat { get; set; }
@@ -43,6 +49,7 @@ public class ProductUpdateDto
 public class ProductViewDto
 {
     public int ProductId { get; set; }
+    public string? MaSP { get; set; }
     public string TenSP { get; set; } = null!;
     public string? MoTa { get; set; }
     public string? ThongSoKyThuat { get; set; }

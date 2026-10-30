@@ -11,21 +11,47 @@ public class CartController : Controller
     public CartController(CartService cart, ApiClient api) { _cart = cart; _api = api; }
     public IActionResult Index() => View(_cart.LayGioHang());
     [HttpGet, HttpPost]
-    public async Task<IActionResult> Them(int productId, int soLuong = 1)
+    public async Task<IActionResult> Them(int productId, int soLuong = 1, int? chiNhanhId = null)
     {
         if (HttpContext.Session.GetString("Token") == null)
         {
-            return RedirectToAction("Login", "Account", new { returnUrl = Url.Action("Them", "Cart", new { productId, soLuong }) });
+            return RedirectToAction("Login", "Account", new { returnUrl = Url.Action("Them", "Cart", new { productId, soLuong, chiNhanhId }) });
         }
         var p = await _api.GetAsync<JObject>($"api/products/{productId}");
         if (p == null) return NotFound();
+        IActionResult VeTrangSanPham(string loi)
+        {
+            TempData["Loi"] = loi;
+            return RedirectToAction("Detail", "Products", new { id = productId });
+        }
+
+        // API chỉ trả tồn kho của chi nhánh đang hoạt động
+        var tonKho = p["inventories"]?.ToObject<List<JObject>>() ?? new List<JObject>();
+        var gio = _cart.LayGioHang();
+        var daCoTrongGio = gio.Items.FirstOrDefault(i => i.ProductId == productId)?.SoLuong ?? 0;
+        // Không chọn chi nhánh (vd. bấm từ link cũ): ưu tiên chi nhánh của giỏ, rồi chi nhánh còn đủ hàng
+        chiNhanhId ??= gio.ChiNhanhId
+            ?? tonKho.FirstOrDefault(i => i.Value<int>("soLuongTon") >= soLuong)?.Value<int>("chiNhanhId");
+        var kho = tonKho.FirstOrDefault(i => i.Value<int>("chiNhanhId") == chiNhanhId);
+        if (kho == null) return VeTrangSanPham("Vui lòng chọn một chi nhánh còn hàng.");
+        var tenChiNhanh = kho["chiNhanh"]?.Value<string>("tenChiNhanh") ?? $"Chi nhánh {chiNhanhId}";
+
+        if (gio.ChiNhanhId != null && gio.ChiNhanhId != chiNhanhId)
+            return VeTrangSanPham($"Giỏ hàng đang lấy hàng tại {gio.TenChiNhanh}. Mỗi đơn chỉ lấy hàng từ một chi nhánh, "
+                + "hãy chọn cùng chi nhánh hoặc đặt xong / xoá giỏ hàng hiện tại trước.");
+        var ton = kho.Value<int>("soLuongTon");
+        if (soLuong < 1 || daCoTrongGio + soLuong > ton)
+            return VeTrangSanPham($"{tenChiNhanh} chỉ còn {ton} sản phẩm" + (daCoTrongGio > 0 ? $" (giỏ hàng đã có {daCoTrongGio})." : "."));
+
         _cart.ThemVaoGio(new CartItem
         {
             ProductId = productId,
             TenSP = p.Value<string>("tenSP")!,
             Gia = p.Value<decimal>("gia"),
             HinhAnh = p.Value<string>("hinhAnh"),
-            SoLuong = soLuong
+            SoLuong = soLuong,
+            ChiNhanhId = chiNhanhId.Value,
+            TenChiNhanh = tenChiNhanh
         });
         TempData["ToastMessage"] = $"Đã thêm {soLuong} sản phẩm vào giỏ hàng!";
         return RedirectToAction("Detail", "Products", new { id = productId });
@@ -61,9 +87,9 @@ public class CartController : Controller
         var promotions = await _api.GetAsync<List<JObject>>("api/promotions");
         if (promotions != null)
         {
-            ViewBag.Promotions = promotions.Where(p => 
-                p.Value<bool>("trangThai") && 
-                p.Value<DateTime>("ngayBatDau") <= DateTime.Now && 
+            ViewBag.Promotions = promotions.Where(p =>
+                p.Value<bool>("trangThai") &&
+                p.Value<DateTime>("ngayBatDau") <= DateTime.Now &&
                 p.Value<DateTime>("ngayKetThuc") >= DateTime.Now).ToList();
         }
 
@@ -102,6 +128,7 @@ public class CartController : Controller
             GhiChu = vm.GhiChu,
             PhuongThucThanhToan = vm.PhuongThucThanhToan,
             PhuongThucGiaoHang = vm.PhuongThucGiaoHang,
+            ChiNhanhId = cart.ChiNhanhId,
             ChiTiet = cart.Items.Select(i => new { ProductId = i.ProductId, SoLuong = i.SoLuong })
         };
         var (thanhCong, loi, order) = await _api.PostAsync<JObject>("api/orders", body);

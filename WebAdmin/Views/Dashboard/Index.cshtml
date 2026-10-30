@@ -3,6 +3,10 @@
 @{
     ViewData["Title"] = "Tổng quan hệ thống";
     var timeRange = (string)ViewBag.TimeRange;
+    var dsChiNhanh = (List<JObject>)ViewBag.ChiNhanh;
+    int? chiNhanhId = ViewBag.ChiNhanhId;
+    // Tên chi nhánh dưới mỗi dòng "sắp hết hàng" chỉ cần khi đang xem gộp nhiều chi nhánh
+    var hienTenChiNhanh = (Model?.Value<int>("soChiNhanh") ?? 0) > 1 && Model?["ky"]?["chiNhanhId"]?.Type != JTokenType.Integer;
     var cacKy = new[]
     {
         ("day", "Hôm nay"), ("week", "7 ngày qua"), ("month", "30 ngày qua"),
@@ -53,9 +57,19 @@
                     <option value="@ma" selected="@(timeRange == ma)">@ten</option>
                 }
             </select>
+            @if (dsChiNhanh.Count > 1)
+            {
+                <select name="chiNhanhId" class="ms-2" onchange="this.form.submit()" aria-label="Chọn chi nhánh">
+                    <option value="">Tất cả chi nhánh</option>
+                    @foreach (var cn in dsChiNhanh)
+                    {
+                        <option value="@cn["chiNhanhId"]" selected="@(cn.Value<int>("chiNhanhId") == chiNhanhId)">@cn["tenChiNhanh"]</option>
+                    }
+                </select>
+            }
             <noscript><button type="submit" class="btn btn-sm btn-light rounded-pill">Xem</button></noscript>
         </form>
-        <a href="@Url.Action("Export")" class="btn btn-sm btn-light rounded-pill px-3"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Xuất báo cáo</a>
+        <a href="@Url.Action("Export", new { chiNhanhId })" class="btn btn-sm btn-light rounded-pill px-3"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Xuất báo cáo</a>
         <a href="@Url.Action("Backup")" class="btn btn-sm btn-light rounded-pill px-3"><i class="bi bi-cloud-arrow-down me-1"></i>Sao lưu</a>
     </div>
 </div>
@@ -414,7 +428,10 @@
                     var het = s.Value<int>("soLuongTon") == 0;
                     <li>
                         <span class="dash-chip sm @(het ? "c-red" : "c-orange")"><i class="bi @(het ? "bi-x-circle" : "bi-exclamation-triangle")"></i></span>
-                        <span class="flex-grow-1 text-truncate" title="@s["tenSP"]">@s["tenSP"]</span>
+                        <span class="flex-grow-1 min-w-0">
+                            <span class="d-block text-truncate" title="@s["tenSP"]">@s["tenSP"]</span>
+                            @if (hienTenChiNhanh) { <span class="d-block small text-muted text-truncate">@s["tenChiNhanh"]</span> }
+                        </span>
                         <span class="dash-pill @(het ? "red" : "orange")">@(het ? "Hết hàng" : $"Còn {s["soLuongTon"]}")</span>
                     </li>
                 }

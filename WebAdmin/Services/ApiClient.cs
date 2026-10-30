@@ -62,6 +62,24 @@ public class ApiClient
         var urls = Newtonsoft.Json.Linq.JObject.Parse(json)["urls"]?.ToObject<List<string>>() ?? new List<string>();
         return (urls, null);
     }
+    // Gửi 1 file kèm các trường form, trả về JSON thô của API (thành công hoặc lỗi)
+    public async Task<(bool ThanhCong, string Json)> PostFileAsync(string url, Stream file, string tenFile, Dictionary<string, string> truong)
+    {
+        GanToken();
+        using var content = new MultipartFormDataContent();
+        var part = new StreamContent(file);
+        part.Headers.ContentType = new MediaTypeHeaderValue("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        content.Add(part, "file", tenFile);
+        foreach (var (k, v) in truong) content.Add(new StringContent(v), k);
+        var res = await _http.PostAsync(url, content);
+        return (res.IsSuccessStatusCode, await res.Content.ReadAsStringAsync());
+    }
+    public async Task<byte[]?> GetBytesAsync(string url)
+    {
+        GanToken();
+        var res = await _http.GetAsync(url);
+        return res.IsSuccessStatusCode ? await res.Content.ReadAsByteArrayAsync() : null;
+    }
     // Lấy câu thông báo dễ đọc từ JSON lỗi của API ({ message }, ValidationProblem { errors } hoặc chuỗi thường)
     public static string DocLoi(string? json)
     {

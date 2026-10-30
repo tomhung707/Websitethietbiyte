@@ -340,6 +340,19 @@ body {
 .usp-title { font-weight: 700; font-size: 0.95rem; color: var(--text-main); }
 .usp-sub { font-size: 0.8rem; color: var(--text-muted); }
 
+/* ===== Chọn chi nhánh lấy hàng (chi tiết SP) ===== */
+.branch-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.branch-option { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border: 2px solid #e2e8f0; border-radius: 14px; background: #fff; cursor: pointer; transition: border-color 0.15s, background 0.15s; margin: 0; }
+.branch-option:hover { border-color: var(--primary-light); }
+.branch-name { font-weight: 700; color: var(--text-main); font-size: 0.92rem; }
+.branch-addr { font-size: 0.78rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.branch-stock { font-size: 0.8rem; font-weight: 600; }
+.branch-stock.in { color: #0f8a4a; }
+.branch-stock.out { color: #9ca3af; }
+.btn-check:checked + .branch-option { border-color: var(--primary-color); background: var(--light-accent); }
+.btn-check:focus-visible + .branch-option { box-shadow: 0 0 0 3px rgba(58, 136, 145, 0.35); }
+.btn-check:disabled + .branch-option { cursor: not-allowed; opacity: 0.6; background: #f8fafc; }
+
 /* ===== Thanh "Thêm vào giỏ" cố định (chi tiết SP, điện thoại) ===== */
 .mobile-buy-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1030; background: #fff; box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.08); padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 12px; transform: translateY(110%); transition: transform 0.25s ease; }
 .mobile-buy-bar.show { transform: translateY(0); }

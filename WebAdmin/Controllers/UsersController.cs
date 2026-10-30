@@ -9,7 +9,17 @@ public class UsersController : BaseAdminController
     public async Task<IActionResult> Index()
     {
         var users = await _api.GetAsync<JArray>("api/users");
+        ViewBag.ChiNhanh = (await _api.GetAsync<JObject>("api/chinhanh"))?["danhSach"]?.ToObject<List<JObject>>() ?? new List<JObject>();
         return View(users);
+    }
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> GanChiNhanh(int id, int? chiNhanhId)
+    {
+        var (ok, loi) = await _api.PutAsync($"api/users/{id}/chi-nhanh", new { ChiNhanhId = chiNhanhId });
+        if (ok) TempData["Thanhcong"] = "Đã cập nhật chi nhánh làm việc của nhân viên.";
+        else TempData["Loi"] = "Không gán được chi nhánh: " + ApiClient.DocLoi(loi);
+        return RedirectToAction(nameof(Index));
     }
     [HttpPost]
     [ValidateAntiForgeryToken]

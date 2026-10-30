@@ -50,6 +50,7 @@ public class ProductsController : Controller
             }
         }
         ViewBag.CanReview = canReview;
+        ViewBag.ChiNhanh = await _api.GetAsync<List<JObject>>("api/chinhanh/cong-khai") ?? new List<JObject>();
         var reviews = await _api.GetAsync<List<JObject>>($"api/reviews/san-pham/{id}");
         ViewBag.Reviews = reviews ?? new List<JObject>();
         

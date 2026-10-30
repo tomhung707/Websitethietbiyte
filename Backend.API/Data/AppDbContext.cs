@@ -28,6 +28,8 @@ public class AppDbContext : DbContext
     public DbSet<SupportTicket> SupportTickets => Set<SupportTicket>();
     public DbSet<SupportMessage> SupportMessages => Set<SupportMessage>();
     public DbSet<CareActivity> CareActivities => Set<CareActivity>();
+    public DbSet<ChiNhanh> ChiNhanhs => Set<ChiNhanh>();
+    public DbSet<LichSuNhapKho> LichSuNhapKhos => Set<LichSuNhapKho>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -84,9 +86,23 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<ProductImage>().HasKey(pi => pi.ImageId);
         modelBuilder.Entity<UserBehavior>().HasKey(ub => ub.BehaviorId);
         modelBuilder.Entity<Product>()
-            .HasOne(p => p.Inventory)
+            .HasMany(p => p.Inventories)
             .WithOne(i => i.Product)
-            .HasForeignKey<Inventory>(i => i.ProductId);
+            .HasForeignKey(i => i.ProductId);
+        modelBuilder.Entity<Inventory>()
+            .HasIndex(i => new { i.ProductId, i.ChiNhanhId }).IsUnique();
+        modelBuilder.Entity<Inventory>()
+            .HasOne(i => i.ChiNhanh).WithMany().HasForeignKey(i => i.ChiNhanhId).OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<ChiNhanh>().ToTable("ChiNhanh");
+        modelBuilder.Entity<LichSuNhapKho>().ToTable("LichSuNhapKho");
+        modelBuilder.Entity<LichSuNhapKho>()
+            .HasOne(l => l.ChiNhanh).WithMany().HasForeignKey(l => l.ChiNhanhId).OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<LichSuNhapKho>()
+            .HasOne(l => l.NguoiNhap).WithMany().HasForeignKey(l => l.NguoiNhapId).OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<Order>()
+            .HasOne(o => o.ChiNhanh).WithMany().HasForeignKey(o => o.ChiNhanhId).OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<User>()
+            .HasOne(u => u.ChiNhanh).WithMany().HasForeignKey(u => u.ChiNhanhId).OnDelete(DeleteBehavior.Restrict);
         modelBuilder.Entity<WarrantyMedia>().HasKey(wm => wm.MediaId);
         modelBuilder.Entity<WarrantyRequest>().HasKey(w => w.RequestId);
         modelBuilder.Entity<CustomerNote>().HasKey(n => n.NoteId);

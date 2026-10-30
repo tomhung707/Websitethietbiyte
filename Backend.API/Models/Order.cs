@@ -33,6 +33,9 @@ public class Order
     public string PhuongThucThanhToan { get; set; } = "COD";
     public string PhuongThucGiaoHang { get; set; } = "GiaoHangTieuChuan";
     public bool DaThanhToan { get; set; } = false;
+    // Chi nhánh xuất hàng cho đơn (khách chọn ở trang chi tiết sản phẩm)
+    public int? ChiNhanhId { get; set; }
+    public ChiNhanh? ChiNhanh { get; set; }
     public int? NhanVienXuLyId { get; set; }
     public User? NhanVienXuLy { get; set; }
     public ICollection<OrderDetail> OrderDetails { get; set; } = new List<OrderDetail>();

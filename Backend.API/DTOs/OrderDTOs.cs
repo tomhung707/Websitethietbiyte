@@ -26,6 +26,9 @@ public class OrderCreateDto
     public string PhuongThucThanhToan { get; set; } = "COD";
     public string PhuongThucGiaoHang { get; set; } = "GiaoHangTieuChuan";
 
+    // Chi nhánh lấy hàng; bỏ trống thì hệ thống tự chọn chi nhánh đủ hàng
+    public int? ChiNhanhId { get; set; }
+
     [MinLength(1, ErrorMessage = "Đơn hàng phải có ít nhất 1 sản phẩm")]
     public List<OrderItemDto> ChiTiet { get; set; } = new();
 }

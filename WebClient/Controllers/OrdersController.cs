@@ -37,10 +37,20 @@ public class OrdersController : Controller
     {
         var order = await _api.GetAsync<JObject>($"api/orders/{id}");
         if (order == null) return NotFound();
+        // Mua lại từ đúng chi nhánh của đơn cũ
+        var chiNhanhId = order.Value<int?>("chiNhanhId") ?? 1;
+        var gio = cartService.LayGioHang();
+        if (gio.ChiNhanhId != null && gio.ChiNhanhId != chiNhanhId)
+        {
+            TempData["Loi"] = $"Giỏ hàng đang lấy hàng tại {gio.TenChiNhanh}, còn đơn #{id} lấy hàng tại chi nhánh khác. Hãy đặt xong hoặc xoá giỏ hàng trước.";
+            return RedirectToAction("Index", "Cart");
+        }
         foreach(var d in order["orderDetails"]!)
         {
             cartService.ThemVaoGio(new CartItem
             {
+                ChiNhanhId = chiNhanhId,
+                TenChiNhanh = order["chiNhanh"]?.Value<string>("tenChiNhanh"),
                 ProductId = d.Value<int>("productId"),
                 TenSP = d["product"]!.Value<string>("tenSP")!,
                 Gia = d.Value<decimal>("donGia"),

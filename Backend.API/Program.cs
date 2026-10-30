@@ -36,6 +36,7 @@ builder.Services.AddScoped<TokenService>();
 builder.Services.AddScoped<EmailService>();
 builder.Services.AddScoped<RecommendationService>();
 builder.Services.AddScoped<CareService>();
+builder.Services.AddScoped<NhapKhoExcelService>();
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowWebApps", policy =>

@@ -13,11 +13,24 @@
         ("DaHuy", "Đã hủy", "bg-danger")
     };
     var demTheoTrangThai = (Dictionary<string, int>)ViewBag.DemTheoTrangThai;
+    var dsChiNhanh = (List<JObject>)ViewBag.ChiNhanh;
+    int? chiNhanhId = ViewBag.ChiNhanhId;
+    var nhieuChiNhanh = dsChiNhanh.Count > 1;
 }
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
     <h3 class="fw-bold text-primary mb-0"><i class="bi bi-receipt me-2"></i>Quản lý Đơn hàng</h3>
-    <form method="get" asp-action="Index" class="d-flex gap-2">
+    <form method="get" asp-action="Index" class="d-flex flex-wrap gap-2">
         @if (!string.IsNullOrEmpty(trangThaiHienTai)) { <input type="hidden" name="trangThai" value="@trangThaiHienTai" /> }
+        @if (nhieuChiNhanh)
+        {
+            <select name="chiNhanhId" class="form-select w-auto" onchange="this.form.submit()" aria-label="Chi nhánh">
+                <option value="">Tất cả chi nhánh</option>
+                @foreach (var cn in dsChiNhanh)
+                {
+                    <option value="@cn["chiNhanhId"]" selected="@(cn.Value<int>("chiNhanhId") == chiNhanhId)">@cn["tenChiNhanh"]</option>
+                }
+            </select>
+        }
         <input type="search" name="tuKhoa" value="@tuKhoa" class="form-control" placeholder="Mã đơn, tên khách, SĐT..." style="min-width:240px" />
         <button class="btn btn-outline-primary"><i class="bi bi-search"></i></button>
     </form>
@@ -27,10 +40,10 @@
     <div class="alert alert-danger"><i class="bi bi-exclamation-triangle me-2"></i>@ViewBag.Loi</div>
 }
 <div class="d-flex flex-wrap gap-2 mb-3">
-    <a asp-action="Index" asp-route-tuKhoa="@tuKhoa" class="btn btn-sm @(string.IsNullOrEmpty(trangThaiHienTai) ? "btn-primary" : "btn-outline-primary")">Tất cả (@demTheoTrangThai.Values.Sum())</a>
+    <a asp-action="Index" asp-route-tuKhoa="@tuKhoa" asp-route-chiNhanhId="@chiNhanhId" class="btn btn-sm @(string.IsNullOrEmpty(trangThaiHienTai) ? "btn-primary" : "btn-outline-primary")">Tất cả (@demTheoTrangThai.Values.Sum())</a>
     @foreach (var (ma, ten, _) in trangThais)
     {
-        <a asp-action="Index" asp-route-trangThai="@ma" asp-route-tuKhoa="@tuKhoa" class="btn btn-sm @(trangThaiHienTai == ma ? "btn-primary" : "btn-outline-primary")">
+        <a asp-action="Index" asp-route-trangThai="@ma" asp-route-tuKhoa="@tuKhoa" asp-route-chiNhanhId="@chiNhanhId" class="btn btn-sm @(trangThaiHienTai == ma ? "btn-primary" : "btn-outline-primary")">
             @ten (@(demTheoTrangThai.TryGetValue(ma, out var n) ? n : 0))
         </a>
     }
@@ -38,11 +51,11 @@
 <div class="card dash-card p-0 overflow-hidden">
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0 order-table">
-            <thead class="table-light"><tr><th class="ps-4">Mã ĐH</th><th>Khách hàng</th><th>Ngày đặt</th><th class="text-center">Số SP</th><th class="text-end">Tổng tiền</th><th>Thanh toán</th><th>Trạng thái</th><th></th></tr></thead>
+            <thead class="table-light"><tr><th class="ps-4">Mã ĐH</th><th>Khách hàng</th><th>Ngày đặt</th>@if (nhieuChiNhanh) { <th>Chi nhánh</th> }<th class="text-center">Số SP</th><th class="text-end">Tổng tiền</th><th>Thanh toán</th><th>Trạng thái</th><th></th></tr></thead>
             <tbody>
             @if (Model.Count == 0)
             {
-                <tr><td colspan="8" class="text-center text-muted py-4">Không có đơn hàng phù hợp.</td></tr>
+                <tr><td colspan="9" class="text-center text-muted py-4">Không có đơn hàng phù hợp.</td></tr>
             }
             @foreach (var o in Model)
             {
@@ -54,6 +67,7 @@
                         <div class="small text-muted">@o["sdtNhan"]</div>
                     </td>
                     <td>@Convert.ToDateTime(o["ngayDat"]).ToString("dd/MM/yyyy HH:mm")</td>
+                    @if (nhieuChiNhanh) { <td class="small">@o["chiNhanh"]?["tenChiNhanh"]</td> }
                     <td class="text-center">@(o["orderDetails"]?.Sum(d => d.Value<int>("soLuong")) ?? 0)</td>
                     <td class="text-end fw-semibold text-danger">@Convert.ToDecimal(o["tongTien"]).ToString("N0") đ</td>
                     <td>

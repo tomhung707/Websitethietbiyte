@@ -34,7 +34,9 @@ public class CareService
         public int? ProductId { get; set; }
     }
 
-    public async Task<List<CareTask>> LayDanhSachAsync()
+    // chiNhanhId: nhân viên đã gán chi nhánh chỉ nhận việc của đơn thuộc chi nhánh mình
+    // (việc "sắp rời bỏ" tính theo khách nên vẫn dùng chung)
+    public async Task<List<CareTask>> LayDanhSachAsync(int? chiNhanhId = null)
     {
         var now = DateTime.Now;
         var ketQua = new List<CareTask>();
@@ -42,7 +44,7 @@ public class CareService
         var donDaGiao = await _db.Orders.AsNoTracking()
             .Include(o => o.User)
             .Include(o => o.OrderDetails).ThenInclude(d => d.Product).ThenInclude(p => p.Category)
-            .Where(o => o.TrangThai == OrderStatus.DaGiao && o.User.TrangThai)
+            .Where(o => o.TrangThai == OrderStatus.DaGiao && o.User.TrangThai && (chiNhanhId == null || o.ChiNhanhId == chiNhanhId))
             .ToListAsync();
 
         var daXuLy = await _db.CareActivities.AsNoTracking()

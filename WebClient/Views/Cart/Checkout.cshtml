@@ -116,6 +116,13 @@
                     </select>
                 </div>
                 
+                @if (cart.TenChiNhanh != null)
+                {
+                    <div class="d-flex justify-content-between fs-6 mb-2">
+                        <span class="text-muted">Lấy hàng tại:</span>
+                        <span class="fw-medium text-end"><i class="bi bi-shop text-primary me-1"></i>@cart.TenChiNhanh</span>
+                    </div>
+                }
                 <div class="d-flex justify-content-between fs-6 mb-2">
                     <span class="text-muted">Tạm tính:</span>
                     <span class="fw-medium">@total.ToString("N0") đ</span>

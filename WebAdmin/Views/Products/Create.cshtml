@@ -5,10 +5,17 @@
 @if (ViewBag.Loi != null) { <div class="alert alert-danger">@ViewBag.Loi</div> }
 <div class="card p-4" style="max-width:700px">
     <div asp-validation-summary="All" class="text-danger mb-3 fw-bold"></div><form asp-action="Create" method="post" enctype="multipart/form-data">
-        <div class="mb-3">
-            <label class="form-label">Tên sản phẩm</label>
-            <input asp-for="TenSP" class="form-control" required />
-            <span asp-validation-for="TenSP" class="text-danger"></span>
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <label class="form-label">Mã SP</label>
+                <input asp-for="MaSP" class="form-control" placeholder="Để trống = tự sinh" />
+                <span asp-validation-for="MaSP" class="text-danger"></span>
+            </div>
+            <div class="col-md-8 mb-3">
+                <label class="form-label">Tên sản phẩm</label>
+                <input asp-for="TenSP" class="form-control" required />
+                <span asp-validation-for="TenSP" class="text-danger"></span>
+            </div>
         </div>
         <div class="mb-3">
             <label class="form-label fw-bold">Mô tả chi tiết</label>
@@ -45,7 +52,19 @@
             </div>
             <div class="col-md-6 mb-3">
                 <label class="form-label">Số lượng tồn ban đầu</label>
-                <input asp-for="SoLuongTonBanDau" type="number" min="0" class="form-control" />
+                <div class="input-group">
+                    <input asp-for="SoLuongTonBanDau" type="number" min="0" class="form-control" />
+                    @{ var dsChiNhanh = (List<JObject>)ViewBag.ChiNhanh; }
+                    @if (dsChiNhanh.Count > 1)
+                    {
+                        <select asp-for="ChiNhanhId" class="form-select" aria-label="Chi nhánh nhập kho">
+                            @foreach (var cn in dsChiNhanh)
+                            {
+                                <option value="@cn["chiNhanhId"]">@cn["tenChiNhanh"]</option>
+                            }
+                        </select>
+                    }
+                </div>
                 <span asp-validation-for="SoLuongTonBanDau" class="text-danger"></span>
             </div>
         </div>

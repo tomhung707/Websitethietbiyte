@@ -140,6 +140,7 @@ body { font-family: 'Inter', sans-serif; background-color: var(--background-ligh
     border: 0; border-radius: 999px; padding: 7px 38px 7px 38px; font-size: 0.875rem; font-weight: 600; color: var(--primary-color);
     box-shadow: 0 2px 8px rgba(0,0,0,0.12); min-width: 170px;
 }
+.dash-range-select select ~ select { padding-left: 16px; min-width: 0; max-width: 220px; }
 .dash-range-select select:focus-visible { outline: 3px solid rgba(255,255,255,0.6); outline-offset: 2px; }
 
 /* Màu nhận diện cho icon (nền nhạt + icon đậm) */

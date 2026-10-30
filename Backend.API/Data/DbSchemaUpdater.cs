@@ -124,6 +124,56 @@ public static class DbSchemaUpdater
                 NgayThucHien datetime2(7) NOT NULL);
             CREATE INDEX IX_CareActivities_LoaiViec_ThamChieuId ON dbo.CareActivities(LoaiViec, ThamChieuId);
           END",
+
+        // Đa chi nhánh: chi nhánh 1 là cửa hàng hiện có, toàn bộ tồn kho/đơn cũ thuộc chi nhánh này
+        @"IF OBJECT_ID('dbo.ChiNhanh', 'U') IS NULL
+          BEGIN
+            CREATE TABLE dbo.ChiNhanh(
+                ChiNhanhId int IDENTITY(1,1) NOT NULL CONSTRAINT PK_ChiNhanh PRIMARY KEY,
+                TenChiNhanh nvarchar(200) NOT NULL,
+                DiaChi nvarchar(500) NULL,
+                SDT nvarchar(20) NULL,
+                TrangThai nvarchar(20) NOT NULL,
+                NgayTao datetime2(7) NOT NULL);
+            SET IDENTITY_INSERT dbo.ChiNhanh ON;
+            INSERT dbo.ChiNhanh(ChiNhanhId, TenChiNhanh, DiaChi, SDT, TrangThai, NgayTao)
+            VALUES (1, N'Chi nhánh 1 - Trụ sở chính', N'123 Đường Y Tế, Quận 1, TP.HCM', N'19001234', N'HoatDong', SYSDATETIME());
+            SET IDENTITY_INSERT dbo.ChiNhanh OFF;
+          END",
+        @"IF COL_LENGTH('dbo.Inventory', 'ChiNhanhId') IS NULL
+            ALTER TABLE dbo.Inventory ADD ChiNhanhId int NOT NULL
+                CONSTRAINT DF_Inventory_ChiNhanhId DEFAULT (1)
+                CONSTRAINT FK_Inventory_ChiNhanh_ChiNhanhId REFERENCES dbo.ChiNhanh(ChiNhanhId);",
+        // Mỗi sản phẩm chỉ có một dòng tồn kho tại mỗi chi nhánh (bỏ qua nếu dữ liệu cũ đang bị trùng)
+        @"IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_Inventory_ProductId_ChiNhanhId' AND object_id = OBJECT_ID('dbo.Inventory'))
+            AND NOT EXISTS (SELECT 1 FROM dbo.Inventory GROUP BY ProductId, ChiNhanhId HAVING COUNT(*) > 1)
+            CREATE UNIQUE INDEX IX_Inventory_ProductId_ChiNhanhId ON dbo.Inventory(ProductId, ChiNhanhId);",
+        @"IF COL_LENGTH('dbo.Orders', 'ChiNhanhId') IS NULL
+            ALTER TABLE dbo.Orders ADD ChiNhanhId int NULL
+                CONSTRAINT FK_Orders_ChiNhanh_ChiNhanhId REFERENCES dbo.ChiNhanh(ChiNhanhId);",
+        @"UPDATE dbo.Orders SET ChiNhanhId = 1 WHERE ChiNhanhId IS NULL;",
+        @"IF COL_LENGTH('dbo.Users', 'ChiNhanhId') IS NULL
+            ALTER TABLE dbo.Users ADD ChiNhanhId int NULL
+                CONSTRAINT FK_Users_ChiNhanh_ChiNhanhId REFERENCES dbo.ChiNhanh(ChiNhanhId);",
+        @"IF COL_LENGTH('dbo.Products', 'MaSP') IS NULL
+            ALTER TABLE dbo.Products ADD MaSP nvarchar(50) NULL;",
+        @"UPDATE dbo.Products SET MaSP = CONCAT('SP', RIGHT(CONCAT('0000', ProductId), 4)) WHERE MaSP IS NULL OR MaSP = '';",
+        @"IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_Products_MaSP' AND object_id = OBJECT_ID('dbo.Products'))
+            CREATE UNIQUE INDEX IX_Products_MaSP ON dbo.Products(MaSP) WHERE MaSP IS NOT NULL;",
+        @"IF OBJECT_ID('dbo.LichSuNhapKho', 'U') IS NULL
+          BEGIN
+            CREATE TABLE dbo.LichSuNhapKho(
+                LichSuNhapKhoId int IDENTITY(1,1) NOT NULL CONSTRAINT PK_LichSuNhapKho PRIMARY KEY,
+                ChiNhanhId int NOT NULL CONSTRAINT FK_LichSuNhapKho_ChiNhanh_ChiNhanhId REFERENCES dbo.ChiNhanh(ChiNhanhId),
+                NguoiNhapId int NOT NULL CONSTRAINT FK_LichSuNhapKho_Users_NguoiNhapId REFERENCES dbo.Users(UserId),
+                TenFile nvarchar(260) NOT NULL,
+                CheDo nvarchar(20) NOT NULL,
+                SoDongTonKho int NOT NULL,
+                SoSanPhamMoi int NOT NULL,
+                SoDanhMucMoi int NOT NULL,
+                NgayNhap datetime2(7) NOT NULL);
+            CREATE INDEX IX_LichSuNhapKho_ChiNhanhId ON dbo.LichSuNhapKho(ChiNhanhId);
+          END",
     };
 
     public static void EnsureUpToDate(AppDbContext db, ILogger logger)

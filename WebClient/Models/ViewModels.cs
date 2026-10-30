@@ -56,10 +56,16 @@ public class CartItem
     public decimal Gia { get; set; }
     public string? HinhAnh { get; set; }
     public int SoLuong { get; set; }
+    // Chi nhánh lấy hàng (cả giỏ dùng chung một chi nhánh)
+    public int ChiNhanhId { get; set; }
+    public string? TenChiNhanh { get; set; }
     public decimal ThanhTien => Gia * SoLuong;
 }
 public class Cart
 {
     public List<CartItem> Items { get; set; } = new();
     public decimal TongTien => Items.Sum(i => i.ThanhTien);
+    // Giỏ trống thì chưa gắn chi nhánh
+    public int? ChiNhanhId => Items.FirstOrDefault()?.ChiNhanhId;
+    public string? TenChiNhanh => Items.FirstOrDefault()?.TenChiNhanh;
 }

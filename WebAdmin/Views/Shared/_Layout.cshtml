@@ -21,6 +21,7 @@
     var hoTen = ViewBag.HoTen as string ?? "";
     var chuCaiDau = hoTen.Split(' ', StringSplitOptions.RemoveEmptyEntries).LastOrDefault()?.Substring(0, 1).ToUpper() ?? "?";
     var laCskh = Context.Session.GetString("RoleName") is "Admin" or "NhanVienCSKH";
+    var laKho = Context.Session.GetString("RoleName") is "Admin" or "NhanVienKho";
 
     <div class="d-flex">
         <aside class="sidebar" id="sidebar">
@@ -45,6 +46,10 @@
                     <li class="nav-item"><a class="nav-link @Active("Categories")" asp-controller="Categories" asp-action="Index"><i class="bi bi-tags"></i> Danh mục</a></li>
                     <li class="nav-item"><a class="nav-link @Active("Suppliers")" asp-controller="Suppliers" asp-action="Index"><i class="bi bi-building"></i> Nhà cung cấp</a></li>
                     <li class="nav-item"><a class="nav-link @Active("Inventory")" asp-controller="Inventory" asp-action="Index"><i class="bi bi-archive"></i> Tồn kho</a></li>
+                    @if (laKho)
+                    {
+                        <li class="nav-item"><a class="nav-link @Active("ChiNhanh")" asp-controller="ChiNhanh" asp-action="Index"><i class="bi bi-shop"></i> Chi nhánh</a></li>
+                    }
 
                     <li class="sidebar-group">Marketing</li>
                     <li class="nav-item"><a class="nav-link @Active("Promotions")" asp-controller="Promotions" asp-action="Index"><i class="bi bi-percent"></i> Khuyến mãi</a></li>

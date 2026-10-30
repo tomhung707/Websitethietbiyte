@@ -1,4 +1,5 @@
 ﻿@model JObject
+@inject WebClient.Services.CartService GioHang
 @{ ViewData["Title"] = Model["tenSP"]?.ToString(); }
 
 <style>
@@ -392,6 +393,22 @@
                     </a>
                 </div>
                 
+                @{
+                    // Tồn kho theo từng chi nhánh đang hoạt động (API chỉ trả chi nhánh đang bán)
+                    var tonKhoDs = Model["inventories"]?.ToObject<List<JObject>>() ?? new List<JObject>();
+                    var tonTheoCn = tonKhoDs.GroupBy(i => i.Value<int>("chiNhanhId")).ToDictionary(g => g.Key, g => g.Sum(i => i.Value<int>("soLuongTon")));
+                    int TonTai(int id) => tonTheoCn.TryGetValue(id, out var t) ? t : 0;
+                    var dsChiNhanh = (List<JObject>)ViewBag.ChiNhanh;
+                    if (dsChiNhanh.Count == 0)
+                        dsChiNhanh = tonKhoDs.Where(i => i["chiNhanh"]?.Type == JTokenType.Object).Select(i => (JObject)i["chiNhanh"]!).ToList();
+                    var tongTon = tonTheoCn.Values.Sum();
+                    var soChiNhanhCoHang = tonTheoCn.Count(x => x.Value > 0);
+                    var chiNhanhGio = GioHang.LayGioHang().ChiNhanhId;
+                    var tenChiNhanhGio = GioHang.LayGioHang().TenChiNhanh;
+                    // Chọn sẵn chi nhánh của giỏ hàng nếu còn hàng, không thì chi nhánh đầu tiên còn hàng
+                    var chonSan = dsChiNhanh.Select(c => c.Value<int>("chiNhanhId")).Where(id => TonTai(id) > 0)
+                        .OrderBy(id => id == chiNhanhGio ? 0 : 1).FirstOrDefault();
+                }
                 <div class="col-12 col-md-6">
                     <div class="feature-box d-flex align-items-center h-100">
                         <div class="feature-icon-wrapper bg-info bg-opacity-10 text-info">
@@ -400,8 +417,9 @@
                         <div>
                             <div class="text-muted small fw-medium">Tình trạng kho</div>
                             <div class="fw-bold text-dark">
-                                @(Model["inventory"] != null && Convert.ToInt32(Model["inventory"]!["soLuongTon"]) > 0 ? $"{Model["inventory"]!["soLuongTon"]} sản phẩm có sẵn" : "Hết hàng")
+                                @(tongTon > 0 ? $"{tongTon} sản phẩm có sẵn" : "Hết hàng")
                             </div>
+                            @if (dsChiNhanh.Count > 1 && tongTon > 0) { <div class="small text-muted">tại @soChiNhanhCoHang/@dsChiNhanh.Count chi nhánh</div> }
                         </div>
                     </div>
                 </div>
@@ -411,7 +429,7 @@
                 var hanSuDungOk = true;
                 if (Model["hanSuDung"] != null && Model["hanSuDung"]!.Type != Newtonsoft.Json.Linq.JTokenType.Null)
                     hanSuDungOk = Convert.ToDateTime(Model["hanSuDung"]).Date >= DateTime.Now.Date;
-                var conHang = Model["inventory"] != null && Convert.ToInt32(Model["inventory"]!["soLuongTon"]) > 0;
+                var conHang = tongTon > 0;
             }
             
             <div class="mt-2 pt-4 border-top">
@@ -428,9 +446,31 @@
                 <form asp-controller="Cart" asp-action="Them" method="post" id="formThemGio" class="d-flex flex-wrap gap-3 align-items-center">
                     <input type="hidden" name="productId" value="@Model["productId"]" />
                     
+                    <fieldset class="w-100">
+                        <legend class="fs-6 fw-semibold mb-2"><i class="bi bi-shop text-primary me-1"></i>Chọn chi nhánh lấy hàng</legend>
+                        <div class="branch-list">
+                            @foreach (var cn in dsChiNhanh)
+                            {
+                                var cnId = cn.Value<int>("chiNhanhId");
+                                var ton = TonTai(cnId);
+                                <input type="radio" class="btn-check" name="chiNhanhId" id="cn-@cnId" value="@cnId" data-ton="@ton"
+                                       disabled="@(ton == 0)" checked="@(cnId == chonSan)" required />
+                                <label class="branch-option" for="cn-@cnId">
+                                    <span class="branch-name">@cn["tenChiNhanh"]</span>
+                                    @if (!string.IsNullOrEmpty(cn.Value<string>("diaChi"))) { <span class="branch-addr">@cn["diaChi"]</span> }
+                                    <span class="branch-stock @(ton > 0 ? "in" : "out")">@(ton > 0 ? $"Còn {ton}" : "Hết hàng")</span>
+                                </label>
+                            }
+                        </div>
+                        @if (chiNhanhGio != null)
+                        {
+                            <div class="small text-muted mt-2"><i class="bi bi-info-circle me-1"></i>Giỏ hàng của bạn đang lấy hàng tại <b>@tenChiNhanhGio</b>. Mỗi đơn chỉ lấy hàng từ một chi nhánh.</div>
+                        }
+                    </fieldset>
+
                     <div class="qty-input-group d-flex align-items-center shadow-sm">
                         <button class="btn qty-btn" type="button" onclick="this.parentNode.querySelector('input[type=number]').stepDown()"><i class="bi bi-dash-lg"></i></button>
-                        <input type="number" name="soLuong" value="1" min="1" max="@Model["inventory"]!["soLuongTon"]" class="form-control text-center qty-input" style="width: 70px;" />
+                        <input type="number" name="soLuong" id="soLuongMua" value="1" min="1" max="@TonTai(chonSan)" class="form-control text-center qty-input" style="width: 70px;" aria-label="Số lượng" />
                         <button class="btn qty-btn" type="button" onclick="this.parentNode.querySelector('input[type=number]').stepUp()"><i class="bi bi-plus-lg"></i></button>
                     </div>
                     
@@ -750,6 +790,13 @@
                 }
             });
         });
+
+        // Đổi chi nhánh -> giới hạn số lượng theo tồn kho của chi nhánh đó
+        const soLuongMua = document.getElementById('soLuongMua');
+        document.querySelectorAll('input[name=chiNhanhId]').forEach(r => r.addEventListener('change', () => {
+            soLuongMua.max = r.dataset.ton;
+            if (+soLuongMua.value > +r.dataset.ton) soLuongMua.value = r.dataset.ton;
+        }));
 
         // Ảnh phóng to luôn lấy ảnh đang chọn
         document.getElementById('anhPhongTo').addEventListener('show.bs.modal', () => {

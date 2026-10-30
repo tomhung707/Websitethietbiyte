@@ -20,6 +20,7 @@ namespace Backend.API.Tests
                 new Category { CategoryId = 11, TenDanhMuc = "Máy đo huyết áp", DanhMucChaId = 1 },
                 new Category { CategoryId = 21, TenDanhMuc = "Khẩu trang", DanhMucChaId = 2 });
             db.Suppliers.Add(new Supplier { SupplierId = 1, TenNCC = "NCC" });
+            db.ChiNhanhs.Add(new ChiNhanh { ChiNhanhId = 1, TenChiNhanh = "Chi nhánh 1", TrangThai = TrangThaiChiNhanh.HoatDong });
             for (int i = 1; i <= 8; i++)
             {
                 db.Products.Add(new Product { ProductId = i, TenSP = $"SP{i}", Gia = 100_000, CategoryId = i <= 4 ? 11 : 21, SupplierId = 1, TrangThai = true });

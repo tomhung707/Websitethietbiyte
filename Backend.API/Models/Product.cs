@@ -2,6 +2,8 @@ namespace Backend.API.Models;
 public class Product
 {
     public int ProductId { get; set; }
+    // Mã sản phẩm (SKU) để khớp dòng khi nhập Excel, tự sinh dạng SP0001 nếu để trống
+    public string? MaSP { get; set; }
     public string TenSP { get; set; } = null!;
     public string? MoTa { get; set; }
     public string? ThongSoKyThuat { get; set; }
@@ -22,7 +24,8 @@ public class Product
     public int SupplierId { get; set; }
     public Supplier Supplier { get; set; } = null!;
     public ICollection<ProductImage> ProductImages { get; set; } = new List<ProductImage>();
-    public Inventory? Inventory { get; set; }
+    // Tồn kho theo từng chi nhánh
+    public ICollection<Inventory> Inventories { get; set; } = new List<Inventory>();
     public ICollection<Review> Reviews { get; set; } = new List<Review>();
     public ICollection<ProductPromotion> ProductPromotions { get; set; } = new List<ProductPromotion>();
 }

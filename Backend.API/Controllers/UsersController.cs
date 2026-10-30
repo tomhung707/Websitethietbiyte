@@ -24,7 +24,9 @@ public class UsersController : ControllerBase
                 u.SDT,
                 u.TrangThai,
                 u.NgayTao,
-                RoleName = u.Role.RoleName
+                RoleName = u.Role.RoleName,
+                u.ChiNhanhId,
+                TenChiNhanh = u.ChiNhanh != null ? u.ChiNhanh.TenChiNhanh : null
             })
             .OrderByDescending(u => u.UserId)
             .ToListAsync();
@@ -154,6 +156,23 @@ public class UsersController : ControllerBase
             danhGia = new { soLuong = danhGia.Count, diemTB = danhGia.Count == 0 ? 0 : Math.Round(danhGia.Average(r => r.SoSao), 1), danhSach = danhGia },
             orders
         });
+    }
+
+    // Gán nhân viên vào một chi nhánh (null = làm việc trên toàn hệ thống)
+    public class GanChiNhanhDto { public int? ChiNhanhId { get; set; } }
+    [HttpPut("{id}/chi-nhanh")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> GanChiNhanh(int id, GanChiNhanhDto dto)
+    {
+        var user = await _db.Users.Include(u => u.Role).FirstOrDefaultAsync(u => u.UserId == id);
+        if (user == null) return NotFound();
+        if (user.Role.RoleName is not ("NhanVienKho" or "NhanVienCSKH"))
+            return BadRequest(new { message = "Chỉ gán chi nhánh cho tài khoản nhân viên." });
+        if (dto.ChiNhanhId.HasValue && !await _db.ChiNhanhs.AnyAsync(c => c.ChiNhanhId == dto.ChiNhanhId))
+            return BadRequest(new { message = "Chi nhánh không tồn tại." });
+        user.ChiNhanhId = dto.ChiNhanhId;
+        await _db.SaveChangesAsync();
+        return Ok(new { success = true });
     }
 
     [HttpPut("{id}/toggle-status")]

@@ -1,5 +1,6 @@
 ﻿using Backend.API.Data;
 using Backend.API.Models;
+using Backend.API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -44,19 +45,23 @@ public class DashboardController : ControllerBase
         truoc == 0 ? (hienTai == 0 ? 0 : null) : (double)Math.Round((hienTai - truoc) / truoc * 100, 1);
 
     [HttpGet("tong-quan")]
-    public async Task<IActionResult> TongQuan([FromQuery] string timeRange = "week")
+    public async Task<IActionResult> TongQuan([FromQuery] string timeRange = "week", [FromQuery] int? chiNhanhId = null)
     {
         var (tu, den, tuKyTruoc) = TinhKy(timeRange);
+        // Nhân viên đã gán chi nhánh chỉ xem số liệu chi nhánh mình; Admin có thể chọn một chi nhánh để xem riêng
+        var cn = await PhamViChiNhanh.LayAsync(_db, User) ?? chiNhanhId;
+        var donHang = _db.Orders.Where(o => cn == null || o.ChiNhanhId == cn);
+        var tonKhoQ = _db.Inventories.Where(i => cn == null || i.ChiNhanhId == cn);
         if (timeRange == "all")
         {
             // Toàn bộ thời gian: từ tháng có đơn đầu tiên, không có kỳ trước để so sánh
-            var donDauTien = await _db.Orders.MinAsync(o => (DateTime?)o.NgayDat) ?? DateTime.Today;
+            var donDauTien = await donHang.MinAsync(o => (DateTime?)o.NgayDat) ?? DateTime.Today;
             tu = new DateTime(donDauTien.Year, donDauTien.Month, 1);
             tuKyTruoc = tu;
         }
 
         // Dữ liệu nhỏ (vài trăm đơn) nên tải 2 kỳ một lần rồi tính trên bộ nhớ cho gọn
-        var orders = await _db.Orders.AsNoTracking()
+        var orders = await donHang.AsNoTracking()
             .Include(o => o.OrderDetails).ThenInclude(d => d.Product)
             .Where(o => o.NgayDat >= tuKyTruoc && o.NgayDat < den)
             .ToListAsync();
@@ -112,7 +117,8 @@ public class DashboardController : ControllerBase
 
         var chiTietKhongHuy = kyNay.Where(o => o.TrangThai != OrderStatus.DaHuy).SelectMany(o => o.OrderDetails).ToList();
 
-        var tonKho = await _db.Inventories.AsNoTracking().ToDictionaryAsync(i => i.ProductId, i => i.SoLuongTon);
+        var tonKho = (await tonKhoQ.AsNoTracking().Select(i => new { i.ProductId, i.SoLuongTon }).ToListAsync())
+            .GroupBy(i => i.ProductId).ToDictionary(g => g.Key, g => g.Sum(i => i.SoLuongTon));
         // Doanh thu từng sản phẩm: doanhSo = mọi đơn không hủy, doanhThu = chỉ đơn đã giao (khớp ô Doanh thu)
         var daGiaoIds = kyNay.Where(o => o.TrangThai == OrderStatus.DaGiao).Select(o => o.OrderId).ToHashSet();
         var tongDoanhThuKy = DoanhThu(kyNay);
@@ -168,19 +174,19 @@ public class DashboardController : ControllerBase
             soDon = kyNay.Count(o => ((int)o.NgayDat.DayOfWeek + 6) % 7 == i)
         }).ToList();
 
-        var sapHetHang = await _db.Inventories.AsNoTracking()
+        var sapHetHang = await tonKhoQ.AsNoTracking()
             .Where(i => i.SoLuongTon <= i.SoLuongToiThieu && i.Product.TrangThai)
             .OrderBy(i => i.SoLuongTon)
-            .Select(i => new { i.ProductId, i.Product.TenSP, i.SoLuongTon, i.SoLuongToiThieu })
+            .Select(i => new { i.ProductId, i.Product.TenSP, i.SoLuongTon, i.SoLuongToiThieu, i.ChiNhanh.TenChiNhanh })
             .Take(8)
             .ToListAsync();
-        var soSapHetHang = await _db.Inventories.CountAsync(i => i.SoLuongTon <= i.SoLuongToiThieu && i.Product.TrangThai);
+        var soSapHetHang = await tonKhoQ.CountAsync(i => i.SoLuongTon <= i.SoLuongToiThieu && i.Product.TrangThai);
 
         var daBanIds = chiTietKhongHuy.Select(d => d.ProductId).Distinct().ToList();
         var chuaBanDuoc = await _db.Products.AsNoTracking()
             .Where(p => p.TrangThai && !daBanIds.Contains(p.ProductId))
-            .OrderByDescending(p => p.Inventory != null ? p.Inventory.SoLuongTon : 0)
-            .Select(p => new { p.ProductId, p.TenSP, tonKho = p.Inventory != null ? p.Inventory.SoLuongTon : 0 })
+            .Select(p => new { p.ProductId, p.TenSP, tonKho = p.Inventories.Where(i => cn == null || i.ChiNhanhId == cn).Sum(i => (int?)i.SoLuongTon) ?? 0 })
+            .OrderByDescending(p => p.tonKho)
             .ToListAsync();
 
         var danhGia = await _db.Reviews.AsNoTracking().Where(r => r.NgayDanhGia >= tu && r.NgayDanhGia < den).Select(r => r.SoSao).ToListAsync();
@@ -193,15 +199,16 @@ public class DashboardController : ControllerBase
 
         return Ok(new
         {
-            ky = new { tu, den = den.AddDays(-1), tuKyTruoc, timeRange },
+            ky = new { tu, den = den.AddDays(-1), tuKyTruoc, timeRange, chiNhanhId = cn },
+            soChiNhanh = await _db.ChiNhanhs.CountAsync(),
             kpi,
             canXuLy = new
             {
-                donChoXacNhan = await _db.Orders.CountAsync(o => o.TrangThai == OrderStatus.ChoXacNhan),
-                baoHanhChoDuyet = await _db.WarrantyRequests.CountAsync(r => r.TrangThai == WarrantyRequestStatus.ChoDuyet),
+                donChoXacNhan = await donHang.CountAsync(o => o.TrangThai == OrderStatus.ChoXacNhan),
+                baoHanhChoDuyet = await _db.WarrantyRequests.CountAsync(r => r.TrangThai == WarrantyRequestStatus.ChoDuyet && (cn == null || r.OrderDetail.Order.ChiNhanhId == cn)),
                 danhGiaChuaPhanHoi = await _db.Reviews.CountAsync(r => r.PhanHoi == null),
-                phieuHoTroMo = await _db.SupportTickets.CountAsync(t => TicketStatus.DangMo.Contains(t.TrangThai)),
-                phieuHoTroMoi = await _db.SupportTickets.CountAsync(t => t.TrangThai == TicketStatus.Moi),
+                phieuHoTroMo = await _db.SupportTickets.CountAsync(t => TicketStatus.DangMo.Contains(t.TrangThai) && (cn == null || t.OrderId == null || t.Order!.ChiNhanhId == cn)),
+                phieuHoTroMoi = await _db.SupportTickets.CountAsync(t => t.TrangThai == TicketStatus.Moi && (cn == null || t.OrderId == null || t.Order!.ChiNhanhId == cn)),
                 soSapHetHang
             },
             tongSanPham = await _db.Products.CountAsync(p => p.TrangThai),
@@ -290,6 +297,7 @@ public class DashboardController : ControllerBase
             var order = new Order
             {
                 UserId = user.UserId,
+                ChiNhanhId = 1,
                 NgayDat = ngayDat,
                 TrangThai = OrderStatus.DaGiao,
                 SoNhaTenDuongGiao = "123 Đường Demo",

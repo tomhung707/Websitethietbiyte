@@ -1,6 +1,7 @@
 ﻿using Backend.API.Data;
 using Backend.API.DTOs;
 using Backend.API.Models;
+using Backend.API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -28,7 +29,7 @@ public class ProductsController : ControllerBase
         [FromQuery] bool ghiNhan = true)
     {
         var query = _db.Products.Include(p => p.Category).Include(p => p.Supplier)
-            .Include(p => p.Inventory).Include(p => p.Reviews)
+            .Include(p => p.Reviews)
             .Where(p => p.TrangThai)
             .AsQueryable();
         if (!string.IsNullOrWhiteSpace(keyword))
@@ -58,6 +59,7 @@ public class ProductsController : ControllerBase
             .Select(p => new ProductViewDto
             {
                 ProductId = p.ProductId,
+                MaSP = p.MaSP,
                 TenSP = p.TenSP,
                 MoTa = p.MoTa,
                 ThongSoKyThuat = p.ThongSoKyThuat,
@@ -66,7 +68,7 @@ public class ProductsController : ControllerBase
                 TrangThai = p.TrangThai,
                 TenDanhMuc = p.Category.TenDanhMuc,
                 TenNCC = p.Supplier.TenNCC,
-                SoLuongTon = p.Inventory != null ? p.Inventory.SoLuongTon : 0,
+                SoLuongTon = p.Inventories.Where(i => i.ChiNhanh.TrangThai == TrangThaiChiNhanh.HoatDong).Sum(i => (int?)i.SoLuongTon) ?? 0,
                 DiemDanhGiaTB = p.Reviews.Any() ? p.Reviews.Average(r => r.SoSao) : 0
             })
             .ToListAsync();
@@ -95,13 +97,16 @@ public class ProductsController : ControllerBase
         
         return Ok(new { total, page, pageSize, items });
     }
+    public static string MaSPMacDinh(int productId) => $"SP{productId:0000}";
+
     [HttpGet("{id}")]
     public async Task<IActionResult> GetById(int id)
     {
         var p = await _db.Products
             .Include(x => x.Category)
             .Include(x => x.Supplier)
-            .Include(x => x.Inventory)
+            // Chỉ trả tồn kho của chi nhánh đang hoạt động (khách chọn chi nhánh ở trang chi tiết)
+            .Include(x => x.Inventories.Where(i => i.ChiNhanh.TrangThai == TrangThaiChiNhanh.HoatDong)).ThenInclude(i => i.ChiNhanh)
             .Include(x => x.Reviews).ThenInclude(r => r.User)
             .Include(x => x.ProductImages)
             .FirstOrDefaultAsync(x => x.ProductId == id);
@@ -114,9 +119,19 @@ public class ProductsController : ControllerBase
     {
         if (dto.Gia < 0) return BadRequest(new { message = "Giá sản phẩm không được là số âm." });
         if (dto.SoLuongTonBanDau < 0) return BadRequest(new { message = "Số lượng tồn kho ban đầu không được là số âm." });
-        
+        var maSP = string.IsNullOrWhiteSpace(dto.MaSP) ? null : dto.MaSP.Trim();
+        if (maSP != null && await _db.Products.AnyAsync(p => p.MaSP == maSP))
+            return BadRequest(new { message = $"Mã sản phẩm {maSP} đã tồn tại." });
+
+        // Tồn kho ban đầu nhập vào chi nhánh được chọn; nhân viên đã gán chi nhánh thì luôn là chi nhánh của mình
+        var phamVi = await PhamViChiNhanh.LayAsync(_db, User);
+        var chiNhanhId = phamVi ?? dto.ChiNhanhId ?? await _db.ChiNhanhs.OrderBy(c => c.ChiNhanhId).Select(c => c.ChiNhanhId).FirstAsync();
+        if (!await _db.ChiNhanhs.AnyAsync(c => c.ChiNhanhId == chiNhanhId))
+            return BadRequest(new { message = "Chi nhánh không tồn tại." });
+
         var product = new Product
         {
+            MaSP = maSP,
             TenSP = dto.TenSP,
             MoTa = dto.MoTa,
             ThongSoKyThuat = dto.ThongSoKyThuat,
@@ -131,9 +146,11 @@ public class ProductsController : ControllerBase
         };
         _db.Products.Add(product);
         await _db.SaveChangesAsync();
+        product.MaSP ??= MaSPMacDinh(product.ProductId);
         _db.Inventories.Add(new Inventory
         {
             ProductId = product.ProductId,
+            ChiNhanhId = chiNhanhId,
             SoLuongTon = dto.SoLuongTonBanDau,
             SoLuongToiThieu = 5
         });
@@ -148,6 +165,13 @@ public class ProductsController : ControllerBase
         
         var p = await _db.Products.FindAsync(id);
         if (p == null) return NotFound();
+        if (!string.IsNullOrWhiteSpace(dto.MaSP))
+        {
+            var maSP = dto.MaSP.Trim();
+            if (await _db.Products.AnyAsync(x => x.MaSP == maSP && x.ProductId != id))
+                return BadRequest(new { message = $"Mã sản phẩm {maSP} đã được dùng cho sản phẩm khác." });
+            p.MaSP = maSP;
+        }
         p.TenSP = dto.TenSP;
         p.MoTa = dto.MoTa;
         p.ThongSoKyThuat = dto.ThongSoKyThuat;
@@ -193,7 +217,7 @@ public class ProductsController : ControllerBase
     [Authorize(Roles = "Admin,NhanVienKho,NhanVienCSKH")]
     public async Task<IActionResult> ThongKeSanPham(int id)
     {
-        var p = await _db.Products.Include(x => x.Inventory).Include(x => x.Reviews)
+        var p = await _db.Products.Include(x => x.Inventories).Include(x => x.Reviews)
             .FirstOrDefaultAsync(x => x.ProductId == id);
         if (p == null) return NotFound();
         var details = await _db.OrderDetails.Include(d => d.Order)
@@ -205,7 +229,7 @@ public class ProductsController : ControllerBase
             TenSP = p.TenSP,
             TongSoLuongDaBan = details.Sum(d => d.SoLuong),
             TongDoanhThu = details.Sum(d => d.SoLuong * d.DonGia),
-            SoLuongTonKho = p.Inventory?.SoLuongTon ?? 0,
+            SoLuongTonKho = p.Inventories.Sum(i => i.SoLuongTon),
             SoDonHang = details.Select(d => d.OrderId).Distinct().Count(),
             DiemDanhGiaTB = p.Reviews.Any() ? p.Reviews.Average(r => r.SoSao) : 0,
             SoLuongDanhGia = p.Reviews.Count
@@ -220,8 +244,8 @@ public class ProductsController : ControllerBase
         if (p == null) return NotFound();
         try 
         {
-            var inv = await _db.Inventories.FirstOrDefaultAsync(i => i.ProductId == p.ProductId);
-            if (inv != null) _db.Inventories.Remove(inv);
+            var inv = await _db.Inventories.Where(i => i.ProductId == p.ProductId).ToListAsync();
+            if (inv.Any()) _db.Inventories.RemoveRange(inv);
             var images = await _db.ProductImages.Where(i => i.ProductId == p.ProductId).ToListAsync();
             if (images.Any()) _db.ProductImages.RemoveRange(images);
             var promotions = await _db.ProductPromotions.Where(pr => pr.ProductId == p.ProductId).ToListAsync();
@@ -278,7 +302,6 @@ public class ProductsController : ControllerBase
         var featured = await _db.Products
             .Include(p => p.Category)
             .Include(p => p.Supplier)
-            .Include(p => p.Inventory)
             .Include(p => p.Reviews)
             .Where(p => p.TrangThai)
             .Select(p => new
@@ -293,6 +316,7 @@ public class ProductsController : ControllerBase
             .Select(x => new ProductViewDto
             {
                 ProductId = x.Product.ProductId,
+                MaSP = x.Product.MaSP,
                 TenSP = x.Product.TenSP,
                 MoTa = x.Product.MoTa,
                 ThongSoKyThuat = x.Product.ThongSoKyThuat,
@@ -301,7 +325,7 @@ public class ProductsController : ControllerBase
                 TrangThai = x.Product.TrangThai,
                 TenDanhMuc = x.Product.Category.TenDanhMuc,
                 TenNCC = x.Product.Supplier.TenNCC,
-                SoLuongTon = x.Product.Inventory != null ? x.Product.Inventory.SoLuongTon : 0,
+                SoLuongTon = x.Product.Inventories.Where(i => i.ChiNhanh.TrangThai == TrangThaiChiNhanh.HoatDong).Sum(i => (int?)i.SoLuongTon) ?? 0,
                 DiemDanhGiaTB = x.AverageRating
             })
             .ToListAsync();

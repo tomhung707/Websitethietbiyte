@@ -42,6 +42,21 @@ public static class HienThi
         _ => ma ?? ""
     };
 
+    public static string TrangThaiChiNhanh(string? ma) => ma switch
+    {
+        "HoatDong" => "Hoạt động",
+        "TamNgung" => "Tạm ngưng",
+        "ChuaSanSang" => "Chưa nhập kho",
+        _ => ma ?? ""
+    };
+
+    public static string MauTrangThaiChiNhanh(string? ma) => ma switch
+    {
+        "HoatDong" => "bg-success",
+        "TamNgung" => "bg-secondary",
+        _ => "bg-warning text-dark"
+    };
+
     public static string PhuongThucThanhToan(string? ma) => ma switch
     {
         "COD" => "Thanh toán khi nhận hàng (COD)",

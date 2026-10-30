@@ -3,27 +3,50 @@
 @{
     ViewData["Title"] = "Tồn kho";
     var soSapHet = Model.Count(i => i.Value<bool>("canhBaoSapHet"));
+    var dsChiNhanh = (List<JObject>)ViewBag.ChiNhanh;
+    int? chiNhanhId = ViewBag.ChiNhanhId;
+    var nhieuChiNhanh = dsChiNhanh.Count > 1;
+    var hienCotChiNhanh = nhieuChiNhanh && chiNhanhId == null;
+    var idNhapExcel = chiNhanhId ?? (dsChiNhanh.Count == 1 ? dsChiNhanh[0].Value<int?>("chiNhanhId") : null);
 }
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
     <h3 class="fw-bold text-primary mb-0"><i class="bi bi-archive me-2"></i>Quản lý Tồn kho</h3>
-    <div class="d-flex gap-2 align-items-center">
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+        @if (nhieuChiNhanh)
+        {
+            <select class="form-select w-auto" aria-label="Chi nhánh" onchange="location.href = this.value">
+                <option value="@Url.Action("Index")">Tất cả chi nhánh</option>
+                @foreach (var cn in dsChiNhanh)
+                {
+                    <option value="@Url.Action("Index", new { chiNhanhId = cn["chiNhanhId"] })" selected="@(cn.Value<int>("chiNhanhId") == chiNhanhId)">@cn["tenChiNhanh"]</option>
+                }
+            </select>
+        }
+        else if (dsChiNhanh.Count == 1)
+        {
+            <span class="badge bg-light text-dark border px-3 py-2"><i class="bi bi-shop me-1"></i>@dsChiNhanh[0]["tenChiNhanh"]</span>
+        }
+        @* Đang xem 1 chi nhánh -> nhập thẳng cho chi nhánh đó, còn không thì về trang chọn chi nhánh *@
+        <a href="@(idNhapExcel != null ? Url.Action("NhapExcel", "ChiNhanh", new { id = idNhapExcel }) : Url.Action("Index", "ChiNhanh"))" class="btn btn-outline-primary"><i class="bi bi-upload me-1"></i>Nhập Excel</a>
         <div class="form-check form-switch mb-0">
             <input class="form-check-input" type="checkbox" id="chiSapHet">
             <label class="form-check-label" for="chiSapHet">Chỉ hiện sắp hết hàng (@soSapHet)</label>
         </div>
-        <input type="search" id="timKho" class="form-control" placeholder="Tìm tên sản phẩm..." style="min-width:220px" />
+        <input type="search" id="timKho" class="form-control" placeholder="Tìm tên hoặc mã SP..." style="min-width:220px" />
     </div>
 </div>
 <div class="card p-3">
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
-            <thead class="table-light"><tr><th>Sản phẩm</th><th class="text-center">SL tồn</th><th class="text-center">SL tối thiểu</th><th>Trạng thái</th><th style="width:330px">Cập nhật</th></tr></thead>
+            <thead class="table-light"><tr><th>Mã SP</th><th>Sản phẩm</th>@if (hienCotChiNhanh) { <th>Chi nhánh</th> }<th class="text-center">SL tồn</th><th class="text-center">SL tối thiểu</th><th>Trạng thái</th><th style="width:330px">Cập nhật</th></tr></thead>
             <tbody>
             @foreach (var i in Model)
             {
                 var sapHet = i.Value<bool>("canhBaoSapHet");
-                <tr class="dong-kho @(sapHet ? "table-danger" : "")" data-ten="@(i.Value<string>("tenSP")?.ToLower())" data-saphet="@(sapHet ? "1" : "0")">
+                <tr class="dong-kho @(sapHet ? "table-danger" : "")" data-ten="@((i.Value<string>("tenSP") + " " + i.Value<string>("maSP")).ToLower())" data-saphet="@(sapHet ? "1" : "0")">
+                    <td class="text-muted small">@i["maSP"]</td>
                     <td class="fw-bold">@i["tenSP"]</td>
+                    @if (hienCotChiNhanh) { <td class="small">@i["tenChiNhanh"]</td> }
                     <td class="text-center">@i["soLuongTon"]</td>
                     <td class="text-center">@i["soLuongToiThieu"]</td>
                     <td>
@@ -33,6 +56,8 @@
                     <td>
                         <form asp-action="CapNhat" method="post" class="d-flex gap-2">
                             <input type="hidden" name="productId" value="@i["productId"]" />
+                            <input type="hidden" name="chiNhanhId" value="@i["chiNhanhId"]" />
+                            <input type="hidden" name="locChiNhanhId" value="@chiNhanhId" />
                             <div class="input-group input-group-sm">
                                 <span class="input-group-text">Tồn</span>
                                 <input type="number" name="soLuongTon" value="@i["soLuongTon"]" min="0" class="form-control" aria-label="Số lượng tồn" />

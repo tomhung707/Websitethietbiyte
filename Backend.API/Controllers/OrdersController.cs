@@ -2,6 +2,7 @@
 using Backend.API.Data;
 using Backend.API.DTOs;
 using Backend.API.Models;
+using Backend.API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -24,9 +25,11 @@ public class OrdersController : ControllerBase
     public async Task<IActionResult> GetAll()
     {
         var query = _db.Orders.Include(o => o.OrderDetails).ThenInclude(d => d.Product)
-            .Include(o => o.User).AsQueryable();
+            .Include(o => o.User).Include(o => o.ChiNhanh).AsQueryable();
         if (CurrentRole == "KhachHang")
             query = query.Where(o => o.UserId == CurrentUserId);
+        else if (await PhamViChiNhanh.LayAsync(_db, User) is int chiNhanhCuaToi)
+            query = query.Where(o => o.ChiNhanhId == chiNhanhCuaToi);
         var list = await query.OrderByDescending(o => o.NgayDat).ToListAsync();
         await NapDiaChiAsync(list);
         return Ok(list);
@@ -35,13 +38,34 @@ public class OrdersController : ControllerBase
     public async Task<IActionResult> GetById(int id)
     {
         var o = await _db.Orders.Include(x => x.OrderDetails).ThenInclude(d => d.Product)
-            .Include(x => x.User)
+            .Include(x => x.User).Include(x => x.ChiNhanh)
             .FirstOrDefaultAsync(x => x.OrderId == id);
         if (o == null) return NotFound();
         await NapDiaChiAsync(new[] { o });
         if (CurrentRole == "KhachHang" && o.UserId != CurrentUserId) return Forbid();
+        if (!await DuocXuLyDonAsync(o)) return Forbid();
         return Ok(o);
     }
+    // Nhân viên đã gán chi nhánh chỉ được xem / xử lý đơn của chi nhánh mình
+    private async Task<bool> DuocXuLyDonAsync(Order o)
+    {
+        if (CurrentRole == "KhachHang") return true;
+        var phamVi = await PhamViChiNhanh.LayAsync(_db, User);
+        return phamVi == null || o.ChiNhanhId == phamVi;
+    }
+
+    // Hoàn lại tồn kho về đúng chi nhánh đã xuất hàng (đơn cũ trước khi có chi nhánh = chi nhánh 1)
+    private async Task HoanKhoAsync(Order order)
+    {
+        var chiNhanhId = order.ChiNhanhId ?? 1;
+        foreach (var detail in order.OrderDetails)
+        {
+            var inv = await _db.Inventories.FirstOrDefaultAsync(i => i.ProductId == detail.ProductId && i.ChiNhanhId == chiNhanhId);
+            if (inv != null) inv.SoLuongTon += detail.SoLuong;
+            else _db.Inventories.Add(new Inventory { ProductId = detail.ProductId, ChiNhanhId = chiNhanhId, SoLuongTon = detail.SoLuong });
+        }
+    }
+
     // Không dùng Include(Tinh/PhuongXa): đó là INNER JOIN nên đơn cũ có PhuongXaId không hợp lệ
     // (dữ liệu mẫu mặc định = 1) bị mất khỏi danh sách và mở chi tiết bị 404.
     // Nạp riêng rồi để EF tự gắn vào các đơn đang được theo dõi.
@@ -65,6 +89,25 @@ public class OrdersController : ControllerBase
         if (phuongXa == null || phuongXa.TinhId != dto.TinhId)
             return BadRequest(new { message = "Xã/Phường không thuộc Tỉnh/Thành phố đã chọn" });
 
+        // Mỗi đơn lấy hàng từ một chi nhánh. Không chỉ định thì chọn chi nhánh đang hoạt động đủ hàng cho cả đơn.
+        var chiNhanhDangBan = await _db.ChiNhanhs.Where(c => c.TrangThai == TrangThaiChiNhanh.HoatDong)
+            .OrderBy(c => c.ChiNhanhId).Select(c => c.ChiNhanhId).ToListAsync();
+        int chiNhanhId;
+        if (dto.ChiNhanhId.HasValue)
+        {
+            if (!chiNhanhDangBan.Contains(dto.ChiNhanhId.Value))
+                return BadRequest(new { message = "Chi nhánh đã chọn hiện không nhận đơn. Vui lòng chọn chi nhánh khác." });
+            chiNhanhId = dto.ChiNhanhId.Value;
+        }
+        else
+        {
+            var canMua = dto.ChiTiet.GroupBy(i => i.ProductId).ToDictionary(g => g.Key, g => g.Sum(i => i.SoLuong));
+            var tonKho = await _db.Inventories.Where(i => canMua.Keys.Contains(i.ProductId) && chiNhanhDangBan.Contains(i.ChiNhanhId)).ToListAsync();
+            var duHang = chiNhanhDangBan.FirstOrDefault(cn => canMua.All(m => tonKho.Any(i => i.ChiNhanhId == cn && i.ProductId == m.Key && i.SoLuongTon >= m.Value)));
+            chiNhanhId = duHang != 0 ? duHang : chiNhanhDangBan.FirstOrDefault();
+            if (chiNhanhId == 0) return BadRequest(new { message = "Hiện chưa có chi nhánh nào nhận đơn." });
+        }
+
         var order = new Order
         {
             UserId = CurrentUserId,
@@ -75,6 +118,7 @@ public class OrdersController : ControllerBase
             XacNhanChinhChu = dto.XacNhanChinhChu,
             GhiChu = dto.GhiChu,
             TrangThai = OrderStatus.ChoXacNhan,
+            ChiNhanhId = chiNhanhId,
             PhuongThucThanhToan = dto.PhuongThucThanhToan,
             PhuongThucGiaoHang = dto.PhuongThucGiaoHang,
             DaThanhToan = dto.PhuongThucThanhToan != "COD"
@@ -86,9 +130,9 @@ public class OrdersController : ControllerBase
             if (product == null) continue;
             if (product.HanSuDung.HasValue && product.HanSuDung.Value.Date < DateTime.Now.Date)
                 return BadRequest(new { message = $"Sản phẩm {product.TenSP} đã hết hạn sử dụng, không thể đặt hàng" });
-            var inv = await _db.Inventories.FirstOrDefaultAsync(i => i.ProductId == item.ProductId);
+            var inv = await _db.Inventories.FirstOrDefaultAsync(i => i.ProductId == item.ProductId && i.ChiNhanhId == chiNhanhId);
             if (inv == null || inv.SoLuongTon < item.SoLuong)
-                return BadRequest(new { message = $"Sản phẩm {product.TenSP} không đủ số lượng trong kho. (Còn lại: {inv?.SoLuongTon ?? 0})" });
+                return BadRequest(new { message = $"Sản phẩm {product.TenSP} không đủ số lượng tại chi nhánh đã chọn. (Còn lại: {inv?.SoLuongTon ?? 0})" });
 
             var detail = new OrderDetail
             {
@@ -130,11 +174,7 @@ public class OrdersController : ControllerBase
         {
             order.DaThanhToan = false;
         }
-        foreach(var detail in order.OrderDetails)
-        {
-            var inv = await _db.Inventories.FirstOrDefaultAsync(i => i.ProductId == detail.ProductId);
-            if (inv != null) inv.SoLuongTon += detail.SoLuong;
-        }
+        await HoanKhoAsync(order);
         await _db.SaveChangesAsync();
         _logger.LogWarning($"[OrderCancelled] Đơn hàng ID: {order.OrderId} đã bị hủy bởi người dùng {CurrentUserId}");
         return Ok(order);
@@ -145,6 +185,8 @@ public class OrdersController : ControllerBase
     {
         var order = await _db.Orders.Include(o => o.OrderDetails).FirstOrDefaultAsync(o => o.OrderId == id);
         if (order == null) return NotFound();
+        if (!await DuocXuLyDonAsync(order))
+            return StatusCode(403, new { message = "Đơn hàng thuộc chi nhánh khác, bạn không có quyền xử lý." });
 
         var hopLe = new[] { OrderStatus.ChoXacNhan, OrderStatus.DaXacNhan, OrderStatus.DangGiao, OrderStatus.DaGiao, OrderStatus.DaHuy };
         if (!hopLe.Contains(dto.TrangThai)) return BadRequest(new { message = "Trạng thái không hợp lệ." });
@@ -156,11 +198,7 @@ public class OrdersController : ControllerBase
         if (dto.TrangThai == OrderStatus.DaHuy)
         {
             // Hoàn lại tồn kho giống như khi khách tự hủy
-            foreach (var detail in order.OrderDetails)
-            {
-                var inv = await _db.Inventories.FirstOrDefaultAsync(i => i.ProductId == detail.ProductId);
-                if (inv != null) inv.SoLuongTon += detail.SoLuong;
-            }
+            await HoanKhoAsync(order);
         }
 
         order.TrangThai = dto.TrangThai;

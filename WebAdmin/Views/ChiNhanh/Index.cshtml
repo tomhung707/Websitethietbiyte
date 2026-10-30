@@ -1,0 +1,107 @@
+@using Newtonsoft.Json.Linq
+@model List<JObject>
+@{
+    ViewData["Title"] = "Chi nhánh";
+    var laAdmin = Context.Session.GetString("RoleName") == "Admin";
+    var duocNhapKho = laAdmin || Context.Session.GetString("RoleName") == "NhanVienKho";
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <h3 class="fw-bold text-primary mb-0"><i class="bi bi-shop me-2"></i>Chi nhánh</h3>
+    <div class="d-flex gap-2">
+        @if (duocNhapKho)
+        {
+            <a asp-action="MauExcel" class="btn btn-outline-primary btn-rounded px-3"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Tải file mẫu</a>
+        }
+        @if (laAdmin)
+        {
+            <button class="btn btn-primary btn-rounded px-3" data-bs-toggle="collapse" data-bs-target="#formTaoMoi"><i class="bi bi-plus-lg me-1"></i>Thêm chi nhánh</button>
+        }
+    </div>
+</div>
+
+@if (laAdmin)
+{
+    <div class="collapse mb-4" id="formTaoMoi">
+        <div class="card p-4">
+            <h5 class="fw-bold mb-1">Thêm chi nhánh mới</h5>
+            <p class="text-muted small mb-3">Chi nhánh mới ở trạng thái <b>Chưa nhập kho</b>: khách chưa thấy và chưa đặt được cho đến khi bạn nhập file Excel tồn kho lần đầu.</p>
+            <form asp-action="Create" method="post" class="row g-3">
+                <div class="col-md-4"><label class="form-label">Tên chi nhánh</label><input name="tenChiNhanh" class="form-control" required maxlength="200" placeholder="VD: Chi nhánh 2 - Thủ Đức" /></div>
+                <div class="col-md-5"><label class="form-label">Địa chỉ</label><input name="diaChi" class="form-control" maxlength="500" /></div>
+                <div class="col-md-3"><label class="form-label">Số điện thoại</label><input name="sdt" class="form-control" maxlength="20" /></div>
+                <div class="col-12"><button class="btn btn-primary">Tạo và nhập tồn kho <i class="bi bi-arrow-right ms-1"></i></button></div>
+            </form>
+        </div>
+    </div>
+}
+
+<div class="row g-4">
+    @foreach (var cn in Model)
+    {
+        var id = cn.Value<int>("chiNhanhId");
+        var tt = cn.Value<string>("trangThai");
+        var lanNhap = cn.Value<DateTime?>("lanNhapCuoi");
+        <div class="col-xl-6">
+            <div class="card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                    <div class="min-w-0">
+                        <h5 class="fw-bold mb-1">@cn["tenChiNhanh"]</h5>
+                        <div class="text-muted small">
+                            @if (!string.IsNullOrEmpty(cn.Value<string>("diaChi"))) { <span><i class="bi bi-geo-alt me-1"></i>@cn["diaChi"]</span> }
+                            @if (!string.IsNullOrEmpty(cn.Value<string>("sdt"))) { <span class="ms-2"><i class="bi bi-telephone me-1"></i>@cn["sdt"]</span> }
+                        </div>
+                    </div>
+                    <span class="badge rounded-pill @HienThi.MauTrangThaiChiNhanh(tt)">@HienThi.TrangThaiChiNhanh(tt)</span>
+                </div>
+
+                @if (tt == "ChuaSanSang")
+                {
+                    <div class="alert alert-warning small py-2 mb-3"><i class="bi bi-exclamation-triangle me-1"></i>Chưa nhập tồn kho. Nhập file Excel để mở bán chi nhánh này.</div>
+                }
+
+                <div class="row g-2 text-center mb-3">
+                    <div class="col-3"><div class="fw-bold fs-5">@cn["soMatHang"]</div><div class="small text-muted">Mặt hàng</div></div>
+                    <div class="col-3"><div class="fw-bold fs-5">@(cn.Value<int>("tongTon").ToString("N0"))</div><div class="small text-muted">Tổng tồn</div></div>
+                    <div class="col-3"><div class="fw-bold fs-5 @(cn.Value<int>("soSapHet") > 0 ? "text-danger" : "")">@cn["soSapHet"]</div><div class="small text-muted">Sắp hết</div></div>
+                    <div class="col-3"><div class="fw-bold fs-5">@cn["soNhanVien"]</div><div class="small text-muted">Nhân viên</div></div>
+                </div>
+                <div class="small text-muted mb-3">
+                    <i class="bi bi-clock-history me-1"></i>Nhập Excel gần nhất: @(lanNhap.HasValue ? lanNhap.Value.ToString("dd/MM/yyyy HH:mm") : "chưa có")
+                    · <a asp-controller="Orders" asp-action="Index" asp-route-chiNhanhId="@id" asp-route-trangThai="ChoXacNhan">@cn["donChoXacNhan"] đơn chờ xác nhận</a>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 mt-auto">
+                    @if (duocNhapKho)
+                    {
+                        <a asp-action="NhapExcel" asp-route-id="@id" class="btn btn-sm btn-primary"><i class="bi bi-upload me-1"></i>Nhập Excel</a>
+                        <a asp-controller="Inventory" asp-action="Index" asp-route-chiNhanhId="@id" class="btn btn-sm btn-outline-primary"><i class="bi bi-archive me-1"></i>Tồn kho</a>
+                    }
+                    @if (laAdmin)
+                    {
+                        <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#sua-@id"><i class="bi bi-pencil me-1"></i>Sửa</button>
+                        @if (tt != "ChuaSanSang")
+                        {
+                            <form asp-action="DoiTrangThai" asp-route-id="@id" method="post" class="d-inline">
+                                <input type="hidden" name="trangThai" value="@(tt == "HoatDong" ? "TamNgung" : "HoatDong")" />
+                                <button class="btn btn-sm @(tt == "HoatDong" ? "btn-outline-danger" : "btn-outline-success")">
+                                    <i class="bi @(tt == "HoatDong" ? "bi-pause-circle" : "bi-play-circle") me-1"></i>@(tt == "HoatDong" ? "Tạm ngưng" : "Mở bán lại")
+                                </button>
+                            </form>
+                        }
+                    }
+                </div>
+                @if (laAdmin)
+                {
+                    <div class="collapse mt-3" id="sua-@id">
+                        <form asp-action="Edit" asp-route-id="@id" method="post" class="row g-2 border-top pt-3">
+                            <div class="col-md-12"><input name="tenChiNhanh" class="form-control form-control-sm" value="@cn["tenChiNhanh"]" required maxlength="200" aria-label="Tên chi nhánh" /></div>
+                            <div class="col-md-8"><input name="diaChi" class="form-control form-control-sm" value="@cn["diaChi"]" placeholder="Địa chỉ" maxlength="500" aria-label="Địa chỉ" /></div>
+                            <div class="col-md-4"><input name="sdt" class="form-control form-control-sm" value="@cn["sdt"]" placeholder="SĐT" maxlength="20" aria-label="Số điện thoại" /></div>
+                            <div class="col-12"><button class="btn btn-sm btn-primary">Lưu</button></div>
+                        </form>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
