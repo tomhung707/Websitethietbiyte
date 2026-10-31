@@ -1,4 +1,5 @@
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using WebClient.Models;
 namespace WebClient.Services;
 public class CartService
@@ -37,4 +38,20 @@ public class CartService
         Luu(cart);
     }
     public void XoaHetGio() => Session.Remove(SessionKey);
+
+    // Số tiền giảm của một mã cho giỏ, đúng quy tắc server: mã có gắn sản phẩm chỉ giảm cho các sản phẩm đó, không gắn thì giảm cả giỏ
+    public static decimal TienGiam(Cart cart, JObject km)
+    {
+        var sp = km["sanPham"]?.ToObject<List<int>>() ?? new List<int>();
+        var tien = cart.Items.Where(i => sp.Count == 0 || sp.Contains(i.ProductId)).Sum(i => i.ThanhTien);
+        return Math.Round(tien * km.Value<int>("phanTramGiam") / 100m, 0, MidpointRounding.AwayFromZero);
+    }
+    // Ưu đãi hiện tại có lợi nhất cho giỏ (server tự áp mã này khi khách không chọn mã khác)
+    public static JObject? UuDaiTotNhat(Cart cart, IEnumerable<JObject> dsKM) =>
+        dsKM.Where(k => TienGiam(cart, k) > 0).OrderByDescending(k => TienGiam(cart, k)).FirstOrDefault();
+    public static bool ApDungCho(JObject km, int productId)
+    {
+        var sp = km["sanPham"]?.ToObject<List<int>>() ?? new List<int>();
+        return sp.Count == 0 || sp.Contains(productId);
+    }
 }

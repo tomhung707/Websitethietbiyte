@@ -1,5 +1,12 @@
 @model Cart
-@{ ViewData["Title"] = "Giỏ hàng"; }
+@using WebClient.Services
+@{
+    ViewData["Title"] = "Giỏ hàng";
+    var uuDai = ViewBag.UuDai as Newtonsoft.Json.Linq.JObject;
+    var phanTram = uuDai?.Value<int>("phanTramGiam") ?? 0;
+    var tienGiam = uuDai != null ? CartService.TienGiam(Model, uuDai) : 0;
+    var tenUuDai = uuDai?.Value<string>("tenKM");
+}
 <div class="container py-2 fade-in-up">
     <partial name="_CheckoutSteps" model="1" />
 
@@ -37,13 +44,26 @@
                     }
                     @foreach (var i in Model.Items)
                     {
+                        var giam = uuDai != null && CartService.ApDungCho(uuDai, i.ProductId);
+                        var giaMoi = Math.Round(i.Gia * (100 - phanTram) / 100m, 0);
                         <div class="cart-line">
                             <a asp-controller="Products" asp-action="Detail" asp-route-id="@i.ProductId" class="cart-line-img">
                                 <img src="@(string.IsNullOrEmpty(i.HinhAnh) ? "/images/no-image.png" : i.HinhAnh)" alt="@i.TenSP" onerror="this.onerror=null;this.src='/images/no-image.png';" />
                             </a>
                             <div class="cart-line-info">
                                 <a asp-controller="Products" asp-action="Detail" asp-route-id="@i.ProductId" class="cart-line-name">@i.TenSP</a>
-                                <div class="small text-muted mt-1">Đơn giá: @(i.Gia.ToString("N0")) đ</div>
+                                @if (giam)
+                                {
+                                    <div class="small mt-1">
+                                        Đơn giá: <b class="text-danger">@giaMoi.ToString("N0") đ</b>
+                                        <s class="text-muted ms-1">@i.Gia.ToString("N0") đ</s>
+                                        <span class="badge bg-danger ms-1">-@phanTram%</span>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="small text-muted mt-1">Đơn giá: @(i.Gia.ToString("N0")) đ</div>
+                                }
                             </div>
                             <div class="cart-line-ctrl">
                                 <form asp-action="CapNhat" method="post">
@@ -54,7 +74,7 @@
                                         <button type="button" data-step="1" aria-label="Tăng số lượng"><i class="bi bi-plus"></i></button>
                                     </div>
                                 </form>
-                                <div class="cart-line-total">@(i.ThanhTien.ToString("N0")) đ</div>
+                                <div class="cart-line-total">@((giam ? giaMoi * i.SoLuong : i.ThanhTien).ToString("N0")) đ</div>
                                 <form asp-action="Xoa" method="post" class="js-xoa" data-ten="@i.TenSP">
                                     <input type="hidden" name="productId" value="@i.ProductId" />
                                     <button type="submit" class="cart-line-del" title="Xoá khỏi giỏ" aria-label="Xoá @i.TenSP khỏi giỏ"><i class="bi bi-trash3"></i></button>
@@ -72,15 +92,26 @@
                         <h5 class="fw-bold text-dark mb-0">Tóm tắt đơn hàng</h5>
                     </div>
                     <div class="card-body p-4">
+                        @if (tienGiam > 0)
+                        {
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">Tiền hàng:</span>
+                                <span class="fw-medium">@Model.TongTien.ToString("N0") đ</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">Ưu đãi <span class="small">(@tenUuDai)</span>:</span>
+                                <span class="fw-medium text-success">-@tienGiam.ToString("N0") đ</span>
+                            </div>
+                        }
                         <div class="d-flex justify-content-between mb-3 pb-3 border-bottom border-light">
                             <span class="text-muted">Phí vận chuyển:</span>
                             <span class="fw-medium text-muted small">Từ 30.000 đ, chọn ở bước sau</span>
                         </div>
                         <div class="d-flex justify-content-between align-items-center mb-4">
                             <span class="fw-bold text-dark fs-5">Tạm tính:</span>
-                            <span class="fw-bold text-danger fs-4">@(Model.TongTien.ToString("N0")) đ</span>
+                            <span class="fw-bold text-danger fs-4">@((Model.TongTien - tienGiam).ToString("N0")) đ</span>
                         </div>
-                        <p class="small text-muted mb-4"><i class="bi bi-shield-check text-success me-1"></i> Mã giảm giá áp dụng ở bước thanh toán.</p>
+                        <p class="small text-muted mb-4"><i class="bi bi-shield-check text-success me-1"></i> @(tienGiam > 0 ? "Ưu đãi đã tự áp dụng, có thể đổi mã ở bước thanh toán." : "Mã giảm giá áp dụng ở bước thanh toán.")</p>
                         <a class="btn btn-primary btn-rounded w-100 py-3 fw-bold fs-6 shadow-sm" asp-action="Checkout">
                             Tiến hành đặt hàng <i class="bi bi-arrow-right ms-2"></i>
                         </a>

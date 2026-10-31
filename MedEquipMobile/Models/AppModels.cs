@@ -205,6 +205,23 @@ public class CartItem
     public Product Product { get; set; }
     public int Quantity { get; set; }
     public decimal Total => Product.FinalPrice * Quantity;
+
+    // Ưu đãi hiện tại áp cho dòng này (CartViewModel gán lại mỗi lần tính giỏ), 0 = không giảm
+    public int PhanTramGiam { get; set; }
+    public bool CoGiam => PhanTramGiam > 0;
+    public bool KhongGiam => !CoGiam;
+    public decimal DonGiaSauGiam => Math.Round(Product.FinalPrice * (100 - PhanTramGiam) / 100m, 0);
+    public string NhanGiam => $"-{PhanTramGiam}%";
+}
+
+// Ưu đãi còn hiệu lực (api/promotions/hieu-luc); SanPham rỗng = áp dụng cho mọi sản phẩm
+public class KhuyenMaiHieuLuc
+{
+    public int PromotionId { get; set; }
+    public string TenKM { get; set; } = string.Empty;
+    public int PhanTramGiam { get; set; }
+    public List<int> SanPham { get; set; } = new();
+    public bool ApDungCho(int productId) => SanPham.Count == 0 || SanPham.Contains(productId);
 }
 
 public class Order
@@ -259,6 +276,7 @@ public class OrderCreateDto
     public string PhuongThucThanhToan { get; set; } = "COD";
     public string PhuongThucGiaoHang { get; set; } = "GiaoHangTieuChuan";
     public string GhiChu { get; set; } = "Đặt hàng từ ứng dụng Mobile";
+    public int? PromotionId { get; set; }
     public List<OrderItemDto> ChiTiet { get; set; } = new();
 }
 

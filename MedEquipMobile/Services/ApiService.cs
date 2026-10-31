@@ -336,6 +336,20 @@ public class ApiService
         }
     }
 
+    public async Task<List<KhuyenMaiHieuLuc>> GetKhuyenMaiHieuLucAsync()
+    {
+        try
+        {
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            return await _httpClient.GetFromJsonAsync<List<KhuyenMaiHieuLuc>>("promotions/hieu-luc", options) ?? new List<KhuyenMaiHieuLuc>();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"GetKhuyenMaiHieuLuc error: {ex.Message}");
+            return new List<KhuyenMaiHieuLuc>();
+        }
+    }
+
     public async Task<List<Tinh>> GetTinhAsync()
     {
         try

@@ -9,7 +9,13 @@ public class CartController : Controller
     private readonly CartService _cart;
     private readonly ApiClient _api;
     public CartController(CartService cart, ApiClient api) { _cart = cart; _api = api; }
-    public IActionResult Index() => View(_cart.LayGioHang());
+    public async Task<IActionResult> Index()
+    {
+        var cart = _cart.LayGioHang();
+        if (cart.Items.Count > 0)
+            ViewBag.UuDai = CartService.UuDaiTotNhat(cart, await _api.GetAsync<List<JObject>>("api/promotions/hieu-luc") ?? new List<JObject>());
+        return View(cart);
+    }
     [HttpGet, HttpPost]
     public async Task<IActionResult> Them(int productId, int soLuong = 1, int? chiNhanhId = null)
     {

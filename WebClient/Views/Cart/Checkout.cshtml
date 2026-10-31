@@ -102,33 +102,31 @@
                     <p class="small text-muted mb-0">Đây là chức năng thanh toán giả lập. Vui lòng quét mã và bấm xác nhận bên dưới.</p>
                 </div>
 
-                <h5 class="fw-bold mb-3">4. Mã giảm giá</h5>
+                <h5 class="fw-bold mb-3">4. Ưu đãi</h5>
                 <div class="mb-4">
                     @{
-                        // Tính trước số tiền giảm của từng mã theo đúng quy tắc của server:
-                        // mã có gắn sản phẩm chỉ giảm cho các sản phẩm đó, mã không gắn sản phẩm giảm cả giỏ
+                        // Số tiền giảm của từng mã tính theo đúng quy tắc của server (CartService.TienGiam)
                         var dsMa = new List<(int Id, string Ten, int PhanTram, decimal Giam, bool GioiHan)>();
                         foreach (var p in (List<Newtonsoft.Json.Linq.JObject>)ViewBag.Promotions)
                         {
-                            var spApDung = p["sanPham"]?.ToObject<List<int>>() ?? new List<int>();
-                            var tienApDung = cart.Items.Where(i => spApDung.Count == 0 || spApDung.Contains(i.ProductId)).Sum(i => i.ThanhTien);
-                            var giam = Math.Round(tienApDung * p.Value<int>("phanTramGiam") / 100m, 0, MidpointRounding.AwayFromZero);
-                            if (giam > 0) dsMa.Add((p.Value<int>("promotionId"), p.Value<string>("tenKM")!, p.Value<int>("phanTramGiam"), giam, spApDung.Count > 0));
+                            var giam = WebClient.Services.CartService.TienGiam(cart, p);
+                            if (giam > 0) dsMa.Add((p.Value<int>("promotionId"), p.Value<string>("tenKM")!, p.Value<int>("phanTramGiam"), giam, p["sanPham"]?.HasValues == true));
                         }
                     }
                     @if (dsMa.Count == 0)
                     {
-                        <div class="text-muted small"><i class="bi bi-info-circle me-1"></i>Hiện không có mã giảm giá áp dụng cho giỏ hàng này.</div>
+                        <div class="text-muted small"><i class="bi bi-info-circle me-1"></i>Hiện không có ưu đãi áp dụng cho giỏ hàng này.</div>
                     }
                     else
                     {
-                        <select id="promotionSelect" name="PromotionId" class="form-select" onchange="calculateTotal()" aria-label="Mã giảm giá">
-                            <option value="" data-giam="0">-- Chọn mã giảm giá --</option>
+                        @* Mặc định chọn ưu đãi có lợi nhất (đứng đầu danh sách), khách có thể đổi sang mã khác *@
+                        <select id="promotionSelect" name="PromotionId" class="form-select" onchange="calculateTotal()" aria-label="Ưu đãi áp dụng">
                             @foreach (var m in dsMa.OrderByDescending(x => x.Giam))
                             {
                                 <option value="@m.Id" data-giam="@m.Giam" selected="@(Model?.PromotionId == m.Id)">@m.Ten: giảm @m.PhanTram%@(m.GioiHan ? " (một số sản phẩm)" : "") = -@m.Giam.ToString("N0") đ</option>
                             }
                         </select>
+                        <div class="form-text">Đã tự áp dụng ưu đãi có lợi nhất cho giỏ hàng.</div>
                     }
                 </div>
 
@@ -197,6 +195,10 @@
                 <div class="d-flex justify-content-between fs-6 mb-2">
                     <span class="text-muted">Tạm tính:</span>
                     <span class="fw-medium">@total.ToString("N0") đ</span>
+                </div>
+                <div id="discountRow" class="d-flex justify-content-between fs-6 mb-2 d-none">
+                    <span class="text-muted">Ưu đãi:</span>
+                    <span id="discountDisplay" class="fw-medium text-success"></span>
                 </div>
                 <div class="d-flex justify-content-between fs-6 mb-3 border-bottom pb-3">
                     <span class="text-muted">Phí giao hàng:</span>
@@ -319,7 +321,9 @@
         var shippingCost = document.getElementById('shipExpress').checked ? 50000 : 30000;
         
         document.getElementById('shippingDisplay').innerText = shippingCost.toLocaleString('vi-VN') + " đ";
-        
+        document.getElementById('discountRow').classList.toggle('d-none', !(phanTram > 0));
+        document.getElementById('discountDisplay').innerText = '-' + phanTram.toLocaleString('vi-VN') + " đ";
+
         if (phanTram > 0) {
             document.getElementById('originalTotal').innerText = (baseTotal + shippingCost).toLocaleString('vi-VN') + " đ";
             document.getElementById('originalTotal').classList.remove('d-none');

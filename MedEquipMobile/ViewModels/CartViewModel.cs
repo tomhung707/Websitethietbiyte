@@ -16,6 +16,22 @@ public partial class CartViewModel : BaseViewModel
     [ObservableProperty]
     decimal totalAmount;
 
+    // Ưu đãi hiện tại có lợi nhất cho giỏ, gửi kèm khi đặt hàng (giống trang thanh toán WebClient)
+    List<KhuyenMaiHieuLuc> _dsKhuyenMai = new();
+    KhuyenMaiHieuLuc? _uuDai;
+
+    [ObservableProperty]
+    decimal tienHang;
+
+    [ObservableProperty]
+    decimal tienGiam;
+
+    [ObservableProperty]
+    string tenUuDai = string.Empty;
+
+    [ObservableProperty]
+    bool coUuDai;
+
     [ObservableProperty]
     string name;
 
@@ -45,11 +61,7 @@ public partial class CartViewModel : BaseViewModel
     [RelayCommand]
     async Task LoadCartAsync()
     {
-        CartItems.Clear();
-        foreach (var item in _cartService.GetCartItems())
-        {
-            CartItems.Add(item);
-        }
+        _dsKhuyenMai = await _apiService.GetKhuyenMaiHieuLucAsync();
         UpdateTotal();
 
         if (TinhList.Count == 0)
@@ -78,13 +90,29 @@ public partial class CartViewModel : BaseViewModel
     {
         if (item == null) return;
         _cartService.RemoveFromCart(item.Product.ProductId);
-        CartItems.Remove(item);
         UpdateTotal();
     }
 
+    // Tính lại giỏ: chọn ưu đãi giảm được nhiều tiền nhất (mã gắn sản phẩm chỉ giảm cho các sản phẩm đó), gán % giảm cho từng dòng
     void UpdateTotal()
     {
-        TotalAmount = _cartService.GetTotal();
+        var items = _cartService.GetCartItems();
+        decimal Giam(KhuyenMaiHieuLuc km) => Math.Round(
+            items.Where(i => km.ApDungCho(i.Product.ProductId)).Sum(i => i.Total) * km.PhanTramGiam / 100m,
+            0, MidpointRounding.AwayFromZero);
+        _uuDai = _dsKhuyenMai.Where(km => Giam(km) > 0).OrderByDescending(Giam).FirstOrDefault();
+
+        CartItems.Clear();
+        foreach (var item in items)
+        {
+            item.PhanTramGiam = _uuDai != null && _uuDai.ApDungCho(item.Product.ProductId) ? _uuDai.PhanTramGiam : 0;
+            CartItems.Add(item);
+        }
+        TienHang = _cartService.GetTotal();
+        TienGiam = _uuDai != null ? Giam(_uuDai) : 0;
+        TenUuDai = _uuDai?.TenKM ?? string.Empty;
+        CoUuDai = TienGiam > 0;
+        TotalAmount = TienHang - TienGiam;
     }
 
     [RelayCommand]
@@ -123,6 +151,7 @@ public partial class CartViewModel : BaseViewModel
                 PhuongXaId = SelectedPhuongXa.PhuongXaId,
                 XacNhanChinhChu = true,
                 GhiChu = "Đơn hàng từ ứng dụng Mobile",
+                PromotionId = _uuDai?.PromotionId,
                 ChiTiet = CartItems.Select(c => new OrderItemDto
                 {
                     ProductId = c.Product.ProductId,
