@@ -12,5 +12,9 @@ public static class IconFont
     public const string Phone = "\U000F03F2";
     public const string MapMarker = "\U000F034E";
     public const string Delete = "\U000F01B4";
-    public const string CheckCircle = "\U000F05D6";
+    // Mã theo mdi.css đi kèm project (F05D6 là biểu tượng chấm than, không phải dấu tích)
+    public const string CheckCircle = "\U000F05E0";
+    public const string ShieldCheck = "\U000F0565";
+    public const string FileDocument = "\U000F09EE";
+    public const string History = "\U000F02DA";
 }

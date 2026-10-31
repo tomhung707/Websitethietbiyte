@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MedEquipMobile.Views.WarrantyPolicyPage"
+             Title="Quy định bảo hành"
+             BackgroundColor="{StaticResource Background}">
+
+    <!-- Cùng nội dung với trang Warranty/Policy trên WebClient -->
+    <ContentPage.Resources>
+        <Style x:Key="TheMuc" TargetType="Border">
+            <Setter Property="StrokeShape" Value="RoundRectangle 18" />
+            <Setter Property="Stroke" Value="#140E5E6F" />
+            <Setter Property="BackgroundColor" Value="White" />
+            <Setter Property="Padding" Value="18" />
+        </Style>
+        <Style x:Key="TieuDeMuc" TargetType="Label">
+            <Setter Property="FontFamily" Value="AppBold" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+        <Style x:Key="DongDuoc" TargetType="Label">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
+            <Setter Property="LineHeight" Value="1.3" />
+        </Style>
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="14">
+            <Border StrokeShape="RoundRectangle 22" Stroke="Transparent" Padding="20">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#0B3F4A" Offset="0" />
+                        <GradientStop Color="#0E5E6F" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Bảo hành &amp; Đổi trả" TextColor="White" FontFamily="AppBold" FontSize="22" />
+                    <Label Text="Áp dụng cho mọi sản phẩm mua tại MedEquip. Thời hạn tính từ ngày nhận hàng thành công." TextColor="#CFE7EA" FontSize="13" LineHeight="1.3" />
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                        <Border Grid.Column="0" BackgroundColor="#14FFFFFF" Stroke="#1FFFFFFF" StrokeShape="RoundRectangle 14" Padding="10">
+                            <VerticalStackLayout><Label Text="15 ngày" TextColor="White" FontFamily="AppBold" FontSize="16" /><Label Text="đổi trả khi lỗi" TextColor="#CFE7EA" FontSize="11" /></VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Column="1" BackgroundColor="#14FFFFFF" Stroke="#1FFFFFFF" StrokeShape="RoundRectangle 14" Padding="10">
+                            <VerticalStackLayout><Label Text="Theo hãng" TextColor="White" FontFamily="AppBold" FontSize="16" /><Label Text="thời hạn bảo hành" TextColor="#CFE7EA" FontSize="11" /></VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Column="2" BackgroundColor="#14FFFFFF" Stroke="#1FFFFFFF" StrokeShape="RoundRectangle 14" Padding="10">
+                            <VerticalStackLayout><Label Text="Miễn phí" TextColor="White" FontFamily="AppBold" FontSize="16" /><Label Text="ship nếu lỗi hãng" TextColor="#CFE7EA" FontSize="11" /></VerticalStackLayout>
+                        </Border>
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource TheMuc}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="1. Điều kiện đổi trả" Style="{StaticResource TieuDeMuc}" />
+                    <Label Text="✓  Gửi yêu cầu trong vòng 15 ngày kể từ ngày nhận hàng." Style="{StaticResource DongDuoc}" />
+                    <Label Text="✓  Còn đủ hộp, tem niêm phong, phụ kiện, sách hướng dẫn và quà tặng kèm." Style="{StaticResource DongDuoc}" />
+                    <Label Text="✓  Không rơi vỡ, vào nước, tự ý tháo lắp hoặc sửa chữa." Style="{StaticResource DongDuoc}" />
+                    <Label Text="✓  Có hình ảnh/video minh chứng tình trạng sản phẩm." Style="{StaticResource DongDuoc}" />
+                    <Border StrokeShape="RoundRectangle 12" Stroke="#FBE3B5" BackgroundColor="#FFF8EB" Padding="12" Margin="0,6,0,0">
+                        <Label Text="Vật tư tiêu hao dùng một lần (que thử, kim lấy máu, khẩu trang, bông băng...) chỉ được đổi khi chưa mở bao bì hoặc bị giao sai/lỗi từ nhà sản xuất." FontSize="12" TextColor="#7A4E0E" LineHeight="1.3" />
+                    </Border>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource TheMuc}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="2. Điều kiện bảo hành" Style="{StaticResource TieuDeMuc}" />
+                    <Label Text="✓  Sản phẩm còn trong thời hạn bảo hành tính từ ngày nhận hàng." Style="{StaticResource DongDuoc}" />
+                    <Label Text="✓  Lỗi kỹ thuật do nhà sản xuất khi sử dụng đúng hướng dẫn." Style="{StaticResource DongDuoc}" />
+                    <Label Text="✓  Sửa chữa hoặc thay linh kiện; không sửa được sẽ đổi sản phẩm tương đương." Style="{StaticResource DongDuoc}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource TheMuc}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="3. Không áp dụng" Style="{StaticResource TieuDeMuc}" />
+                    <Label Text="✕  Quá thời hạn đổi trả hoặc bảo hành." Style="{StaticResource DongDuoc}" TextColor="#B45309" />
+                    <Label Text="✕  Hư hỏng do người dùng: rơi vỡ, vào nước, dùng sai nguồn điện." Style="{StaticResource DongDuoc}" TextColor="#B45309" />
+                    <Label Text="✕  Đã sửa chữa, thay linh kiện bởi bên thứ ba." Style="{StaticResource DongDuoc}" TextColor="#B45309" />
+                    <Label Text="✕  Hao mòn tự nhiên (pin, vòng bít, dây đeo...), trầy xước bề mặt." Style="{StaticResource DongDuoc}" TextColor="#B45309" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource TheMuc}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="4. Quy trình" Style="{StaticResource TieuDeMuc}" />
+                    <Grid ColumnDefinitions="32,*" ColumnSpacing="10">
+                        <Border WidthRequest="28" HeightRequest="28" StrokeShape="RoundRectangle 8" Stroke="Transparent" BackgroundColor="{StaticResource Primary}"><Label Text="1" TextColor="White" FontFamily="AppBold" HorizontalOptions="Center" VerticalOptions="Center" /></Border>
+                        <Label Grid.Column="1" Text="Vào Tài khoản → Bảo hành &amp; Đổi trả, chọn sản phẩm cần hỗ trợ." Style="{StaticResource DongDuoc}" VerticalOptions="Center" />
+                    </Grid>
+                    <Grid ColumnDefinitions="32,*" ColumnSpacing="10">
+                        <Border WidthRequest="28" HeightRequest="28" StrokeShape="RoundRectangle 8" Stroke="Transparent" BackgroundColor="{StaticResource Primary}"><Label Text="2" TextColor="White" FontFamily="AppBold" HorizontalOptions="Center" VerticalOptions="Center" /></Border>
+                        <Label Grid.Column="1" Text="Chọn loại yêu cầu, vấn đề, mô tả và đính kèm ảnh." Style="{StaticResource DongDuoc}" VerticalOptions="Center" />
+                    </Grid>
+                    <Grid ColumnDefinitions="32,*" ColumnSpacing="10">
+                        <Border WidthRequest="28" HeightRequest="28" StrokeShape="RoundRectangle 8" Stroke="Transparent" BackgroundColor="{StaticResource Primary}"><Label Text="3" TextColor="White" FontFamily="AppBold" HorizontalOptions="Center" VerticalOptions="Center" /></Border>
+                        <Label Grid.Column="1" Text="CSKH kiểm tra và phản hồi qua email." Style="{StaticResource DongDuoc}" VerticalOptions="Center" />
+                    </Grid>
+                    <Grid ColumnDefinitions="32,*" ColumnSpacing="10">
+                        <Border WidthRequest="28" HeightRequest="28" StrokeShape="RoundRectangle 8" Stroke="Transparent" BackgroundColor="{StaticResource Primary}"><Label Text="4" TextColor="White" FontFamily="AppBold" HorizontalOptions="Center" VerticalOptions="Center" /></Border>
+                        <Label Grid.Column="1" Text="Theo dõi trạng thái trong Lịch sử yêu cầu." Style="{StaticResource DongDuoc}" VerticalOptions="Center" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource TheMuc}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="5. Chi phí" Style="{StaticResource TieuDeMuc}" />
+                    <Border StrokeShape="RoundRectangle 12" Stroke="Transparent" BackgroundColor="{StaticResource LightAccent}" Padding="12">
+                        <Label FontSize="13" TextColor="{StaticResource TextPrimary}" LineHeight="1.3">
+                            <Label.FormattedText><FormattedString><Span Text="MedEquip chịu phí: " FontFamily="AppSemibold" TextColor="{StaticResource Primary}" /><Span Text="lỗi nhà sản xuất, giao sai hoặc hư hỏng khi vận chuyển." /></FormattedString></Label.FormattedText>
+                        </Label>
+                    </Border>
+                    <Border StrokeShape="RoundRectangle 12" Stroke="Transparent" BackgroundColor="{StaticResource Background}" Padding="12">
+                        <Label FontSize="13" TextColor="{StaticResource TextPrimary}" LineHeight="1.3">
+                            <Label.FormattedText><FormattedString><Span Text="Khách chịu phí: " FontFamily="AppSemibold" /><Span Text="các trường hợp còn lại (nếu được hỗ trợ), được báo trước." /></FormattedString></Label.FormattedText>
+                        </Label>
+                    </Border>
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="Hotline 1900 1234 · support@medequip.vn" HorizontalOptions="Center" FontSize="13" TextColor="{StaticResource TextSecondary}" Margin="0,4,0,12" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

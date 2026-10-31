@@ -20,10 +20,24 @@ public class ProductDetailViewModel : BaseViewModel
     public ProductDetail Product
     {
         get => _product;
-        set { _product = value; OnPropertyChanged(); }
+        set
+        {
+            _product = value;
+            OnPropertyChanged();
+            SelectedImage = value?.MainImageUrl;
+        }
+    }
+
+    // Ảnh đang hiển thị lớn; bấm ảnh nhỏ bên dưới để đổi
+    private string _selectedImage;
+    public string SelectedImage
+    {
+        get => _selectedImage;
+        set { _selectedImage = value; OnPropertyChanged(); }
     }
 
     public Command AddToCartCommand { get; }
+    public Command<string> SelectImageCommand { get; }
 
     public ProductDetailViewModel(ApiService apiService, CartService cartService)
     {
@@ -31,6 +45,7 @@ public class ProductDetailViewModel : BaseViewModel
         _cartService = cartService;
         Title = "Chi tiết sản phẩm";
         AddToCartCommand = new Command(OnAddToCart);
+        SelectImageCommand = new Command<string>(url => SelectedImage = url);
     }
 
     private async void LoadProductDetail()

@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:MedEquipMobile.Models"
+             xmlns:fonts="clr-namespace:MedEquipMobile.Resources.Fonts"
+             x:Class="MedEquipMobile.Views.WarrantyCenterPage"
+             Title="Bảo hành &amp; Đổi trả"
+             BackgroundColor="{StaticResource Background}">
+
+    <ContentPage.Resources>
+        <!-- Thẻ một sản phẩm: ảnh | thông tin, rồi 2 thanh thời hạn và nút -->
+        <DataTemplate x:Key="TheSanPham" x:DataType="models:WarrantyItem">
+            <Border StrokeShape="RoundRectangle 18" Stroke="#140E5E6F" BackgroundColor="White" Padding="16" Margin="0,0,0,12">
+                <VerticalStackLayout Spacing="14">
+                    <Grid ColumnDefinitions="72,*" ColumnSpacing="14">
+                        <Border Grid.Column="0" WidthRequest="72" HeightRequest="72" StrokeShape="RoundRectangle 14" Stroke="Transparent" BackgroundColor="#F5F7F6" Padding="8">
+                            <Image Source="{Binding ImageUrl}" Aspect="AspectFit" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                            <Label Text="{Binding TenSP}" FontFamily="AppBold" FontSize="15" TextColor="{StaticResource TextPrimary}" LineBreakMode="TailTruncation" MaxLines="2" />
+                            <Label Text="{Binding OrderText}" FontSize="12" TextColor="{StaticResource TextSecondary}" />
+                            <Label Text="{Binding ReceivedText}" FontSize="12" TextColor="{StaticResource TextSecondary}" />
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <VerticalStackLayout Spacing="6">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Grid.Column="0" Text="Đổi trả" FontSize="13" TextColor="{StaticResource TextSecondary}" />
+                            <Label Grid.Column="1" Text="{Binding DoiTraText}" FontFamily="AppSemibold" FontSize="13" TextColor="{Binding DoiTraColor}" />
+                        </Grid>
+                        <ProgressBar Progress="{Binding DoiTraProgress}" ProgressColor="{Binding DoiTraColor}" BackgroundColor="#E8EEEE" HeightRequest="8" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="6">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Grid.Column="0" Text="{Binding BaoHanhLabel}" FontSize="13" TextColor="{StaticResource TextSecondary}" />
+                            <Label Grid.Column="1" Text="{Binding BaoHanhText}" FontFamily="AppSemibold" FontSize="13" TextColor="{Binding BaoHanhColor}" />
+                        </Grid>
+                        <ProgressBar Progress="{Binding BaoHanhProgress}" ProgressColor="{Binding BaoHanhColor}" BackgroundColor="#E8EEEE" HeightRequest="8" />
+                    </VerticalStackLayout>
+
+                    <Button Text="Yêu cầu hỗ trợ" IsVisible="{Binding CoTheGuiYeuCau}"
+                            Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.GuiYeuCauCommand}" CommandParameter="{Binding .}"
+                            BackgroundColor="{StaticResource Primary}" TextColor="White" FontFamily="AppSemibold" CornerRadius="22" HeightRequest="44" />
+                    <Border IsVisible="{Binding DangXuLy}" StrokeShape="RoundRectangle 22" Stroke="#FBE3B5" BackgroundColor="#FFF8EB" Padding="12">
+                        <Label Text="{Binding DangXuLyText}" HorizontalOptions="Center" FontFamily="AppSemibold" FontSize="14" TextColor="#92400E" />
+                    </Border>
+                    <Border IsVisible="{Binding HetHan}" StrokeShape="RoundRectangle 22" Stroke="Transparent" BackgroundColor="#F1F3F2" Padding="12">
+                        <Label Text="Đã hết thời hạn hỗ trợ" HorizontalOptions="Center" FontSize="14" TextColor="#8A989B" />
+                    </Border>
+                </VerticalStackLayout>
+            </Border>
+        </DataTemplate>
+    </ContentPage.Resources>
+
+        <ScrollView>
+            <VerticalStackLayout Padding="16" Spacing="18">
+
+                <!-- Dải đầu trang nền teal, giống trang trên web -->
+                <Border StrokeShape="RoundRectangle 22" Stroke="Transparent" Padding="20">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#0B3F4A" Offset="0" />
+                            <GradientStop Color="#0E5E6F" Offset="1" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <VerticalStackLayout Spacing="12">
+                        <Border BackgroundColor="#1FFFFFFF" Stroke="Transparent" StrokeShape="RoundRectangle 14" Padding="12,5" HorizontalOptions="Start">
+                            <Label Text="Hỗ trợ sau mua" TextColor="#CFE7EA" FontFamily="AppSemibold" FontSize="12" />
+                        </Border>
+                        <Label Text="Trung tâm Bảo hành &amp; Đổi trả" TextColor="White" FontFamily="AppBold" FontSize="22" />
+                        <Label Text="Đổi trả trong 15 ngày kể từ ngày nhận, bảo hành theo thời hạn của từng sản phẩm." TextColor="#CFE7EA" FontSize="13" LineHeight="1.3" />
+
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8" IsVisible="{Binding IsLoggedIn}">
+                            <Border Grid.Column="0" BackgroundColor="#14FFFFFF" Stroke="#1FFFFFFF" StrokeShape="RoundRectangle 14" Padding="10">
+                                <VerticalStackLayout>
+                                    <Label Text="{Binding SoConHan}" TextColor="White" FontFamily="AppBold" FontSize="22" />
+                                    <Label Text="còn hạn" TextColor="#CFE7EA" FontSize="11" />
+                                </VerticalStackLayout>
+                            </Border>
+                            <Border Grid.Column="1" BackgroundColor="#14FFFFFF" Stroke="#1FFFFFFF" StrokeShape="RoundRectangle 14" Padding="10">
+                                <VerticalStackLayout>
+                                    <Label Text="{Binding SoDangXuLy}" TextColor="White" FontFamily="AppBold" FontSize="22" />
+                                    <Label Text="đang xử lý" TextColor="#CFE7EA" FontSize="11" />
+                                </VerticalStackLayout>
+                            </Border>
+                            <Border Grid.Column="2" BackgroundColor="#14FFFFFF" Stroke="#1FFFFFFF" StrokeShape="RoundRectangle 14" Padding="10">
+                                <VerticalStackLayout>
+                                    <Label Text="{Binding SoHetHan}" TextColor="White" FontFamily="AppBold" FontSize="22" />
+                                    <Label Text="hết hạn" TextColor="#CFE7EA" FontSize="11" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                            <Button Grid.Column="0" Text="Lịch sử yêu cầu" Command="{Binding XemLichSuCommand}" IsVisible="{Binding IsLoggedIn}"
+                                    BackgroundColor="White" TextColor="#0B3F4A" FontFamily="AppSemibold" FontSize="13" CornerRadius="22" HeightRequest="44" />
+                            <Button Grid.Column="1" Text="Xem quy định" Command="{Binding XemQuyDinhCommand}"
+                                    BackgroundColor="Transparent" BorderColor="#66FFFFFF" BorderWidth="1" TextColor="White" FontFamily="AppSemibold" FontSize="13" CornerRadius="22" HeightRequest="44" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Chưa đăng nhập -->
+                <Border IsVisible="{Binding IsLoggedIn, Converter={StaticResource DaoBoolConverter}}" StrokeShape="RoundRectangle 18" Stroke="Transparent" BackgroundColor="White" Padding="24">
+                    <VerticalStackLayout Spacing="10" HorizontalOptions="Center">
+                        <Label Text="Đăng nhập để xem sản phẩm của bạn" FontFamily="AppBold" FontSize="16" HorizontalTextAlignment="Center" TextColor="{StaticResource TextPrimary}" />
+                        <Label Text="Thời hạn đổi trả và bảo hành được tính theo từng đơn hàng đã nhận." FontSize="13" HorizontalTextAlignment="Center" TextColor="{StaticResource TextSecondary}" />
+                        <Button Text="Đăng nhập" Command="{Binding DangNhapCommand}" BackgroundColor="{StaticResource Primary}" TextColor="White" FontFamily="AppSemibold" CornerRadius="22" HeightRequest="44" Margin="0,6,0,0" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Chưa có sản phẩm -->
+                <Border IsVisible="{Binding IsEmpty}" StrokeShape="RoundRectangle 18" Stroke="Transparent" BackgroundColor="White" Padding="24">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Chưa có sản phẩm nào để hỗ trợ" FontFamily="AppBold" FontSize="16" HorizontalTextAlignment="Center" TextColor="{StaticResource TextPrimary}" />
+                        <Label Text="Sản phẩm sẽ xuất hiện ở đây sau khi đơn hàng được giao thành công." FontSize="13" HorizontalTextAlignment="Center" TextColor="{StaticResource TextSecondary}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <VerticalStackLayout IsVisible="{Binding SoConHan, Converter={StaticResource CoGiaTriConverter}}" Spacing="12">
+                    <Label Text="Còn trong thời hạn hỗ trợ" FontFamily="AppBold" FontSize="17" TextColor="{StaticResource TextPrimary}" />
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding ConHanItems}" BindableLayout.ItemTemplate="{StaticResource TheSanPham}" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout IsVisible="{Binding SoHetHan, Converter={StaticResource CoGiaTriConverter}}" Spacing="12" Opacity="0.75">
+                    <Label Text="Đã hết thời hạn" FontFamily="AppBold" FontSize="17" TextColor="{StaticResource TextSecondary}" />
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding HetHanItems}" BindableLayout.ItemTemplate="{StaticResource TheSanPham}" />
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+</ContentPage>

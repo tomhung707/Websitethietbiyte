@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:storage="clr-namespace:Microsoft.Maui.Storage;assembly=Microsoft.Maui.Essentials"
+             x:Class="MedEquipMobile.Views.WarrantyRequestPage"
+             Title="Gửi yêu cầu hỗ trợ"
+             BackgroundColor="{StaticResource Background}">
+
+    <Grid RowDefinitions="*,Auto">
+        <ScrollView Grid.Row="0">
+            <VerticalStackLayout Padding="16" Spacing="16">
+
+                <!-- Sản phẩm đang yêu cầu -->
+                <Border StrokeShape="RoundRectangle 18" Stroke="#140E5E6F" BackgroundColor="White" Padding="14">
+                    <Grid ColumnDefinitions="64,*" ColumnSpacing="14">
+                        <Border WidthRequest="64" HeightRequest="64" StrokeShape="RoundRectangle 12" Stroke="Transparent" BackgroundColor="#F5F7F6" Padding="6">
+                            <Image Source="{Binding Item.ImageUrl}" Aspect="AspectFit" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                            <Label Text="{Binding Item.TenSP}" FontFamily="AppBold" FontSize="15" TextColor="{StaticResource TextPrimary}" LineBreakMode="TailTruncation" MaxLines="2" />
+                            <Label Text="{Binding Item.OrderText}" FontSize="12" TextColor="{StaticResource TextSecondary}" />
+                            <Label Text="{Binding Item.ReceivedText}" FontSize="12" TextColor="{StaticResource TextSecondary}" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+
+                <!-- Form -->
+                <Border StrokeShape="RoundRectangle 18" Stroke="#140E5E6F" BackgroundColor="White" Padding="18">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Loại yêu cầu" FontFamily="AppSemibold" FontSize="14" TextColor="{StaticResource TextPrimary}" />
+                        <Border StrokeShape="RoundRectangle 12" Stroke="#DCE6E6" BackgroundColor="{StaticResource Background}" Padding="10,0">
+                            <Picker ItemsSource="{Binding LoaiOptions}" SelectedItem="{Binding SelectedLoai}" Title="Chọn loại yêu cầu" BackgroundColor="Transparent" />
+                        </Border>
+
+                        <Label Text="Vấn đề gặp phải" FontFamily="AppSemibold" FontSize="14" TextColor="{StaticResource TextPrimary}" Margin="0,8,0,0" />
+                        <Border StrokeShape="RoundRectangle 12" Stroke="#DCE6E6" BackgroundColor="{StaticResource Background}" Padding="10,0">
+                            <Picker ItemsSource="{Binding VanDeOptions}" SelectedItem="{Binding SelectedVanDe}" Title="Chọn vấn đề" BackgroundColor="Transparent" />
+                        </Border>
+
+                        <Label Text="Mô tả chi tiết" FontFamily="AppSemibold" FontSize="14" TextColor="{StaticResource TextPrimary}" Margin="0,8,0,0" />
+                        <Border StrokeShape="RoundRectangle 12" Stroke="#DCE6E6" BackgroundColor="{StaticResource Background}" Padding="10,4">
+                            <Editor Text="{Binding MoTa}" Placeholder="Mô tả tình trạng sản phẩm, thời điểm phát hiện lỗi..." AutoSize="TextChanges" MinimumHeightRequest="110" BackgroundColor="Transparent" FontSize="14" />
+                        </Border>
+
+                        <Label Text="Ảnh minh chứng" FontFamily="AppSemibold" FontSize="14" TextColor="{StaticResource TextPrimary}" Margin="0,8,0,0" />
+                        <Border StrokeShape="RoundRectangle 12" StrokeDashArray="4,3" Stroke="#9CC5CA" BackgroundColor="#F4FAFA" Padding="14">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding ChonTepCommand}" />
+                            </Border.GestureRecognizers>
+                            <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
+                                <Label Text="+ Thêm ảnh" FontFamily="AppSemibold" FontSize="14" TextColor="{StaticResource Primary}" HorizontalOptions="Center" />
+                                <Label Text="{Binding FilesText}" FontSize="12" TextColor="{StaticResource TextSecondary}" HorizontalOptions="Center" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Files}" Spacing="6">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="storage:FileResult">
+                                    <Border StrokeShape="RoundRectangle 10" Stroke="Transparent" BackgroundColor="{StaticResource Background}" Padding="12,8">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <Label Text="{Binding FileName}" FontSize="13" TextColor="{StaticResource TextPrimary}" LineBreakMode="MiddleTruncation" VerticalOptions="Center" />
+                                            <Label Grid.Column="1" Text="Xoá" FontFamily="AppSemibold" FontSize="13" TextColor="#B42318" VerticalOptions="Center">
+                                                <Label.GestureRecognizers>
+                                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.XoaTepCommand}" CommandParameter="{Binding .}" />
+                                                </Label.GestureRecognizers>
+                                            </Label>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border StrokeShape="RoundRectangle 14" Stroke="#FBE3B5" BackgroundColor="#FFF8EB" Padding="14">
+                    <Label Text="Vật tư tiêu hao dùng một lần chỉ được đổi khi chưa mở bao bì hoặc bị giao sai/lỗi từ nhà sản xuất." FontSize="12" TextColor="#7A4E0E" LineHeight="1.3" />
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Border Grid.Row="1" StrokeShape="RoundRectangle 20,20,0,0" Stroke="Transparent" BackgroundColor="White" Padding="16,14,16,22">
+            <Border.Shadow>
+                <Shadow Brush="Black" Offset="0,-4" Radius="10" Opacity="0.08" />
+            </Border.Shadow>
+            <Grid>
+                <Button Text="GỬI YÊU CẦU" Command="{Binding GuiCommand}" IsEnabled="{Binding IsNotBusy}"
+                        BackgroundColor="{StaticResource Primary}" TextColor="White" FontFamily="AppBold" FontSize="15" CornerRadius="24" HeightRequest="50" />
+                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="White" HorizontalOptions="End" Margin="0,0,16,0" />
+            </Grid>
+        </Border>
+    </Grid>
+</ContentPage>

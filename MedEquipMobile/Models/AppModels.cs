@@ -87,6 +87,17 @@ public class Product
     public int ProductId { get; set; }
     public string TenSP { get; set; } = string.Empty;
     public string Name => string.IsNullOrEmpty(TenSP) ? "Sản phẩm Y tế" : TenSP;
+    // Tên cho thẻ sản phẩm (tối đa ~2 dòng): tự cắt kèm "…" vì TailTruncation + MaxLines
+    // trên Android trong lưới hay chỉ hiện dòng đầu
+    public string ShortName
+    {
+        get
+        {
+            if (Name.Length <= 40) return Name;
+            var cat = Name.LastIndexOf(' ', 39);
+            return Name[..(cat > 20 ? cat : 39)].TrimEnd(' ', '-', ',') + "…";
+        }
+    }
     public string? MoTa { get; set; }
     public string Description 
     {
@@ -113,7 +124,7 @@ public class Product
     {
         get
         {
-            if (string.IsNullOrWhiteSpace(HinhAnh)) return "dotnet_bot.png";
+            if (string.IsNullOrWhiteSpace(HinhAnh)) return "no_image.png";
             if (HinhAnh.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || HinhAnh.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) 
                 return HinhAnh;
                 
@@ -141,6 +152,39 @@ public class ProductDetail : Product
     public string CleanHuongDanSuDung => TextHelpers.CleanHtmlText(HuongDanSuDung);
     public List<string> Images { get; set; } = new();
     public List<Review> Reviews { get; set; } = new();
+    public List<ProductImage> ProductImages { get; set; } = new();
+    public int BaoHanhThang { get; set; }
+
+    // Ảnh chính + ảnh phụ (giống thư viện ảnh trên web); đường dẫn tương đối nối với API
+    public List<string> GalleryUrls
+    {
+        get
+        {
+            var ds = new List<string> { MainImageUrl };
+            foreach (var img in ProductImages)
+            {
+                if (string.IsNullOrWhiteSpace(img.Url)) continue;
+                ds.Add(img.Url.StartsWith("http", StringComparison.OrdinalIgnoreCase)
+                    ? img.Url
+                    : $"{Constants.BaseUrl.TrimEnd('/')}/{img.Url.TrimStart('/')}");
+            }
+            return ds.Distinct().ToList();
+        }
+    }
+
+    public string RatingText => Reviews.Count > 0
+        ? $"{Reviews.Average(r => r.SoSao):0.0} / 5 ({Reviews.Count} đánh giá)"
+        : "Chưa có đánh giá";
+    public string RatingStars => Reviews.Count > 0
+        ? new string('★', (int)Math.Round(Reviews.Average(r => r.SoSao))).PadRight(5, '☆')
+        : "☆☆☆☆☆";
+    public string WarrantyText => BaoHanhThang > 0 ? $"BH {BaoHanhThang} tháng" : "Đổi trả 15 ngày";
+}
+
+public class ProductImage
+{
+    public int ImageId { get; set; }
+    public string Url { get; set; } = string.Empty;
 }
 
 public class Review

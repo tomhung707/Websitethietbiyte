@@ -9,8 +9,10 @@ public static class MauiProgram
 			.UseMauiApp<App>()
 			.ConfigureFonts(fonts =>
 			{
-				fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
-				fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
+				// Be Vietnam Pro: cùng phông với WebClient, dấu tiếng Việt hiển thị chuẩn
+				fonts.AddFont("BeVietnamPro-Regular.ttf", "AppRegular");
+				fonts.AddFont("BeVietnamPro-SemiBold.ttf", "AppSemibold");
+				fonts.AddFont("BeVietnamPro-Bold.ttf", "AppBold");
 				fonts.AddFont("materialdesignicons-webfont.ttf", "MaterialDesignIcons");
 			});
 
@@ -37,6 +39,14 @@ public static class MauiProgram
 
 		builder.Services.AddTransient<MedEquipMobile.ViewModels.ProfileViewModel>();
 		builder.Services.AddTransient<MedEquipMobile.Views.ProfilePage>();
+
+		builder.Services.AddTransient<MedEquipMobile.ViewModels.WarrantyCenterViewModel>();
+		builder.Services.AddTransient<MedEquipMobile.Views.WarrantyCenterPage>();
+		builder.Services.AddTransient<MedEquipMobile.ViewModels.WarrantyRequestViewModel>();
+		builder.Services.AddTransient<MedEquipMobile.Views.WarrantyRequestPage>();
+		builder.Services.AddTransient<MedEquipMobile.ViewModels.WarrantyHistoryViewModel>();
+		builder.Services.AddTransient<MedEquipMobile.Views.WarrantyHistoryPage>();
+		builder.Services.AddTransient<MedEquipMobile.Views.WarrantyPolicyPage>();
 
 		builder.Services.AddTransient<MedEquipMobile.ViewModels.OrderDetailViewModel>();
 		builder.Services.AddTransient<MedEquipMobile.Views.OrderDetailPage>();
