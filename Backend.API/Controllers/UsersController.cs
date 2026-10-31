@@ -24,7 +24,9 @@ public class UsersController : ControllerBase
                 u.SDT,
                 u.TrangThai,
                 u.NgayTao,
-                RoleName = u.Role.RoleName
+                RoleName = u.Role.RoleName,
+                u.ChiNhanhId,
+                TenChiNhanh = u.ChiNhanh != null ? u.ChiNhanh.TenChiNhanh : null
             })
             .OrderByDescending(u => u.UserId)
             .ToListAsync();
@@ -156,6 +158,23 @@ public class UsersController : ControllerBase
         });
     }
 
+    // Gán nhân viên vào một chi nhánh (null = làm việc trên toàn hệ thống)
+    public class GanChiNhanhDto { public int? ChiNhanhId { get; set; } }
+    [HttpPut("{id}/chi-nhanh")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> GanChiNhanh(int id, GanChiNhanhDto dto)
+    {
+        var user = await _db.Users.Include(u => u.Role).FirstOrDefaultAsync(u => u.UserId == id);
+        if (user == null) return NotFound();
+        if (user.Role.RoleName is not ("NhanVienKho" or "NhanVienCSKH"))
+            return BadRequest(new { message = "Chỉ gán chi nhánh cho tài khoản nhân viên." });
+        if (dto.ChiNhanhId.HasValue && !await _db.ChiNhanhs.AnyAsync(c => c.ChiNhanhId == dto.ChiNhanhId))
+            return BadRequest(new { message = "Chi nhánh không tồn tại." });
+        user.ChiNhanhId = dto.ChiNhanhId;
+        await _db.SaveChangesAsync();
+        return Ok(new { success = true });
+    }
+
     [HttpPut("{id}/toggle-status")]
     public async Task<IActionResult> ToggleStatus(int id)
     {
@@ -166,8 +185,9 @@ public class UsersController : ControllerBase
         if (user.Role.RoleName == "Admin")
             return StatusCode(403, new { message = "Không thể khóa tài khoản Admin." });
             
-        if (currentUserRole != "Admin" && user.Role.RoleName == currentUserRole)
-            return StatusCode(403, new { message = "Bạn không thể khóa tài khoản cùng cấp." });
+        // Nhân viên CSKH chỉ khoá / mở khoá tài khoản khách hàng; tài khoản nhân viên do Admin quản lý
+        if (currentUserRole != "Admin" && user.Role.RoleName != "KhachHang")
+            return StatusCode(403, new { message = "Bạn chỉ có quyền khoá tài khoản khách hàng." });
 
         user.TrangThai = !user.TrangThai;
         await _db.SaveChangesAsync();

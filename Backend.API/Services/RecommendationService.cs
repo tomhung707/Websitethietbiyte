@@ -23,7 +23,7 @@ public class RecommendationService
         var homNay = DateTime.Today;
         return _db.Products.AsNoTracking()
             .Where(p => p.TrangThai
-                && (p.Inventory == null || p.Inventory.SoLuongTon > 0)
+                && (!p.Inventories.Any() || p.Inventories.Any(i => i.SoLuongTon > 0 && i.ChiNhanh.TrangThai == TrangThaiChiNhanh.HoatDong))
                 && (p.HanSuDung == null || p.HanSuDung >= homNay));
     }
 
@@ -36,7 +36,7 @@ public class RecommendationService
         TrangThai = p.TrangThai,
         TenDanhMuc = p.Category?.TenDanhMuc ?? "",
         TenNCC = "",
-        SoLuongTon = p.Inventory?.SoLuongTon ?? 0,
+        SoLuongTon = p.Inventories.Sum(i => i.SoLuongTon),
         BaoHanhThang = p.BaoHanhThang,
         DiemDanhGiaTB = diemTB
     };
@@ -52,7 +52,7 @@ public class RecommendationService
             .ToDictionaryAsync(x => x.ProductId, x => x.SoLuong);
         var ds = await SanPhamCoTheGoiY()
             .Where(p => !boQua.Contains(p.ProductId))
-            .Include(p => p.Category).Include(p => p.Inventory)
+            .Include(p => p.Category).Include(p => p.Inventories.Where(i => i.ChiNhanh.TrangThai == TrangThaiChiNhanh.HoatDong))
             .Select(p => new { P = p, DiemTB = p.Reviews.Any() ? p.Reviews.Average(r => (double)r.SoSao) : 0 })
             .ToListAsync();
         return ds.OrderByDescending(x => daBan.GetValueOrDefault(x.P.ProductId))
@@ -98,7 +98,7 @@ public class RecommendationService
 
         var ungVien = await SanPhamCoTheGoiY()
             .Where(p => !boQua.Contains(p.ProductId))
-            .Include(p => p.Category).Include(p => p.Inventory)
+            .Include(p => p.Category).Include(p => p.Inventories.Where(i => i.ChiNhanh.TrangThai == TrangThaiChiNhanh.HoatDong))
             .Select(p => new { P = p, DiemTB = p.Reviews.Any() ? p.Reviews.Average(r => (double)r.SoSao) : 0 })
             .ToListAsync();
 

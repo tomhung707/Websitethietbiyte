@@ -1,4 +1,5 @@
 ﻿@model JObject
+@inject WebClient.Services.CartService GioHang
 @{ ViewData["Title"] = Model["tenSP"]?.ToString(); }
 
 <style>
@@ -286,7 +287,20 @@
         transform: translateY(-3px) !important;
         box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
     }
+    .main-image-container { cursor: zoom-in; }
 </style>
+
+<nav aria-label="breadcrumb" class="breadcrumb-lite">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+        <li class="breadcrumb-item"><a asp-controller="Products" asp-action="Index">Sản phẩm</a></li>
+        @if (Model["category"]?.Type == JTokenType.Object)
+        {
+            <li class="breadcrumb-item"><a asp-controller="Products" asp-action="Index" asp-route-categoryId="@Model["categoryId"]">@Model["category"]!["tenDanhMuc"]</a></li>
+        }
+        <li class="breadcrumb-item active" aria-current="page">@Model["tenSP"]</li>
+    </ol>
+</nav>
 
 <div class="row">
     <div class="col-lg-9">
@@ -294,7 +308,7 @@
     <div class="row align-items-center">
         <!-- Image Gallery -->
         <div class="col-lg-5 mb-4 mb-lg-0">
-            <div class="main-image-container mb-3 shadow-sm border">
+            <div class="main-image-container mb-3 shadow-sm border" data-bs-toggle="modal" data-bs-target="#anhPhongTo" role="button" aria-label="Phóng to ảnh">
                 <img id="mainProductImg" src="@(string.IsNullOrEmpty(Model["hinhAnh"]?.ToString()) ? "/images/no-image.png" : Model["hinhAnh"])" onerror="this.onerror=null;this.src='/images/no-image.png';" class="img-fluid" style="max-height: 100%; max-width: 100%; object-fit: contain;" />
             </div>
             
@@ -379,6 +393,22 @@
                     </a>
                 </div>
                 
+                @{
+                    // Tồn kho theo từng chi nhánh đang hoạt động (API chỉ trả chi nhánh đang bán)
+                    var tonKhoDs = Model["inventories"]?.ToObject<List<JObject>>() ?? new List<JObject>();
+                    var tonTheoCn = tonKhoDs.GroupBy(i => i.Value<int>("chiNhanhId")).ToDictionary(g => g.Key, g => g.Sum(i => i.Value<int>("soLuongTon")));
+                    int TonTai(int id) => tonTheoCn.TryGetValue(id, out var t) ? t : 0;
+                    var dsChiNhanh = (List<JObject>)ViewBag.ChiNhanh;
+                    if (dsChiNhanh.Count == 0)
+                        dsChiNhanh = tonKhoDs.Where(i => i["chiNhanh"]?.Type == JTokenType.Object).Select(i => (JObject)i["chiNhanh"]!).ToList();
+                    var tongTon = tonTheoCn.Values.Sum();
+                    var soChiNhanhCoHang = tonTheoCn.Count(x => x.Value > 0);
+                    var chiNhanhGio = GioHang.LayGioHang().ChiNhanhId;
+                    var tenChiNhanhGio = GioHang.LayGioHang().TenChiNhanh;
+                    // Chọn sẵn chi nhánh của giỏ hàng nếu còn hàng, không thì chi nhánh đầu tiên còn hàng
+                    var chonSan = dsChiNhanh.Select(c => c.Value<int>("chiNhanhId")).Where(id => TonTai(id) > 0)
+                        .OrderBy(id => id == chiNhanhGio ? 0 : 1).FirstOrDefault();
+                }
                 <div class="col-12 col-md-6">
                     <div class="feature-box d-flex align-items-center h-100">
                         <div class="feature-icon-wrapper bg-info bg-opacity-10 text-info">
@@ -387,8 +417,9 @@
                         <div>
                             <div class="text-muted small fw-medium">Tình trạng kho</div>
                             <div class="fw-bold text-dark">
-                                @(Model["inventory"] != null && Convert.ToInt32(Model["inventory"]!["soLuongTon"]) > 0 ? $"{Model["inventory"]!["soLuongTon"]} sản phẩm có sẵn" : "Hết hàng")
+                                @(tongTon > 0 ? $"{tongTon} sản phẩm có sẵn" : "Hết hàng")
                             </div>
+                            @if (dsChiNhanh.Count > 1 && tongTon > 0) { <div class="small text-muted">tại @soChiNhanhCoHang/@dsChiNhanh.Count chi nhánh</div> }
                         </div>
                     </div>
                 </div>
@@ -398,7 +429,7 @@
                 var hanSuDungOk = true;
                 if (Model["hanSuDung"] != null && Model["hanSuDung"]!.Type != Newtonsoft.Json.Linq.JTokenType.Null)
                     hanSuDungOk = Convert.ToDateTime(Model["hanSuDung"]).Date >= DateTime.Now.Date;
-                var conHang = Model["inventory"] != null && Convert.ToInt32(Model["inventory"]!["soLuongTon"]) > 0;
+                var conHang = tongTon > 0;
             }
             
             <div class="mt-2 pt-4 border-top">
@@ -412,12 +443,34 @@
                 }
                 else
                 {
-                <form asp-controller="Cart" asp-action="Them" method="post" class="d-flex flex-wrap gap-3 align-items-center">
+                <form asp-controller="Cart" asp-action="Them" method="post" id="formThemGio" class="d-flex flex-wrap gap-3 align-items-center">
                     <input type="hidden" name="productId" value="@Model["productId"]" />
                     
+                    <fieldset class="w-100">
+                        <legend class="fs-6 fw-semibold mb-2"><i class="bi bi-shop text-primary me-1"></i>Chọn chi nhánh lấy hàng</legend>
+                        <div class="branch-list">
+                            @foreach (var cn in dsChiNhanh)
+                            {
+                                var cnId = cn.Value<int>("chiNhanhId");
+                                var ton = TonTai(cnId);
+                                <input type="radio" class="btn-check" name="chiNhanhId" id="cn-@cnId" value="@cnId" data-ton="@ton"
+                                       disabled="@(ton == 0)" checked="@(cnId == chonSan)" required />
+                                <label class="branch-option" for="cn-@cnId">
+                                    <span class="branch-name">@cn["tenChiNhanh"]</span>
+                                    @if (!string.IsNullOrEmpty(cn.Value<string>("diaChi"))) { <span class="branch-addr">@cn["diaChi"]</span> }
+                                    <span class="branch-stock @(ton > 0 ? "in" : "out")">@(ton > 0 ? $"Còn {ton}" : "Hết hàng")</span>
+                                </label>
+                            }
+                        </div>
+                        @if (chiNhanhGio != null)
+                        {
+                            <div class="small text-muted mt-2"><i class="bi bi-info-circle me-1"></i>Giỏ hàng của bạn đang lấy hàng tại <b>@tenChiNhanhGio</b>. Mỗi đơn chỉ lấy hàng từ một chi nhánh.</div>
+                        }
+                    </fieldset>
+
                     <div class="qty-input-group d-flex align-items-center shadow-sm">
                         <button class="btn qty-btn" type="button" onclick="this.parentNode.querySelector('input[type=number]').stepDown()"><i class="bi bi-dash-lg"></i></button>
-                        <input type="number" name="soLuong" value="1" min="1" max="@Model["inventory"]!["soLuongTon"]" class="form-control text-center qty-input" style="width: 70px;" />
+                        <input type="number" name="soLuong" id="soLuongMua" value="1" min="1" max="@TonTai(chonSan)" class="form-control text-center qty-input" style="width: 70px;" aria-label="Số lượng" />
                         <button class="btn qty-btn" type="button" onclick="this.parentNode.querySelector('input[type=number]').stepUp()"><i class="bi bi-plus-lg"></i></button>
                     </div>
                     
@@ -443,14 +496,14 @@
         <div id="thong-tin-sp" class="mb-5 section-content">
             <h3 class="content-title">Thông tin chi tiết</h3>
             <div class="content-box p-4 p-md-5">
-                @Html.Raw(Model["moTa"]?.ToString().Replace("\n", "<br/>"))
+                @Html.Raw(HienThi.NoiDungHtml(Model["moTa"]?.ToString()))
             </div>
         </div>
 
         <div id="thong-so-kt" class="mb-5 section-content">
             <h3 class="content-title">Thông số kỹ thuật</h3>
             <div class="content-box p-4 p-md-5">
-                @Html.Raw(Model["thongSoKyThuat"]?.ToString().Replace("\n", "<br/>"))
+                @Html.Raw(HienThi.NoiDungHtml(Model["thongSoKyThuat"]?.ToString()))
             </div>
         </div>
 
@@ -459,7 +512,7 @@
             <div class="content-box p-4 p-md-5">
                 @if (!string.IsNullOrWhiteSpace(Model["huongDanSuDung"]?.ToString()))
                 {
-                    @Html.Raw(Model["huongDanSuDung"]?.ToString().Replace("\n", "<br/>"))
+                    @Html.Raw(HienThi.NoiDungHtml(Model["huongDanSuDung"]?.ToString()))
                 }
                 else
                 {
@@ -506,7 +559,6 @@
                                 @if (r["hinhAnh"] != null && r["hinhAnh"]!.Type != Newtonsoft.Json.Linq.JTokenType.Null && !string.IsNullOrEmpty(r["hinhAnh"]?.ToString()))
                                 {
                                     var img = r["hinhAnh"]?.ToString() ?? "";
-                                    if (img.StartsWith("/images/")) img = "https://localhost:7001" + img;
                                     <div class="ps-5 ms-2 mb-3">
                                         <img src="@img" class="img-thumbnail rounded-3 shadow-sm" style="max-height: 120px; object-fit: contain; cursor: pointer;" onclick="window.open(this.src, '_blank')" />
                                     </div>
@@ -534,10 +586,6 @@
                 <div class="mt-5 pt-4 border-top">
                     <h5 class="fw-bold text-dark mb-4"><i class="bi bi-pencil-square text-primary me-2"></i>Viết đánh giá của bạn</h5>
                     
-                    @if(TempData["Loi"] != null)
-                    {
-                        <div class="alert alert-danger rounded-3"><i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["Loi"]</div>
-                    }
                     @if(TempData["ToastMessage"] != null)
                     {
                         <div class="alert alert-success rounded-3"><i class="bi bi-check-circle-fill me-2"></i>@TempData["ToastMessage"]</div>
@@ -550,7 +598,7 @@
                             <div class="mb-4">
                                 <label class="form-label fw-bold text-dark">Mức độ hài lòng</label>
                                 <div class="rating-select-wrapper">
-                                    <select name="soSao" class="form-select form-select-lg border-0 shadow-sm">
+                                    <select name="soSao" class="form-select form-select-lg border-0 shadow-sm" required>
                                         <option value="5">⭐⭐⭐⭐⭐ (Rất hài lòng)</option>
                                         <option value="4">⭐⭐⭐⭐ (Hài lòng)</option>
                                         <option value="3">⭐⭐⭐ (Bình thường)</option>
@@ -561,11 +609,11 @@
                             </div>
                             <div class="mb-4">
                                 <label class="form-label fw-bold text-dark">Nhận xét chi tiết</label>
-                                <textarea name="noiDung" class="form-control border-0 shadow-sm p-3" rows="4" placeholder="Sản phẩm này thế nào? Chia sẻ trải nghiệm của bạn nhé..."></textarea>
+                                <textarea name="noiDung" class="form-control border-0 shadow-sm p-3" rows="4" maxlength="1000" placeholder="Sản phẩm này thế nào? Chia sẻ trải nghiệm của bạn nhé..."></textarea>
                             </div>
                             <div class="mb-4">
                                 <label class="form-label fw-bold text-dark">Hình ảnh thực tế (không bắt buộc)</label>
-                                <input type="file" name="HinhAnhUpload" class="form-control border-0 shadow-sm p-2" accept="image/*" />
+                                <input type="file" name="HinhAnhUpload" class="form-control border-0 shadow-sm p-2" accept=".jpg,.jpeg,.png,.gif,.webp,.bmp" />
                             </div>
                             <button class="btn btn-primary btn-lg rounded-pill fw-bold shadow-sm px-5">Gửi đánh giá</button>
                         </form>
@@ -575,8 +623,16 @@
                         <div class="alert alert-secondary rounded-4 border-0 d-flex align-items-center p-4">
                             <i class="bi bi-info-circle-fill fs-2 text-secondary me-3 opacity-50"></i> 
                             <div>
-                                <h6 class="fw-bold mb-1">Chưa thể đánh giá</h6>
-                                <p class="mb-0 text-muted small">Chỉ khách hàng đã mua và nhận thành công sản phẩm này mới có thể viết đánh giá để đảm bảo tính minh bạch.</p>
+                                @if (ViewBag.DaDanhGia == true)
+                                {
+                                    <h6 class="fw-bold mb-1">Bạn đã đánh giá sản phẩm này</h6>
+                                    <p class="mb-0 text-muted small">Mỗi khách hàng đánh giá một sản phẩm một lần. Cảm ơn bạn đã chia sẻ!</p>
+                                }
+                                else
+                                {
+                                    <h6 class="fw-bold mb-1">Chưa thể đánh giá</h6>
+                                    <p class="mb-0 text-muted small">Chỉ khách hàng đã mua và nhận thành công sản phẩm này mới có thể viết đánh giá để đảm bảo tính minh bạch.</p>
+                                }
                             </div>
                         </div>
                     }
@@ -673,24 +729,7 @@
             foreach (var p in (List<Newtonsoft.Json.Linq.JObject>)ViewBag.Recommendations)
             {
                 <div class="col">
-                    <div class="card card-product h-100 shadow-sm border-0 rounded-4 overflow-hidden" style="transition: transform 0.3s ease, box-shadow 0.3s ease;">
-                        <div class="bg-light text-center p-3 position-relative" style="height: 220px; display: flex; align-items: center; justify-content: center;">
-                            <img src="@(string.IsNullOrEmpty(p["hinhAnh"]?.ToString()) ? "/images/no-image.png" : p["hinhAnh"])" onerror="this.onerror=null;this.src='/images/no-image.png';" class="img-fluid" style="max-height: 100%; max-width: 100%; object-fit: contain; mix-blend-mode: multiply;" />
-                            
-                            <!-- Hover Overlay -->
-                            <div class="position-absolute top-0 start-0 w-100 h-100 bg-dark bg-opacity-50 d-flex align-items-center justify-content-center opacity-0 hover-overlay" style="transition: opacity 0.3s;">
-                                <a class="btn btn-light rounded-pill fw-bold shadow px-4" asp-controller="Products" asp-action="Detail" asp-route-id="@p["productId"]">
-                                    Xem chi tiết
-                                </a>
-                            </div>
-                        </div>
-                        <div class="card-body d-flex flex-column p-4">
-                            <h6 class="fw-bold text-dark mb-2" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 1rem; line-height: 1.4;">@p["tenSP"]</h6>
-                            <div class="mt-auto pt-3 border-top border-light">
-                                <div class="fw-black fs-5 text-primary">@Convert.ToDecimal(p["gia"]).ToString("N0") <small class="fw-normal">đ</small></div>
-                            </div>
-                        </div>
-                    </div>
+                    <partial name="_ProductCard" model="p" />
                 </div>
             }
         }
@@ -759,19 +798,52 @@
                 }
             });
         });
-        
-        // Add hover effects for suggested product cards
-        document.querySelectorAll('.card-product').forEach(card => {
-            card.addEventListener('mouseenter', () => {
-                card.style.transform = 'translateY(-5px)';
-                card.style.boxShadow = '0 10px 30px rgba(0,0,0,0.1)';
-                card.querySelector('.hover-overlay').classList.remove('opacity-0');
-            });
-            card.addEventListener('mouseleave', () => {
-                card.style.transform = 'translateY(0)';
-                card.style.boxShadow = 'none';
-                card.querySelector('.hover-overlay').classList.add('opacity-0');
-            });
+
+        // Đổi chi nhánh -> giới hạn số lượng theo tồn kho của chi nhánh đó
+        const soLuongMua = document.getElementById('soLuongMua');
+        document.querySelectorAll('input[name=chiNhanhId]').forEach(r => r.addEventListener('change', () => {
+            soLuongMua.max = r.dataset.ton;
+            if (+soLuongMua.value > +r.dataset.ton) soLuongMua.value = r.dataset.ton;
+        }));
+
+        // Ảnh phóng to luôn lấy ảnh đang chọn
+        document.getElementById('anhPhongTo').addEventListener('show.bs.modal', () => {
+            document.getElementById('anhPhongToImg').src = document.getElementById('mainProductImg').src;
         });
+
+        // Thanh mua cố định (điện thoại): hiện khi nút "Thêm vào giỏ" chính đã cuộn khỏi màn hình
+        const form = document.getElementById('formThemGio');
+        const bar = document.getElementById('mobileBuyBar');
+        if (form && bar) {
+            new IntersectionObserver(([e]) => {
+                bar.classList.toggle('show', !e.isIntersecting && e.boundingClientRect.top < 0);
+            }).observe(form);
+        }
     });
 </script>
+
+<div class="modal fade" id="anhPhongTo" tabindex="-1" aria-label="Ảnh sản phẩm" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-content border-0 rounded-4">
+            <div class="modal-header border-0 pb-0">
+                <h6 class="modal-title fw-bold text-truncate">@Model["tenSP"]</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img id="anhPhongToImg" alt="@Model["tenSP"]" class="img-fluid" style="max-height: 80vh; object-fit: contain;" />
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (hanSuDungOk && conHang)
+{
+    <div class="mobile-buy-bar d-lg-none" id="mobileBuyBar">
+        <div class="flex-grow-1 min-w-0">
+            <div class="small text-muted text-truncate">@Model["tenSP"]</div>
+            <div class="mobile-buy-bar-price">@Convert.ToDecimal(Model["gia"]).ToString("N0") đ</div>
+        </div>
+        <button type="submit" form="formThemGio" class="btn btn-primary btn-rounded px-4 text-nowrap"><i class="bi bi-cart-plus me-1"></i> Thêm vào giỏ</button>
+    </div>
+    <div class="d-lg-none" style="height: 72px;"></div>
+}

@@ -6,7 +6,7 @@ public class OrdersController : BaseAdminController
 {
     private readonly ApiClient _api;
     public OrdersController(ApiClient api) => _api = api;
-    public async Task<IActionResult> Index(string? trangThai, string? tuKhoa)
+    public async Task<IActionResult> Index(string? trangThai, string? tuKhoa, int? chiNhanhId)
     {
         var all = await _api.GetAsync<List<JObject>>("api/orders");
         if (all == null)
@@ -21,6 +21,10 @@ public class OrdersController : BaseAdminController
                 || (o["user"]?.Value<string>("hoTen") ?? "").Contains(k, StringComparison.OrdinalIgnoreCase)
                 || (o.Value<string>("sdtNhan") ?? "").Contains(k)).ToList();
         }
+        // Nhân viên đã gán chi nhánh: API đã lọc sẵn; Admin lọc thêm theo chi nhánh ở đây
+        ViewBag.ChiNhanh = (await _api.GetAsync<JObject>("api/chinhanh"))?["danhSach"]?.ToObject<List<JObject>>() ?? new List<JObject>();
+        ViewBag.ChiNhanhId = chiNhanhId;
+        if (chiNhanhId.HasValue) all = all.Where(o => o.Value<int?>("chiNhanhId") == chiNhanhId).ToList();
         ViewBag.DemTheoTrangThai = all.GroupBy(o => o.Value<string>("trangThai") ?? "").ToDictionary(g => g.Key, g => g.Count());
         ViewBag.TrangThai = trangThai;
         ViewBag.TuKhoa = tuKhoa;

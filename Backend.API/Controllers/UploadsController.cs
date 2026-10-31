@@ -10,7 +10,7 @@ namespace Backend.API.Controllers;
 [Authorize]
 public class UploadsController : ControllerBase
 {
-    private static readonly string[] DuoiAnhHopLe = { ".jpg", ".jpeg", ".png", ".gif", ".webp", ".bmp", ".svg" };
+    private static readonly string[] DuoiAnhHopLe = Services.KiemTraFile.DuoiAnh;
     private const long DungLuongToiDa = 10 * 1024 * 1024;
     private readonly IWebHostEnvironment _env;
     public UploadsController(IWebHostEnvironment env) => _env = env;
@@ -39,6 +39,8 @@ public class UploadsController : ControllerBase
                 return BadRequest(new { message = $"File \"{Path.GetFileName(file.FileName)}\" không phải định dạng ảnh hợp lệ." });
             if (file.Length > DungLuongToiDa)
                 return BadRequest(new { message = $"File \"{Path.GetFileName(file.FileName)}\" vượt quá 10MB." });
+            if (!Services.KiemTraFile.LaAnhThat(file))
+                return BadRequest(new { message = $"File \"{Path.GetFileName(file.FileName)}\" không phải là ảnh thật (nội dung không khớp định dạng)." });
         }
 
         var dir = Path.Combine(_env.WebRootPath, "images", folder);

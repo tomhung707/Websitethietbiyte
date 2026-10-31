@@ -1,4 +1,4 @@
-@model JObject
+﻿@model JObject
 @{ ViewData["Title"] = "Trang chủ"; }
 @{
     var events = ViewBag.Events as List<Newtonsoft.Json.Linq.JObject>;
@@ -52,7 +52,6 @@
                                 <div class="carousel-item h-100 @(i == 0 ? "active" : "")" style="transition: transform 0.6s ease-in-out;">
                                     @{
                                         string hinhAnh = evt["hinhAnh"]?.ToString() ?? "";
-                                        if (hinhAnh.StartsWith("/images/")) hinhAnh = "https://localhost:7001" + hinhAnh;
                                     }
                                     <a href="@evt["duongDan"]" class="d-block w-100 h-100 position-relative" style="background-color: #f8fafc;">
                                         <img src="@hinhAnh" class="w-100 h-100" style="object-fit: cover;" alt="@evt["tenSuKien"]">
@@ -89,48 +88,21 @@
                 }
             </div>
             
-            <!-- Bottom Banners -->
+            <!-- Cam kết -->
             <div class="col-md-12">
-                <div class="row g-4">
-                    @if (events != null && events.Count > 0)
-                    {
-                        var firstEvent = events.FirstOrDefault();
-                        var secondEvent = events.Skip(1).FirstOrDefault() ?? events.FirstOrDefault();
-                        
-                        string h1 = firstEvent["hinhAnh"]?.ToString() ?? "";
-                        if (h1.StartsWith("/images/")) h1 = "https://localhost:7001" + h1;
-                        
-                        string h2 = secondEvent["hinhAnh"]?.ToString() ?? "";
-                        if (h2.StartsWith("/images/")) h2 = "https://localhost:7001" + h2;
-
-                        <div class="col-md-6">
-                            <div class="card border-0 rounded-4 overflow-hidden shadow-sm h-100 hover-lift">
-                                <img src="@h1" class="w-100 h-100" style="object-fit: cover; min-height: 200px; max-height: 250px;" alt="Banner 1" />
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="card border-0 rounded-4 overflow-hidden shadow-sm h-100 hover-lift">
-                                <img src="@h2" class="w-100 h-100" style="object-fit: cover; min-height: 200px; max-height: 250px;" alt="Banner 2" />
-                            </div>
-                        </div>
-                    }
-                    else
-                    {
-                        <div class="col-md-6">
-                            <div class="card border-0 rounded-4 shadow-sm h-100 bg-white d-flex align-items-center justify-content-center text-center p-4 hover-lift" style="min-height: 200px;">
-                                <i class="bi bi-shield-check text-primary mb-2" style="font-size: 3rem;"></i>
-                                <h6 class="fw-bold mb-1">Hàng chính hãng</h6>
-                                <small class="text-muted">Cam kết chất lượng 100%</small>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="card border-0 rounded-4 shadow-sm h-100 bg-white d-flex align-items-center justify-content-center text-center p-4 hover-lift" style="min-height: 200px;">
-                                <i class="bi bi-truck text-primary mb-2" style="font-size: 3rem;"></i>
-                                <h6 class="fw-bold mb-1">Giao hàng toàn quốc</h6>
-                                <small class="text-muted">Nhanh chóng & An toàn</small>
-                            </div>
-                        </div>
-                    }
+                <div class="row g-3">
+                    <div class="col-6 col-xl-3">
+                        <div class="usp-item"><span class="usp-icon"><i class="bi bi-patch-check"></i></span><div><div class="usp-title">Chính hãng 100%</div><div class="usp-sub">Đủ giấy tờ chứng nhận</div></div></div>
+                    </div>
+                    <div class="col-6 col-xl-3">
+                        <div class="usp-item"><span class="usp-icon"><i class="bi bi-truck"></i></span><div><div class="usp-title">Giao toàn quốc</div><div class="usp-sub">Có giao hoả tốc</div></div></div>
+                    </div>
+                    <div class="col-6 col-xl-3">
+                        <a asp-controller="Warranty" asp-action="Policy" class="usp-item text-decoration-none"><span class="usp-icon"><i class="bi bi-shield-check"></i></span><div><div class="usp-title">Bảo hành chính hãng</div><div class="usp-sub">Gửi yêu cầu online</div></div></a>
+                    </div>
+                    <div class="col-6 col-xl-3">
+                        <a asp-controller="Warranty" asp-action="Policy" class="usp-item text-decoration-none"><span class="usp-icon"><i class="bi bi-arrow-repeat"></i></span><div><div class="usp-title">Đổi trả 15 ngày</div><div class="usp-sub">Thủ tục đơn giản</div></div></a>
+                    </div>
                 </div>
             </div>
         </div>
@@ -181,35 +153,7 @@
             @foreach (var p in (List<JObject>)ViewBag.GoiY)
             {
                 <div class="col-lg-3 col-md-4 col-6">
-                    <div class="card card-product h-100 position-relative">
-                        <span class="badge bg-warning text-dark position-absolute top-0 start-0 m-3 rounded-pill z-1 px-3 py-2 shadow-sm">Đề xuất <i class="bi bi-star-fill ms-1"></i></span>
-                        <div class="bg-white text-center p-3 p-md-4 rounded-top-4" style="height: 200px; display: flex; align-items: center; justify-content: center;">
-                            <img src="@(string.IsNullOrEmpty(p["hinhAnh"]?.ToString()) ? "/images/no-image.png" : p["hinhAnh"])" onerror="this.onerror=null;this.src='/images/no-image.png';" class="img-fluid" style="max-height: 100%; max-width: 100%; object-fit: contain;" />
-                        </div>
-                        <div class="card-body d-flex flex-column border-top border-light">
-                            <h6 class="fw-bold text-dark mb-2" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; height: 40px;">@p["tenSP"]</h6>
-                            <div class="mb-3 text-warning small">
-                                @{
-                                    var ratingG = p["diemDanhGiaTB"] != null ? Convert.ToDouble(p["diemDanhGiaTB"]) : 0;
-                                    var fullStarsG = (int)Math.Floor(ratingG);
-                                    var hasHalfStarG = ratingG - fullStarsG >= 0.5;
-                                    var emptyStarsG = 5 - fullStarsG - (hasHalfStarG ? 1 : 0);
-                                }
-                                @for(int i=0; i<fullStarsG; i++){ <i class="bi bi-star-fill"></i> }
-                                @if(hasHalfStarG){ <i class="bi bi-star-half"></i> }
-                                @for(int i=0; i<emptyStarsG; i++){ <i class="bi bi-star"></i> }
-                                @if(ratingG > 0) { <span class="text-muted ms-1">(@ratingG.ToString("0.0"))</span> }
-                            </div>
-                            <div class="mt-auto">
-                                <div class="fw-bold fs-5 text-primary mb-2">@(Convert.ToDecimal(p["gia"]).ToString("N0")) đ</div>
-                            </div>
-                        </div>
-                        <div class="product-actions">
-                            <a class="btn btn-primary rounded-pill w-100 fw-medium shadow-sm d-flex align-items-center justify-content-center" asp-controller="Products" asp-action="Detail" asp-route-id="@p["productId"]">
-                                <i class="bi bi-eye me-2"></i> Xem chi tiết
-                            </a>
-                        </div>
-                    </div>
+                    <partial name="_ProductCard" model="p" view-data='new ViewDataDictionary(ViewData) { ["Badge"] = "Đề xuất" }' />
                 </div>
             }
         </div>
@@ -221,7 +165,7 @@
         <h4 class="fw-bold mb-0 text-dark d-flex align-items-center" id="products">
             <i class="bi bi-star-fill text-warning me-2 fs-3"></i> Sản phẩm nổi bật
         </h4>
-        <a asp-controller="Products" asp-action="Index" class="text-decoration-none fw-medium text-primary hover-primary d-none d-md-block">Xem tất cả <i class="bi bi-arrow-right"></i></a>
+        <a asp-controller="Products" asp-action="Index" class="text-decoration-none fw-medium text-primary hover-primary text-nowrap">Xem tất cả <i class="bi bi-arrow-right"></i></a>
     </div>
     <div class="row g-4">
         @if (Model != null)
@@ -229,35 +173,7 @@
             foreach (var p in Model["items"]!)
             {
                 <div class="col-lg-3 col-md-4 col-6">
-                    <div class="card card-product h-100">
-                        <div class="bg-white text-center p-3 p-md-4 rounded-top-4" style="height: 200px; display: flex; align-items: center; justify-content: center;">
-                            <img src="@(string.IsNullOrEmpty(p["hinhAnh"]?.ToString()) ? "/images/no-image.png" : p["hinhAnh"])" onerror="this.onerror=null;this.src='/images/no-image.png';" class="img-fluid" style="max-height: 100%; max-width: 100%; object-fit: contain;" />
-                        </div>
-                        <div class="card-body d-flex flex-column border-top border-light">
-                            <div class="text-primary small mb-2 fw-bold text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px;">@p["tenDanhMuc"]</div>
-                            <h6 class="fw-bold text-dark mb-2" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; height: 40px; font-size: 0.95rem;">@p["tenSP"]</h6>
-                            <div class="mb-2 text-warning small">
-                                @{
-                                    var ratingNB = p["diemDanhGiaTB"] != null ? Convert.ToDouble(p["diemDanhGiaTB"]) : 0;
-                                    var fullStarsNB = (int)Math.Floor(ratingNB);
-                                    var hasHalfStarNB = ratingNB - fullStarsNB >= 0.5;
-                                    var emptyStarsNB = 5 - fullStarsNB - (hasHalfStarNB ? 1 : 0);
-                                }
-                                @for(int i=0; i<fullStarsNB; i++){ <i class="bi bi-star-fill"></i> }
-                                @if(hasHalfStarNB){ <i class="bi bi-star-half"></i> }
-                                @for(int i=0; i<emptyStarsNB; i++){ <i class="bi bi-star"></i> }
-                                @if(ratingNB > 0) { <span class="text-muted ms-1">(@ratingNB.ToString("0.0"))</span> }
-                            </div>
-                            <div class="mt-auto">
-                                <div class="fw-bold fs-5 text-danger">@(Convert.ToDecimal(p["gia"]).ToString("N0")) đ</div>
-                            </div>
-                        </div>
-                        <div class="product-actions">
-                            <a class="btn btn-primary rounded-pill w-100 fw-medium shadow-sm d-flex align-items-center justify-content-center" asp-controller="Products" asp-action="Detail" asp-route-id="@p["productId"]">
-                                <i class="bi bi-eye me-2"></i> Xem chi tiết
-                            </a>
-                        </div>
-                    </div>
+                    <partial name="_ProductCard" model="p" />
                 </div>
             }
         }
@@ -269,60 +185,18 @@
     foreach (var group in (List<dynamic>)ViewBag.ProductsByCategory)
     {
         <div class="fade-in-up mb-5">
-            <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="d-flex justify-content-between align-items-center gap-3 mb-4">
                 <h4 class="fw-bold mb-0 text-dark">@group.Name</h4>
-                <a asp-controller="Products" asp-action="Index" asp-route-categoryId="@group.Id" class="btn btn-sm btn-outline-primary rounded-pill px-4 fw-medium">Xem thêm <i class="bi bi-arrow-right ms-1"></i></a>
+                <a asp-controller="Products" asp-action="Index" asp-route-categoryId="@group.Id" class="btn btn-sm btn-outline-primary rounded-pill px-4 fw-medium text-nowrap">Xem thêm <i class="bi bi-arrow-right ms-1"></i></a>
             </div>
             <div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-4">
                 @foreach (var p in (List<JObject>)group.Items)
                 {
                     <div class="col">
-                        <div class="card card-product h-100">
-                            <div class="bg-white text-center p-3">
-                                <img src="@(p["hinhAnh"] ?? "/images/no-image.png")" class="card-img-top" style="object-fit: contain; height: 140px;" />
-                            </div>
-                            <div class="card-body d-flex flex-column border-top border-light p-3">
-                                <h6 class="fw-bold text-dark mb-2" title="@p["tenSP"]" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; height: 38px; font-size: 0.85rem;">@p["tenSP"]</h6>
-                                <div class="mb-2 text-warning small" style="font-size: 0.75rem;">
-                                    @{
-                                        var ratingCat = p["diemDanhGiaTB"] != null ? Convert.ToDouble(p["diemDanhGiaTB"]) : 0;
-                                        var fullStarsCat = (int)Math.Floor(ratingCat);
-                                        var hasHalfStarCat = ratingCat - fullStarsCat >= 0.5;
-                                        var emptyStarsCat = 5 - fullStarsCat - (hasHalfStarCat ? 1 : 0);
-                                    }
-                                    @for(int i=0; i<fullStarsCat; i++){ <i class="bi bi-star-fill"></i> }
-                                    @if(hasHalfStarCat){ <i class="bi bi-star-half"></i> }
-                                    @for(int i=0; i<emptyStarsCat; i++){ <i class="bi bi-star"></i> }
-                                    @if(ratingCat > 0) { <span class="text-muted ms-1">(@ratingCat.ToString("0.0"))</span> }
-                                </div>
-                                <div class="mt-auto">
-                                    <div class="fw-bold fs-6 text-primary">@(Convert.ToDecimal(p["gia"]).ToString("N0")) đ</div>
-                                </div>
-                            </div>
-                            <div class="product-actions" style="padding: 0.75rem;">
-                                <a class="btn btn-primary btn-sm rounded-pill w-100 fw-medium" asp-controller="Products" asp-action="Detail" asp-route-id="@p["productId"]">
-                                    Chi tiết
-                                </a>
-                            </div>
-                        </div>
+                        <partial name="_ProductCard" model="p" view-data='new ViewDataDictionary(ViewData) { ["Compact"] = true }' />
                     </div>
                 }
             </div>
         </div>
     }
 }
-
-<!-- Section Tất cả sản phẩm -->
-<div class="p-5 rounded-4 mb-5 text-center shadow-sm fade-in-up position-relative overflow-hidden" style="background: var(--white); border: 1px solid #E2E8F0;">
-    <div class="position-relative z-1">
-        <div class="mb-4 d-inline-flex align-items-center justify-content-center bg-light-accent rounded-circle" style="width: 80px; height: 80px;">
-            <i class="bi bi-grid-3x3-gap-fill text-primary" style="font-size: 2.5rem;"></i>
-        </div>
-        <h3 class="fw-bold text-dark mb-3">Khám phá toàn bộ thiết bị y tế</h3>
-        <p class="text-muted mb-4 mx-auto" style="max-width: 600px; font-size: 1.1rem;">Hàng trăm sản phẩm chính hãng từ các thương hiệu uy tín hàng đầu đang chờ bạn. Hãy xem tất cả danh mục của chúng tôi.</p>
-        <a asp-controller="Products" asp-action="Index" class="btn btn-primary btn-lg rounded-pill px-5 py-3 fw-bold shadow-sm hover-lift d-inline-flex align-items-center">
-            Xem tất cả sản phẩm <i class="bi bi-arrow-right fs-5 ms-2"></i>
-        </a>
-    </div>
-    <div class="position-absolute top-0 start-0 w-100 h-100 opacity-25" style="background: radial-gradient(circle at top right, var(--light-accent) 0%, transparent 50%); pointer-events: none;"></div>
-</div>

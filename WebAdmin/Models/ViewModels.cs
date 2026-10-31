@@ -46,6 +46,9 @@ public class PromotionsVM
 public class ProductVM
 {
     public int ProductId { get; set; }
+
+    [MaxLength(50, ErrorMessage = "Mã sản phẩm tối đa 50 ký tự")]
+    public string? MaSP { get; set; }
     
     [Required(ErrorMessage = "Tên sản phẩm là bắt buộc")]
     [MaxLength(200, ErrorMessage = "Tên sản phẩm quá dài")]
@@ -89,4 +92,7 @@ public class ProductVM
     
     [Range(0, int.MaxValue, ErrorMessage = "Số lượng tồn kho không hợp lệ")]
     public int SoLuongTonBanDau { get; set; }
+
+    // Chi nhánh nhận tồn kho ban đầu khi thêm sản phẩm
+    public int? ChiNhanhId { get; set; }
 }

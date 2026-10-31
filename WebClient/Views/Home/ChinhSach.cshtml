@@ -1,0 +1,28 @@
+@{ ViewData["Title"] = "Chính sách & điều khoản"; }
+<nav aria-label="breadcrumb" class="breadcrumb-lite">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Chính sách & điều khoản</li>
+    </ol>
+</nav>
+<div class="page-card mx-auto" style="max-width: 860px;">
+    <h2 id="bao-mat">Chính sách bảo mật</h2>
+    <p>MedEquip chỉ thu thập những thông tin cần thiết để xử lý đơn hàng và chăm sóc khách hàng: họ tên, email, số điện thoại, địa chỉ giao hàng và lịch sử mua hàng.</p>
+    <ul>
+        <li>Thông tin được dùng để xác nhận đơn, giao hàng, bảo hành và gợi ý sản phẩm phù hợp.</li>
+        <li>Chúng tôi không bán hoặc chia sẻ thông tin cá nhân cho bên thứ ba, trừ đơn vị vận chuyển (chỉ tên, số điện thoại, địa chỉ nhận hàng) hoặc khi pháp luật yêu cầu.</li>
+        <li>Mật khẩu được mã hoá; nhân viên MedEquip không bao giờ hỏi mật khẩu hay mã OTP của bạn.</li>
+        <li>Bạn có thể xem và cập nhật thông tin của mình bất cứ lúc nào tại trang Hồ sơ cá nhân.</li>
+    </ul>
+
+    <h2 id="dieu-khoan">Điều khoản dịch vụ</h2>
+    <ul>
+        <li>Giá và tình trạng hàng hiển thị trên website có thể thay đổi; đơn hàng chỉ được xác nhận khi MedEquip liên hệ hoặc chuyển trạng thái đơn.</li>
+        <li>Khách hàng chịu trách nhiệm về tính chính xác của thông tin giao hàng đã cung cấp.</li>
+        <li>Thiết bị y tế cần được sử dụng đúng hướng dẫn của nhà sản xuất; thông tin trên website mang tính tham khảo, không thay thế chỉ định của bác sĩ.</li>
+        <li>Đánh giá sản phẩm phải trung thực, không chứa nội dung xúc phạm; MedEquip có quyền ẩn đánh giá vi phạm.</li>
+    </ul>
+
+    <h2>Bảo hành & đổi trả</h2>
+    <p class="mb-0">Chi tiết thời hạn bảo hành, điều kiện đổi trả 15 ngày và cách gửi yêu cầu xem tại <a asp-controller="Warranty" asp-action="Policy">Quy định bảo hành & đổi trả</a>.</p>
+</div>

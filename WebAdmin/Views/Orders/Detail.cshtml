@@ -68,6 +68,10 @@
             </div>
             <div class="mt-2">@Model["diaChiGiaoDayDu"]</div>
             <div class="small text-muted mt-2">@HienThi.PhuongThucGiaoHang(Model.Value<string>("phuongThucGiaoHang"))</div>
+            @if (Model["chiNhanh"]?.Type == JTokenType.Object)
+            {
+                <div class="small mt-2"><i class="bi bi-shop text-primary me-1"></i>Xuất hàng tại: <b>@Model["chiNhanh"]!["tenChiNhanh"]</b></div>
+            }
             @if (!string.IsNullOrWhiteSpace(ghiChu))
             {
                 <div class="mt-3 p-2 rounded-3 bg-light small"><i class="bi bi-chat-left-text me-1"></i>@ghiChu</div>
@@ -119,26 +123,20 @@
             }
             </tbody>
             <tfoot>
+                @if (Model.Value<decimal?>("soTienGiam") > 0)
+                {
+                    <tr><td colspan="3" class="text-end ps-4 text-muted">Giảm giá@(Model["promotion"]?.Type == JTokenType.Object ? $" ({Model["promotion"]!["tenKM"]})" : "")</td><td class="text-end pe-4 text-success fw-semibold">-@(Model.Value<decimal>("soTienGiam").ToString("N0")) đ</td></tr>
+                }
                 <tr><td colspan="3" class="text-end fw-semibold ps-4">Tổng cộng</td><td class="text-end pe-4 fs-5 fw-bold text-danger">@Convert.ToDecimal(Model["tongTien"]).ToString("N0") đ</td></tr>
             </tfoot>
         </table>
     </div>
 </div>
 
-@if (trangThai != "DaHuy")
+@if (trangThai is "DaGiao" or "DaHuy")
 {
-    <details class="card dash-card p-3 mb-5">
-        <summary class="small text-muted">Chỉnh trạng thái thủ công (khi cần sửa sai)</summary>
-        <form asp-action="CapNhatTrangThai" asp-route-id="@Model["orderId"]" method="post" class="d-flex flex-wrap gap-2 align-items-center mt-3">
-            <select name="trangThai" class="form-select form-select-sm" style="max-width:240px">
-                @foreach (var ma in new[] { "ChoXacNhan", "DaXacNhan", "DangGiao", "DaGiao", "DaHuy" })
-                {
-                    <option value="@ma" selected="@(trangThai == ma)">@HienThi.TrangThaiDon(ma)</option>
-                }
-            </select>
-            <button class="btn btn-sm btn-outline-primary">Cập nhật</button>
-        </form>
-    </details>
+    <p class="small text-muted mb-5"><i class="bi bi-lock me-1"></i>Đơn đã @(trangThai == "DaGiao" ? "giao" : "huỷ") nên không đổi được trạng thái nữa.
+        @if (trangThai == "DaGiao") { <span>Đổi trả hàng hãy xử lý ở mục <a asp-controller="Warranty" asp-action="Index">Bảo hành &amp; Đổi trả</a>.</span> }</p>
 }
 
 @section Scripts {

@@ -1,0 +1,60 @@
+@{ ViewData["Title"] = "Hướng dẫn mua hàng"; }
+<nav aria-label="breadcrumb" class="breadcrumb-lite">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Hướng dẫn mua hàng</li>
+    </ol>
+</nav>
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="page-card">
+            <h2>Mua hàng tại MedEquip trong 5 bước</h2>
+            <div class="guide-step">
+                <span class="guide-step-num">1</span>
+                <div>
+                    <div class="fw-bold">Tìm sản phẩm</div>
+                    <p class="mb-0">Gõ tên thiết bị vào ô tìm kiếm trên đầu trang, hoặc chọn theo danh mục. Ở trang Sản phẩm bạn có thể lọc theo mức giá và sắp xếp kết quả.</p>
+                </div>
+            </div>
+            <div class="guide-step">
+                <span class="guide-step-num">2</span>
+                <div>
+                    <div class="fw-bold">Xem chi tiết và thêm vào giỏ</div>
+                    <p class="mb-0">Đọc thông số kỹ thuật, hướng dẫn sử dụng, đánh giá của người mua trước. Chọn số lượng rồi bấm <b>Thêm vào giỏ hàng</b> (cần đăng nhập).</p>
+                </div>
+            </div>
+            <div class="guide-step">
+                <span class="guide-step-num">3</span>
+                <div>
+                    <div class="fw-bold">Kiểm tra giỏ hàng</div>
+                    <p class="mb-0">Điều chỉnh số lượng hoặc bỏ bớt sản phẩm, sau đó bấm <b>Tiến hành đặt hàng</b>.</p>
+                </div>
+            </div>
+            <div class="guide-step">
+                <span class="guide-step-num">4</span>
+                <div>
+                    <div class="fw-bold">Điền thông tin giao hàng và thanh toán</div>
+                    <p class="mb-0">Nhập số điện thoại, địa chỉ nhận hàng (có thể lưu sổ địa chỉ để dùng lại), chọn giao tiêu chuẩn hoặc hoả tốc, chọn thanh toán khi nhận hàng (COD) hoặc chuyển khoản, và áp mã giảm giá nếu có.</p>
+                </div>
+            </div>
+            <div class="guide-step">
+                <span class="guide-step-num">5</span>
+                <div>
+                    <div class="fw-bold">Theo dõi đơn hàng</div>
+                    <p class="mb-0">Vào mục <b>Đơn hàng</b> để xem trạng thái từ lúc xác nhận đến khi giao thành công. Bạn có thể huỷ đơn khi đơn chưa được xử lý.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="page-card">
+            <h2>Cần hỗ trợ thêm?</h2>
+            <p>Đội ngũ chăm sóc khách hàng luôn sẵn sàng tư vấn chọn thiết bị và hướng dẫn sử dụng.</p>
+            <div class="d-grid gap-2">
+                <a href="tel:19001234" class="btn btn-primary btn-rounded"><i class="bi bi-telephone me-2"></i>Gọi 1900 1234</a>
+                <a asp-controller="Support" asp-action="Index" class="btn btn-outline-primary btn-rounded"><i class="bi bi-headset me-2"></i>Gửi yêu cầu hỗ trợ</a>
+                <a asp-controller="Warranty" asp-action="Policy" class="btn btn-light btn-rounded border">Chính sách bảo hành & đổi trả</a>
+            </div>
+        </div>
+    </div>
+</div>

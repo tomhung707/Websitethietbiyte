@@ -59,6 +59,18 @@ public class SupportController : ControllerBase
         TinCuoi = t.Messages.OrderByDescending(m => m.NgayTao).Select(m => new { m.LaNhanVien, m.NgayTao, NoiDung = m.NoiDung.Length > 120 ? m.NoiDung.Substring(0, 120) + "…" : m.NoiDung }).FirstOrDefault()
     };
 
+    // Phiếu gắn đơn hàng thuộc chi nhánh của đơn; phiếu chung (không gắn đơn) mọi nhân viên CSKH đều xử lý được.
+    // Trả true khi người gọi là nhân viên đã gán chi nhánh và phiếu thuộc chi nhánh khác.
+    private async Task<bool> NgoaiChiNhanhAsync(SupportTicket t)
+    {
+        if (!LaNhanVien || t.UserId == CurrentUserId || t.OrderId == null) return false;
+        var phamVi = await Services.PhamViChiNhanh.LayAsync(_db, User);
+        if (phamVi == null) return false;
+        var chiNhanhDon = await _db.Orders.Where(o => o.OrderId == t.OrderId).Select(o => o.ChiNhanhId).FirstOrDefaultAsync();
+        return chiNhanhDon != phamVi;
+    }
+    private ObjectResult KhacChiNhanh() => StatusCode(403, new { message = "Phiếu hỗ trợ thuộc đơn hàng của chi nhánh khác." });
+
     private IQueryable<SupportTicket> TruyVanPhieu() => _db.SupportTickets
         .Include(t => t.User)
         .Include(t => t.NhanVienPhuTrach)
@@ -117,6 +129,7 @@ public class SupportController : ControllerBase
             .FirstOrDefaultAsync(x => x.TicketId == id);
         if (t == null) return NotFound(new { message = "Không tìm thấy phiếu hỗ trợ." });
         if (t.UserId != CurrentUserId && !LaNhanVien) return Forbid();
+        if (await NgoaiChiNhanhAsync(t)) return KhacChiNhanh();
 
         return Ok(new
         {
@@ -143,6 +156,7 @@ public class SupportController : ControllerBase
         if (t == null) return NotFound(new { message = "Không tìm thấy phiếu hỗ trợ." });
         var laChuPhieu = t.UserId == CurrentUserId;
         if (!laChuPhieu && !LaNhanVien) return Forbid();
+        if (await NgoaiChiNhanhAsync(t)) return KhacChiNhanh();
         if (t.TrangThai == TicketStatus.DaDong)
             return BadRequest(new { message = "Phiếu đã đóng. Vui lòng tạo phiếu hỗ trợ mới." });
 
@@ -180,6 +194,7 @@ public class SupportController : ControllerBase
         var t = await _db.SupportTickets.FirstOrDefaultAsync(x => x.TicketId == id);
         if (t == null) return NotFound(new { message = "Không tìm thấy phiếu hỗ trợ." });
         if (t.UserId != CurrentUserId && !LaNhanVien) return Forbid();
+        if (await NgoaiChiNhanhAsync(t)) return KhacChiNhanh();
         t.TrangThai = TicketStatus.DaDong;
         t.NgayCapNhat = DateTime.Now;
         await _db.SaveChangesAsync();
@@ -194,6 +209,8 @@ public class SupportController : ControllerBase
         [FromQuery] bool cuaToi = false, [FromQuery] string? tuKhoa = null)
     {
         var q = TruyVanPhieu().AsNoTracking();
+        if (await Services.PhamViChiNhanh.LayAsync(_db, User) is int phamVi)
+            q = q.Where(t => t.OrderId == null || t.Order!.ChiNhanhId == phamVi);
         if (cuaToi) q = q.Where(t => t.NhanVienPhuTrachId == CurrentUserId);
         if (!string.IsNullOrWhiteSpace(uuTien)) q = q.Where(t => t.MucDoUuTien == uuTien);
         if (!string.IsNullOrWhiteSpace(tuKhoa))
@@ -231,7 +248,7 @@ public class SupportController : ControllerBase
         var ds = await _db.Users.AsNoTracking()
             .Where(u => u.TrangThai && (u.Role.RoleName == "Admin" || u.Role.RoleName == "NhanVienCSKH"))
             .OrderBy(u => u.HoTen)
-            .Select(u => new { u.UserId, u.HoTen, u.Role.RoleName })
+            .Select(u => new { u.UserId, u.HoTen, u.Role.RoleName, u.ChiNhanhId })
             .ToListAsync();
         return Ok(ds);
     }
@@ -243,6 +260,7 @@ public class SupportController : ControllerBase
         var t = await _db.SupportTickets.FirstOrDefaultAsync(x => x.TicketId == id);
         if (t == null) return NotFound(new { message = "Không tìm thấy phiếu hỗ trợ." });
         if (t.TrangThai == TicketStatus.DaDong) return BadRequest(new { message = "Phiếu đã đóng." });
+        if (await NgoaiChiNhanhAsync(t)) return KhacChiNhanh();
         t.NhanVienPhuTrachId = CurrentUserId;
         if (t.TrangThai == TicketStatus.Moi) t.TrangThai = TicketStatus.DangXuLy;
         t.NgayCapNhat = DateTime.Now;
@@ -256,6 +274,7 @@ public class SupportController : ControllerBase
     {
         var t = await _db.SupportTickets.FirstOrDefaultAsync(x => x.TicketId == id);
         if (t == null) return NotFound(new { message = "Không tìm thấy phiếu hỗ trợ." });
+        if (await NgoaiChiNhanhAsync(t)) return KhacChiNhanh();
 
         var trangThaiCu = t.TrangThai;
         if (dto.TrangThai != null)
@@ -270,8 +289,13 @@ public class SupportController : ControllerBase
         }
         if (dto.NhanVienPhuTrachId.HasValue)
         {
-            var hopLe = await _db.Users.AnyAsync(u => u.UserId == dto.NhanVienPhuTrachId && (u.Role.RoleName == "Admin" || u.Role.RoleName == "NhanVienCSKH"));
-            if (!hopLe) return BadRequest(new { message = "Nhân viên phụ trách không hợp lệ." });
+            // Người phụ trách phải làm việc toàn hệ thống hoặc cùng chi nhánh với đơn của phiếu
+            int? chiNhanhPhieu = t.OrderId == null ? null
+                : await _db.Orders.Where(o => o.OrderId == t.OrderId).Select(o => o.ChiNhanhId).FirstOrDefaultAsync();
+            var hopLe = await _db.Users.AnyAsync(u => u.UserId == dto.NhanVienPhuTrachId && u.TrangThai
+                && (u.Role.RoleName == "Admin" || u.Role.RoleName == "NhanVienCSKH")
+                && (u.ChiNhanhId == null || chiNhanhPhieu == null || u.ChiNhanhId == chiNhanhPhieu));
+            if (!hopLe) return BadRequest(new { message = "Nhân viên phụ trách không hợp lệ hoặc thuộc chi nhánh khác." });
             t.NhanVienPhuTrachId = dto.NhanVienPhuTrachId;
         }
         t.NgayCapNhat = DateTime.Now;

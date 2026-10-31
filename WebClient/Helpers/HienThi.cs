@@ -3,6 +3,15 @@ namespace WebClient.Helpers;
 // Đổi mã trạng thái lưu trong DB (ChoXacNhan, DangGiao...) sang chữ tiếng Việt + màu badge để hiển thị
 public static class HienThi
 {
+    // Nội dung từ trình soạn thảo đã là HTML -> giữ nguyên; văn bản thuần -> đổi xuống dòng thành <br/>
+    public static string NoiDungHtml(string? s)
+    {
+        if (string.IsNullOrEmpty(s)) return "";
+        return System.Text.RegularExpressions.Regex.IsMatch(s, @"<(p|ul|ol|li|br|div|h\d|table|strong|b)\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase)
+            ? s
+            : s.Replace("\n", "<br/>");
+    }
+
     public static string TrangThaiDon(string? ma) => ma switch
     {
         "ChoXacNhan" => "Chờ xác nhận",

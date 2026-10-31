@@ -9,7 +9,7 @@ public class ProductsController : Controller
     public async Task<IActionResult> Index(string? keyword, int? categoryId, decimal? minPrice, decimal? maxPrice, string? sortOrder, int page = 1)
     {
         var url = $"api/products?page={page}&pageSize=12";
-        if (!string.IsNullOrEmpty(keyword)) url += $"&keyword={keyword}";
+        if (!string.IsNullOrEmpty(keyword)) url += $"&keyword={Uri.EscapeDataString(keyword)}";
         if (categoryId.HasValue) url += $"&categoryId={categoryId}";
         if (minPrice.HasValue) url += $"&minPrice={minPrice}";
         if (maxPrice.HasValue) url += $"&maxPrice={maxPrice}";
@@ -38,13 +38,7 @@ public class ProductsController : Controller
     public async Task<IActionResult> Detail(int id)
     {
         var p = await _api.GetAsync<JObject>($"api/products/{id}");
-        if (p == null)
-        {
-            var res = await (new HttpClient(new HttpClientHandler { ServerCertificateCustomValidationCallback = (a, b, c, d) => true }) { BaseAddress = new Uri("https://localhost:7001/") })
-                .GetAsync($"api/products/{id}");
-            var raw = await res.Content.ReadAsStringAsync();
-            return Content($"Lỗi API: {res.StatusCode} - {raw}");
-        }
+        if (p == null) return NotFound();
         bool canReview = false;
         if (HttpContext.Session.GetString("Token") != null)
         {
@@ -53,9 +47,11 @@ public class ProductsController : Controller
             if (cr != null && cr["canReview"] != null)
             {
                 canReview = (bool)cr["canReview"]!;
+                ViewBag.DaDanhGia = cr.Value<bool?>("daDanhGia") == true;
             }
         }
         ViewBag.CanReview = canReview;
+        ViewBag.ChiNhanh = await _api.GetAsync<List<JObject>>("api/chinhanh/cong-khai") ?? new List<JObject>();
         var reviews = await _api.GetAsync<List<JObject>>($"api/reviews/san-pham/{id}");
         ViewBag.Reviews = reviews ?? new List<JObject>();
         

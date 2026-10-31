@@ -50,6 +50,13 @@
                         <span class="text-muted">Vận chuyển</span>
                         <span class="fw-semibold text-end">@HienThi.PhuongThucGiaoHang(Model.Value<string>("phuongThucGiaoHang"))</span>
                     </div>
+                    @if (Model["chiNhanh"]?.Type == JTokenType.Object)
+                    {
+                        <div class="d-flex justify-content-between mt-2">
+                            <span class="text-muted">Chi nhánh</span>
+                            <span class="fw-semibold text-end">@Model["chiNhanh"]!["tenChiNhanh"]</span>
+                        </div>
+                    }
                 </div>
             </div>
         </div>
@@ -68,6 +75,13 @@
                     </div>
                     <div class="fw-semibold text-nowrap">@thanhTien.ToString("N0") đ</div>
                 </a>
+            }
+            @if (Model.Value<decimal?>("soTienGiam") > 0)
+            {
+                <div class="order-card-footer justify-content-end py-2">
+                    <span class="text-muted me-2">Giảm giá@(Model["promotion"]?.Type == JTokenType.Object ? $" ({Model["promotion"]!["tenKM"]})" : ""):</span>
+                    <span class="fw-semibold text-success">-@(Model.Value<decimal>("soTienGiam").ToString("N0")) đ</span>
+                </div>
             }
             <div class="order-card-footer justify-content-end">
                 <span class="text-muted me-2">Tổng thanh toán:</span>

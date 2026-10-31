@@ -1,0 +1,208 @@
+@using Newtonsoft.Json.Linq
+@{
+    var cn = (JObject)ViewBag.ChiNhanh;
+    var id = cn.Value<int>("chiNhanhId");
+    var kq = ViewBag.KetQua as JObject;
+    var lichSu = (List<JObject>)ViewBag.LichSu;
+    ViewData["Title"] = "Nhập tồn kho: " + cn["tenChiNhanh"];
+    string MauKetQua(string? k) => k switch
+    {
+        "Lỗi" => "bg-danger",
+        "Sản phẩm mới" => "bg-primary",
+        "Bỏ qua" => "bg-light text-muted border",
+        "Thêm vào chi nhánh" => "bg-info text-dark",
+        _ => "bg-success"
+    };
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <a asp-action="Index" class="small text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Chi nhánh</a>
+        <h3 class="fw-bold text-primary mb-0">Nhập tồn kho bằng Excel</h3>
+        <div class="text-muted">@cn["tenChiNhanh"] · <span class="badge rounded-pill @HienThi.MauTrangThaiChiNhanh(cn.Value<string>("trangThai"))">@HienThi.TrangThaiChiNhanh(cn.Value<string>("trangThai"))</span></div>
+    </div>
+    <a asp-action="MauExcel" asp-route-id="@id" class="btn btn-outline-primary btn-rounded px-3"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Tải file mẫu của chi nhánh này</a>
+</div>
+
+@if (kq == null)
+{
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card p-4">
+                <h5 class="fw-bold mb-3">1. Tải file lên để kiểm tra</h5>
+                <form asp-action="XemTruoc" asp-route-id="@id" method="post" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <input type="file" name="file" accept=".xlsx" class="form-control" required aria-label="File Excel" />
+                        <div class="form-text">Chỉ nhận file .xlsx, tối đa 5 MB. Hệ thống sẽ cho xem trước, chưa ghi gì.</div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="cheDo" value="DatLai" id="cheDoDatLai" checked>
+                            <label class="form-check-label" for="cheDoDatLai"><b>Đặt lại tồn kho</b>: số lượng trong file là tồn kho mới (dùng khi kiểm kê hoặc mở chi nhánh)</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="cheDo" value="CongThem" id="cheDoCong">
+                            <label class="form-check-label" for="cheDoCong"><b>Cộng thêm</b>: cộng số lượng trong file vào tồn kho hiện có (dùng khi nhập lô hàng mới)</label>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary"><i class="bi bi-search me-1"></i>Kiểm tra file</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card p-4">
+                <h6 class="fw-bold">File cần các cột</h6>
+                <p class="small mb-2"><b>Mã SP</b> · <b>Tên sản phẩm</b> · <b>Danh mục</b> · <b>Nhà cung cấp</b> · <b>Giá</b> · <b>Số lượng</b> · <b>Mức tối thiểu</b></p>
+                <ul class="small text-muted mb-0 ps-3">
+                    <li>File mẫu đã có sẵn toàn bộ sản phẩm, chỉ cần điền <b>Số lượng</b>. Dòng bỏ trống số lượng sẽ bị bỏ qua.</li>
+                    <li>Sản phẩm đã có chỉ cập nhật tồn kho; tên và giá giữ nguyên.</li>
+                    <li>Thêm sản phẩm mới: thêm dòng với Tên, Giá, Danh mục (Mã SP có thể để trống).</li>
+                    <li>Danh mục ghi <code>Tên</code> hoặc <code>Cha &gt; Con</code>; chưa có sẽ được tạo mới.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    @if (lichSu.Count > 0)
+    {
+        <div class="card p-4 mt-4">
+            <h5 class="fw-bold mb-3">Lịch sử nhập</h5>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light"><tr><th>Thời gian</th><th>Người nhập</th><th>File</th><th>Chế độ</th><th class="text-end">Dòng tồn kho</th><th class="text-end">SP mới</th><th class="text-end">Danh mục mới</th></tr></thead>
+                    <tbody>
+                        @foreach (var l in lichSu)
+                        {
+                            <tr>
+                                <td>@(l.Value<DateTime>("ngayNhap").ToString("dd/MM/yyyy HH:mm"))</td>
+                                <td>@l["nguoiNhap"]</td>
+                                <td class="text-truncate" style="max-width:220px">@l["tenFile"]</td>
+                                <td>@(l.Value<string>("cheDo") == "CongThem" ? "Cộng thêm" : "Đặt lại")</td>
+                                <td class="text-end">@l["soDongTonKho"]</td>
+                                <td class="text-end">@l["soSanPhamMoi"]</td>
+                                <td class="text-end">@l["soDanhMucMoi"]</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+}
+else
+{
+    var dong = kq["dong"]?.ToObject<List<JObject>>() ?? new List<JObject>();
+    var soLoi = kq.Value<int>("soLoi");
+    var loiChung = kq.Value<string>("loiChung");
+    var cheDo = kq.Value<string>("cheDo");
+    <div class="card p-4 mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+            <div>
+                <h5 class="fw-bold mb-1">2. Kết quả kiểm tra: @ViewBag.TenFile</h5>
+                <div class="text-muted small">Chế độ: <b>@(cheDo == "CongThem" ? "Cộng thêm vào tồn kho" : "Đặt lại tồn kho")</b></div>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <span class="badge bg-success fs-6 fw-semibold">@kq["soCapNhat"] cập nhật tồn</span>
+                <span class="badge bg-primary fs-6 fw-semibold">@kq["soSanPhamMoi"] sản phẩm mới</span>
+                <span class="badge bg-info text-dark fs-6 fw-semibold">@kq["soDanhMucMoi"] danh mục mới</span>
+                @if (kq.Value<int>("soNhaCungCapMoi") > 0) { <span class="badge bg-info text-dark fs-6 fw-semibold">@kq["soNhaCungCapMoi"] NCC mới</span> }
+                @if (kq.Value<int>("soBoQua") > 0) { <span class="badge bg-light text-muted border fs-6 fw-semibold">@kq["soBoQua"] bỏ qua</span> }
+                <span class="badge @(soLoi > 0 ? "bg-danger" : "bg-light text-muted border") fs-6 fw-semibold">@soLoi lỗi</span>
+            </div>
+        </div>
+
+        @if (loiChung != null)
+        {
+            <div class="alert alert-danger mt-3 mb-0"><i class="bi bi-x-circle me-1"></i>@loiChung</div>
+        }
+        else if (soLoi > 0)
+        {
+            <div class="alert alert-danger mt-3 mb-0"><i class="bi bi-x-circle me-1"></i>File còn <b>@soLoi dòng lỗi</b> nên chưa thể nhập. Sửa các dòng đánh dấu đỏ bên dưới rồi tải file lên lại.</div>
+        }
+        else
+        {
+            <div class="alert alert-success mt-3 mb-0">
+                <i class="bi bi-check-circle me-1"></i>File hợp lệ. Bấm <b>Xác nhận nhập</b> để ghi vào tồn kho của @cn["tenChiNhanh"].
+                @if (kq.Value<bool>("kichHoatChiNhanh")) { <div class="mt-1">Sau khi nhập, chi nhánh sẽ chuyển sang <b>Hoạt động</b> và khách có thể đặt hàng.</div> }
+            </div>
+        }
+
+        <div class="d-flex gap-2 mt-3">
+            @if (loiChung == null && soLoi == 0)
+            {
+                <form asp-action="XacNhan" asp-route-id="@id" method="post">
+                    <input type="hidden" name="maFile" value="@ViewBag.MaFile" />
+                    <input type="hidden" name="tenFile" value="@ViewBag.TenFile" />
+                    <input type="hidden" name="cheDo" value="@cheDo" />
+                    <button class="btn btn-primary"><i class="bi bi-check2-circle me-1"></i>Xác nhận nhập</button>
+                </form>
+            }
+            <a asp-action="NhapExcel" asp-route-id="@id" class="btn btn-outline-secondary">Chọn file khác</a>
+        </div>
+    </div>
+
+    @if (dong.Count > 0)
+    {
+        <div class="card p-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <div class="form-check form-switch mb-0">
+                    <input class="form-check-input" type="checkbox" id="anBoQua" checked>
+                    <label class="form-check-label" for="anBoQua">Ẩn dòng bỏ qua</label>
+                </div>
+                @if (soLoi > 0)
+                {
+                    <div class="form-check form-switch mb-0">
+                        <input class="form-check-input" type="checkbox" id="chiLoi">
+                        <label class="form-check-label" for="chiLoi">Chỉ hiện dòng lỗi</label>
+                    </div>
+                }
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr><th>Dòng</th><th>Mã SP</th><th>Tên sản phẩm</th><th>Danh mục</th><th class="text-end">Giá</th><th class="text-end">Tồn hiện tại</th><th class="text-end">Tồn sau nhập</th><th>Kết quả</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var d in dong)
+                        {
+                            var ketQua = d.Value<string>("ketQua");
+                            var loi = d["loi"]?.ToObject<List<string>>() ?? new();
+                            var ghiChu = d["ghiChu"]?.ToObject<List<string>>() ?? new();
+                            <tr class="dong-nhap @(ketQua == "Lỗi" ? "table-danger" : "")" data-kq="@ketQua">
+                                <td class="text-muted">@d["dong"]</td>
+                                <td>@d["maSP"]</td>
+                                <td>@d["tenSP"]</td>
+                                <td class="small">@d["danhMuc"]</td>
+                                <td class="text-end">@(d.Value<decimal?>("gia")?.ToString("N0"))</td>
+                                <td class="text-end">@d["soLuongCu"]</td>
+                                <td class="text-end fw-bold">@d["soLuongMoi"]</td>
+                                <td>
+                                    <span class="badge @MauKetQua(ketQua)">@ketQua</span>
+                                    @foreach (var l in loi) { <div class="small text-danger">@l</div> }
+                                    @foreach (var g in ghiChu) { <div class="small text-muted">@g</div> }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+}
+
+@section Scripts {
+    <script>
+        (function () {
+            const anBoQua = document.getElementById('anBoQua');
+            const chiLoi = document.getElementById('chiLoi');
+            function loc() {
+                document.querySelectorAll('.dong-nhap').forEach(tr => {
+                    const kq = tr.dataset.kq;
+                    tr.style.display = (anBoQua && anBoQua.checked && kq === 'Bỏ qua') || (chiLoi && chiLoi.checked && kq !== 'Lỗi') ? 'none' : '';
+                });
+            }
+            anBoQua && anBoQua.addEventListener('change', loc);
+            chiLoi && chiLoi.addEventListener('change', loc);
+            loc();
+        })();
+    </script>
+}

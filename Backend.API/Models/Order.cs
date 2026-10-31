@@ -17,6 +17,11 @@ public class Order
     public string TrangThai { get; set; } = OrderStatus.ChoXacNhan;
     public decimal TongTien { get; set; }
 
+    // Mã giảm giá áp dụng (server tự tính số tiền giảm, không tin số tiền do trình duyệt gửi lên)
+    public int? PromotionId { get; set; }
+    public Promotion? Promotion { get; set; }
+    public decimal SoTienGiam { get; set; }
+
     // Địa chỉ giao hàng chuẩn hoá 2 cấp (chỉ nhập tay số nhà + tên đường, còn lại chọn từ danh mục)
     public string SoNhaTenDuongGiao { get; set; } = null!;
     public int TinhId { get; set; }
@@ -33,6 +38,9 @@ public class Order
     public string PhuongThucThanhToan { get; set; } = "COD";
     public string PhuongThucGiaoHang { get; set; } = "GiaoHangTieuChuan";
     public bool DaThanhToan { get; set; } = false;
+    // Chi nhánh xuất hàng cho đơn (khách chọn ở trang chi tiết sản phẩm)
+    public int? ChiNhanhId { get; set; }
+    public ChiNhanh? ChiNhanh { get; set; }
     public int? NhanVienXuLyId { get; set; }
     public User? NhanVienXuLy { get; set; }
     public ICollection<OrderDetail> OrderDetails { get; set; } = new List<OrderDetail>();
