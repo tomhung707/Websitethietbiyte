@@ -1,0 +1,19 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "api-preview",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": ["-NoProfile", "-Command", "dotnet build Backend.API -o $env:TEMP\\api_preview -nologo -v q; if ($?) { $env:ASPNETCORE_ENVIRONMENT='Development'; dotnet $env:TEMP\\api_preview\\Backend.API.dll --urls 'https://localhost:7011;http://localhost:7010' --contentRoot (Resolve-Path Backend.API).Path }"],
+      "port": 7010,
+      "autoPort": false
+    },
+    {
+      "name": "webclient-preview",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": ["-NoProfile", "-Command", "dotnet build WebClient -o $env:TEMP\\wc_preview -nologo -v q; if ($?) { $env:ASPNETCORE_ENVIRONMENT='Development'; $env:ApiBaseUrl='https://localhost:7011/'; dotnet $env:TEMP\\wc_preview\\WebClient.dll --urls http://localhost:7006 --contentRoot (Resolve-Path WebClient).Path }"],
+      "port": 7006,
+      "autoPort": false
+    }
+  ]
+}
