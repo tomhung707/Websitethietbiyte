@@ -22,6 +22,20 @@ public class Order
     public Promotion? Promotion { get; set; }
     public decimal SoTienGiam { get; set; }
 
+    // Thông tin người mua trên hoá đơn GTGT (khách không yêu cầu thì hoá đơn ghi "Bán cho người tiêu dùng")
+    public bool XuatHoaDon { get; set; }
+    public string? LoaiNguoiMuaHD { get; set; }
+    public string? TenNguoiMuaHD { get; set; }
+    public string? MaSoThueHD { get; set; }
+    public string? DiaChiHD { get; set; }
+    // Số định danh cá nhân (chỉ người mua là cá nhân, khi khách tự cung cấp) và email nhận hoá đơn (không bắt buộc)
+    public string? SoDinhDanhHD { get; set; }
+    public string? EmailHD { get; set; }
+    // Cấp khiđơn chuyển sang Đã giao (thời điểm chuyển giao hàng hoá)
+    public string? KyHieuHoaDon { get; set; }
+    public int? SoHoaDon { get; set; }
+    public DateTime? NgayLapHoaDon { get; set; }
+
     // Địa chỉ giao hàng chuẩn hoá 2 cấp (chỉ nhập tay số nhà + tên đường, còn lại chọn từ danh mục)
     public string SoNhaTenDuongGiao { get; set; } = null!;
     public int TinhId { get; set; }

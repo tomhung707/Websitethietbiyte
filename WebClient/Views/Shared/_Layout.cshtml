@@ -16,15 +16,16 @@
     <link href="~/lib/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
 
 </head>
-<body class="d-flex flex-column min-vh-100">
+<body class="d-flex flex-column min-vh-100" id="top">
 <nav class="navbar navbar-expand-lg sticky-top">
     <div class="container">
         <a class="navbar-brand fw-bold text-primary d-flex align-items-center" asp-controller="Home" asp-action="Index">
-            <div class="bg-primary text-white rounded-3 p-1 me-2 d-flex align-items-center justify-content-center shadow-sm" style="width:36px; height:36px;">
+            <div class="bg-primary text-white rounded-3 p-1 me-2 d-flex align-items-center justify-content-center" style="width:36px; height:36px;">
                 <i class="bi bi-heart-pulse-fill"></i>
             </div>
             <span style="letter-spacing: -0.5px;">MedEquip</span>
@@ -90,6 +91,7 @@
         </div>
     </div>
 </nav>
+@if (ViewData["TranVien"] as bool? != true) {
 <div class="subnav bg-white d-none d-lg-block">
     <div class="container d-flex align-items-center gap-4">
         <a asp-controller="Products" asp-action="Index"><i class="bi bi-grid"></i> Tất cả sản phẩm</a>
@@ -99,8 +101,11 @@
         <a href="tel:19001234" class="subnav-hotline ms-auto"><i class="bi bi-telephone"></i> Hotline 1900 1234 <span class="text-muted fw-normal">(8:00 – 21:00)</span></a>
     </div>
 </div>
-<div class="flex-grow-1">
-    <div class="container my-4 py-2">
+}
+@* Trang chủ tự chiacác dải tràn viền nên không bọc trong container *@
+@{ var tranVien = ViewData["TranVien"] as bool? == true; }
+<main class="flex-grow-1">
+    <div class="@(tranVien ? "container pt-3" : "container my-4 py-2")">
         @if (TempData["Thanhcong"] != null)
         {
             <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm rounded-3" role="alert">
@@ -115,56 +120,51 @@
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
             </div>
         }
-        @RenderBody()
+        @if (!tranVien) { @RenderBody() }
     </div>
-</div>
-<footer class="footer-premium mt-auto">
+    @if (tranVien) { @RenderBody() }
+</main>
+<footer class="site-footer mt-auto">
     <div class="container">
-        <div class="row g-4 mb-4">
-            <div class="col-lg-4">
-                <h5 class="text-white mb-3 fw-bold d-flex align-items-center">
-                    <div class="bg-primary text-white rounded p-1 me-2 d-inline-flex align-items-center justify-content-center" style="width:28px; height:28px;">
-                        <i class="bi bi-heart-pulse-fill" style="font-size: 0.9rem;"></i>
-                    </div>
-                    MedEquip Shop
-                </h5>
-                <p class="small text-white-50 pe-lg-4">Hệ thống thương mại điện tử chuyên cung cấp trang thiết bị y tế chính hãng, chất lượng cao với dịch vụ tận tâm.</p>
-            </div>
-            <div class="col-lg-2 col-6">
-                <h6 class="text-white mb-3">Chính sách</h6>
-                <ul class="list-unstyled small mb-0">
-                    <li class="mb-2"><a asp-controller="Home" asp-action="ChinhSach" asp-fragment="bao-mat" class="text-white-50 text-decoration-none hover-primary">Chính sách bảo mật</a></li>
-                    <li class="mb-2"><a asp-controller="Home" asp-action="ChinhSach" asp-fragment="dieu-khoan" class="text-white-50 text-decoration-none hover-primary">Điều khoản dịch vụ</a></li>
-                    <li class="mb-2"><a asp-controller="Warranty" asp-action="Policy" class="text-white-50 text-decoration-none hover-primary">Chính sách bảo hành & đổi trả</a></li>
-                </ul>
-            </div>
-            <div class="col-lg-3 col-6">
-                <h6 class="text-white mb-3">Hỗ trợ khách hàng</h6>
-                <ul class="list-unstyled small mb-0">
-                    <li class="mb-2"><a asp-controller="Support" asp-action="Index" class="text-white-50 text-decoration-none hover-primary">Trung tâm trợ giúp</a></li>
-                    <li class="mb-2"><a asp-controller="Home" asp-action="HuongDan" class="text-white-50 text-decoration-none hover-primary">Hướng dẫn mua hàng</a></li>
-                    <li class="mb-2"><a asp-controller="Orders" asp-action="Index" class="text-white-50 text-decoration-none hover-primary">Theo dõi đơn hàng</a></li>
-                </ul>
-            </div>
-            <div class="col-lg-3">
-                <h6 class="text-white mb-3">Liên hệ</h6>
-                <ul class="list-unstyled small mb-0 text-white-50">
-                    <li class="mb-2"><i class="bi bi-geo-alt me-2 text-primary"></i> 123 Đường Y Tế, Quận 1, TP.HCM</li>
-                    <li class="mb-2"><i class="bi bi-telephone me-2 text-primary"></i> Hotline: 1900 1234</li>
-                    <li class="mb-2"><i class="bi bi-envelope me-2 text-primary"></i> support@medequip.vn</li>
-                </ul>
+        @* Tên thương hiệu dựng bằng khối: mỗi chữ khoét trên một khối màu cao thấp khác nhau *@
+        <a asp-controller="Home" asp-action="Index" class="footer-mark" aria-label="MedEquip - về trang chủ">
+            @{ var khoi = new[] { ("M", 100, "f1"), ("e", 72, "f2"), ("d", 88, "f3"), ("E", 64, "f4"), ("q", 94, "f1"), ("u", 70, "f2"), ("i", 82, "f3"), ("p", 100, "f4") }; }
+            @foreach (var (chu, cao, nen) in khoi)
+            {
+                <span class="footer-block footer-@nen" style="height:@(cao)%" aria-hidden="true"><span>@chu</span></span>
+            }
+        </a>
+        <div class="footer-cols">
+            <nav aria-label="Mua sắm">
+                <h2 class="footer-head">Mua sắm</h2>
+                <a asp-controller="Products" asp-action="Index">Tất cả sản phẩm</a>
+                <a asp-controller="Cart" asp-action="Index">Giỏ hàng</a>
+                <a asp-controller="Orders" asp-action="Index">Theo dõi đơn hàng</a>
+            </nav>
+            <nav aria-label="Hỗ trợ">
+                <h2 class="footer-head">Hỗ trợ</h2>
+                <a asp-controller="Support" asp-action="Index">Trung tâm trợ giúp</a>
+                <a asp-controller="Home" asp-action="HuongDan">Hướng dẫn mua hàng</a>
+                <a asp-controller="Warranty" asp-action="Index">Gửi yêu cầu bảo hành</a>
+            </nav>
+            <nav aria-label="Chính sách">
+                <h2 class="footer-head">Chính sách</h2>
+                <a asp-controller="Warranty" asp-action="Policy">Bảo hành &amp; đổi trả</a>
+                <a asp-controller="Home" asp-action="ChinhSach" asp-fragment="bao-mat">Chính sách bảo mật</a>
+                <a asp-controller="Home" asp-action="ChinhSach" asp-fragment="dieu-khoan">Điều khoản dịch vụ</a>
+            </nav>
+            <div class="footer-contact">
+                <h2 class="footer-head">Liên hệ</h2>
+                <a href="tel:19001234" class="footer-phone">1900 1234</a>
+                <p>8:00 – 21:00, tất cả các ngày</p>
+                <p>123 Đường Y Tế, Quận 1, TP.HCM</p>
+                <a href="mailto:support@medequip.vn">support@medequip.vn</a>
             </div>
         </div>
-        <hr class="border-secondary opacity-25 my-4">
-        <div class="row align-items-center">
-            <div class="col-md-6 text-center text-md-start small text-white-50 mb-3 mb-md-0">
-                &copy; 2026 - Đồ án Khóa luận CNTT-KLCN106. Xây dựng Website mua bán trang thiết bị y tế.
-            </div>
-            <div class="col-md-6 text-center text-md-end">
-                <a href="https://www.facebook.com" target="_blank" rel="noopener" aria-label="Facebook" class="text-white-50 me-3 hover-primary"><i class="bi bi-facebook fs-5"></i></a>
-                <a href="https://www.youtube.com" target="_blank" rel="noopener" aria-label="YouTube" class="text-white-50 me-3 hover-primary"><i class="bi bi-youtube fs-5"></i></a>
-                <a href="https://www.tiktok.com" target="_blank" rel="noopener" aria-label="TikTok" class="text-white-50 hover-primary"><i class="bi bi-tiktok fs-5"></i></a>
-            </div>
+        <div class="footer-last">
+            <p>&copy; 2026 MedEquip · Đồ án khoá luận CNTT-KLCN106</p>
+            <p class="footer-credit">Ảnh và video trang chủ: "Checking blood pressure at home" – Beendy234, CC0; "Digital blood pressure monitor in use" – Vassia Atanassova (Spiritia), CC BY-SA 4.0; qua Wikimedia Commons.</p>
+            <a href="#top" class="btn btn-light btn-rounded px-4">Lên đầu trang</a>
         </div>
     </div>
 </footer>

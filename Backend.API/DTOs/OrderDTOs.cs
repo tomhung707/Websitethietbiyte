@@ -32,6 +32,15 @@ public class OrderCreateDto
     // Mã giảm giá khách chọn (tuỳ chọn)
     public int? PromotionId { get; set; }
 
+    // Xuất hoá đơn GTGT có thông tin người mua (tuỳ chọn)
+    public bool XuatHoaDon { get; set; }
+    public string? LoaiNguoiMuaHD { get; set; }
+    [MaxLength(200)] public string? TenNguoiMuaHD { get; set; }
+    public string? MaSoThueHD { get; set; }
+    [MaxLength(500)] public string? DiaChiHD { get; set; }
+    public string? SoDinhDanhHD { get; set; }
+    [MaxLength(254)] public string? EmailHD { get; set; }
+
     [MinLength(1, ErrorMessage = "Đơn hàng phải có ít nhất 1 sản phẩm")]
     public List<OrderItemDto> ChiTiet { get; set; } = new();
 }

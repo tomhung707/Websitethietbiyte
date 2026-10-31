@@ -131,7 +131,62 @@
                         </select>
                     }
                 </div>
-                
+
+                <h5 class="fw-bold mb-3">5. Hoá đơn GTGT</h5>
+                @{
+                    var loaiHD = Model?.LoaiNguoiMuaHD is "HoKinhDoanh" or "CaNhan" ? Model.LoaiNguoiMuaHD : "DoanhNghiep";
+                    var coTraCuu = !string.IsNullOrEmpty(Context.RequestServices.GetRequiredService<IConfiguration>()["TraCuuMst:Url"]);
+                }
+                <div class="mb-4">
+                    <div class="form-check mb-2">
+                        <input asp-for="XuatHoaDon" class="form-check-input" id="xuatHoaDon" aria-controls="khungHoaDon" />
+                        <label class="form-check-label" for="xuatHoaDon">Ghi thông tin người mua lên hoá đơn</label>
+                    </div>
+                    <div id="ghiChuKhongHD" class="small text-muted">Không cần nhập gì thêm. Nhà thuốc vẫn lập hoá đơn điện tử cho đơn hàng theo quy định, hoá đơn không ghi tên, mã số thuế của người mua.</div>
+                    <div id="khungHoaDon" class="border rounded-3 p-3 mt-2 @(Model?.XuatHoaDon == true ? "" : "d-none")">
+                        <div class="row g-2 mb-3" role="radiogroup" aria-label="Người mua trên hoá đơn">
+                            @foreach (var (gt, nhan) in new[] { ("DoanhNghiep", "Doanh nghiệp / tổ chức"), ("HoKinhDoanh", "Hộ kinh doanh"), ("CaNhan", "Cá nhân") })
+                            {
+                                <div class="col-12 col-sm-4">
+                                    <input type="radio" class="btn-check" name="LoaiNguoiMuaHD" value="@gt" id="hd@(gt)" checked="@(loaiHD == gt)" autocomplete="off" />
+                                    <label class="btn btn-outline-primary rounded-3 w-100 py-2" for="hd@(gt)">@nhan</label>
+                                </div>
+                            }
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-12" data-loai="DoanhNghiep HoKinhDoanh">
+                                <label class="form-label small fw-semibold" for="maSoThueHD" id="nhanMaSoThue">Mã số thuế <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <input asp-for="MaSoThueHD" id="maSoThueHD" class="form-control rounded-start-3" inputmode="numeric" maxlength="14" autocomplete="off" aria-describedby="goiYMaSoThue" />
+                                    @if (coTraCuu)
+                                    {
+                                        <button type="button" class="btn btn-outline-primary" id="nutTraCuuMst" disabled><i class="bi bi-search me-1"></i>Tra cứu</button>
+                                    }
+                                </div>
+                                <div class="form-text" id="goiYMaSoThue"></div>
+                                <div class="small mt-1 d-none" id="kqTraCuuMst" role="status"></div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold" for="tenNguoiMuaHD" id="nhanTenHD">Tên doanh nghiệp <span class="text-danger">*</span></label>
+                                <input asp-for="TenNguoiMuaHD" id="tenNguoiMuaHD" class="form-control rounded-3" maxlength="200" />
+                            </div>
+                            <div class="col-12" data-loai="CaNhan">
+                                <label class="form-label small fw-semibold" for="soDinhDanhHD">Số định danh cá nhân <span class="fw-normal text-muted">(không bắt buộc)</span></label>
+                                <input asp-for="SoDinhDanhHD" id="soDinhDanhHD" class="form-control rounded-3" inputmode="numeric" maxlength="12" pattern="\d{12}" autocomplete="off" placeholder="12 số trên căn cước" aria-describedby="goiYDinhDanh" />
+                                <div class="form-text" id="goiYDinhDanh">Chỉ nhập khi bạn muốn số định danh được ghi trên hoá đơn.</div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold" for="diaChiHD" id="nhanDiaChiHD">Địa chỉ trên hoá đơn <span class="text-danger">*</span></label>
+                                <input asp-for="DiaChiHD" id="diaChiHD" class="form-control rounded-3" maxlength="500" />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold" for="emailHD">Email nhận hoá đơn <span class="fw-normal text-muted">(không bắt buộc)</span></label>
+                                <input asp-for="EmailHD" id="emailHD" type="email" class="form-control rounded-3" maxlength="254" autocomplete="email" placeholder="ketoan@congty.vn" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 @if (cart.TenChiNhanh != null)
                 {
                     <div class="d-flex justify-content-between fs-6 mb-2">
@@ -167,7 +222,7 @@
     </div>
     
     <div class="col-lg-4 mt-4 mt-lg-0">
-        <div class="sticky-top" style="top: 20px;">
+        <div class="sticky-top" style="top: 96px; z-index: 1;">
             <div class="card border-0 shadow-sm rounded-4 p-4 bg-light">
                 <h5 class="fw-bold mb-3 d-flex align-items-center">
                     <i class="bi bi-journal-bookmark-fill text-primary me-2"></i> Sổ địa chỉ
@@ -196,6 +251,58 @@
         var url = `https://img.vietqr.io/image/970422-000000000-compact2.png?amount=${currentTotal}&addInfo=ThanhToanDonHang`;
         document.getElementById('qrCodeImg').src = url;
     }
+    // Hoá đơn: chỉ hiện và gửi các ô của loại người mua đang chọn (ô bị ẩn được tắt nên không gửi lên server)
+    (function () {
+        const chon = document.getElementById('xuatHoaDon'), khung = document.getElementById('khungHoaDon');
+        const $ = id => document.getElementById(id);
+        const sao = ' <span class="text-danger">*</span>';
+        const nhan = {
+            DoanhNghiep: { ma: 'Mã số thuế', goiY: '10 số, hoặc 13 số với chi nhánh (VD: 0101234567-001).', ten: 'Tên doanh nghiệp', diaChi: 'Địa chỉ trên hoá đơn' },
+            HoKinhDoanh: { ma: 'Mã số thuế hộ kinh doanh', goiY: 'MST 10/13 số, hoặc số định danh 12 số của chủ hộ nếu hộ dùng số này làm MST.', ten: 'Tên hộ kinh doanh', diaChi: 'Địa chỉ đăng ký kinh doanh' },
+            CaNhan: { ten: 'Họ và tên', diaChi: 'Địa chỉ' }
+        };
+        const loai = () => document.querySelector('input[name="LoaiNguoiMuaHD"]:checked')?.value || 'DoanhNghiep';
+        function capNhat() {
+            const bat = chon.checked, l = loai(), n = nhan[l];
+            khung.classList.toggle('d-none', !bat);
+            $('ghiChuKhongHD').classList.toggle('d-none', bat);
+            khung.querySelectorAll('[data-loai]').forEach(o => {
+                const hien = o.dataset.loai.split(' ').includes(l);
+                o.classList.toggle('d-none', !hien);
+                o.querySelectorAll('input, button').forEach(i => i.disabled = !bat || !hien);
+            });
+            khung.querySelectorAll('input:not([type=radio])').forEach(i => { if (!i.closest('[data-loai]')) i.disabled = !bat; });
+            khung.querySelectorAll('input[type=radio]').forEach(i => i.disabled = !bat);
+            if (n.ma) { $('nhanMaSoThue').innerHTML = n.ma + sao; $('goiYMaSoThue').textContent = n.goiY; }
+            $('nhanTenHD').innerHTML = n.ten + sao;
+            $('nhanDiaChiHD').innerHTML = n.diaChi + sao;
+            $('maSoThueHD').required = bat && l !== 'CaNhan';
+            $('tenNguoiMuaHD').required = $('diaChiHD').required = bat;
+            capNhatNutTraCuu();
+        }
+        // Tra cứu chỉ chạy khi khách bấm, chỉ với MST 10/13 số (không gửi số định danh 12 số ra ngoài)
+        const nut = $('nutTraCuuMst'), kq = $('kqTraCuuMst');
+        const soMst = () => $('maSoThueHD').value.replace(/[\s.\-]/g, '');
+        function capNhatNutTraCuu() { if (nut) nut.disabled = $('maSoThueHD').disabled || !/^\d{10}(\d{3})?$/.test(soMst()); }
+        function baoKq(text, loi) { kq.textContent = text; kq.className = 'small mt-1 ' + (loi ? 'text-danger' : 'text-success'); }
+        if (nut) nut.addEventListener('click', async () => {
+            nut.disabled = true;
+            try {
+                const r = await (await fetch('@Url.Action("TraCuuMst", "Cart")?mst=' + encodeURIComponent(soMst()))).json();
+                if (!r.ok) { baoKq(r.message, true); return; }
+                if (r.ten) $('tenNguoiMuaHD').value = r.ten;
+                if (r.diaChi) $('diaChiHD').value = r.diaChi;
+                const hoatDong = !r.trangThai || /đang hoạt động/i.test(r.trangThai);
+                baoKq(hoatDong ? 'Đã điền tên và địa chỉ theo dữ liệu đăng ký thuế, vui lòng kiểm tra lại.'
+                               : 'Đã điền theo dữ liệu đăng ký thuế. Lưu ý trạng thái: ' + r.trangThai + '.', !hoatDong);
+            } catch { baoKq('Không tra cứu được lúc này, vui lòng nhập tay.', true); }
+            finally { capNhatNutTraCuu(); }
+        });
+        $('maSoThueHD').addEventListener('input', () => { capNhatNutTraCuu(); if (kq) kq.className = 'd-none'; });
+        chon.addEventListener('change', capNhat);
+        document.querySelectorAll('input[name="LoaiNguoiMuaHD"]').forEach(r => r.addEventListener('change', capNhat));
+        capNhat();
+    })();
     // Số tiền giảm đã được tính sẵn ở server cho từng mã (data-giam), JS chỉ hiển thị
     function tienGiam() {
         var pSelect = document.getElementById('promotionSelect');

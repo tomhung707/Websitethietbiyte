@@ -15,10 +15,12 @@ public class OrdersController : ControllerBase
 {
     private readonly AppDbContext _db;
     private readonly ILogger<OrdersController> _logger;
-    public OrdersController(AppDbContext db, ILogger<OrdersController> logger)
+    private readonly IConfiguration _config;
+    public OrdersController(AppDbContext db, ILogger<OrdersController> logger, IConfiguration config)
     {
         _db = db;
         _logger = logger;
+        _config = config;
     }
     private int CurrentUserId => int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
     private string CurrentRole => User.FindFirst(ClaimTypes.Role)!.Value;
@@ -131,6 +133,38 @@ public class OrdersController : ControllerBase
             if (chiNhanhId == 0) return BadRequest(new { message = "Hiện chưa có chi nhánh nào nhận đơn." });
         }
 
+        // Thông tin người mua trên hoá đơn (NĐ 123/2020, sửa đổi bởi NĐ 70/2025): doanh nghiệp và hộ kinh doanh bắt buộc MST
+        // (hộ kinh doanh được dùng số định danh của chủ hộ); cá nhân chỉ ghi số định danh khi tự cung cấp.
+        // Chỉ giữ đúng trường của loại người mua đã chọn, không lưu định danh thừa.
+        string? maSoThueHD = null, soDinhDanhHD = null, emailHD = null;
+        if (dto.XuatHoaDon)
+        {
+            var loai = dto.LoaiNguoiMuaHD;
+            if (loai is not (HoaDonService.LoaiDoanhNghiep or HoaDonService.LoaiHoKinhDoanh or HoaDonService.LoaiCaNhan))
+                return BadRequest(new { message = "Vui lòng chọn người mua là doanh nghiệp, hộ kinh doanh hay cá nhân." });
+            if (string.IsNullOrWhiteSpace(dto.TenNguoiMuaHD) || string.IsNullOrWhiteSpace(dto.DiaChiHD))
+                return BadRequest(new { message = loai switch
+                {
+                    HoaDonService.LoaiDoanhNghiep => "Vui lòng nhập tên doanh nghiệp và địa chỉ trên hoá đơn.",
+                    HoaDonService.LoaiHoKinhDoanh => "Vui lòng nhập tên hộ kinh doanh và địa chỉ đăng ký.",
+                    _ => "Vui lòng nhập họ tên và địa chỉ trên hoá đơn."
+                } });
+            if (loai == HoaDonService.LoaiCaNhan)
+            {
+                if (!string.IsNullOrWhiteSpace(dto.SoDinhDanhHD) && (soDinhDanhHD = HoaDonService.ChuanHoaMaSoThue(dto.SoDinhDanhHD, loai)) == null)
+                    return BadRequest(new { message = "Số định danh cá nhân không hợp lệ (12 số trên căn cước), hoặc để trống nếu không cần." });
+            }
+            else if ((maSoThueHD = HoaDonService.ChuanHoaMaSoThue(dto.MaSoThueHD, loai)) == null)
+                return BadRequest(new { message = loai == HoaDonService.LoaiDoanhNghiep
+                    ? "Mã số thuế không hợp lệ (doanh nghiệp 10 số, chi nhánh 13 số dạng 0101234567-001)."
+                    : "Mã số thuế hộ kinh doanh không hợp lệ (MST 10/13 số, hoặc số định danh 12 số của chủ hộ)." });
+            if (!string.IsNullOrWhiteSpace(dto.EmailHD))
+            {
+                emailHD = dto.EmailHD.Trim();
+                if (!HoaDonService.EmailHopLe(emailHD)) return BadRequest(new { message = "Email nhận hoá đơn không đúng định dạng." });
+            }
+        }
+
         // Khuyến mãi: chỉ nhận mã đang bật và còn hạn; mã có gắn sản phẩm thì chỉ giảm cho các sản phẩm đó
         Promotion? khuyenMai = null;
         if (dto.PromotionId.HasValue)
@@ -151,7 +185,14 @@ public class OrdersController : ControllerBase
             GhiChu = dto.GhiChu,
             TrangThai = OrderStatus.ChoXacNhan,
             ChiNhanhId = chiNhanhId,
-            PhuongThucThanhToan = dto.PhuongThucThanhToan,
+            XuatHoaDon = dto.XuatHoaDon,
+            LoaiNguoiMuaHD = dto.XuatHoaDon ? dto.LoaiNguoiMuaHD : null,
+            TenNguoiMuaHD = dto.XuatHoaDon ? dto.TenNguoiMuaHD!.Trim() : null,
+            MaSoThueHD = maSoThueHD,
+            SoDinhDanhHD = soDinhDanhHD,
+            EmailHD = emailHD,
+            DiaChiHD = dto.XuatHoaDon ? dto.DiaChiHD!.Trim() : null,
+            PhuongThucThanhToan= dto.PhuongThucThanhToan,
             PhuongThucGiaoHang = dto.PhuongThucGiaoHang,
             DaThanhToan = dto.PhuongThucThanhToan != "COD"
         };
@@ -204,7 +245,41 @@ public class OrdersController : ControllerBase
         _logger.LogInformation($"[OrderCreated] Người dùng {CurrentUserId} đã tạo đơn hàng mới ID: {order.OrderId} - Tổng tiền: {order.TongTien}");
         return CreatedAtAction(nameof(GetById), new { id = order.OrderId }, order);
     }
-    public static decimal PhiGiaoHang(string phuongThuc) => phuongThuc == "GiaoHangHoaToc" ? 50000 : 30000;
+    // Nội dung hoá đơn GTGT của đơn đã giao (khách xem đơn của mình, nhân viên theo phạm vi chi nhánh)
+    [HttpGet("{id}/hoa-don")]
+    public async Task<IActionResult> HoaDon(int id)
+    {
+        var o = await _db.Orders.AsNoTracking().Include(x => x.OrderDetails).ThenInclude(d => d.Product)
+            .Include(x => x.Promotion).Include(x => x.User).FirstOrDefaultAsync(x => x.OrderId == id);
+        if (o == null) return NotFound();
+        if (CurrentRole == "KhachHang" && o.UserId != CurrentUserId) return Forbid();
+        if (!await DuocXuLyDonAsync(o)) return Forbid();
+        if (o.SoHoaDon == null) return BadRequest(new { message = "Đơn hàng chưa giao nên chưa lập hoá đơn." });
+        await NapDiaChiAsync(new[] { o });
+
+        var (dong, theoThue) = HoaDonService.TinhDong(o);
+        var hd = _config.GetSection("HoaDon");
+        return Ok(new
+        {
+            mauSo = hd["MauSo"] ?? "1",
+            o.KyHieuHoaDon, o.SoHoaDon, o.NgayLapHoaDon, o.OrderId,
+            nguoiBan = new { ten = hd["TenNguoiBan"], maSoThue = hd["MaSoThue"], diaChi = hd["DiaChi"], dienThoai = hd["DienThoai"] },
+            nguoiMua = o.XuatHoaDon
+                ? new { laNguoiTieuDung = false, loai = o.LoaiNguoiMuaHD, ten = o.TenNguoiMuaHD, maSoThue = o.MaSoThueHD, soDinhDanh = o.SoDinhDanhHD, diaChi = o.DiaChiHD }
+                : new { laNguoiTieuDung = true, loai = (string?)null, ten = (string?)"Bán cho người tiêu dùng", maSoThue = (string?)null, soDinhDanh = (string?)null, diaChi = (string?)null },
+            // Chưa kết nối hệ thống hoá đơn điện tử: đây là bản xem trước, chưa ký số, chưa có mã của cơ quan thuế
+            daPhatHanh = false,
+            hinhThucThanhToan = o.PhuongThucThanhToan == "Transfer" ? "Chuyển khoản" : "Tiền mặt (COD)",
+            dong,
+            theoThue,
+            tongChuaThue = theoThue.Sum(t => t.TienChuaThue),
+            tongThue = theoThue.Sum(t => t.TienThue),
+            tongThanhToan = o.TongTien,
+            bangChu = HoaDonService.DocSoTien(o.TongTien)
+        });
+    }
+
+    public static decimal PhiGiaoHang(string phuongThuc)=> phuongThuc == "GiaoHangHoaToc" ? 50000 : 30000;
 
     [HttpPost("{id}/cancel")]
     public async Task<IActionResult> CancelOrder(int id)
@@ -256,6 +331,15 @@ public class OrdersController : ControllerBase
         }
         // COD: giao thành công nghĩa là đã thu tiền
         if (dto.TrangThai == OrderStatus.DaGiao) order.DaThanhToan = true;
+        // Lập hoá đơn khi giao hàng: số hoá đơn đánh liên tục trong năm theo ký hiệu (vd. C26TME)
+        if (dto.TrangThai == OrderStatus.DaGiao && order.SoHoaDon == null)
+        {
+            // shortcut: 2 đơn giao đúng cùng lúc có thể lấy trùng số, khi đó unique index chặn và báo lỗi; đủ cho quy mô hiện tại
+            var now = DateTime.Now;
+            order.KyHieuHoaDon = $"C{now:yy}T{_config["HoaDon:KyHieuDuoi"] ?? "ME"}";
+            order.SoHoaDon = (await _db.Orders.Where(o => o.KyHieuHoaDon == order.KyHieuHoaDon).MaxAsync(o => (int?)o.SoHoaDon) ?? 0) + 1;
+            order.NgayLapHoaDon = now;
+        }
 
         if (dto.NhanVienXuLyId.HasValue) order.NhanVienXuLyId = dto.NhanVienXuLyId;
         await _db.SaveChangesAsync();

@@ -36,6 +36,11 @@ public class HomeController : Controller
         {
             goiY = await _api.GetAsync<List<JObject>>("api/recommendation/top-k?k=6");
         }
+        // Khối "Có sẵn tại chi nhánh": 5 thiết bị nổi bật kèm tồn kho từng chi nhánh
+        var nguon = (sanPhamMoi?["items"]?.ToObject<List<JObject>>() ?? new List<JObject>()).Take(5);
+        ViewBag.CoSan = (await Task.WhenAll(nguon.Select(p => _api.GetAsync<JObject>($"api/products/{p["productId"]}"))))
+            .Where(p => p != null).ToList();
+ViewBag.ChiNhanh = await _api.GetAsync<List<JObject>>("api/chinhanh/cong-khai") ?? new List<JObject>();
         ViewBag.DanhMuc = danhMuc ?? new List<JObject>();
         ViewBag.GoiY = goiY;
         ViewBag.Events = suKien ?? new List<JObject>();

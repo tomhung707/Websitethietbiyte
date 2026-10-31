@@ -49,6 +49,14 @@ public class CheckoutVM
     public string PhuongThucThanhToan { get; set; } = "COD";
     // Mã giảm giá (server tự kiểm tra và tính số tiền giảm)
     public int? PromotionId { get; set; }
+    // Hoá đơn có thông tin người mua (API kiểm tra MST, số định danh, email)
+    public bool XuatHoaDon { get; set; }
+    public string? LoaiNguoiMuaHD { get; set; }
+    public string? TenNguoiMuaHD { get; set; }
+    public string? MaSoThueHD { get; set; }
+    public string? SoDinhDanhHD { get; set; }
+    public string? DiaChiHD { get; set; }
+    public string? EmailHD { get; set; }
     public string PhuongThucGiaoHang { get; set; } = "GiaoHangTieuChuan";
 }
 public class CartItem

@@ -182,7 +182,35 @@ public static class DbSchemaUpdater
         @"IF COL_LENGTH('dbo.Orders', 'SoTienGiam') IS NULL
             ALTER TABLE dbo.Orders ADD SoTienGiam decimal(18,0) NOT NULL CONSTRAINT DF_Orders_SoTienGiam DEFAULT (0);",
 
-        // Dọn danh mục cấp 3 rỗng (tạo nhầm khi API chưa chặn quá 2 cấp; giao diện không hiển thị được).
+        // Hoá đơn GTGT: thông tin người mua + số hoá đơn cấp khi giao hàng
+        @"IF COL_LENGTH('dbo.Orders', 'XuatHoaDon') IS NULL
+            ALTER TABLE dbo.Orders ADD
+                XuatHoaDon bit NOT NULL CONSTRAINT DF_Orders_XuatHoaDon DEFAULT (0),
+                LoaiNguoiMuaHD nvarchar(20) NULL,
+                TenNguoiMuaHD nvarchar(200) NULL,
+                MaSoThueHD nvarchar(20) NULL,
+                DiaChiHD nvarchar(500) NULL,
+                KyHieuHoaDon nvarchar(10) NULL,
+                SoHoaDon int NULL,
+                NgayLapHoaDon datetime2(7) NULL;",
+        // Đơn đã giao trước khi có tính năng: cấp số hoá đơn theo thứ tự ngày giao trong từng năm (ký hiệu mặc định ...TME)
+        @"WITH x AS (
+            SELECT OrderId, COALESCE(NgayGiaoThanhCong, NgayDat) AS Ngay,
+                   CONCAT('C', RIGHT(CAST(YEAR(COALESCE(NgayGiaoThanhCong, NgayDat)) AS varchar(4)), 2), 'TME') AS KyHieu,
+                   ROW_NUMBER() OVER (PARTITION BY YEAR(COALESCE(NgayGiaoThanhCong, NgayDat)) ORDER BY COALESCE(NgayGiaoThanhCong, NgayDat), OrderId) AS Stt
+            FROM dbo.Orders WHERE TrangThai = 'DaGiao' AND SoHoaDon IS NULL)
+          UPDATE o SET KyHieuHoaDon = x.KyHieu, NgayLapHoaDon = x.Ngay,
+                 SoHoaDon = x.Stt + ISNULL((SELECT MAX(o2.SoHoaDon) FROM dbo.Orders o2 WHERE o2.KyHieuHoaDon = x.KyHieu), 0)
+          FROM dbo.Orders o JOIN x ON x.OrderId = o.OrderId;",
+        @"IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_Orders_KyHieu_SoHoaDon' AND object_id = OBJECT_ID('dbo.Orders'))
+            CREATE UNIQUE INDEX UX_Orders_KyHieu_SoHoaDon ON dbo.Orders(KyHieuHoaDon, SoHoaDon) WHERE SoHoaDon IS NOT NULL;",
+        // Tách số định danh của người mua cá nhân ra khỏi cột MST, thêm email nhận hoá đơn
+        @"IF COL_LENGTH('dbo.Orders', 'SoDinhDanhHD') IS NULL
+            ALTER TABLE dbo.Orders ADD SoDinhDanhHD nvarchar(12) NULL, EmailHD nvarchar(254) NULL;",
+        @"UPDATE dbo.Orders SET SoDinhDanhHD = MaSoThueHD, MaSoThueHD = NULL
+          WHERE LoaiNguoiMuaHD = 'CaNhan' AND MaSoThueHD IS NOT NULL AND SoDinhDanhHD IS NULL;",
+
+        // Dọn danh mục cấp 3 rỗng(tạo nhầm khi API chưa chặn quá 2 cấp; giao diện không hiển thị được).
         // Chỉ xoá danh mục không có sản phẩm và không có con, để danh mục cấp 2 phía trên trở lại là danh mục cuối.
         @"DELETE c FROM dbo.Categories c
           WHERE EXISTS (SELECT 1 FROM dbo.Categories cha WHERE cha.CategoryId = c.DanhMucChaId AND cha.DanhMucChaId IS NOT NULL)

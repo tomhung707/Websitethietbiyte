@@ -121,6 +121,7 @@ public class CartController : Controller
             PhuongThucGiaoHang = vm.PhuongThucGiaoHang,
             ChiNhanhId = cart.ChiNhanhId,
             PromotionId = vm.PromotionId,
+            vm.XuatHoaDon, vm.LoaiNguoiMuaHD, vm.TenNguoiMuaHD, vm.MaSoThueHD, vm.SoDinhDanhHD, vm.DiaChiHD, vm.EmailHD,
             ChiTiet = cart.Items.Select(i => new { ProductId = i.ProductId, SoLuong = i.SoLuong })
         };
         var (thanhCong, loi, order) = await _api.PostAsync<JObject>("api/orders", body);
@@ -134,6 +135,33 @@ public class CartController : Controller
         return RedirectToAction("ThanhCong", new { id = order!.Value<int>("orderId") });
     }
     public IActionResult ThanhCong(int id) => View(id);
+
+    // Tra cứu tên, địa chỉ theo MST doanh nghiệp / hộ kinh doanh khi khách bấm nút "Tra cứu" (không gửi số định danh cá nhân).
+    // Nguồn cấu hình ở TraCuuMst:Url; để trống thì trang thanh toán ẩn nút tra cứu.
+    [HttpGet]
+    public async Task<IActionResult> TraCuuMst(string? mst, [FromServices] IHttpClientFactory http, [FromServices] IConfiguration cfg)
+    {
+        if (HttpContext.Session.GetString("Token") == null) return Unauthorized();
+        var mau = cfg["TraCuuMst:Url"];
+        var so = System.Text.RegularExpressions.Regex.Replace(mst ?? "", @"[\s.\-]", "");
+        if (string.IsNullOrEmpty(mau)) return Json(new { ok = false, message = "Chưa bật tra cứu mã số thuế." });
+        if (!System.Text.RegularExpressions.Regex.IsMatch(so, @"^\d{10}(\d{3})?$"))
+            return Json(new { ok = false, message = "Mã số thuế gồm 10 số, hoặc 13 số với chi nhánh." });
+        try
+        {
+            var client = http.CreateClient();
+            client.Timeout = TimeSpan.FromSeconds(8);
+            var kq = JObject.Parse(await client.GetStringAsync(string.Format(mau, so.Length == 13 ? $"{so[..10]}-{so[10..]}" : so)));
+            var d = kq["data"];
+            if (kq.Value<string>("code") != "00" || d?.Type != JTokenType.Object)
+                return Json(new { ok = false, message = "Không tìm thấy mã số thuế này, vui lòng kiểm tra lại hoặc nhập tay." });
+            return Json(new { ok = true, ten = d.Value<string>("name"), diaChi = d.Value<string>("address"), trangThai = d.Value<string>("status") });
+        }
+        catch (Exception)
+        {
+            return Json(new { ok = false, message = "Không tra cứu được lúc này, vui lòng nhập tay." });
+        }
+    }
 
     // Mã giảm giá còn hiệu lực + danh sách tỉnh cho trang thanh toán (dùng cả khi trả lại form bị lỗi)
     private async Task NapDuLieuCheckoutAsync()

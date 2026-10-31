@@ -37,7 +37,13 @@ public class OrdersController : BaseAdminController
         if (order == null) return NotFound();
         return View(order);
     }
-    public class CapNhatTrangThaiVM { public string TrangThai { get; set; } = null!; }
+    public async Task<IActionResult> HoaDon(int id)
+    {
+        var hd = await _api.GetAsync<JObject>($"api/orders/{id}/hoa-don");
+        if (hd == null) { TempData["Loi"] = "Đơn hàng chưa có hoá đơn (hoá đơn được lập khi đơn đã giao)."; return RedirectToAction("Detail", new { id }); }
+        return View(hd);
+    }
+    public class CapNhatTrangThaiVM{ public string TrangThai { get; set; } = null!; }
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> CapNhatTrangThai(int id, string trangThai)
