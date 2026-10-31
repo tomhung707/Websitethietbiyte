@@ -1,0 +1,44 @@
+@startuml
+' Thay cho Hình 3.26. Sơ đồ use case phân hệ khách hàng (thêm UC "Hỏi trợ lý tư vấn AI")
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+left to right direction
+
+actor "Khách hàng" as KH
+actor "Claude API" as AI
+
+rectangle "Phân hệ khách hàng (WebClient, Mobile App)" {
+  usecase "Đăng ký tài khoản" as UC1
+  usecase "Đăng nhập" as UC2
+  usecase "Quản lý hồ sơ, sổ địa chỉ" as UC3
+  usecase "Tìm kiếm, xem thiết bị" as UC4
+  usecase "Nhận gợi ý Top-K" as UC5
+  usecase "Quản lý giỏ hàng" as UC6
+  usecase "Đặt hàng" as UC7
+  usecase "Chọn phương thức\nthanh toán, giao hàng" as UC7a
+  usecase "Theo dõi, hủy đơn hàng" as UC8
+  usecase "Đánh giá sản phẩm" as UC9
+  usecase "Yêu cầu bảo hành, đổi trả" as UC10
+  usecase "Gửi phiếu hỗ trợ" as UC11
+  usecase "Hỏi trợ lý tư vấn AI" as UC24
+  usecase "Tra cứu sản phẩm, giá,\nưu đãi, tồn kho" as UC24a
+}
+
+KH -- UC1
+KH -- UC2
+KH -- UC3
+KH -- UC4
+KH -- UC5
+KH -- UC6
+KH -- UC7
+KH -- UC8
+KH -- UC9
+KH -- UC10
+KH -- UC11
+KH -- UC24
+UC7 ..> UC7a : <<include>>
+UC24 ..> UC24a : <<include>>
+UC24 -- AI
+@enduml

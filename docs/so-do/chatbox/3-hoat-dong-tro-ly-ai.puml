@@ -1,0 +1,42 @@
+@startuml
+' Hình mới (mục 3.2): Sơ đồ hoạt động tư vấn qua trợ lý AI
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+
+|Khách hàng|
+start
+:Mở khung "Hỏi trợ lý"\nở góc trang;
+:Nhập câu hỏi hoặc\nchọn câu gợi ý;
+|Hệ thống|
+if (Trợ lý AI đã được bật?) then (Chưa)
+  :Báo chưa bật, gợi ý gọi hotline\nhoặc gửi phiếu hỗ trợ;
+  stop
+else (Rồi)
+endif
+if (Quá 30 lượt hỏi\ntrong 10 phút?) then (Có)
+  :Báo thử lại sau ít phút;
+  stop
+else (Không)
+endif
+:Gửi lịch sử hội thoại\nkèm danh sách công cụ tra cứu;
+|Trợ lý AI (Claude)|
+repeat
+  :Phân tích câu hỏi;
+  if (Cần dữ liệu cửa hàng?) then (Có)
+    :Yêu cầu gọi công cụ\n(tìm sản phẩm, chi tiết,\nkhuyến mãi, chi nhánh);
+    |Hệ thống|
+    :Truy vấn CSDL: sản phẩm đang bán,\ngiá sau ưu đãi, tồn kho\nchi nhánh đang hoạt động;
+    :Trả kết quả tra cứu;
+    |Trợ lý AI (Claude)|
+  else (Không)
+  endif
+repeat while (Còn cần tra cứu?) is (Có) not (Không)
+:Soạn câu trả lời tiếng Việt\nkèm liên kết sản phẩm;
+|Hệ thống|
+:Trả câu trả lời về khung chat;
+|Khách hàng|
+:Đọc tư vấn, bấm liên kết\nđể xem sản phẩm;
+stop
+@enduml

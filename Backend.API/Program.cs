@@ -50,6 +50,7 @@ builder.Services.AddScoped<EmailService>();
 builder.Services.AddScoped<RecommendationService>();
 builder.Services.AddScoped<CareService>();
 builder.Services.AddScoped<NhapKhoExcelService>();
+builder.Services.AddScoped<ChatService>();
 builder.Services.AddSingleton<OtpService>();
 builder.Services.AddCors(options =>
 {

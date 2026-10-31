@@ -1,0 +1,47 @@
+@startuml
+' Thay cho Hình 3.1. Sơ đồ use case nghiệp vụ tổng quát (thêm "Hỏi tư vấn qua trợ lý AI")
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+left to right direction
+
+actor "Khách hàng" as KH
+actor "Nhân viên kho" as NVK
+actor "Nhân viên CSKH" as CSKH
+actor "Quản trị viên" as QTV
+
+rectangle "Hoạt động kinh doanh trang thiết bị y tế" {
+  usecase "Tìm hiểu, lựa chọn thiết bị" as B1
+  usecase "Hỏi tư vấn qua trợ lý AI" as B14
+  usecase "Đặt mua thiết bị" as B2
+  usecase "Theo dõi, hủy đơn" as B3
+  usecase "Đánh giá sau mua" as B4
+  usecase "Yêu cầu bảo hành, đổi trả" as B5
+  usecase "Liên hệ hỗ trợ" as B6
+  usecase "Quản lý thiết bị, danh mục,\nnhà cung cấp" as B7
+  usecase "Quản lý tồn kho" as B8
+  usecase "Xử lý đơn hàng" as B9
+  usecase "Thẩm định bảo hành, đổi trả" as B10
+  usecase "Chăm sóc khách hàng sau bán" as B11
+  usecase "Quản lý khuyến mãi, sự kiện" as B12
+  usecase "Quản lý tài khoản" as B13
+  usecase "Theo dõi kết quả kinh doanh" as B15
+}
+
+KH -- B1
+KH -- B14
+KH -- B2
+KH -- B3
+KH -- B4
+KH -- B5
+KH -- B6
+B7 -- NVK
+B8 -- NVK
+B9 -- CSKH
+B10 -- CSKH
+B11 -- CSKH
+B12 -- QTV
+B13 -- QTV
+B15 -- QTV
+@enduml

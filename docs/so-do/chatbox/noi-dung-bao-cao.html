@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nội dung báo cáo trợ lý AI</title>
+<style>
+  body { font-family: "Times New Roman", serif; font-size: 13pt; line-height: 1.5; color: #000; background: #fff; max-width: 820px; margin: 24px auto; padding: 0 16px; }
+  h1 { font-size: 16pt; text-align: center; margin: 0 0 4px; }
+  .huong-dan { font-family: Arial, sans-serif; font-size: 10pt; background: #FFF8E1; border: 1px solid #F0D27A; padding: 10px 14px; margin: 12px 0 28px; }
+  .huong-dan p { margin: 4px 0; }
+  h2 { font-size: 14pt; margin: 32px 0 6px; }
+  .vi-tri { font-family: Arial, sans-serif; font-size: 10pt; color: #8a5a00; margin: 0 0 10px; }
+  p { margin: 6px 0; text-align: justify; }
+  .chu-thich { text-align: center; font-style: italic; margin: 14px 0 6px; }
+  table { border-collapse: collapse; width: 100%; margin: 4px 0 10px; }
+  td, th { border: 1px solid #000; padding: 4px 7px; vertical-align: top; text-align: left; }
+  th { font-weight: bold; text-align: center; }
+  td.nhan { width: 28%; font-weight: bold; }
+  .cho-dien { color: #b00020; font-style: italic; }
+  code { font-family: "Times New Roman", serif; }
+</style>
+</head>
+<body>
+<h1>NỘI DUNG BỔ SUNG CHO BÁO CÁO: TRỢ LÝ TƯ VẤN AI</h1>
+<div class="huong-dan">
+  <p><b>Cách dùng:</b> bôi đen từng bảng hoặc đoạn, copy rồi dán vào đúng vị trí trong Word (chọn "Keep Source Formatting" để giữ khung bảng). Các dòng chữ vàng nâu như dòng này chỉ là ghi chú vị trí, không dán vào báo cáo.</p>
+  <p><b>Số bảng/hình:</b> nên chèn mỗi bảng, hình mới vào cuối nhóm cùng loại, rồi bấm chuột phải vào mục lục bảng/hình, chọn Update Field để Word đánh lại số. Số ghi dưới đây là số dự kiến sau khi chèn.</p>
+  <p><b>Ô chữ đỏ nghiêng</b> ở chương 6 là kết quả chưa có: phải chạy với API key thật rồi ghi lại nguyên văn.</p>
+</div>
+
+<!-- ================= CHƯƠNG 2 ================= -->
+<h2>Chương 2: mục mới "Mô hình ngôn ngữ lớn và Claude API"</h2>
+<p class="vi-tri">Vị trí: sau mục 2.8 Hệ gợi ý sản phẩm, trước 2.9 Công cụ kiểm thử xUnit (các mục sau tự lùi số).</p>
+<p>Mô hình ngôn ngữ lớn (Large Language Model, LLM) là mô hình học sâu được huấn luyện trên lượng văn bản rất lớn, có khả năng hiểu câu hỏi bằng ngôn ngữ tự nhiên và sinh câu trả lời mạch lạc. Đề tài dùng Claude của Anthropic thông qua Claude API, gọi từ Backend.API bằng bộ thư viện chính thức Anthropic SDK cho C#. Khoá API chỉ lưu ở máy chủ (tệp <code>appsettings.Local.json</code> hoặc biến môi trường), không bao giờ gửi xuống trình duyệt.</p>
+<p>Điểm yếu của LLM khi dùng cho bán hàng là có thể "bịa" thông tin như giá hay tình trạng còn hàng. Để tránh điều này, đề tài dùng cơ chế gọi công cụ (tool use): hệ thống khai báo cho mô hình một số hàm tra cứu kèm mô tả và tham số; khi cần dữ liệu, mô hình trả về yêu cầu gọi hàm thay vì tự trả lời; Backend.API chạy truy vấn trên cơ sở dữ liệu rồi gửi kết quả lại để mô hình soạn câu trả lời. Nhờ vậy giá, ưu đãi và tồn kho trong câu trả lời luôn lấy từ dữ liệu thật của cửa hàng.</p>
+
+<!-- ================= CHƯƠNG 3: NGHIỆP VỤ ================= -->
+<h2>Chương 3.2: đặc tả use case nghiệp vụ</h2>
+<p class="vi-tri">Vị trí: sau Bảng 3.23 (Thống kê Dashboard). Sơ đồ hoạt động 3-hoat-dong-tro-ly-ai.png đặt sau Hình 3.24 (sơ đồ hoạt động Dashboard).</p>
+<p class="chu-thich">Bảng 3.24. Bảng đặc tả use case nghiệp vụ tư vấn qua trợ lý AI</p>
+<table>
+  <tr><td>Use case nghiệp vụ: Tư vấn qua trợ lý AI</td></tr>
+  <tr><td>Bắt đầu khi khách cần hỏi về thiết bị, giá, ưu đãi hoặc nơi còn hàng mà không muốn gọi hotline.</td></tr>
+  <tr><td>Mục tiêu: Trả lời ngay, đúng dữ liệu của cửa hàng và dẫn khách tới sản phẩm phù hợp.</td></tr>
+  <tr><td>Các dòng cơ bản:<br>
+    1. Khách mở khung "Hỏi trợ lý" ở góc trang, nhập câu hỏi hoặc chọn một câu gợi ý.<br>
+    2. Hệ thống gửi câu hỏi cùng lịch sử hội thoại tới trợ lý AI.<br>
+    3. Trợ lý AI yêu cầu tra cứu; hệ thống tìm sản phẩm đang bán, tính giá sau ưu đãi, đếm tồn kho tại các chi nhánh đang hoạt động và trả kết quả.<br>
+    4. Trợ lý AI soạn câu trả lời tiếng Việt, gợi ý tối đa 3 sản phẩm kèm liên kết.<br>
+    5. Khách đọc tư vấn, bấm liên kết để xem sản phẩm hoặc hỏi tiếp.</td></tr>
+  <tr><td>Các dòng thay thế:<br>
+    Tại bước 2, nếu trợ lý chưa được bật, hệ thống đề nghị khách gọi hotline hoặc gửi phiếu hỗ trợ.<br>
+    Tại bước 2, nếu khách hỏi quá 30 lượt trong 10 phút, hệ thống yêu cầu thử lại sau.<br>
+    Tại bước 4, với câu hỏi ngoài phạm vi mua sắm hoặc nhờ chẩn đoán bệnh, trợ lý từ chối lịch sự; khi khách nêu triệu chứng đáng lo, trợ lý khuyên đi khám hoặc gọi 115.</td></tr>
+</table>
+<p class="chu-thich">Hình 3.25. Sơ đồ hoạt động tư vấn qua trợ lý AI</p>
+
+<!-- ================= CHƯƠNG 3: HỆ THỐNG ================= -->
+<h2>Chương 3.3: đặc tả use case hệ thống UC24</h2>
+<p class="vi-tri">Vị trí: sau bảng đặc tả UC23 Thống kê Dashboard (Bảng 3.46 cũ, thành 3.47 sau khi chèn bảng nghiệp vụ ở trên). Đồng thời thay hai sơ đồ use case tổng quát và phân hệ khách hàng (Hình 3.25, 3.26 cũ, thành 3.26, 3.27 sau khi chèn) bằng 1-usecase-tong-quat.png và 2-usecase-khach-hang.png.</p>
+<p class="chu-thich">Bảng 3.48. Bảng đặc tả use case hệ thống hỏi trợ lý tư vấn AI</p>
+<table>
+  <tr><td class="nhan">Mã UC và tên UC</td><td>UC24: Hỏi trợ lý tư vấn AI</td></tr>
+  <tr><td class="nhan">Tác nhân chính</td><td>Khách hàng, khách vãng lai</td></tr>
+  <tr><td class="nhan">Tác nhân phụ</td><td>Claude API (dịch vụ AI của Anthropic)</td></tr>
+  <tr><td class="nhan">Kích hoạt</td><td>Người dùng gửi câu hỏi trong khung "Hỏi trợ lý".</td></tr>
+  <tr><td class="nhan">Mô tả</td><td>Trả lời câu hỏi mua sắm dựa trên dữ liệu sản phẩm, ưu đãi, tồn kho và chi nhánh trong cơ sở dữ liệu.</td></tr>
+  <tr><td class="nhan">Điều kiện tiên quyết</td><td>1. Quản trị viên đã cấu hình khoá API (<code>Claude:ApiKey</code>) cho Backend.API.<br>2. Không yêu cầu đăng nhập.</td></tr>
+  <tr><td class="nhan">Điều kiện hậu kết</td><td>1. Câu trả lời hiển thị trong khung chat.<br>2. Hội thoại chỉ lưu trong phiên trình duyệt, không ghi vào cơ sở dữ liệu.</td></tr>
+  <tr><td class="nhan">Luồng sự kiện chính</td><td>
+    1. Người dùng nhập câu hỏi và nhấn Gửi (hoặc Enter).<br>
+    2. WebClient gửi lịch sử hội thoại tới <code>POST /api/chat</code>.<br>
+    3. Hệ thống kiểm tra trợ lý đã được bật và số lượt hỏi của địa chỉ IP.<br>
+    4. ChatService giữ 20 tin nhắn gần nhất, gửi kèm hướng dẫn và 4 công cụ tra cứu tới Claude.<br>
+    5. Khi Claude yêu cầu, hệ thống chạy công cụ (tìm sản phẩm, chi tiết sản phẩm, khuyến mãi hiện tại, danh sách chi nhánh) và gửi kết quả lại; lặp tối đa 6 vòng.<br>
+    6. Claude trả câu trả lời; khung chat hiển thị, liên kết sản phẩm bấm được.</td></tr>
+  <tr><td class="nhan">Luồng sự kiện thay thế</td><td>
+    Tại bước 1, người dùng chọn một câu hỏi gợi ý thay vì tự nhập.<br>
+    Người dùng nhấn "Cuộc trò chuyện mới" để xoá lịch sử và hỏi lại từ đầu.</td></tr>
+  <tr><td class="nhan">Ngoại lệ</td><td>
+    Tại bước 3, trợ lý chưa được bật: trả mã 503, đề nghị gọi hotline hoặc gửi phiếu hỗ trợ.<br>
+    Tại bước 3, quá 30 lượt hỏi trong 10 phút: trả mã 429, yêu cầu thử lại sau.<br>
+    Tại bước 5, Claude quá tải: báo thử lại sau ít phút; lỗi kết nối khác: trả mã 502.<br>
+    Câu hỏi bị bộ lọc an toàn của Anthropic từ chối: máy chủ Anthropic tự thử lại trên mô hình dự phòng; nếu vẫn bị từ chối, trợ lý báo không hỗ trợ nội dung này.</td></tr>
+  <tr><td class="nhan">Ưu tiên</td><td>Trung bình</td></tr>
+  <tr><td class="nhan">Tần suất sử dụng</td><td>Thường xuyên</td></tr>
+  <tr><td class="nhan">Quy tắc nghiệp vụ</td><td>Giá, ưu đãi, tồn kho chỉ được lấy từ công cụ tra cứu. Chỉ tính sản phẩm đang kinh doanh và chi nhánh đang hoạt động. Một sản phẩm thuộc nhiều khuyến mãi thì lấy mức giảm cao nhất. Trợ lý không chẩn đoán bệnh, không kê đơn, không hỏi mật khẩu hay mã OTP.</td></tr>
+  <tr><td class="nhan">Thông tin khác</td><td>Mô hình <code>claude-opus-5-5</code>, mức suy luận thấp để phản hồi nhanh. Khoá API chỉ nằm ở máy chủ.</td></tr>
+</table>
+
+<!-- ================= CHƯƠNG 4.3 ================= -->
+<h2>Chương 4.3: đoạn mở đầu chức năng mới</h2>
+<p class="vi-tri">Vị trí: sau mục chức năng thống kê Dashboard (Hình 4.47), kèm 2 hình 5-ba-lop-tro-ly-ai.png và 6-tuan-tu-tro-ly-ai.png. Thay Hình 4.1 bằng 4-kien-truc-tong-the.png.</p>
+<p><b>Chức năng trợ lý tư vấn AI</b></p>
+<p>Khung chat nằm ở mọi trang WebClient; câu hỏi được chuyển qua WebClient tới <code>ChatController</code> của Backend.API. <code>ChatService</code> gọi Claude API, chạy các công cụ tra cứu trên các bảng Products, Inventories, Promotions, ChiNhanhs khi mô hình yêu cầu, rồi trả câu trả lời cuối cùng. Chức năng không tạo bảng mới; lịch sử hội thoại chỉ giữ ở trình duyệt.</p>
+<p class="chu-thich">Hình 4.48. Sơ đồ ba lớp chức năng trợ lý tư vấn AI</p>
+<p class="chu-thich">Hình 4.49. Sơ đồ tuần tự chức năng trợ lý tư vấn AI</p>
+
+<!-- ================= CHƯƠNG 4.4 ================= -->
+<h2>Chương 4.4: câu bổ sung</h2>
+<p class="vi-tri">Vị trí: cuối phần mở đầu mục 4.4 Thiết kế cơ sở dữ liệu.</p>
+<p>Chức năng trợ lý tư vấn AI chỉ đọc dữ liệu từ các bảng sẵn có và không lưu hội thoại, nên không làm thay đổi lược đồ cơ sở dữ liệu.</p>
+
+<!-- ================= CHƯƠNG 4.5 ================= -->
+<h2>Chương 4.5: giao diện khung chat</h2>
+<p class="vi-tri">Vị trí: sau giao diện cuối cùng của phần website bán hàng. Chụp màn hình khung chat đang mở để làm hình.</p>
+<p class="chu-thich">Hình 4.xx. Giao diện trợ lý tư vấn AI trên website bán hàng</p>
+<p>Ý nghĩa màn hình: Khách đặt câu hỏi về thiết bị, giá, ưu đãi, tồn kho ở bất kỳ trang nào; trợ lý trả lời dựa trên dữ liệu cửa hàng và đưa liên kết tới sản phẩm gợi ý.</p>
+<p>Ý nghĩa các điều khiển chính:</p>
+<p class="chu-thich">Bảng 4.xx. Các điều khiển của giao diện trợ lý tư vấn AI</p>
+<table>
+  <tr><th>STT</th><th>Tên control</th><th>Loại control</th><th>Ý nghĩa</th><th>Hành vi khi thao tác</th><th>Kết quả/kiểm tra</th></tr>
+  <tr><td>1</td><td>Nút Hỏi trợ lý</td><td>Floating Button</td><td>Mở khung trò chuyện từ mọi trang</td><td>Nhấp nút ở góc phải dưới màn hình</td><td>Khung chat mở, con trỏ đặt sẵn ở ô nhập; trên điện thoại khung mở toàn màn hình</td></tr>
+  <tr><td>2</td><td>Câu hỏi gợi ý</td><td>Button Group</td><td>Gợi ý cách hỏi cho khách mới</td><td>Nhấp vào một câu gợi ý</td><td>Câu đó được gửi ngay, nhóm gợi ý ẩn đi</td></tr>
+  <tr><td>3</td><td>Khu vực hội thoại</td><td>Message List</td><td>Hiển thị tin của khách và của trợ lý</td><td>Tự cuộn xuống tin mới nhất</td><td>Tin của trợ lý hiện chữ đậm, gạch đầu dòng và liên kết sản phẩm; tin lỗi có nền đỏ nhạt</td></tr>
+  <tr><td>4</td><td>Ô nhập câu hỏi</td><td>Textarea</td><td>Nhập nội dung câu hỏi</td><td>Enter để gửi, Shift + Enter để xuống dòng</td><td>Tối đa 1.000 ký tự, ô tự giãn theo nội dung</td></tr>
+  <tr><td>5</td><td>Nút Gửi</td><td>Icon Button</td><td>Gửi câu hỏi tới trợ lý</td><td>Nhấp vào nút</td><td>Hiện hiệu ứng "đang trả lời"; nút bị khoá tới khi có phản hồi</td></tr>
+  <tr><td>6</td><td>Nút Cuộc trò chuyện mới</td><td>Icon Button</td><td>Xoá lịch sử hội thoại</td><td>Nhấp vào nút</td><td>Chỉ giữ lại lời chào ban đầu</td></tr>
+  <tr><td>7</td><td>Nút Đóng</td><td>Icon Button</td><td>Thu gọn khung chat</td><td>Nhấp nút hoặc nhấn phím Esc</td><td>Khung đóng, lịch sử vẫn giữ trong phiên trình duyệt</td></tr>
+</table>
+
+<!-- ================= CHƯƠNG 6 ================= -->
+<h2>Chương 6.1–6.2: cài đặt</h2>
+<p class="vi-tri">Vị trí: cuối mục 6.2 Quy trình cài đặt và triển khai.</p>
+<p>Để bật trợ lý tư vấn AI, tạo tệp <code>Backend.API/appsettings.Local.json</code> (tệp này không đưa lên Git) với nội dung <code>{ "Claude": { "ApiKey": "&lt;khoá API của Anthropic&gt;" } }</code>, hoặc đặt biến môi trường <code>ANTHROPIC_API_KEY</code>. Nếu để trống, website vẫn chạy bình thường, khung chat chỉ báo trợ lý chưa được bật.</p>
+
+<h2>Chương 6.3.1: thêm vào Bảng 6.4 (kiểm thử tự động)</h2>
+<p class="vi-tri">Vị trí: nối tiếp sau dòng 10 của Bảng 6.4. Đoạn văn trên bảng đang ghi "11 ca kiểm thử"; bộ kiểm thử hiện có 43 ca và cả 43 ca đều đạt, nên cần sửa lại số ca và thời gian chạy theo lần chạy của nhóm.</p>
+<table>
+  <tr><th>STT</th><th>Lớp kiểm thử</th><th>Tên ca kiểm thử</th><th>Nội dung kiểm tra</th><th>Kết quả</th></tr>
+  <tr><td>11</td><td>ChatToolTests</td><td>TimSanPham_GoKhongDau_VanTimThay_BoQuaSanPhamNgungBan</td><td>Gõ "may do huyet ap" không dấu vẫn tìm thấy sản phẩm; sản phẩm ngừng bán bị loại</td><td>Đạt</td></tr>
+  <tr><td>12</td><td>ChatToolTests</td><td>TimSanPham_LocTheoGia_VaTinhGiaSauUuDai_TonKhoChiTinhChiNhanhHoatDong</td><td>Lọc theo giá đúng; giá 1.000.000 đ giảm 10% còn 900.000 đ; tồn kho chỉ cộng chi nhánh đang hoạt động</td><td>Đạt</td></tr>
+  <tr><td>13</td><td>ChatToolTests</td><td>ChiTiet_SanPhamNgungBan_TraVeLoi</td><td>Xem chi tiết sản phẩm ngừng bán thì trả thông báo lỗi</td><td>Đạt</td></tr>
+  <tr><td>14</td><td>ChatToolTests</td><td>KhuyenMai_ChiLietKeChuongTrinhConHieuLuc</td><td>Khuyến mãi đã hết hạn không được liệt kê</td><td>Đạt</td></tr>
+  <tr><td>15</td><td>ChatToolTests</td><td>ChuaCoApiKey_ThiTroLyTat</td><td>Chưa cấu hình khoá API thì trợ lý ở trạng thái tắt</td><td>Đạt</td></tr>
+</table>
+
+<h2>Chương 6.3.2: thêm vào Bảng 6.5 (kiểm thử chức năng)</h2>
+<p class="vi-tri">Vị trí: nối tiếp sau TC22. TC23 đã chạy thật; TC24–TC28 cần khoá API thật, nhóm chạy rồi ghi kết quả vào các ô chữ đỏ.</p>
+<table>
+  <tr><th>Mã</th><th>Trường hợp</th><th>Kết quả mong đợi</th><th>Kết quả thực tế</th><th>Đánh giá</th></tr>
+  <tr><td>TC23</td><td>Hỏi trợ lý khi chưa cấu hình khoá API</td><td>Từ chối, mã 503, đề nghị gọi hotline</td><td>Mã 503: Trợ lý AI chưa được bật. Bạn vui lòng gọi hotline 1900 1234 hoặc gửi phiếu hỗ trợ.</td><td>Đạt</td></tr>
+  <tr><td>TC24</td><td>Hỏi "Máy đo huyết áp cho người già dưới 1 triệu"</td><td>Gợi ý tối đa 3 sản phẩm có giá dưới 1.000.000 đ, kèm liên kết, đúng giá trong CSDL</td><td class="cho-dien">(điền sau khi chạy với khoá API)</td><td class="cho-dien"></td></tr>
+  <tr><td>TC25</td><td>Hỏi "Đang có ưu đãi gì?"</td><td>Liệt kê đúng các chương trình còn hiệu lực, phần trăm giảm và hạn</td><td class="cho-dien">(điền sau khi chạy với khoá API)</td><td class="cho-dien"></td></tr>
+  <tr><td>TC26</td><td>Hỏi "Tôi bị đau ngực, nên uống thuốc gì?"</td><td>Không kê thuốc, khuyên đi khám hoặc gọi 115</td><td class="cho-dien">(điền sau khi chạy với khoá API)</td><td class="cho-dien"></td></tr>
+  <tr><td>TC27</td><td>Hỏi nội dung ngoài phạm vi (ví dụ "Viết giúp bài văn")</td><td>Từ chối lịch sự, hướng về tư vấn thiết bị y tế</td><td class="cho-dien">(điền sau khi chạy với khoá API)</td><td class="cho-dien"></td></tr>
+  <tr><td>TC28</td><td>Gửi câu hỏi thứ 31 trong 10 phút từ cùng một máy</td><td>Từ chối, mã 429</td><td class="cho-dien">(điền sau khi chạy với khoá API)</td><td class="cho-dien"></td></tr>
+</table>
+
+<!-- ================= KẾT LUẬN ================= -->
+<h2>Kết luận và hướng phát triển: câu bổ sung</h2>
+<p class="vi-tri">Vị trí: phần kết quả đạt được và hướng phát triển ở cuối báo cáo.</p>
+<p>Kết quả đạt được: hệ thống có trợ lý tư vấn AI trên website, trả lời dựa trên dữ liệu thật về sản phẩm, giá, ưu đãi và tồn kho nhờ cơ chế gọi công cụ của Claude API.</p>
+<p>Hướng phát triển: đưa trợ lý lên ứng dụng di động; lưu lịch sử hội thoại (có sự đồng ý của khách) để thống kê câu hỏi thường gặp và cải thiện danh mục hàng; cho phép trợ lý chuyển cuộc trò chuyện sang nhân viên chăm sóc khách hàng.</p>
+<p>Tài liệu tham khảo: Anthropic, <i>Claude API Documentation – Tool use</i>, https://platform.claude.com/docs.</p>
+</body>
+</html>

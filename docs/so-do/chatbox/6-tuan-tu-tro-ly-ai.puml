@@ -1,0 +1,45 @@
+@startuml
+' Hình mới (mục 4.3): Sơ đồ tuần tự chức năng trợ lý tư vấn AI
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+autonumber
+hide footbox
+skinparam ParticipantBackgroundColor #F1F1F1
+skinparam ActorBackgroundColor #E2E2E2
+skinparam BoundaryBackgroundColor #E2E2E2
+skinparam ControlBackgroundColor #E2E2E2
+skinparam EntityBackgroundColor #E2E2E2
+
+actor "Khách hàng" as KH
+boundary "MHTroLyAI" as MH
+control "ChatController" as CC
+control "ChatService" as CS
+boundary "Claude API" as AI
+entity "Product,\nInventory" as P
+entity "Promotion" as KM
+
+KH -> MH : Nhập câu hỏi, nhấn Gửi
+MH -> CC : POST /api/chat\n(lịch sử hội thoại)
+alt Chưa cấu hình API key hoặc quá 30 lượt / 10 phút
+  CC --> MH : 503 / 429 kèm thông báo
+  MH --> KH : Hiện thông báo lỗi
+else Hợp lệ
+  CC -> CS : TraLoiAsync(lịch sử)
+  loop Claude còn yêu cầu tra cứu (tối đa 6 vòng)
+    CS -> AI : Messages.Create(hướng dẫn, công cụ,\nhội thoại + kết quả tra cứu trước)
+    AI --> CS : tool_use (tim_san_pham,\nchi_tiet_san_pham, khuyen_mai_hien_tai...)
+    CS -> P : Truy vấn sản phẩm đang bán,\ntồn kho chi nhánh hoạt động
+    P --> CS : Danh sách sản phẩm
+    CS -> KM : Lấy khuyến mãi còn hiệu lực
+    KM --> CS : Phần trăm giảm
+    CS -> CS : Tính giá sau ưu đãi,\nđóng gói kết quả JSON
+  end
+  CS -> AI : Messages.Create(kèm kết quả tra cứu)
+  AI --> CS : Câu trả lời (end_turn)
+  CS --> CC : Văn bản trả lời
+  CC --> MH : 200 { reply }
+  MH --> KH : Hiện câu trả lời\nkèm liên kết sản phẩm
+end
+@enduml

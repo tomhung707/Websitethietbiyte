@@ -1,0 +1,130 @@
+@* Trợ lý tư vấn AI: nút nổi góc phải, mở khung chat. Lịch sử chỉ giữ trong phiên trình duyệt (sessionStorage), không lưu ở server. *@
+<div class="chatbox" data-chatbox>
+    <button type="button" class="chatbox-nut" aria-controls="chatboxKhung" aria-expanded="false" data-chat-mo>
+        <i class="bi bi-chat-dots-fill" aria-hidden="true"></i>
+        <span>Hỏi trợ lý</span>
+    </button>
+    <section id="chatboxKhung" class="chatbox-khung" role="dialog" aria-labelledby="chatboxTieuDe" hidden>
+        <header class="chatbox-dau">
+            <span class="chatbox-avatar" aria-hidden="true"><i class="bi bi-heart-pulse-fill"></i></span>
+            <div class="chatbox-ten">
+                <h2 id="chatboxTieuDe">Trợ lý MedEquip</h2>
+                <p>Tư vấn thiết bị, giá, ưu đãi, tồn kho</p>
+            </div>
+            <button type="button" class="chatbox-icon" data-chat-moi title="Cuộc trò chuyện mới" aria-label="Bắt đầu cuộc trò chuyện mới"><i class="bi bi-arrow-counterclockwise"></i></button>
+            <button type="button" class="chatbox-icon" data-chat-dong title="Đóng" aria-label="Đóng trợ lý"><i class="bi bi-x-lg"></i></button>
+        </header>
+        <div class="chatbox-than" data-chat-ds aria-live="polite">
+            <div class="chatbox-tin chatbox-tin-ai">Chào bạn! Mình là trợ lý AI của MedEquip. Bạn cần tìm thiết bị gì, cho ai dùng, tầm giá bao nhiêu?</div>
+            <div class="chatbox-goiy" data-chat-goiy>
+                <button type="button">Máy đo huyết áp cho người già dưới 1 triệu</button>
+                <button type="button">Đang có ưu đãi gì?</button>
+                <button type="button">Nhiệt kế nào dùng cho trẻ nhỏ?</button>
+            </div>
+        </div>
+        <form class="chatbox-nhap" data-chat-form>
+            @Html.AntiForgeryToken()
+            <label for="chatboxO" class="visually-hidden">Câu hỏi</label>
+            <textarea id="chatboxO" rows="1" maxlength="1000" placeholder="Nhập câu hỏi…" required></textarea>
+            <button type="submit" aria-label="Gửi"><i class="bi bi-send-fill"></i></button>
+        </form>
+        <p class="chatbox-luuy">Trợ lý AI có thể nhầm. Thông tin chỉ để tham khảo, không thay thế tư vấn của bác sĩ.</p>
+    </section>
+</div>
+<script>
+(function () {
+    const goc = document.querySelector('[data-chatbox]');
+    if (!goc) return;
+    const nut = goc.querySelector('[data-chat-mo]'), khung = goc.querySelector('.chatbox-khung');
+    const ds = goc.querySelector('[data-chat-ds]'), form = goc.querySelector('[data-chat-form]'), o = form.querySelector('textarea');
+    const goiY = goc.querySelector('[data-chat-goiy]');
+    const KHOA = 'medequip-chat';
+    let lichSu = [], dangGui = false;
+    try { lichSu = JSON.parse(sessionStorage.getItem(KHOA) || '[]'); } catch { lichSu = []; }
+    const luu = () => { try { sessionStorage.setItem(KHOA, JSON.stringify(lichSu.slice(-30))); } catch { } };
+
+    // Hiện câu trả lời an toàn: thoát HTML trước, rồi chỉ đổi **đậm**, gạch đầu dòng và liên kết nội bộ [tên](/...)
+    const thoat = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    function dinhDang(s) {
+        let h = thoat(s)
+            .replace(/\[([^\]]+)\]\((\/[^)\s]*)\)/g, '<a href="$2">$1</a>')
+            .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        const dong = h.split('\n'), ra = [];
+        let dsMuc = null;
+        for (const d of dong) {
+            const m = d.match(/^\s*(?:[-*•]|\d+\.)\s+(.*)$/);
+            if (m) { if (!dsMuc) { dsMuc = []; } dsMuc.push('<li>' + m[1] + '</li>'); continue; }
+            if (dsMuc) { ra.push("<ul>" + dsMuc.join("") + "</ul>"); dsMuc = null; }
+            if (d.trim()) ra.push('<p>' + d.replace(/^#+\s*/, '') + '</p>');
+        }
+        if (dsMuc) ra.push("<ul>" + dsMuc.join("") + "</ul>");
+        return ra.join('');
+    }
+    function themTin(vai, noiDung, loi) {
+        const div = document.createElement('div');
+        div.className = 'chatbox-tin ' + (vai === 'user' ? 'chatbox-tin-toi' : 'chatbox-tin-ai') + (loi ? ' chatbox-tin-loi' : '');
+        if (vai === 'user') div.textContent = noiDung; else div.innerHTML = dinhDang(noiDung);
+        ds.appendChild(div);
+        ds.scrollTop = ds.scrollHeight;
+        return div;
+    }
+    lichSu.forEach(m => themTin(m.role, m.content));
+    if (lichSu.length) goiY.remove();
+
+    function moKhung(mo) {
+        khung.hidden = !mo;
+        nut.setAttribute('aria-expanded', mo);
+        goc.classList.toggle('is-mo', mo);
+        if (mo) { o.focus(); ds.scrollTop = ds.scrollHeight; }
+    }
+    nut.addEventListener('click', () => moKhung(khung.hidden));
+    goc.querySelector('[data-chat-dong]').addEventListener('click', () => { moKhung(false); nut.focus(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !khung.hidden) { moKhung(false); nut.focus(); } });
+    goc.querySelector('[data-chat-moi]').addEventListener('click', () => {
+        lichSu = []; luu();
+        ds.querySelectorAll('.chatbox-tin:not(:first-child)').forEach(x => x.remove());
+        o.focus();
+    });
+
+    async function gui(cauHoi) {
+        if (dangGui || !cauHoi.trim()) return;
+        dangGui = true;
+        goiY?.remove();
+        themTin('user', cauHoi);
+        lichSu.push({ role: 'user', content: cauHoi }); luu();
+        const cho = themTin('assistant', '');
+        cho.classList.add('chatbox-dang-go');
+        cho.innerHTML = '<span></span><span></span><span></span><span class="visually-hidden">Trợ lý đang trả lời</span>';
+        form.querySelector('button').disabled = true;
+        try {
+            const res = await fetch('@Url.Action("Send", "Chat")', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': form.querySelector('input[name="__RequestVerificationToken"]').value },
+                body: JSON.stringify(lichSu)
+            });
+            const kq = await res.json();
+            cho.remove();
+            if (kq.ok && kq.reply) {
+                themTin('assistant', kq.reply);
+                lichSu.push({ role: 'assistant', content: kq.reply }); luu();
+            } else {
+                // Câu hỏi không được trả lời thì bỏ khỏi lịch sử, để lần gửi sau hội thoại vẫn xen kẽ đúng
+                lichSu.pop(); luu();
+                themTin('assistant', kq.message || 'Có lỗi xảy ra, bạn thử lại nhé.', true);
+            }
+        } catch {
+            cho.remove();
+            lichSu.pop(); luu();
+            themTin('assistant', 'Không kết nối được tới trợ lý, bạn kiểm tra mạng và thử lại nhé.', true);
+        } finally {
+            dangGui = false;
+            form.querySelector('button').disabled = false;
+            o.focus();
+        }
+    }
+    form.addEventListener('submit', e => { e.preventDefault(); const c = o.value; o.value = ''; o.style.height = ''; gui(c); });
+    o.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
+    o.addEventListener('input', () => { o.style.height = ''; o.style.height = Math.min(o.scrollHeight, 120) + 'px'; });
+    goiY?.querySelectorAll('button').forEach(b => b.addEventListener('click', () => gui(b.textContent)));
+})();
+</script>

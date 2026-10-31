@@ -1,0 +1,32 @@
+@startuml
+' Thay cho Hình 4.1. Sơ đồ kiến trúc tổng thể (thêm Claude API nối với Backend.API)
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+
+node "Máy khách" {
+  rectangle "Trình duyệt\n(khách hàng)" as B1
+  rectangle "Trình duyệt\n(nhân viên, quản trị)" as B2
+  rectangle "Ứng dụng .NET MAUI\n(Android)" as MOB
+}
+
+node "Máy chủ ứng dụng" {
+  rectangle "WebClient\nASP.NET Core MVC\ncổng 7004" as WC
+  rectangle "WebAdmin\nASP.NET Core MVC\ncổng 7002" as WA
+  rectangle "Backend.API\nASP.NET Core Web API\ncổng 7001\n(JWT, EF Core,\nRecommendationService,\nChatService)" as API
+}
+
+database "SQL Server\nWebsiteTrangThietBiYTe" as DB
+cloud "Gmail SMTP" as SMTP
+cloud "Claude API\n(Anthropic)" as CLAUDE
+
+B1 --> WC : HTTPS
+B2 --> WA : HTTPS
+MOB --> API : REST/JSON
+WC --> API : REST/JSON\n+ Bearer token
+WA --> API : REST/JSON\n+ Bearer token
+API --> DB : EF Core
+API --> SMTP : MailKit
+API --> CLAUDE : HTTPS\nAnthropic SDK
+@enduml

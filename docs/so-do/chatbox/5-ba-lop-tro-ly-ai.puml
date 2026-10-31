@@ -1,0 +1,63 @@
+@startuml
+' Hình mới (mục 4.3): Sơ đồ ba lớp chức năng trợ lý tư vấn AI
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+hide circle
+hide empty members
+skinparam classAttributeIconSize 0
+
+class "MHTroLyAI" as MH <<boundary>> {
+  +moKhungChat()
+  +guiCauHoi()
+  +batDauHoiThoaiMoi()
+}
+
+class "ChatController" as CC <<control>> {
+  +Gui(ChatDto)
+}
+
+class "ChatService" as CS <<control>> {
+  +TraLoiAsync(lichSu)
+  -ChayCongCuAsync(ten, input)
+}
+
+class "Claude API" as AI <<boundary>> {
+  +Messages.Create(...)
+}
+
+class "Product" as P <<entity>> {
+  ProductId
+  TenSP
+  Gia
+  BaoHanhThang
+  TrangThai
+}
+class "Inventory" as I <<entity>> {
+  ProductId
+  ChiNhanhId
+  SoLuongTon
+}
+class "Promotion" as KM <<entity>> {
+  PromotionId
+  TenKM
+  PhanTramGiam
+  NgayBatDau
+  NgayKetThuc
+}
+class "ChiNhanh" as CN <<entity>> {
+  ChiNhanhId
+  TenChiNhanh
+  DiaChi
+  TrangThai
+}
+
+MH --> CC : gửi câu hỏi
+CC --> CS : chuyển lịch sử hội thoại
+CS --> AI : gọi model,\nnhận yêu cầu công cụ
+CS --> P
+CS --> I
+CS --> KM
+CS --> CN
+@enduml
