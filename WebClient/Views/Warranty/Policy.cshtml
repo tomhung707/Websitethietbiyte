@@ -1,76 +1,127 @@
 @{
     ViewData["Title"] = "Quy định Bảo hành & Đổi trả";
+    ViewData["TranVien"] = true; // dải đầu trang tràn viền như trang chủ
     var soNgayDoiTra = (int)(ViewBag.SoNgayDoiTra ?? 15);
 }
+@section Styles { <link rel="stylesheet" href="~/css/policy.css" asp-append-version="true" /> }
 
-<div class="container my-5" style="max-width: 900px;">
-    <h2 class="mb-2">Quy định Bảo hành & Đổi trả</h2>
-    <p class="text-muted mb-4">Áp dụng cho tất cả sản phẩm mua tại MedEquip Shop (website và ứng dụng di động). Thời hạn được tính từ <strong>ngày nhận hàng thành công</strong> ghi nhận trên đơn hàng.</p>
-
-    <div class="row g-3 mb-4">
-        <div class="col-md-6">
-            <div class="card h-100 border-success">
-                <div class="card-body">
-                    <h5 class="card-title text-success"><i class="bi bi-arrow-repeat me-2"></i>Đổi trả trong @soNgayDoiTra ngày</h5>
-                    <p class="card-text mb-0">Kể từ ngày nhận hàng, khi sản phẩm bị lỗi do nhà sản xuất, hư hỏng do vận chuyển, giao sai/thiếu sản phẩm hoặc phụ kiện.</p>
-                </div>
+<section class="p-hero">
+    <div class="container">
+        <p class="p-eyebrow"><i class="bi bi-shield-check" aria-hidden="true"></i> Chính sách khách hàng</p>
+        <h1 class="p-title">Bảo hành &amp; Đổi trả</h1>
+        <p class="p-lead">Áp dụng cho mọi sản phẩm mua tại MedEquip, trên website và ứng dụng di động. Thời hạn được tính từ <strong>ngày nhận hàng thành công</strong> ghi trên đơn hàng.</p>
+        <div class="p-highlights">
+            <div class="p-hl">
+                <span class="p-hl-icon"><i class="bi bi-arrow-repeat" aria-hidden="true"></i></span>
+                <div><p class="p-hl-big">@soNgayDoiTra ngày</p><p class="p-hl-text">đổi trả khi lỗi nhà sản xuất, hư hỏng vận chuyển hoặc giao sai</p></div>
             </div>
-        </div>
-        <div class="col-md-6">
-            <div class="card h-100 border-primary">
-                <div class="card-body">
-                    <h5 class="card-title text-primary"><i class="bi bi-shield-check me-2"></i>Bảo hành theo từng sản phẩm</h5>
-                    <p class="card-text mb-0">Thời hạn bảo hành (tháng) được ghi trên trang chi tiết mỗi sản phẩm. Sản phẩm không ghi thời hạn bảo hành thì không áp dụng bảo hành.</p>
-                </div>
+            <div class="p-hl">
+                <span class="p-hl-icon"><i class="bi bi-patch-check" aria-hidden="true"></i></span>
+                <div><p class="p-hl-big">Theo hãng</p><p class="p-hl-text">thời hạn bảo hành ghi rõ trên trang từng sản phẩm</p></div>
+            </div>
+            <div class="p-hl">
+                <span class="p-hl-icon"><i class="bi bi-truck" aria-hidden="true"></i></span>
+                <div><p class="p-hl-big">Miễn phí</p><p class="p-hl-text">vận chuyển hai chiều nếu lỗi thuộc về MedEquip hoặc nhà sản xuất</p></div>
             </div>
         </div>
     </div>
+</section>
 
-    <h4 class="mt-4">1. Điều kiện đổi trả</h4>
-    <ul>
-        <li>Yêu cầu được gửi trong vòng <strong>@soNgayDoiTra ngày</strong> kể từ ngày nhận hàng.</li>
-        <li>Sản phẩm còn đầy đủ hộp, tem niêm phong, phụ kiện, sách hướng dẫn và quà tặng kèm (nếu có).</li>
-        <li>Sản phẩm không có dấu hiệu rơi vỡ, vào nước, tự ý tháo lắp hoặc sửa chữa sau khi nhận hàng.</li>
-        <li>Vật tư tiêu hao dùng một lần (que thử, kim lấy máu, khẩu trang, bông băng...) chỉ được đổi khi <strong>chưa mở bao bì</strong> hoặc bị giao sai/lỗi từ nhà sản xuất, vì lý do an toàn vệ sinh y tế.</li>
-        <li>Khách hàng cần cung cấp hình ảnh/video minh chứng tình trạng sản phẩm khi gửi yêu cầu.</li>
-    </ul>
+<div class="container p-body">
+    <nav class="p-toc" aria-label="Mục lục">
+        <p class="p-toc-title">Nội dung</p>
+        <a href="#dieu-kien">1. Điều kiện đổi trả</a>
+        <a href="#bao-hanh">2. Điều kiện bảo hành</a>
+        <a href="#khong-ap-dung">3. Trường hợp không áp dụng</a>
+        <a href="#quy-trinh">4. Quy trình gửi yêu cầu</a>
+        <a href="#chi-phi">5. Chi phí</a>
+        <a asp-controller="Warranty" asp-action="Index" class="btn btn-primary btn-rounded p-toc-cta"><i class="bi bi-shield-plus" aria-hidden="true"></i> Gửi yêu cầu</a>
+    </nav>
 
-    <h4 class="mt-4">2. Điều kiện bảo hành</h4>
-    <ul>
-        <li>Sản phẩm còn trong thời hạn bảo hành tính từ ngày nhận hàng.</li>
-        <li>Lỗi kỹ thuật do nhà sản xuất (máy không lên nguồn, đo sai lệch, hỏng linh kiện...) trong điều kiện sử dụng đúng hướng dẫn.</li>
-        <li>Bảo hành được thực hiện bằng hình thức sửa chữa hoặc thay thế linh kiện; trường hợp không sửa được sẽ đổi sản phẩm tương đương.</li>
-    </ul>
+    <div class="p-content">
+        <section id="dieu-kien" class="p-card">
+            <h2 class="p-h2"><span class="p-num">1</span> Điều kiện đổi trả</h2>
+            <ul class="p-list p-list-ok">
+                <li>Yêu cầu được gửi trong vòng <strong>@soNgayDoiTra ngày</strong> kể từ ngày nhận hàng.</li>
+                <li>Sản phẩm còn đầy đủ hộp, tem niêm phong, phụ kiện, sách hướng dẫn và quà tặng kèm (nếu có).</li>
+                <li>Sản phẩm không có dấu hiệu rơi vỡ, vào nước, tự ý tháo lắp hoặc sửa chữa sau khi nhận hàng.</li>
+                <li>Khách hàng cung cấp hình ảnh/video minh chứng tình trạng sản phẩm khi gửi yêu cầu.</li>
+            </ul>
+            <div class="p-note">
+                <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+                <p>Vật tư tiêu hao dùng một lần (que thử, kim lấy máu, khẩu trang, bông băng...) chỉ được đổi khi <strong>chưa mở bao bì</strong> hoặc bị giao sai/lỗi từ nhà sản xuất, vì lý do an toàn vệ sinh y tế.</p>
+            </div>
+        </section>
 
-    <h4 class="mt-4">3. Các trường hợp không được bảo hành / đổi trả</h4>
-    <ul>
-        <li>Quá thời hạn đổi trả hoặc bảo hành.</li>
-        <li>Hư hỏng do người dùng: rơi vỡ, va đập, vào nước, cháy nổ do dùng sai nguồn điện, côn trùng xâm nhập.</li>
-        <li>Sản phẩm đã bị sửa chữa, thay đổi linh kiện bởi bên thứ ba không thuộc MedEquip.</li>
-        <li>Hao mòn tự nhiên trong quá trình sử dụng (pin, vòng bít, dây đeo...), trầy xước bề mặt.</li>
-        <li>Không có thông tin đơn hàng mua tại MedEquip Shop.</li>
-    </ul>
+        <section id="bao-hanh" class="p-card">
+            <h2 class="p-h2"><span class="p-num">2</span> Điều kiện bảo hành</h2>
+            <ul class="p-list p-list-ok">
+                <li>Sản phẩm còn trong thời hạn bảo hành tính từ ngày nhận hàng.</li>
+                <li>Lỗi kỹ thuật do nhà sản xuất (máy không lên nguồn, đo sai lệch, hỏng linh kiện...) trong điều kiện sử dụng đúng hướng dẫn.</li>
+                <li>Bảo hành bằng hình thức sửa chữa hoặc thay linh kiện; không sửa được sẽ đổi sản phẩm tương đương.</li>
+            </ul>
+        </section>
 
-    <h4 class="mt-4">4. Quy trình gửi yêu cầu</h4>
-    <ol>
-        <li>Đăng nhập, vào <strong>Gửi Yêu cầu Hỗ trợ</strong> để xem các sản phẩm đã mua cùng thời hạn còn lại.</li>
-        <li>Chọn sản phẩm, chọn loại yêu cầu (Đổi trả / Bảo hành), mô tả vấn đề và đính kèm hình ảnh/video.</li>
-        <li>Bộ phận chăm sóc khách hàng kiểm tra và phản hồi qua email; bạn theo dõi trạng thái tại <strong>Lịch sử Bảo hành</strong>.</li>
-        <li>Mỗi sản phẩm chỉ có một yêu cầu đang xử lý tại một thời điểm.</li>
-    </ol>
+        <section id="khong-ap-dung" class="p-card">
+            <h2 class="p-h2"><span class="p-num">3</span> Trường hợp không được bảo hành / đổi trả</h2>
+            <ul class="p-list p-list-no">
+                <li>Quá thời hạn đổi trả hoặc bảo hành.</li>
+                <li>Hư hỏng do người dùng: rơi vỡ, va đập, vào nước, cháy nổ do dùng sai nguồn điện, côn trùng xâm nhập.</li>
+                <li>Sản phẩm đã bị sửa chữa, thay linh kiện bởi bên thứ ba không thuộc MedEquip.</li>
+                <li>Hao mòn tự nhiên trong quá trình sử dụng (pin, vòng bít, dây đeo...), trầy xước bề mặt.</li>
+                <li>Không có thông tin đơn hàng mua tại MedEquip.</li>
+            </ul>
+        </section>
 
-    <h4 class="mt-4">5. Chi phí</h4>
-    <ul>
-        <li>Lỗi do nhà sản xuất hoặc do MedEquip giao sai/hư hỏng vận chuyển: MedEquip chịu toàn bộ phí vận chuyển.</li>
-        <li>Các trường hợp còn lại (nếu được chấp nhận hỗ trợ): khách hàng chịu phí vận chuyển và chi phí sửa chữa phát sinh (được báo trước).</li>
-    </ul>
+        <section id="quy-trinh" class="p-card">
+            <h2 class="p-h2"><span class="p-num">4</span> Quy trình gửi yêu cầu</h2>
+            <ol class="p-steps">
+                <li>
+                    <span class="p-step-icon"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i></span>
+                    <h3>Đăng nhập &amp; chọn sản phẩm</h3>
+                    <p>Vào <strong>Gửi yêu cầu hỗ trợ</strong> để xem các sản phẩm đã mua cùng thời hạn còn lại.</p>
+                </li>
+                <li>
+                    <span class="p-step-icon"><i class="bi bi-camera" aria-hidden="true"></i></span>
+                    <h3>Mô tả &amp; đính kèm</h3>
+                    <p>Chọn loại yêu cầu (Đổi trả / Bảo hành), mô tả vấn đề và đính kèm ảnh hoặc video.</p>
+                </li>
+                <li>
+                    <span class="p-step-icon"><i class="bi bi-headset" aria-hidden="true"></i></span>
+                    <h3>MedEquip kiểm tra</h3>
+                    <p>Bộ phận chăm sóc khách hàng xem xét và phản hồi qua email.</p>
+                </li>
+                <li>
+                    <span class="p-step-icon"><i class="bi bi-clock-history" aria-hidden="true"></i></span>
+                    <h3>Theo dõi tiến độ</h3>
+                    <p>Xem trạng thái tại <strong>Lịch sử bảo hành</strong>. Mỗi sản phẩm có một yêu cầu đang xử lý tại một thời điểm.</p>
+                </li>
+            </ol>
+        </section>
 
-    <div class="alert alert-info mt-4">
-        <i class="bi bi-headset me-2"></i>Cần hỗ trợ thêm? Liên hệ Hotline <strong>1900 1234</strong> hoặc email <strong>support@medequip.vn</strong>.
-    </div>
+        <section id="chi-phi" class="p-card">
+            <h2 class="p-h2"><span class="p-num">5</span> Chi phí</h2>
+            <div class="p-cost">
+                <div class="p-cost-item p-cost-free">
+                    <p class="p-cost-tag"><i class="bi bi-gift" aria-hidden="true"></i> MedEquip chịu phí</p>
+                    <p>Lỗi do nhà sản xuất, hoặc do MedEquip giao sai / hư hỏng khi vận chuyển: miễn toàn bộ phí vận chuyển.</p>
+                </div>
+                <div class="p-cost-item">
+                    <p class="p-cost-tag"><i class="bi bi-wallet2" aria-hidden="true"></i> Khách hàng chịu phí</p>
+                    <p>Các trường hợp còn lại (nếu được chấp nhận hỗ trợ): khách chịu phí vận chuyển và chi phí sửa chữa phát sinh, được báo trước.</p>
+                </div>
+            </div>
+        </section>
 
-    <div class="d-flex gap-2">
-        <a asp-controller="Warranty" asp-action="Index" class="btn btn-primary"><i class="bi bi-shield-plus me-1"></i>Gửi yêu cầu hỗ trợ</a>
-        <a asp-controller="Warranty" asp-action="History" class="btn btn-outline-secondary">Lịch sử bảo hành</a>
+        <section class="p-cta">
+            <div>
+                <h2>Cần hỗ trợ thêm?</h2>
+                <p>Hotline <a href="tel:19001234">1900 1234</a> · Email <a href="mailto:support@medequip.vn">support@medequip.vn</a></p>
+            </div>
+            <div class="p-cta-actions">
+                <a asp-controller="Warranty" asp-action="Index" class="btn p-btn-light"><i class="bi bi-shield-plus" aria-hidden="true"></i> Gửi yêu cầu hỗ trợ</a>
+                <a asp-controller="Warranty" asp-action="History" class="btn p-btn-ghost">Lịch sử bảo hành</a>
+            </div>
+        </section>
     </div>
 </div>

@@ -312,20 +312,18 @@
                 <img id="mainProductImg" src="@(string.IsNullOrEmpty(Model["hinhAnh"]?.ToString()) ? "/images/no-image.png" : Model["hinhAnh"])" onerror="this.onerror=null;this.src='/images/no-image.png';" class="img-fluid" style="max-height: 100%; max-width: 100%; object-fit: contain;" />
             </div>
             
-            @if (Model["productImages"] != null && ((Newtonsoft.Json.Linq.JArray)Model["productImages"]!).Count > 0)
-            {
-                <div class="thumbnail-gallery hide-scrollbar">
-                    <div class="thumbnail-item active" onclick="changeMainImage(this, '@(string.IsNullOrEmpty(Model["hinhAnh"]?.ToString()) ? "/images/no-image.png" : Model["hinhAnh"])')">
-                        <img src="@(string.IsNullOrEmpty(Model["hinhAnh"]?.ToString()) ? "/images/no-image.png" : Model["hinhAnh"])" onerror="this.onerror=null;this.src='/images/no-image.png';" />
-                    </div>
-                    @foreach (var img in (List<JObject>)((Newtonsoft.Json.Linq.JArray)Model["productImages"]!).ToObject(typeof(List<JObject>))!)
-                    {
-                        <div class="thumbnail-item" onclick="changeMainImage(this, '@img["url"]')">
-                            <img src="@img["url"]" onerror="this.onerror=null;this.src='/images/no-image.png';" />
-                        </div>
-                    }
+            @* Hàng ảnh nhỏ luôn hiện (ít nhất là ảnh chính) để mọi trang sản phẩm có cùng bố cục *@
+            <div class="thumbnail-gallery hide-scrollbar">
+                <div class="thumbnail-item active" onclick="changeMainImage(this, '@(string.IsNullOrEmpty(Model["hinhAnh"]?.ToString()) ? "/images/no-image.png" : Model["hinhAnh"])')">
+                    <img src="@(string.IsNullOrEmpty(Model["hinhAnh"]?.ToString()) ? "/images/no-image.png" : Model["hinhAnh"])" onerror="this.onerror=null;this.src='/images/no-image.png';" />
                 </div>
-            }
+                @foreach (var img in Model["productImages"]?.ToObject<List<JObject>>() ?? new List<JObject>())
+                {
+                    <div class="thumbnail-item" onclick="changeMainImage(this, '@img["url"]')">
+                        <img src="@img["url"]" loading="lazy" onerror="this.closest('.thumbnail-item').remove();" />
+                    </div>
+                }
+            </div>
         </div>
         
         <!-- Product Info -->
