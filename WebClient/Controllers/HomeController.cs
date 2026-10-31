@@ -45,7 +45,7 @@ ViewBag.ChiNhanh = await _api.GetAsync<List<JObject>>("api/chinhanh/cong-khai") 
         ViewBag.GoiY = goiY;
         ViewBag.Events = suKien ?? new List<JObject>();
 
-        // Mục "Đang giảm giá": sản phẩm thuộc các khuyến mãi còn hiệu lực hôm nay (giảm tự động khi đặt hàng)
+        // Mục "Đang giảm giá": sản phẩm thuộc các khuyến mãi còn hiệu lực hôm nay (khách chọn ưu đãi ở bước thanh toán)
         var homNay = DateTime.Now;
         var khuyenMai = await _api.GetAsync<List<JObject>>("api/promotions") ?? new List<JObject>();
         ViewBag.UuDai = khuyenMai

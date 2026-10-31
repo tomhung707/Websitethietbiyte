@@ -111,7 +111,7 @@
                             <span class="fw-bold text-dark fs-5">Tạm tính:</span>
                             <span class="fw-bold text-danger fs-4">@((Model.TongTien - tienGiam).ToString("N0")) đ</span>
                         </div>
-                        <p class="small text-muted mb-4"><i class="bi bi-shield-check text-success me-1"></i> @(tienGiam > 0 ? "Ưu đãi đã tự áp dụng, có thể đổi mã ở bước thanh toán." : "Mã giảm giá áp dụng ở bước thanh toán.")</p>
+                        <p class="small text-muted mb-4"><i class="bi bi-shield-check text-success me-1"></i> @(tienGiam > 0 ? "Đã tính ưu đãi có lợi nhất, có thể đổi ở bước thanh toán." : "Mã giảm giá áp dụng ở bước thanh toán.")</p>
                         <a class="btn btn-primary btn-rounded w-100 py-3 fw-bold fs-6 shadow-sm" asp-action="Checkout">
                             Tiến hành đặt hàng <i class="bi bi-arrow-right ms-2"></i>
                         </a>
