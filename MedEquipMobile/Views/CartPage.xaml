@@ -69,9 +69,18 @@
                 <Border StrokeShape="RoundRectangle 8" Stroke="{StaticResource Secondary}" StrokeThickness="1" BackgroundColor="{StaticResource Background}">
                     <Grid ColumnDefinitions="40, *">
                         <Label Grid.Column="0" Text="{x:Static fonts:IconFont.MapMarker}" FontFamily="MaterialDesignIcons" FontSize="20" TextColor="{StaticResource TextSecondary}" VerticalOptions="Center" HorizontalOptions="Center" />
-                        <Entry Grid.Column="1" Placeholder="Địa chỉ nhận hàng" Text="{Binding Address}" BackgroundColor="Transparent" />
+                        <Entry Grid.Column="1" Placeholder="Số nhà, tên đường" Text="{Binding Address}" BackgroundColor="Transparent" />
                     </Grid>
                 </Border>
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                    <Border Grid.Column="0" StrokeShape="RoundRectangle 8" Stroke="{StaticResource Secondary}" StrokeThickness="1" BackgroundColor="{StaticResource Background}" Padding="8,0">
+                        <Picker Title="Tỉnh/Thành phố" ItemsSource="{Binding TinhList}" SelectedItem="{Binding SelectedTinh}" BackgroundColor="Transparent" />
+                    </Border>
+                    <Border Grid.Column="1" StrokeShape="RoundRectangle 8" Stroke="{StaticResource Secondary}" StrokeThickness="1" BackgroundColor="{StaticResource Background}" Padding="8,0">
+                        <Picker Title="Phường/Xã" ItemsSource="{Binding PhuongXaList}" SelectedItem="{Binding SelectedPhuongXa}" BackgroundColor="Transparent" />
+                    </Border>
+                </Grid>
                 
                 <BoxView HeightRequest="1" Color="{StaticResource Secondary}" Margin="0,5" />
                 

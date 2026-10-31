@@ -16,11 +16,56 @@ public partial class HomeViewModel : BaseViewModel
     public ObservableCollection<Product> RecommendedProducts { get; } = new();
     public ObservableCollection<Product> LatestProducts { get; } = new();
 
+    [ObservableProperty]
+    string searchText;
+
+    [ObservableProperty]
+    Category selectedCategory;
+
+    [ObservableProperty]
+    string productsHeading = "Sản phẩm mới nhất";
+
     public HomeViewModel(ApiService apiService, CartService cartService)
     {
         _apiService = apiService;
         _cartService = cartService;
         Title = "MedEquip";
+    }
+
+    [RelayCommand]
+    async Task SearchAsync()
+    {
+        if (IsBusy) return;
+
+        try
+        {
+            IsBusy = true;
+            var ketQua = await _apiService.GetProductsAsync(SearchText, SelectedCategory?.CategoryId);
+            LatestProducts.Clear();
+            foreach (var p in ketQua) LatestProducts.Add(p);
+
+            var dieuKien = new List<string>();
+            if (!string.IsNullOrWhiteSpace(SearchText)) dieuKien.Add($"\"{SearchText.Trim()}\"");
+            if (SelectedCategory != null) dieuKien.Add(SelectedCategory.Name);
+            ProductsHeading = dieuKien.Count == 0
+                ? "Sản phẩm mới nhất"
+                : $"Kết quả cho {string.Join(" trong ", dieuKien)} ({ketQua.Count})";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    // Bấm danh mục để lọc, bấm lại danh mục đang chọn để bỏ lọc
+    [RelayCommand]
+    async Task SelectCategoryAsync(Category category)
+    {
+        if (category == null) return;
+        if (SelectedCategory != null) SelectedCategory.IsSelected = false;
+        SelectedCategory = SelectedCategory == category ? null : category;
+        if (SelectedCategory != null) SelectedCategory.IsSelected = true;
+        await SearchAsync();
     }
 
     [RelayCommand]

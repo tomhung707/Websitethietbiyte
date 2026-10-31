@@ -94,12 +94,18 @@ public class ApiService
         }
     }
 
-    public async Task<List<Product>> GetLatestProductsAsync()
+    public Task<List<Product>> GetLatestProductsAsync() => GetProductsAsync(null, null);
+
+    // Lọc giống WebClient: keyword theo tên, categoryId gồm cả danh mục con
+    public async Task<List<Product>> GetProductsAsync(string? keyword, int? categoryId)
     {
-        try 
+        try
         {
             var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-            var res = await _httpClient.GetAsync("Products?pageSize=50");
+            var url = "Products?pageSize=50";
+            if (!string.IsNullOrWhiteSpace(keyword)) url += $"&keyword={Uri.EscapeDataString(keyword.Trim())}";
+            if (categoryId.HasValue) url += $"&categoryId={categoryId.Value}";
+            var res = await _httpClient.GetAsync(url);
             if (res.IsSuccessStatusCode)
             {
                 var content = await res.Content.ReadAsStringAsync();
@@ -183,23 +189,89 @@ public class ApiService
         return new List<Order>();
     }
 
-    public async Task<bool> PlaceOrderAsync(OrderCreateDto req)
+    // Trả về null nếu đặt thành công, ngược lại là thông báo lỗi để hiện cho khách
+    public async Task<string?> PlaceOrderAsync(OrderCreateDto req)
     {
         try
         {
             var savedToken = Preferences.Get("AuthToken", string.Empty);
-            if (!string.IsNullOrEmpty(savedToken))
+            if (string.IsNullOrEmpty(savedToken))
             {
-                SetToken(savedToken);
+                return "Vui lòng đăng nhập (tab Tài khoản) trước khi đặt hàng.";
             }
+            SetToken(savedToken);
 
             var res = await _httpClient.PostAsJsonAsync("Orders", req);
-            return res.IsSuccessStatusCode;
+            if (res.IsSuccessStatusCode) return null;
+            if (res.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+                return "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.";
+            return DocLoi(await res.Content.ReadAsStringAsync());
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"PlaceOrder error: {ex.Message}");
-            return false;
+            return $"Không kết nối được máy chủ {Constants.BaseUrl}.";
+        }
+    }
+
+    // API trả lỗi dạng { message } hoặc ValidationProblem { errors: { field: [..] } }
+    private static string DocLoi(string json)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            var root = doc.RootElement;
+            if (root.TryGetProperty("message", out var msg)) return msg.GetString() ?? "Đặt hàng thất bại.";
+            if (root.TryGetProperty("errors", out var errors))
+            {
+                foreach (var field in errors.EnumerateObject())
+                    foreach (var e in field.Value.EnumerateArray())
+                        return e.GetString() ?? "Đặt hàng thất bại.";
+            }
+        }
+        catch (JsonException) { }
+        return "Đặt hàng thất bại, vui lòng thử lại.";
+    }
+
+    // Ghi hành vi "xem" để thuật toán gợi ý Top-K học từ app giống như trên web
+    public async Task RecordProductViewAsync(int productId)
+    {
+        if (string.IsNullOrEmpty(Preferences.Get("AuthToken", string.Empty))) return;
+        try
+        {
+            await _httpClient.PostAsync($"Products/{productId}/xem", null);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"RecordProductView error: {ex.Message}");
+        }
+    }
+
+    public async Task<List<Tinh>> GetTinhAsync()
+    {
+        try
+        {
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            return await _httpClient.GetFromJsonAsync<List<Tinh>>("diachi/tinh", options) ?? new List<Tinh>();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"GetTinh error: {ex.Message}");
+            return new List<Tinh>();
+        }
+    }
+
+    public async Task<List<PhuongXa>> GetPhuongXaAsync(int tinhId)
+    {
+        try
+        {
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            return await _httpClient.GetFromJsonAsync<List<PhuongXa>>($"diachi/phuong-xa/{tinhId}", options) ?? new List<PhuongXa>();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"GetPhuongXa error: {ex.Message}");
+            return new List<PhuongXa>();
         }
     }
 

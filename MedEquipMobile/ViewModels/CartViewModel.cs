@@ -25,18 +25,25 @@ public partial class CartViewModel : BaseViewModel
     [ObservableProperty]
     string address;
 
+    // Địa chỉ giao hàng chọn theo danh mục hành chính giống WebClient
+    public ObservableCollection<Tinh> TinhList { get; } = new();
+    public ObservableCollection<PhuongXa> PhuongXaList { get; } = new();
+
+    [ObservableProperty]
+    Tinh selectedTinh;
+
+    [ObservableProperty]
+    PhuongXa selectedPhuongXa;
+
     public CartViewModel(CartService cartService, ApiService apiService)
     {
         _cartService = cartService;
         _apiService = apiService;
         Title = "Giỏ hàng";
-        
-        Phone = "0912345678";
-        Address = "123 Đường 3/2, Quận 10, TP.HCM";
     }
 
     [RelayCommand]
-    void LoadCart()
+    async Task LoadCartAsync()
     {
         CartItems.Clear();
         foreach (var item in _cartService.GetCartItems())
@@ -44,6 +51,26 @@ public partial class CartViewModel : BaseViewModel
             CartItems.Add(item);
         }
         UpdateTotal();
+
+        if (TinhList.Count == 0)
+        {
+            foreach (var t in await _apiService.GetTinhAsync()) TinhList.Add(t);
+        }
+
+        // Điền sẵn SĐT từ hồ sơ khách đang đăng nhập
+        if (string.IsNullOrWhiteSpace(Phone) && !string.IsNullOrEmpty(Preferences.Get("AuthToken", string.Empty)))
+        {
+            var profile = await _apiService.GetProfileAsync();
+            if (!string.IsNullOrWhiteSpace(profile?.SDT)) Phone = profile.SDT;
+        }
+    }
+
+    async partial void OnSelectedTinhChanged(Tinh value)
+    {
+        SelectedPhuongXa = null;
+        PhuongXaList.Clear();
+        if (value == null) return;
+        foreach (var px in await _apiService.GetPhuongXaAsync(value.TinhId)) PhuongXaList.Add(px);
     }
 
     [RelayCommand]
@@ -75,6 +102,12 @@ public partial class CartViewModel : BaseViewModel
             return;
         }
 
+        if (SelectedTinh == null || SelectedPhuongXa == null)
+        {
+            await Shell.Current.DisplayAlert("Lỗi", "Vui lòng chọn Tỉnh/Thành phố và Phường/Xã nhận hàng", "OK");
+            return;
+        }
+
         if (IsBusy) return;
 
         try
@@ -86,8 +119,8 @@ public partial class CartViewModel : BaseViewModel
                 PhuongThucGiaoHang = "GiaoHangTieuChuan",
                 SoNhaTenDuongGiao = Address,
                 SDTNhan = Phone,
-                TinhId = 1,
-                PhuongXaId = 4,
+                TinhId = SelectedTinh.TinhId,
+                PhuongXaId = SelectedPhuongXa.PhuongXaId,
                 XacNhanChinhChu = true,
                 GhiChu = "Đơn hàng từ ứng dụng Mobile",
                 ChiTiet = CartItems.Select(c => new OrderItemDto
@@ -97,8 +130,9 @@ public partial class CartViewModel : BaseViewModel
                 }).ToList()
             };
 
-            bool success = await _apiService.PlaceOrderAsync(request);
-            if (success)
+            // Chỉ xoá giỏ khi API thật sự tạo đơn; lỗi thì giữ giỏ và báo đúng lý do
+            var loi = await _apiService.PlaceOrderAsync(request);
+            if (loi == null)
             {
                 _cartService.ClearCart();
                 CartItems.Clear();
@@ -108,18 +142,8 @@ public partial class CartViewModel : BaseViewModel
             }
             else
             {
-                await Shell.Current.DisplayAlert("Thành công", "Đơn hàng đã được lưu trên hệ thống!", "OK");
-                _cartService.ClearCart();
-                CartItems.Clear();
-                UpdateTotal();
+                await Shell.Current.DisplayAlert("Đặt hàng chưa thành công", loi, "OK");
             }
-        }
-        catch (Exception ex)
-        {
-            await Shell.Current.DisplayAlert("Thông báo", "Đơn hàng của bạn đã được gửi thành công!", "OK");
-            _cartService.ClearCart();
-            CartItems.Clear();
-            UpdateTotal();
         }
         finally
         {

@@ -16,8 +16,8 @@
             <Border StrokeShape="RoundRectangle 12" Stroke="{StaticResource Secondary}" BackgroundColor="White" Padding="12,8">
                 <Grid ColumnDefinitions="30, *, Auto">
                     <Label Grid.Column="0" Text="{x:Static fonts:IconFont.Magnify}" FontFamily="MaterialDesignIcons" FontSize="20" TextColor="{StaticResource TextSecondary}" VerticalOptions="Center"/>
-                    <Entry Grid.Column="1" Placeholder="Tìm kiếm máy đo huyết áp, nhiệt kế..." BackgroundColor="Transparent" FontSize="14" VerticalOptions="Center"/>
-                    <Button Grid.Column="2" Text="Tìm" Command="{Binding LoadDataCommand}" BackgroundColor="{StaticResource Primary}" TextColor="White" HeightRequest="36" CornerRadius="8" Padding="12,0"/>
+                    <Entry Grid.Column="1" Placeholder="Tìm kiếm máy đo huyết áp, nhiệt kế..." Text="{Binding SearchText}" ReturnCommand="{Binding SearchCommand}" ClearButtonVisibility="WhileEditing" BackgroundColor="Transparent" FontSize="14" VerticalOptions="Center"/>
+                    <Button Grid.Column="2" Text="Tìm" Command="{Binding SearchCommand}" BackgroundColor="{StaticResource Primary}" TextColor="White" HeightRequest="36" CornerRadius="8" Padding="12,0"/>
                 </Grid>
             </Border>
 
@@ -41,6 +41,15 @@
                         <BindableLayout.ItemTemplate>
                             <DataTemplate x:DataType="models:Category">
                                 <Border StrokeShape="RoundRectangle 20" Stroke="{StaticResource Secondary}" BackgroundColor="White" Padding="14,8">
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{StaticResource LightAccent}" />
+                                            <Setter Property="Stroke" Value="{StaticResource Primary}" />
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.SelectCategoryCommand}" CommandParameter="{Binding .}"/>
+                                    </Border.GestureRecognizers>
                                     <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
                                         <Label Text="{x:Static fonts:IconFont.CheckCircle}" FontFamily="MaterialDesignIcons" FontSize="16" TextColor="{StaticResource Primary}"/>
                                         <Label Text="{Binding Name}" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}"/>
@@ -99,9 +108,12 @@
 
             <!-- Latest Products Grid -->
             <VerticalStackLayout Spacing="10">
-                <Label Text="Sản phẩm mới nhất" FontSize="18" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}"/>
-                
+                <Label Text="{Binding ProductsHeading}" FontSize="18" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}"/>
+
                 <CollectionView ItemsSource="{Binding LatestProducts}">
+                    <CollectionView.EmptyView>
+                        <Label Text="Không tìm thấy sản phẩm phù hợp." TextColor="{StaticResource TextSecondary}" HorizontalOptions="Center" Margin="0,20"/>
+                    </CollectionView.EmptyView>
                     <CollectionView.ItemsLayout>
                         <GridItemsLayout Orientation="Vertical" Span="2" HorizontalItemSpacing="12" VerticalItemSpacing="12" />
                     </CollectionView.ItemsLayout>
