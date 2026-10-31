@@ -28,7 +28,7 @@ namespace Backend.API.Controllers
         public async Task<ActionResult<IEnumerable<Event>>> GetActiveEvents()
         {
             return await _context.Events
-                .Where(e => e.TrangThai && e.NgayKetThuc >= DateTime.Now)
+                .Where(e => e.TrangThai && e.NgayBatDau <= DateTime.Now && e.NgayKetThuc >= DateTime.Now)
                 .OrderByDescending(e => e.EventId)
                 .ToListAsync();
         }
@@ -56,6 +56,7 @@ namespace Backend.API.Controllers
             {
                 return BadRequest();
             }
+            if (KiemTra(evt) is string loi) return BadRequest(new { message = loi });
 
             _context.Entry(evt).State = EntityState.Modified;
 
@@ -83,7 +84,8 @@ namespace Backend.API.Controllers
         [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin,NhanVienKho,NhanVienCSKH")]
         public async Task<ActionResult<Event>> PostEvent(Event evt)
         {
-            _context.Events.Add(evt);
+            if (KiemTra(evt) is string loi) return BadRequest(new { message = loi });
+_context.Events.Add(evt);
             await _context.SaveChangesAsync();
 
             return CreatedAtAction("GetEvent", new { id = evt.EventId }, evt);
@@ -104,6 +106,13 @@ namespace Backend.API.Controllers
             await _context.SaveChangesAsync();
 
             return NoContent();
+        }
+
+        private static string? KiemTra(Event e)
+        {
+            if (string.IsNullOrWhiteSpace(e.TenSuKien)) return "Vui lòng nhập tên sự kiện.";
+            if (e.NgayKetThuc < e.NgayBatDau) return "Ngày kết thúc phải sau ngày bắt đầu.";
+            return null;
         }
 
         private bool EventExists(int id)

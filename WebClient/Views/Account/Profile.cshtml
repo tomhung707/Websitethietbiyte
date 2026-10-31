@@ -8,10 +8,6 @@
         {
             <div class="alert alert-success"><i class="bi bi-check-circle me-2"></i>@TempData["ToastMessage"]</div>
         }
-        @if(TempData["Loi"] != null)
-        {
-            <div class="alert alert-danger"><i class="bi bi-exclamation-circle me-2"></i>@TempData["Loi"]</div>
-        }
         <div class="card shadow-sm border-0 rounded-4 p-4">
             <form asp-action="Profile" method="post" id="profileForm">
                 <div class="mb-3">

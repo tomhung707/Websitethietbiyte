@@ -17,13 +17,16 @@ public class AuthController : ControllerBase
     private readonly TokenService _tokenService;
     private readonly IMemoryCache _cache;
     private readonly EmailService _emailService;
+    private readonly OtpService _otp;
+    private const string OtpDangKy = "DangKy", OtpDatLaiMatKhau = "DatLaiMK";
 
-    public AuthController(AppDbContext db, TokenService tokenService, IMemoryCache cache, EmailService emailService)
+    public AuthController(AppDbContext db, TokenService tokenService, IMemoryCache cache, EmailService emailService, OtpService otp)
     {
         _db = db;
         _tokenService = tokenService;
         _cache = cache;
         _emailService = emailService;
+        _otp = otp;
     }
     [HttpPost("login")]
     public async Task<ActionResult<AuthResponse>> Login(LoginRequest req)
@@ -50,11 +53,14 @@ public class AuthController : ControllerBase
     [HttpPost("send-otp")]
     public async Task<IActionResult> SendOtp(SendOtpRequest req)
     {
+        if (string.IsNullOrWhiteSpace(req.Email) || !new System.ComponentModel.DataAnnotations.EmailAddressAttribute().IsValid(req.Email))
+            return BadRequest(new { message = "Email không hợp lệ" });
         if (await _db.Users.AnyAsync(u => u.Email == req.Email))
             return BadRequest(new { message = "Email đã được sử dụng" });
-            
-        var otp = new Random().Next(100000, 999999).ToString();
-        _cache.Set($"OTP_{req.Email}", otp, TimeSpan.FromMinutes(5));
+        if (_otp.ConPhaiCho(OtpDangKy, req.Email) is int cho)
+            return BadRequest(new { message = $"Vui lòng chờ {cho} giây trước khi gửi lại mã." });
+
+        var otp = _otp.TaoMa(OtpDangKy, req.Email, TimeSpan.FromMinutes(5));
         
         var sendSuccess = await _emailService.SendEmailAsync(req.Email, "Mã OTP đăng ký tài khoản MedEquip", $"<h2>Mã OTP của bạn là: <b>{otp}</b></h2><p>Mã có hiệu lực trong 5 phút.</p>");
         
@@ -73,9 +79,12 @@ public class AuthController : ControllerBase
         if (await _db.Users.AnyAsync(u => u.Email == req.Email))
             return BadRequest(new { message = "Email đã được sử dụng" });
 
-        var cachedOtp = _cache.Get<string>($"OTP_{req.Email}");
-        if (cachedOtp == null || cachedOtp != req.Otp)
-            return BadRequest(new { message = "Mã OTP không hợp lệ hoặc đã hết hạn" });
+        // Mỗi mã chỉ dùng một lần, sai quá 5 lần thì phải gửi mã mới
+        if (!_otp.XacNhan(OtpDangKy, req.Email, req.Otp))
+            return BadRequest(new { message = "Mã OTP không đúng hoặc đã hết hạn (sai quá 5 lần cần gửi lại mã mới)" });
+        if (req.TinhId.HasValue && req.PhuongXaId.HasValue
+            && !await _db.PhuongXas.AnyAsync(p => p.PhuongXaId == req.PhuongXaId && p.TinhId == req.TinhId))
+            return BadRequest(new { message = "Xã/Phường không thuộc Tỉnh/Thành phố đã chọn" });
         var khachHangRole = await _db.Roles.FirstAsync(r => r.RoleName == "KhachHang");
         var user = new User
         {
@@ -102,28 +111,39 @@ public class AuthController : ControllerBase
             RoleName = khachHangRole.RoleName
         });
     }
+    // Bước 1: gửi mã xác nhận về email. Mật khẩu CHƯA đổi cho tới khi nhập đúng mã (bước 2).
+    // Luôn trả cùng một thông báo để không lộ email nào có tài khoản.
     [HttpPost("forgot-password")]
     public async Task<IActionResult> ForgotPassword(ForgotPasswordRequest req)
     {
-        var user = await _db.Users.FirstOrDefaultAsync(u => u.Email == req.Email);
-        if (user == null)
-        {
-            return Ok(new { message = "Nếu email hợp lệ, mật khẩu mới sẽ được gửi vào hộp thư của bạn." });
-        }
-        
-        var newPassword = new Random().Next(100000, 999999).ToString();
-        user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(newPassword);
+        const string thongBao = "Nếu email có tài khoản, mã xác nhận (hiệu lực 10 phút) đã được gửi tới email đó. "
+            + "Khi chưa cấu hình email, mã được in ở cửa sổ console của Backend.API (chế độ demo).";
+        if (string.IsNullOrWhiteSpace(req.Email)) return BadRequest(new { message = "Vui lòng nhập email." });
+        if (_otp.ConPhaiCho(OtpDatLaiMatKhau, req.Email) is int cho)
+            return BadRequest(new { message = $"Vui lòng chờ {cho} giây trước khi gửi lại mã." });
+
+        var user = await _db.Users.FirstOrDefaultAsync(u => u.Email == req.Email && u.TrangThai);
+        if (user == null) return Ok(new { message = thongBao });
+
+        var ma = _otp.TaoMa(OtpDatLaiMatKhau, user.Email, TimeSpan.FromMinutes(10));
+        var daGui = await _emailService.SendEmailAsync(user.Email, "Mã đặt lại mật khẩu MedEquip",
+            $"<h2>Mã đặt lại mật khẩu của bạn: <b>{ma}</b></h2><p>Mã có hiệu lực 10 phút. Nếu bạn không yêu cầu, hãy bỏ qua email này, mật khẩu hiện tại vẫn giữ nguyên.</p>");
+        // Không bao giờ trả mã về response: ai biết email cũng có thể đọc được và chiếm tài khoản
+        if (!daGui) Console.WriteLine($"[DEMO MODE] MÃ ĐẶT LẠI MẬT KHẨU CỦA {user.Email}: {ma}");
+        return Ok(new { message = thongBao });
+    }
+
+    // Bước 2: nhập mã + mật khẩu mới
+    [HttpPost("reset-password")]
+    public async Task<IActionResult> ResetPassword(ResetPasswordRequest req)
+    {
+        if (!_otp.XacNhan(OtpDatLaiMatKhau, req.Email, req.Otp))
+            return BadRequest(new { message = "Mã xác nhận không đúng hoặc đã hết hạn (sai quá 5 lần cần gửi lại mã mới)." });
+        var user = await _db.Users.FirstOrDefaultAsync(u => u.Email == req.Email && u.TrangThai);
+        if (user == null) return BadRequest(new { message = "Tài khoản không tồn tại hoặc đã bị khoá." });
+        user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(req.MatKhauMoi);
         await _db.SaveChangesAsync();
-        
-        var sendSuccess = await _emailService.SendEmailAsync(user.Email, "Mật khẩu mới tài khoản MedEquip", $"<h2>Mật khẩu mới của bạn là: <b>{newPassword}</b></h2><p>Vui lòng đăng nhập và đổi lại mật khẩu ngay.</p>");
-        
-        if (!sendSuccess)
-        {
-            Console.WriteLine($"[DEMO MODE] MẬT KHẨU MỚI CỦA {req.Email} LÀ: {newPassword}");
-            return BadRequest(new { message = $"Không thể gửi email thực tế do chưa cấu hình SMTP. (Tính năng Demo) Mật khẩu mới là: {newPassword}" });
-        }
-        
-        return Ok(new { message = "Mật khẩu mới đã được gửi vào email của bạn." });
+        return Ok(new { message = "Đặt lại mật khẩu thành công. Bạn có thể đăng nhập bằng mật khẩu mới." });
     }
     [HttpGet("profile")]
     [Authorize]
@@ -147,8 +167,11 @@ public class AuthController : ControllerBase
     }
     public class UpdateProfileRequest
     {
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Email là bắt buộc"), System.ComponentModel.DataAnnotations.EmailAddress(ErrorMessage = "Email không hợp lệ"), System.ComponentModel.DataAnnotations.MaxLength(100)]
         public string Email { get; set; } = null!;
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Họ tên là bắt buộc"), System.ComponentModel.DataAnnotations.StringLength(100, MinimumLength = 3, ErrorMessage = "Họ tên từ 3-100 ký tự")]
         public string HoTen { get; set; } = null!;
+        [System.ComponentModel.DataAnnotations.RegularExpression(@"^(0(3[2-9]|5[5689]|7[06789]|8[1-9]|9[0-46-9]))[0-9]{7}$", ErrorMessage = "Số điện thoại không đúng định dạng số di động Việt Nam")]
         public string? SDT { get; set; }
         public int? TinhId { get; set; }
         public int? PhuongXaId { get; set; }
@@ -165,6 +188,8 @@ public class AuthController : ControllerBase
         {
             return BadRequest(new { message = "Email này đã được sử dụng bởi tài khoản khác." });
         }
+        if (req.PhuongXaId.HasValue && !await _db.PhuongXas.AnyAsync(p => p.PhuongXaId == req.PhuongXaId && p.TinhId == req.TinhId))
+            return BadRequest(new { message = "Xã/Phường không thuộc Tỉnh/Thành phố đã chọn." });
         user.Email = req.Email;
         user.HoTen = req.HoTen;
         user.SDT = req.SDT;
@@ -178,7 +203,9 @@ public class AuthController : ControllerBase
 
     public class ChangePasswordRequest
     {
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Vui lòng nhập mật khẩu cũ")]
         public string OldPassword { get; set; } = null!;
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Vui lòng nhập mật khẩu mới"), System.ComponentModel.DataAnnotations.MinLength(6, ErrorMessage = "Mật khẩu mới tối thiểu 6 ký tự"), System.ComponentModel.DataAnnotations.MaxLength(100)]
         public string NewPassword { get; set; } = null!;
     }
 

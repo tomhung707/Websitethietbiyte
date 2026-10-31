@@ -24,6 +24,10 @@ public class User
     public DateTime NgayTao { get; set; } = DateTime.Now;
     public int RoleId { get; set; }
     public Role Role { get; set; } = null!;
+
+    // Nhân viên thuộc chi nhánh nào (null = làm việc trên toàn hệ thống)
+    public int? ChiNhanhId { get; set; }
+    public ChiNhanh? ChiNhanh { get; set; }
     
     public ICollection<UserAddress> UserAddresses { get; set; } = new List<UserAddress>();
 }

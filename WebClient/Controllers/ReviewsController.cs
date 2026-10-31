@@ -18,7 +18,7 @@ public class ReviewsController : Controller
             var (urls, loiAnh) = await _api.UploadAnhAsync("reviews", new[] { HinhAnhUpload });
             if (loiAnh != null)
             {
-                TempData["Loi"] = "Không tải được ảnh đánh giá: chỉ chấp nhận file ảnh dưới 10MB.";
+                TempData["Loi"] = "Không tải được ảnh đánh giá: " + ApiClient.DocLoi(loiAnh);
                 return Redirect($"/Products/Detail/{productId}#danh-gia-sp");
             }
             hinhAnhPath = urls.First();
@@ -33,7 +33,7 @@ public class ReviewsController : Controller
         }
         else
         {
-            TempData["Loi"] = loi ?? "Không thể đánh giá sản phẩm này.";
+            TempData["Loi"] = ApiClient.DocLoi(loi);
         }
         
         return Redirect($"/Products/Detail/{productId}#danh-gia-sp");

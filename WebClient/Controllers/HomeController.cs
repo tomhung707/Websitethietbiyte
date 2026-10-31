@@ -41,5 +41,7 @@ public class HomeController : Controller
         ViewBag.Events = suKien ?? new List<JObject>();
         return View(sanPhamMoi);
     }
-    public IActionResult Error() => View();
+    public IActionResult HuongDan() => View();
+    public IActionResult ChinhSach() => View();
+    public IActionResult Error(int? code) => View(code);
 }

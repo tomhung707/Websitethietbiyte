@@ -153,6 +153,8 @@ public class WarrantyController : ControllerBase
                 return BadRequest($"File \"{Path.GetFileName(file.FileName)}\" không đúng định dạng ảnh/video cho phép.");
             if (file.Length > WarrantyPolicy.DungLuongToiDaMoiFile)
                 return BadRequest($"File \"{Path.GetFileName(file.FileName)}\" vượt quá {WarrantyPolicy.DungLuongToiDaMoiFile / (1024 * 1024)}MB.");
+            if (WarrantyPolicy.DuoiAnhHopLe.Contains(ext) && !Backend.API.Services.KiemTraFile.LaAnhThat(file))
+                return BadRequest($"File \"{Path.GetFileName(file.FileName)}\" không phải là ảnh thật.");
         }
 
         var request = new WarrantyRequest
@@ -244,6 +246,9 @@ public class WarrantyController : ControllerBase
             .Include(r => r.OrderDetail).ThenInclude(od => od.Order)
             .Include(r => r.WarrantyMedias)
             .AsQueryable();
+        // Nhân viên đã gán chi nhánh chỉ xử lý yêu cầu của đơn hàng thuộc chi nhánh mình
+        if (await Backend.API.Services.PhamViChiNhanh.LayAsync(_context, User) is int phamVi)
+            query = query.Where(r => r.OrderDetail.Order.ChiNhanhId == phamVi);
 
         if (!string.IsNullOrEmpty(status))
         {
@@ -315,6 +320,9 @@ public class WarrantyController : ControllerBase
     {
         var request = await _context.WarrantyRequests.FindAsync(id);
         if (request == null) return NotFound("Không tìm thấy yêu cầu.");
+        if (await Backend.API.Services.PhamViChiNhanh.LayAsync(_context, User) is int phamVi
+            && await _context.OrderDetails.Where(d => d.OrderDetailId == request.OrderDetailId).Select(d => d.Order.ChiNhanhId).FirstOrDefaultAsync() != phamVi)
+            return StatusCode(403, new { message = "Yêu cầu thuộc đơn hàng của chi nhánh khác." });
 
         var trangThaiHopLe = new[] { WarrantyRequestStatus.ChoDuyet, WarrantyRequestStatus.DangXuLy, WarrantyRequestStatus.DaDuyet, WarrantyRequestStatus.TuChoi, WarrantyRequestStatus.HoanThanh };
         if (!trangThaiHopLe.Contains(dto.TrangThai))

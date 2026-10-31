@@ -65,7 +65,7 @@ public class EventsController : BaseAdminController
             return RedirectToAction("Index");
         }
         
-        TempData["Loi"] = loi;
+        TempData["Loi"] = ApiClient.DocLoi(loi);
         ViewBag.Categories = await _api.GetAsync<List<JObject>>("api/categories") ?? new List<JObject>();
         var productsRes = await _api.GetAsync<JObject>("api/products?pageSize=1000");
         ViewBag.Products = productsRes?["items"]?.ToObject<List<JObject>>() ?? new List<JObject>();
@@ -130,7 +130,7 @@ public class EventsController : BaseAdminController
             return RedirectToAction("Index");
         }
         
-        TempData["Loi"] = loi;
+        TempData["Loi"] = ApiClient.DocLoi(loi);
         ViewBag.Categories = await _api.GetAsync<List<JObject>>("api/categories") ?? new List<JObject>();
         var productsRes = await _api.GetAsync<JObject>("api/products?pageSize=1000");
         ViewBag.Products = productsRes?["items"]?.ToObject<List<JObject>>() ?? new List<JObject>();

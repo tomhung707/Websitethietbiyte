@@ -105,12 +105,12 @@
                                             <div class="col-6">
                                                 @if (type == "Video")
                                                 {
-                                                    <video src="https://localhost:7001@(path)" controls class="img-fluid rounded border w-100" style="max-height: 200px; object-fit: contain;"></video>
+                                                    <video src="@path" controls class="img-fluid rounded border w-100" style="max-height: 200px; object-fit: contain;"></video>
                                                 }
                                                 else
                                                 {
-                                                    <a href="https://localhost:7001@(path)" target="_blank">
-                                                        <img src="https://localhost:7001@(path)" class="img-fluid rounded border w-100" style="max-height: 200px; object-fit: contain;" />
+                                                    <a href="@path" target="_blank">
+                                                        <img src="@path" class="img-fluid rounded border w-100" style="max-height: 200px; object-fit: contain;" />
                                                     </a>
                                                 }
                                             </div>

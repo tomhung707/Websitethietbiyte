@@ -1,0 +1,55 @@
+@model JToken
+@*
+    Thẻ sản phẩm dùng chung. Tuỳ chọn qua ViewData:
+    - "Compact" (bool): thẻ nhỏ cho lưới 5 cột
+    - "Badge" (string): nhãn góc trái, ví dụ "Đề xuất"
+*@
+@{
+    var compact = ViewData["Compact"] as bool? == true;
+    var badge = ViewData["Badge"] as string;
+    var ten = Model["tenSP"]?.ToString();
+    var hinh = Model["hinhAnh"]?.ToString();
+    if (string.IsNullOrEmpty(hinh)) hinh = "/images/no-image.png";
+    var danhMuc = Model["tenDanhMuc"]?.ToString();
+    var rating = Model["diemDanhGiaTB"]?.Type is JTokenType.Integer or JTokenType.Float ? Model.Value<double>("diemDanhGiaTB") : 0;
+    int? ton = Model["soLuongTon"]?.Type == JTokenType.Integer ? Model.Value<int>("soLuongTon") : null;
+    var fullStars = (int)Math.Floor(rating);
+    var halfStar = rating - fullStars >= 0.5;
+}
+<div class="card card-product h-100 position-relative @(compact ? "card-product-compact" : "")">
+    @if (ton == 0)
+    {
+        <span class="badge bg-secondary position-absolute top-0 start-0 m-3 rounded-pill z-2 px-3 py-2 shadow-sm"><i class="bi bi-x-circle me-1"></i> Hết hàng</span>
+    }
+    else if (badge != null)
+    {
+        <span class="badge bg-warning text-dark position-absolute top-0 start-0 m-3 rounded-pill z-2 px-3 py-2 shadow-sm">@badge <i class="bi bi-star-fill ms-1"></i></span>
+    }
+    <div class="card-product-img">
+        <img src="@hinh" alt="@ten" loading="lazy" onerror="this.onerror=null;this.src='/images/no-image.png';" class="card-img-top" />
+    </div>
+    <div class="card-body d-flex flex-column border-top border-light">
+        @if (!compact && !string.IsNullOrEmpty(danhMuc))
+        {
+            <div class="card-product-cat">@danhMuc</div>
+        }
+        <h6 class="card-product-name" title="@ten">
+            <a asp-controller="Products" asp-action="Detail" asp-route-id="@Model["productId"]" class="stretched-link">@ten</a>
+        </h6>
+        <div class="d-flex align-items-center mb-2 small">
+            <span class="text-warning">
+                @for (int i = 0; i < fullStars; i++) { <i class="bi bi-star-fill"></i> }
+                @if (halfStar) { <i class="bi bi-star-half"></i> }
+                @for (int i = 0; i < 5 - fullStars - (halfStar ? 1 : 0); i++) { <i class="bi bi-star"></i> }
+            </span>
+            @if (rating > 0) { <span class="text-muted ms-1">(@rating.ToString("0.0"))</span> }
+            @if (!compact && ton > 0) { <span class="text-muted border-start ms-2 ps-2">Còn @ton</span> }
+        </div>
+        <div class="mt-auto card-product-price">@(Model.Value<decimal>("gia").ToString("N0")) đ</div>
+    </div>
+    <div class="product-actions">
+        <a class="btn btn-primary rounded-pill w-100 fw-medium shadow-sm d-flex align-items-center justify-content-center @(compact ? "btn-sm" : "")" asp-controller="Products" asp-action="Detail" asp-route-id="@Model["productId"]">
+            <i class="bi bi-eye me-2"></i> Xem chi tiết
+        </a>
+    </div>
+</div>

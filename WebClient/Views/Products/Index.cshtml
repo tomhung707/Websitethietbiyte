@@ -1,201 +1,228 @@
 @model JObject
-@{ ViewData["Title"] = "Sản phẩm"; }
+@{
+    ViewData["Title"] = "Sản phẩm";
+    var danhMuc = (List<JObject>)ViewBag.DanhMuc;
+    int? catId = ViewBag.CategoryId;
+    string? keyword = ViewBag.Keyword;
+    decimal? minP = ViewBag.MinPrice;
+    decimal? maxP = ViewBag.MaxPrice;
+    string sort = ViewBag.SortOrder ?? "";
+
+    // Giữ các bộ lọc khác khi đổi một bộ lọc (Url.Action tự bỏ giá trị null)
+    string Link(int? cat, decimal? min, decimal? max, string? kw, string? so, int? page = null)
+        => Url.Action("Index", new { categoryId = cat, minPrice = min, maxPrice = max, keyword = kw, sortOrder = string.IsNullOrEmpty(so) ? null : so, page })!;
+
+    JToken? catHienTai = null, catCha = null;
+    foreach (var c in danhMuc)
+    {
+        if ((int?)c["categoryId"] == catId) catHienTai = c;
+        foreach (var con in c["danhMucCon"] ?? new JArray())
+            if ((int?)con["categoryId"] == catId) { catHienTai = con; catCha = c; }
+    }
+    var tieuDe = !string.IsNullOrEmpty(keyword) ? $"Kết quả cho \"{keyword}\""
+        : catHienTai != null ? catHienTai["tenDanhMuc"]!.ToString() : "Tất cả sản phẩm";
+    var coLoc = catId != null || minP != null || maxP != null || !string.IsNullOrEmpty(keyword);
+
+    var sorts = new[] { ("", "Mặc định"), ("newest", "Mới nhất"), ("price_asc", "Giá tăng dần"), ("price_desc", "Giá giảm dần"), ("name_asc", "Tên A-Z"), ("name_desc", "Tên Z-A"), ("oldest", "Cũ nhất") };
+}
+
+<nav aria-label="breadcrumb" class="breadcrumb-lite">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+        @if (catHienTai == null)
+        {
+            <li class="breadcrumb-item active" aria-current="page">Sản phẩm</li>
+        }
+        else
+        {
+            <li class="breadcrumb-item"><a asp-action="Index">Sản phẩm</a></li>
+            if (catCha != null)
+            {
+                <li class="breadcrumb-item"><a href="@Link((int?)catCha["categoryId"], null, null, null, null)">@catCha["tenDanhMuc"]</a></li>
+            }
+            <li class="breadcrumb-item active" aria-current="page">@catHienTai["tenDanhMuc"]</li>
+        }
+    </ol>
+</nav>
+
 <div class="row g-4">
     <div class="col-lg-3">
-        <form method="get" asp-action="Index">
-            <input type="hidden" name="keyword" value="@ViewBag.Keyword" />
-            <input type="hidden" name="categoryId" value="@ViewBag.CategoryId" />
-            <input type="hidden" name="sortOrder" value="@ViewBag.SortOrder" />
-            <div class="sticky-top overflow-y-auto" style="top: 80px; z-index: 10; max-height: calc(100vh - 100px);">
-                <div class="card border-0 shadow-sm rounded-4 mb-4">
-                    <div class="card-header bg-white border-0 pt-4 pb-0 px-4">
-                    <h5 class="fw-bold text-dark mb-0"><i class="bi bi-list-stars text-primary me-2"></i>Danh mục</h5>
-                </div>
-                <div class="card-body p-4">
-                    <ul class="list-unstyled mb-0">
-                        <li class="mb-3">
-                            <a asp-action="Index" asp-route-minPrice="@ViewBag.MinPrice" asp-route-maxPrice="@ViewBag.MaxPrice" asp-route-keyword="@ViewBag.Keyword" asp-route-sortOrder="@ViewBag.SortOrder" class="text-decoration-none fw-bold @(ViewBag.CategoryId == null ? "text-primary" : "text-dark hover-primary")">
-                                <i class="bi bi-grid-fill me-2"></i>Tất cả sản phẩm
-                            </a>
-                        </li>
-                        @foreach (var c in (List<JObject>)ViewBag.DanhMuc)
-                        {
-                            <li class="mb-3">
-                                <a asp-action="Index" asp-route-categoryId="@c["categoryId"]" asp-route-minPrice="@ViewBag.MinPrice" asp-route-maxPrice="@ViewBag.MaxPrice" asp-route-keyword="@ViewBag.Keyword" asp-route-sortOrder="@ViewBag.SortOrder" class="text-decoration-none fw-bold text-dark hover-primary d-flex justify-content-between align-items-center">
-                                    <span>@c["tenDanhMuc"]</span>
-                                    @if (c["danhMucCon"]!.Any()) { <i class="bi bi-chevron-down small text-muted"></i> }
-                                </a>
-                                <ul class="list-unstyled ms-3 mt-2 border-start border-2 border-primary border-opacity-25 ps-3">
-                                    @foreach (var con in c["danhMucCon"]!)
-                                    {
-                                        <li class="mb-2">
-                                            <a asp-action="Index" asp-route-categoryId="@con["categoryId"]" asp-route-minPrice="@ViewBag.MinPrice" asp-route-maxPrice="@ViewBag.MaxPrice" asp-route-keyword="@ViewBag.Keyword" asp-route-sortOrder="@ViewBag.SortOrder" class="text-decoration-none small text-muted hover-primary">
-                                                @con["tenDanhMuc"]
-                                            </a>
-                                        </li>
-                                    }
-                                </ul>
-                            </li>
-                        }
-                    </ul>
-                </div>
-                </div>
-
-                <div class="card border-0 shadow-sm rounded-4 mb-3">
-                    <div class="card-header bg-white border-0 pt-4 pb-0 px-4">
-                    <h5 class="fw-bold text-dark mb-0"><i class="bi bi-funnel text-primary me-2"></i>Lọc theo giá</h5>
-                </div>
-                    <div class="card-body p-4">
-                        <div class="mb-3">
-                            <select id="priceDropdown" class="form-select form-select-sm" onchange="setPriceRange(this.value)">
-                                <option value="">-- Mức giá --</option>
-                                <option value="0-1000000">Dưới 1 triệu</option>
-                                <option value="1000000-5000000">Từ 1 - 5 triệu</option>
-                                <option value="5000000-10000000">Từ 5 - 10 triệu</option>
-                                <option value="10000000-">Trên 10 triệu</option>
-                            </select>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label small text-muted">Giá từ</label>
-                            <input type="number" name="minPrice" id="minPrice" class="form-control form-control-sm" value="@ViewBag.MinPrice" />
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label small text-muted">Đến</label>
-                            <input type="number" name="maxPrice" id="maxPrice" class="form-control form-control-sm" value="@ViewBag.MaxPrice" />
-                        </div>
-                        <button type="submit" class="btn btn-primary btn-sm w-100 btn-rounded">Áp dụng</button>
-                    </div>
-                </div>
+        <div class="offcanvas-lg offcanvas-start" tabindex="-1" id="boLoc" aria-labelledby="boLocLabel">
+            <div class="offcanvas-header border-bottom">
+                <h5 class="offcanvas-title fw-bold" id="boLocLabel"><i class="bi bi-funnel text-primary me-2"></i>Bộ lọc</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#boLoc" aria-label="Đóng"></button>
             </div>
-        </form>
-    </div>
-    <div class="col-lg-9 fade-in-up">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h4 class="fw-bold mb-0 text-dark d-flex align-items-center">
-                <i class="bi bi-search me-2 text-primary"></i> Kết quả @(ViewBag.Keyword != null ? $"tìm kiếm cho \"{ViewBag.Keyword}\"" : "sản phẩm")
-            </h4>
-        </div>
-        <div class="bg-white rounded-4 shadow-sm mb-4 p-3 border" style="border-color: #E2E8F0 !important;">
-            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
-                <div class="d-flex flex-wrap align-items-center gap-2">
-                    <span class="text-muted fw-medium me-2 small text-uppercase" style="letter-spacing: 0.5px;"><i class="bi bi-sort-down me-1"></i> Sắp xếp theo:</span>
-                    @{
-                        string GetSortClass(string? sort) => ViewBag.SortOrder == sort || (string.IsNullOrEmpty(ViewBag.SortOrder) && sort == "") ? "btn-primary text-white" : "btn-outline-primary bg-white text-primary";
-                        string BuildUrl(string? sort) => Url.Action("Index", new { categoryId = ViewBag.CategoryId, minPrice = ViewBag.MinPrice, maxPrice = ViewBag.MaxPrice, keyword = ViewBag.Keyword, sortOrder = sort }) ?? "#";
-                    }
-                    <a href="@BuildUrl("")" class="btn btn-sm rounded-pill px-3 fw-medium transition-all shadow-sm @GetSortClass("")">Mặc định</a>
-                    <a href="@BuildUrl("name_asc")" class="btn btn-sm rounded-pill px-3 fw-medium transition-all shadow-sm @GetSortClass("name_asc")">Tên A-Z</a>
-                    <a href="@BuildUrl("name_desc")" class="btn btn-sm rounded-pill px-3 fw-medium transition-all shadow-sm @GetSortClass("name_desc")">Tên Z-A</a>
-                    <a href="@BuildUrl("price_asc")" class="btn btn-sm rounded-pill px-3 fw-medium transition-all shadow-sm @GetSortClass("price_asc")">Giá tăng dần</a>
-                    <a href="@BuildUrl("price_desc")" class="btn btn-sm rounded-pill px-3 fw-medium transition-all shadow-sm @GetSortClass("price_desc")">Giá giảm dần</a>
-                    <a href="@BuildUrl("newest")" class="btn btn-sm rounded-pill px-3 fw-medium transition-all shadow-sm @GetSortClass("newest")">Mới nhất</a>
-                    <a href="@BuildUrl("oldest")" class="btn btn-sm rounded-pill px-3 fw-medium transition-all shadow-sm @GetSortClass("oldest")">Cũ nhất</a>
-                </div>
-                <div class="text-primary bg-light-accent px-3 py-1 rounded-pill small fw-bold">
-                    @(Model != null ? Model["total"] : 0) Sản phẩm
-                </div>
-            </div>
-        </div>
-        <div class="row g-4 mb-5">
-            @if (Model != null && Model["items"]!.Any())
-            {
-                var delay = 0.1;
-                foreach (var p in Model["items"]!)
-                {
-                    <div class="col-md-4 col-6 fade-in-up" style="animation-delay: @(delay)s">
-                        <div class="card card-product h-100 position-relative">
-                            @if ((int)p["soLuongTon"]! == 0)
-                            {
-                                <span class="badge bg-secondary position-absolute top-0 start-0 m-3 rounded-pill z-1 px-3 py-2 shadow-sm"><i class="bi bi-x-circle me-1"></i> Hết hàng</span>
-                            }
-                            <div class="bg-white text-center p-3 p-md-4 rounded-top-4" style="height: 200px; display: flex; align-items: center; justify-content: center;">
-                                <img src="@(string.IsNullOrEmpty(p["hinhAnh"]?.ToString()) ? "/images/no-image.png" : p["hinhAnh"])" onerror="this.onerror=null;this.src='/images/no-image.png';" class="img-fluid" style="max-height: 100%; max-width: 100%; object-fit: contain;" />
-                            </div>
-                            <div class="card-body d-flex flex-column border-top border-light">
-                                <div class="text-primary small mb-2 fw-bold text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px;">@p["tenDanhMuc"]</div>
-                                <h6 class="fw-bold text-dark mb-2" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; height: 40px; font-size: 0.95rem;">@p["tenSP"]</h6>
-                                <div class="d-flex align-items-center mb-3">
-                                    <div class="text-warning small me-2">
-                                        @{
-                                            var ratingIdx = p["diemDanhGiaTB"] != null ? Convert.ToDouble(p["diemDanhGiaTB"]) : 0;
-                                            var fullStarsIdx = (int)Math.Floor(ratingIdx);
-                                            var hasHalfStarIdx = ratingIdx - fullStarsIdx >= 0.5;
-                                            var emptyStarsIdx = 5 - fullStarsIdx - (hasHalfStarIdx ? 1 : 0);
+            <div class="offcanvas-body d-block p-3 p-lg-0 h-100">
+                <form method="get" asp-action="Index" class="sticky-lg-top overflow-y-auto hide-scrollbar" style="top: 96px; z-index: 10; max-height: calc(100vh - 116px);">
+                    <input type="hidden" name="keyword" value="@keyword" />
+                    <input type="hidden" name="categoryId" value="@catId" />
+                    <input type="hidden" name="sortOrder" value="@sort" />
+                    <div class="card border-0 shadow-sm rounded-4 mb-4">
+                        <div class="card-header bg-white border-0 pt-4 pb-0 px-4">
+                            <h5 class="fw-bold text-dark mb-0"><i class="bi bi-list-stars text-primary me-2"></i>Danh mục</h5>
+                        </div>
+                        <div class="card-body p-4">
+                            <ul class="list-unstyled mb-0">
+                                <li class="mb-3">
+                                    <a href="@Link(null, minP, maxP, keyword, sort)" class="text-decoration-none fw-bold @(catId == null ? "text-primary" : "text-dark hover-primary")">
+                                        <i class="bi bi-grid-fill me-2"></i>Tất cả sản phẩm
+                                    </a>
+                                </li>
+                                @foreach (var c in danhMuc)
+                                {
+                                    var con = c["danhMucCon"] ?? new JArray();
+                                    <li class="mb-3">
+                                        <a href="@Link((int?)c["categoryId"], minP, maxP, keyword, sort)" class="text-decoration-none fw-bold d-flex justify-content-between align-items-center @((int?)c["categoryId"] == catId ? "text-primary" : "text-dark hover-primary")">
+                                            <span>@c["tenDanhMuc"]</span>
+                                            @if (con.Any()) { <i class="bi bi-chevron-down small text-muted"></i> }
+                                        </a>
+                                        @if (con.Any())
+                                        {
+                                            <ul class="list-unstyled ms-3 mt-2 border-start border-2 border-primary border-opacity-25 ps-3">
+                                                @foreach (var cc in con)
+                                                {
+                                                    <li class="mb-2">
+                                                        <a href="@Link((int?)cc["categoryId"], minP, maxP, keyword, sort)" class="text-decoration-none small @((int?)cc["categoryId"] == catId ? "text-primary fw-bold" : "text-muted hover-primary")">@cc["tenDanhMuc"]</a>
+                                                    </li>
+                                                }
+                                            </ul>
                                         }
-                                        @for(int i=0; i<fullStarsIdx; i++){ <i class="bi bi-star-fill"></i> }
-                                        @if(hasHalfStarIdx){ <i class="bi bi-star-half"></i> }
-                                        @for(int i=0; i<emptyStarsIdx; i++){ <i class="bi bi-star"></i> }
-                                        @if(ratingIdx > 0) { <span class="text-muted ms-1">(@ratingIdx.ToString("0.0"))</span> }
-                                    </div>
-                                    <div class="small text-muted border-start ps-2">Còn @p["soLuongTon"]</div>
-                                </div>
-                                <div class="mt-auto">
-                                    <div class="fw-bold fs-5 text-danger">@(Convert.ToDecimal(p["gia"]).ToString("N0")) đ</div>
-                                </div>
-                            </div>
-                            <div class="product-actions">
-                                <a class="btn btn-primary rounded-pill w-100 fw-medium shadow-sm d-flex align-items-center justify-content-center" asp-action="Detail" asp-route-id="@p["productId"]">
-                                    <i class="bi bi-eye me-2"></i> Xem chi tiết
-                                </a>
-                            </div>
+                                    </li>
+                                }
+                            </ul>
                         </div>
                     </div>
-                    delay += 0.1;
-                }
-            }
-        </div>
-        @if (Model != null && Model["items"]!.Any() == false)
-        {
-            <div class="text-center py-5">
-                <i class="bi bi-search text-muted" style="font-size: 4rem;"></i>
-                <h5 class="fw-bold mt-3 text-dark">Không tìm thấy sản phẩm</h5>
-                <p class="text-muted">Vui lòng thử lại với từ khóa hoặc danh mục khác.</p>
-                <a asp-action="Index" class="btn btn-primary btn-rounded px-4 mt-2">Xem tất cả sản phẩm</a>
+
+                    <div class="card border-0 shadow-sm rounded-4 mb-3">
+                        <div class="card-header bg-white border-0 pt-4 pb-0 px-4">
+                            <h5 class="fw-bold text-dark mb-0"><i class="bi bi-cash-coin text-primary me-2"></i>Lọc theo giá</h5>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="mb-3">
+                                <select id="priceDropdown" class="form-select form-select-sm" onchange="setPriceRange(this.value)" aria-label="Khoảng giá có sẵn">
+                                    <option value="">-- Mức giá --</option>
+                                    <option value="0-1000000">Dưới 1 triệu</option>
+                                    <option value="1000000-5000000">Từ 1 - 5 triệu</option>
+                                    <option value="5000000-10000000">Từ 5 - 10 triệu</option>
+                                    <option value="10000000-">Trên 10 triệu</option>
+                                </select>
+                            </div>
+                            <div class="row g-2 mb-3">
+                                <div class="col-6">
+                                    <label class="form-label small text-muted" for="minPrice">Giá từ</label>
+                                    <input type="number" name="minPrice" id="minPrice" min="0" step="10000" class="form-control form-control-sm" value="@minP" placeholder="0" />
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label small text-muted" for="maxPrice">Đến</label>
+                                    <input type="number" name="maxPrice" id="maxPrice" min="0" step="10000" class="form-control form-control-sm" value="@maxP" placeholder="Không giới hạn" />
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-sm w-100 btn-rounded">Áp dụng</button>
+                        </div>
+                    </div>
+                </form>
             </div>
-        }
-        else if (Model != null && Model["items"]!.Any())
+        </div>
+    </div>
+
+    <div class="col-lg-9 fade-in-up">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h4 class="fw-bold mb-0 text-dark">@tieuDe</h4>
+            <span class="text-primary bg-light-accent px-3 py-1 rounded-pill small fw-bold">@(Model?["total"] ?? 0) sản phẩm</span>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            <button class="btn btn-outline-primary btn-sm rounded-pill px-3 d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#boLoc" aria-controls="boLoc">
+                <i class="bi bi-funnel me-1"></i> Bộ lọc
+            </button>
+            @if (!string.IsNullOrEmpty(keyword))
+            {
+                <span class="filter-chip">Từ khoá: @keyword <a href="@Link(catId, minP, maxP, null, sort)" aria-label="Bỏ từ khoá"><i class="bi bi-x"></i></a></span>
+            }
+            @if (catHienTai != null)
+            {
+                <span class="filter-chip">@catHienTai["tenDanhMuc"] <a href="@Link(null, minP, maxP, keyword, sort)" aria-label="Bỏ danh mục"><i class="bi bi-x"></i></a></span>
+            }
+            @if (minP != null || maxP != null)
+            {
+                var nhanGia = minP != null && maxP != null ? $"{minP:N0} – {maxP:N0} đ" : minP != null ? $"Từ {minP:N0} đ" : $"Đến {maxP:N0} đ";
+                <span class="filter-chip">@nhanGia <a href="@Link(catId, null, null, keyword, sort)" aria-label="Bỏ lọc giá"><i class="bi bi-x"></i></a></span>
+            }
+            @if (coLoc)
+            {
+                <a asp-action="Index" class="small text-muted text-decoration-none ms-1">Xoá tất cả</a>
+            }
+            <div class="ms-auto d-flex align-items-center gap-2">
+                <label for="sortSelect" class="small text-muted text-nowrap mb-0"><i class="bi bi-sort-down me-1"></i>Sắp xếp</label>
+                <select id="sortSelect" class="form-select form-select-sm rounded-pill" style="width: auto;" onchange="location.href = this.value">
+                    @foreach (var (val, nhan) in sorts)
+                    {
+                        <option value="@Link(catId, minP, maxP, keyword, val)" selected="@(sort == val)">@nhan</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        @if (Model != null && Model["items"]!.Any())
         {
+            <div class="row g-4">
+                @foreach (var p in Model["items"]!)
+                {
+                    <div class="col-xl-4 col-md-4 col-6">
+                        <partial name="_ProductCard" model="p" />
+                    </div>
+                }
+            </div>
+
             var totalItems = (int)Model["total"]!;
             var pageSize = (int)Model["pageSize"]!;
             var currentPage = (int)Model["page"]!;
             var totalPages = (int)Math.Ceiling((double)totalItems / pageSize);
             if (totalPages > 1)
             {
-                <div class="d-flex justify-content-center mt-5 mb-4 fade-in-up">
-                    <nav aria-label="Page navigation">
-                        <ul class="pagination pagination-lg gap-2 mb-0">
-                            <li class="page-item @(currentPage == 1 ? "disabled" : "")">
-                                <a class="page-link rounded-circle d-flex align-items-center justify-content-center shadow-sm border-0 bg-white text-primary" style="width: 45px; height: 45px;" asp-action="Index" asp-route-page="@(currentPage - 1)" asp-route-keyword="@ViewBag.Keyword" asp-route-categoryId="@ViewBag.CategoryId" asp-route-minPrice="@ViewBag.MinPrice" asp-route-maxPrice="@ViewBag.MaxPrice" asp-route-sortOrder="@ViewBag.SortOrder">
-                                    <i class="bi bi-chevron-left"></i>
-                                </a>
-                            </li>
-                            @for (int i = 1; i <= totalPages; i++)
+                // Chỉ hiện trang đầu, trang cuối và các trang quanh trang hiện tại
+                var hienThi = Enumerable.Range(1, totalPages).Where(i => i == 1 || i == totalPages || Math.Abs(i - currentPage) <= 1).ToList();
+                <nav aria-label="Phân trang">
+                    <ul class="pager">
+                        <li class="@(currentPage == 1 ? "disabled" : "")">
+                            @if (currentPage == 1) { <span><i class="bi bi-chevron-left"></i></span> }
+                            else { <a href="@Link(catId, minP, maxP, keyword, sort, currentPage - 1)" aria-label="Trang trước"><i class="bi bi-chevron-left"></i></a> }
+                        </li>
+                        @for (int k = 0; k < hienThi.Count; k++)
+                        {
+                            var i = hienThi[k];
+                            if (k > 0 && i - hienThi[k - 1] > 1)
                             {
-                                <li class="page-item">
-                                    <a class="page-link rounded-circle d-flex align-items-center justify-content-center fw-bold shadow-sm border-0 @(currentPage == i ? "bg-primary text-white" : "bg-white text-primary")" style="width: 45px; height: 45px;" asp-action="Index" asp-route-page="@i" asp-route-keyword="@ViewBag.Keyword" asp-route-categoryId="@ViewBag.CategoryId" asp-route-minPrice="@ViewBag.MinPrice" asp-route-maxPrice="@ViewBag.MaxPrice" asp-route-sortOrder="@ViewBag.SortOrder">@i</a>
-                                </li>
+                                <li class="gap"><span>…</span></li>
                             }
-                            <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
-                                <a class="page-link rounded-circle d-flex align-items-center justify-content-center shadow-sm border-0 bg-white text-primary" style="width: 45px; height: 45px;" asp-action="Index" asp-route-page="@(currentPage + 1)" asp-route-keyword="@ViewBag.Keyword" asp-route-categoryId="@ViewBag.CategoryId" asp-route-minPrice="@ViewBag.MinPrice" asp-route-maxPrice="@ViewBag.MaxPrice" asp-route-sortOrder="@ViewBag.SortOrder">
-                                    <i class="bi bi-chevron-right"></i>
-                                </a>
+                            <li class="@(i == currentPage ? "active" : "")">
+                                @if (i == currentPage) { <span aria-current="page">@i</span> }
+                                else { <a href="@Link(catId, minP, maxP, keyword, sort, i)">@i</a> }
                             </li>
-                        </ul>
-                    </nav>
-                </div>
+                        }
+                        <li class="@(currentPage == totalPages ? "disabled" : "")">
+                            @if (currentPage == totalPages) { <span><i class="bi bi-chevron-right"></i></span> }
+                            else { <a href="@Link(catId, minP, maxP, keyword, sort, currentPage + 1)" aria-label="Trang sau"><i class="bi bi-chevron-right"></i></a> }
+                        </li>
+                    </ul>
+                </nav>
             }
+        }
+        else
+        {
+            <div class="text-center py-5 bg-white rounded-4 shadow-sm">
+                <i class="bi bi-search text-muted" style="font-size: 4rem;"></i>
+                <h5 class="fw-bold mt-3 text-dark">Không tìm thấy sản phẩm</h5>
+                <p class="text-muted">Thử từ khoá khác, bỏ bớt bộ lọc hoặc chọn danh mục khác.</p>
+                <a asp-action="Index" class="btn btn-primary btn-rounded px-4 mt-2">@(coLoc ? "Xoá bộ lọc" : "Xem tất cả sản phẩm")</a>
+            </div>
         }
     </div>
 </div>
 @section Scripts {
 <script>
     function setPriceRange(val) {
-        if(!val) {
-            document.getElementById('minPrice').value = '';
-            document.getElementById('maxPrice').value = '';
-            return;
-        }
-        const parts = val.split('-');
+        const parts = (val || '-').split('-');
         document.getElementById('minPrice').value = parts[0] || '';
         document.getElementById('maxPrice').value = parts[1] || '';
     }

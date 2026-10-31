@@ -29,6 +29,19 @@ builder.Services.AddAuthentication(options =>
         ValidAudience = builder.Configuration["Jwt:Audience"],
         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
     };
+    // Token còn hạn 7 ngày nên phải kiểm tra lại trạng thái tài khoản ở mỗi request:
+    // tài khoản bị khoá (hoặc đã xoá) mất quyền ngay, không chờ token hết hạn
+    options.Events = new JwtBearerEvents
+    {
+        OnTokenValidated = async ctx =>
+        {
+            var id = ctx.Principal?.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            var db = ctx.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
+            var conHoatDong = int.TryParse(id, out var userId)
+                && await db.Users.AnyAsync(u => u.UserId == userId && u.TrangThai);
+            if (!conHoatDong) ctx.Fail("Tài khoản đã bị khoá hoặc không còn tồn tại.");
+        }
+    };
 });
 builder.Services.AddAuthorization();
 builder.Services.AddMemoryCache();
@@ -36,6 +49,8 @@ builder.Services.AddScoped<TokenService>();
 builder.Services.AddScoped<EmailService>();
 builder.Services.AddScoped<RecommendationService>();
 builder.Services.AddScoped<CareService>();
+builder.Services.AddScoped<NhapKhoExcelService>();
+builder.Services.AddSingleton<OtpService>();
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowWebApps", policy =>

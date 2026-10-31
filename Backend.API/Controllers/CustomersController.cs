@@ -115,7 +115,7 @@ public class CustomersController : ControllerBase
     [HttpGet("care")]
     public async Task<IActionResult> CanChamSoc([FromQuery] string? loai)
     {
-        var tatCa = await _care.LayDanhSachAsync();
+        var tatCa = await _care.LayDanhSachAsync(await Services.PhamViChiNhanh.LayAsync(_db, User));
         var ds = string.IsNullOrEmpty(loai) ? tatCa : tatCa.Where(t => t.Loai == loai).ToList();
         var homNay = DateTime.Today;
         return Ok(new
@@ -132,7 +132,7 @@ public class CustomersController : ControllerBase
     {
         if (!CareTaskType.TatCa.Contains(dto.Loai)) return BadRequest(new { message = "Loại việc không hợp lệ." });
         if (!CareResult.TatCa.Contains(dto.KetQua)) return BadRequest(new { message = "Kết quả không hợp lệ." });
-        var task = (await _care.LayDanhSachAsync()).FirstOrDefault(t => t.Loai == dto.Loai && t.ThamChieuId == dto.ThamChieuId);
+        var task = (await _care.LayDanhSachAsync(await Services.PhamViChiNhanh.LayAsync(_db, User))).FirstOrDefault(t => t.Loai == dto.Loai && t.ThamChieuId == dto.ThamChieuId);
         if (task == null) return NotFound(new { message = "Việc này không còn trong danh sách (có thể đã được xử lý)." });
 
         if (dto.KetQua == CareResult.DaGuiEmail)

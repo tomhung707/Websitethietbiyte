@@ -18,6 +18,7 @@ public class ProductsController : BaseAdminController
     {
         ViewBag.Categories = await _api.GetAsync<List<JObject>>("api/categories") ?? new List<JObject>();
         ViewBag.Suppliers = await _api.GetAsync<List<JObject>>("api/suppliers") ?? new List<JObject>();
+        ViewBag.ChiNhanh = (await _api.GetAsync<JObject>("api/chinhanh"))?["danhSach"]?.ToObject<List<JObject>>() ?? new List<JObject>();
     }
     public async Task<IActionResult> Create()
     {
@@ -105,6 +106,7 @@ public class ProductsController : BaseAdminController
         var vm = new ProductVM
         {
             ProductId = p.Value<int>("productId"),
+            MaSP = p.Value<string>("maSP"),
             TenSP = p.Value<string>("tenSP") ?? "",
             MoTa = p.Value<string>("moTa"),
             ThongSoKyThuat = p.Value<string>("thongSoKyThuat"),
