@@ -26,6 +26,10 @@
         <div class="text-muted small">Đặt lúc @(Model.Value<DateTime>("ngayDat").ToString("HH:mm, dd/MM/yyyy"))</div>
     </div>
     <div class="d-flex flex-wrap gap-2">
+        @if (Model["soHoaDon"]?.Type == JTokenType.Integer)
+        {
+            <a asp-action="HoaDon" asp-route-id="@Model["orderId"]" target="_blank" class="btn btn-outline-primary rounded-pill px-3"><i class="bi bi-receipt me-1"></i>Xem trước hoá đơn @Model["kyHieuHoaDon"]-@(Model.Value<int>("soHoaDon").ToString("00000000"))</a>
+        }
         @if (coTheHuy)
         {
             <form asp-action="CapNhatTrangThai" asp-route-id="@Model["orderId"]" method="post" class="m-0 form-huy-don">
@@ -93,6 +97,27 @@
             <div class="d-flex justify-content-between pt-2 border-top mt-2">
                 <span class="fw-semibold">Tổng tiền</span>
                 <span class="fs-5 fw-bold text-danger">@Convert.ToDecimal(Model["tongTien"]).ToString("N0") đ</span>
+            </div>
+            <div class="small mt-3 pt-2 border-top">
+                <span class="text-muted"><i class="bi bi-receipt me-1"></i>Yêu cầu hoá đơn:</span>
+                @if (Model.Value<bool>("xuatHoaDon"))
+                {
+                    var loaiHD = Model.Value<string>("loaiNguoiMuaHD");
+                    <span class="badge bg-light text-dark border">@(loaiHD switch { "DoanhNghiep" => "Doanh nghiệp / tổ chức", "HoKinhDoanh" => "Hộ kinh doanh", _ => "Cá nhân" })</span>
+                    <div class="fw-semibold">@Model["tenNguoiMuaHD"]</div>
+                    @if (!string.IsNullOrEmpty(Model.Value<string>("maSoThueHD"))) { <div>MST: @Model["maSoThueHD"]</div> }
+                    @if (!string.IsNullOrEmpty(Model.Value<string>("soDinhDanhHD"))) { <div>Số định danh: @Model["soDinhDanhHD"]</div> }
+                    <div class="text-muted">@Model["diaChiHD"]</div>
+                    @if (!string.IsNullOrEmpty(Model.Value<string>("emailHD"))) { <div>Email nhận: @Model["emailHD"]</div> }
+                }
+                else
+                {
+                    <span>Không, hoá đơn không ghi thông tin người mua</span>
+                }
+                <div class="mt-1">
+                    <span class="text-muted">Trạng thái hoá đơn:</span>
+                    @(Model["soHoaDon"]?.Type == JTokenType.Integer ? "Đã lập bản xem trước, chưa phát hành (chưa kết nối hệ thống hoá đơn điện tử)" : "Chưa lập (lập khi đơn đã giao)")
+                </div>
             </div>
         </div>
     </div>

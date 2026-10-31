@@ -31,6 +31,12 @@ public class OrdersController : Controller
         else TempData["Loi"] = loi ?? "Không thể hủy đơn hàng này.";
         return RedirectToAction("Detail", new { id });
     }
+    public async Task<IActionResult> HoaDon(int id)
+    {
+        var hd = await _api.GetAsync<JObject>($"api/orders/{id}/hoa-don");
+        if (hd == null) { TempData["Loi"] = "Đơn hàng chưa có hoá đơn (hoá đơn được lập khi đơn đã giao)."; return RedirectToAction("Detail", new { id }); }
+        return View(hd);
+    }
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ReOrder(int id, [FromServices] CartService cartService)

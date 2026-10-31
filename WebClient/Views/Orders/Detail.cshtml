@@ -101,6 +101,15 @@
             {
                 <a asp-controller="Warranty" asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4"><i class="bi bi-shield-check me-1"></i>Yêu cầu bảo hành / đổi trả</a>
             }
+            @if (Model["soHoaDon"]?.Type == JTokenType.Integer)
+            {
+                <a asp-action="HoaDon" asp-route-id="@Model["orderId"]" target="_blank" class="btn btn-outline-primary rounded-pill px-4"><i class="bi bi-receipt me-1"></i>Xem trước hoá đơn</a>
+                <span class="small text-muted align-self-center">Hoá đơn chưa phát hành trên hệ thống hoá đơn điện tử</span>
+            }
+            else if (Model.Value<bool>("xuatHoaDon"))
+            {
+                <span class="small text-muted align-self-center"><i class="bi bi-receipt me-1"></i>Đã ghi nhận yêu cầu ghi thông tin người mua, hoá đơn được lập sau khi đơn giao thành công</span>
+            }
             <form asp-action="ReOrder" method="post" asp-route-id="@Model["orderId"]">
                 <button type="submit" class="btn btn-primary rounded-pill px-4"><i class="bi bi-cart-plus me-1"></i>Mua lại đơn này</button>
             </form>

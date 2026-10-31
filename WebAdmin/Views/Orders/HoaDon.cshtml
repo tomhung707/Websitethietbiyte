@@ -1,0 +1,139 @@
+@using Newtonsoft.Json.Linq
+@model JObject
+@{
+    Layout = null;
+    var ban = Model["nguoiBan"]!;
+    var mua = Model["nguoiMua"]!;
+    var ngay = Model.Value<DateTime>("ngayLapHoaDon");
+    var kyHieu = $"{Model["mauSo"]}{Model["kyHieuHoaDon"]}";
+    string Tien(JToken? t) => t?.Type is JTokenType.Integer or JTokenType.Float ? t.Value<decimal>().ToString("N0") : "";
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hoá đơn @kyHieu - @(Model.Value<int>("soHoaDon").ToString("00000000"))</title>
+    <style>
+        body { font-family: "Times New Roman", serif; color: #111; background: #eef1f5; margin: 0; }
+        .to-giay { width: 210mm; min-height: 297mm; margin: 16px auto; background: #fff; padding: 14mm 14mm; box-sizing: border-box; box-shadow: 0 2px 12px rgba(0,0,0,.12); }
+        .dau { display: flex; justify-content: space-between; gap: 16px; }
+        h1 { color: #0E5E6F; font-size: 22px; margin: 0 0 4px; text-align: center; }
+        .giua { text-align: center; }
+        .nho { font-size: 13px; }
+        .khung { border: 1px solid #999; padding: 8px 10px; margin-top: 10px; font-size: 14px; line-height: 1.6; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13.5px; }
+        th, td { border: 1px solid #999; padding: 5px 6px; }
+        th { background: #E3F4F4; }
+        .so { text-align: right; white-space: nowrap; }
+        .giua-o { text-align: center; }
+        .ky { display: flex; justify-content: space-between; margin-top: 18px; text-align: center; font-size: 14px; }
+        .ghi-chu { margin-top: 24px; font-size: 12px; color: #666; text-align: center; border-top: 1px dashed #bbb; padding-top: 8px; }
+        .nut { text-align: center; margin: 16px; font-family: system-ui, sans-serif; }
+        .nut button, .nut a { background: #0E5E6F; color: #fff; border: 0; border-radius: 999px; padding: 8px 20px; font-size: 14px; cursor: pointer; text-decoration: none; margin: 0 4px; }
+        .nut a { background: #6b7280; }
+        .chua-phat-hanh { border: 1px solid #d97706; background: #fffbeb; color: #92400e; padding: 8px 12px; margin-bottom: 12px; font-family: system-ui, sans-serif; font-size: 13px; }
+        @@media print { body { background: #fff; } .to-giay { margin: 0; box-shadow: none; } .nut { display: none; } @@page { size: A4; margin: 0; } }
+    </style>
+</head>
+<body>
+    <div class="nut">
+        <button type="button" onclick="window.print()">In / Lưu PDF</button>
+        <a href="@Url.Action("Detail", new { id = Model["orderId"] })">Quay lại đơn hàng</a>
+    </div>
+    <div class="to-giay">
+        @if (Model.Value<bool?>("daPhatHanh") != true)
+        {
+            <div class="chua-phat-hanh">Chưa phát hành: hoá đơn chỉ có giá trị khi đã được ký số và cấp mã của cơ quan thuế trên hệ thống hoá đơn điện tử. Bản này dùng để đối chiếu nội dung.</div>
+        }
+<div class="dau">
+            <div class="nho" style="flex:1">
+                <b>@ban["ten"]</b><br />
+                Mã số thuế: <b>@ban["maSoThue"]</b><br />
+                Địa chỉ: @ban["diaChi"]<br />
+                Điện thoại: @ban["dienThoai"]
+            </div>
+            <div class="nho" style="text-align:right">
+                Ký hiệu: <b>@kyHieu</b><br />
+                Số: <b style="color:#c00">@(Model.Value<int>("soHoaDon").ToString("00000000"))</b>
+            </div>
+        </div>
+        <div class="giua" style="margin-top:12px">
+            <h1>HÓA ĐƠN GIÁ TRỊ GIA TĂNG</h1>
+            <div class="nho"><i>(Bản xem trước, chưa phải hóa đơn đã phát hành)</i></div>
+            <div class="nho">Ngày @ngay.Day.ToString("00") tháng @ngay.Month.ToString("00") năm @ngay.Year</div>
+        </div>
+
+        <div class="khung">
+            @if (mua.Value<bool>("laNguoiTieuDung"))
+            {
+                <div>Người mua: <b>Bán cho người tiêu dùng</b></div>
+            }
+            else if (mua.Value<string>("loai") == "DoanhNghiep")
+            {
+                <div>Tên đơn vị: <b>@mua["ten"]</b></div>
+                <div>Mã số thuế: <b>@mua["maSoThue"]</b></div>
+                <div>Địa chỉ: @mua["diaChi"]</div>
+            }
+            else if (mua.Value<string>("loai") == "HoKinhDoanh")
+            {
+                <div>Tên hộ kinh doanh: <b>@mua["ten"]</b></div>
+                <div>Mã số thuế: <b>@mua["maSoThue"]</b></div>
+                <div>Địa chỉ: @mua["diaChi"]</div>
+            }
+            else
+            {
+                <div>Họ tên người mua: <b>@mua["ten"]</b></div>
+                @if (!string.IsNullOrEmpty(mua.Value<string>("soDinhDanh")))
+                {
+                    <div>Số định danh cá nhân: <b>@mua["soDinhDanh"]</b></div>
+                }
+                <div>Địa chỉ: @mua["diaChi"]</div>
+            }
+            <div>Hình thức thanh toán: @Model["hinhThucThanhToan"] &nbsp;·&nbsp; Đơn hàng: #@Model["orderId"]</div>
+        </div>
+
+        <table>
+            <thead>
+                <tr><th>STT</th><th>Tên hàng hóa, dịch vụ</th><th>ĐVT</th><th>Số lượng</th><th>Đơn giá</th><th>Thành tiền</th><th>Thuế suất</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var d in Model["dong"]!)
+                {
+                    <tr>
+                        <td class="giua-o">@d["stt"]</td>
+                        <td>@d["tenHang"]</td>
+                        <td class="giua-o">@d["donViTinh"]</td>
+                        <td class="giua-o">@d["soLuong"]</td>
+                        <td class="so">@Tien(d["donGia"])</td>
+                        <td class="so">@Tien(d["thanhTien"])</td>
+                        <td class="giua-o">@d["thueSuat"]%</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                @foreach (var t in Model["theoThue"]!)
+                {
+                    <tr>
+                        <td colspan="5" class="so">Thuế suất @t["thueSuat"]%: tiền chưa thuế @Tien(t["tienChuaThue"]) · tiền thuế GTGT</td>
+                        <td class="so">@Tien(t["tienThue"])</td><td></td>
+                    </tr>
+                }
+                <tr><td colspan="5" class="so">Cộng tiền hàng, dịch vụ (chưa thuế)</td><td class="so">@Tien(Model["tongChuaThue"])</td><td></td></tr>
+                <tr><td colspan="5" class="so">Tổng tiền thuế GTGT</td><td class="so">@Tien(Model["tongThue"])</td><td></td></tr>
+                <tr><td colspan="5" class="so"><b>Tổng tiền thanh toán</b></td><td class="so"><b>@Tien(Model["tongThanhToan"])</b></td><td></td></tr>
+            </tfoot>
+        </table>
+        <div style="margin-top:8px;font-size:14px">Số tiền viết bằng chữ: <b><i>@Model["bangChu"]</i></b></div>
+
+        <div class="ky">
+            <div style="flex:1"><b>Người mua hàng</b><br /><i class="nho">(Chữ ký số nếu có)</i></div>
+            <div style="flex:1"><b>Người bán hàng</b><br /><i class="nho">(Chữ ký số)</i></div>
+        </div>
+        <div class="ghi-chu">
+            Bản thể hiện mô phỏng phục vụ đồ án, chưa có chữ ký số và mã của cơ quan thuế, không có giá trị kê khai thuế.<br />
+            Nội dung theo Nghị định 254/2026/NĐ-CP về hóa đơn, chứng từ.
+        </div>
+    </div>
+</body>
+</html>
