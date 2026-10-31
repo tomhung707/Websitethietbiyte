@@ -93,24 +93,43 @@
 
 @if (suKien.Count > 0)
 {
-    @* Banner chương trình: hiện nguyên khung ảnh (không cắt), mỗi banner một ô bằng nhau *@
+    @* Banner sự kiện: khung 2:1 (ảnh chuẩn 1600×800), tự chuyển; bên cạnh là danh sách chương trình để chọn *@
     <section class="h-section container" aria-labelledby="h-chuongtrinh">
         <div class="h-shelf-head">
             <h2 id="h-chuongtrinh" class="h-shelf-title">Chương trình ưu đãi hiện tại</h2>
+            <span class="h-shelf-note">@suKien.Count chương trình</span>
         </div>
-        <div class="h-events">
-            @for (int i = 0; i < Math.Min(suKien.Count, 3); i++)
+        <div class="h-banner @(suKien.Count > 1 ? "h-banner-nhieu" : "")" data-banner>
+            <div class="h-banner-stage">
+                @for (int i = 0; i < suKien.Count; i++)
+                {
+                    var e = suKien[i];
+                    <a href="@(string.IsNullOrEmpty(e.Value<string>("duongDan")) ? Url.Action("Index", "Products") : e["duongDan"])" class="h-banner-slide @(i == 0 ? "is-on" : "")" data-i="@i" tabindex="@(i == 0 ? 0 : -1)" aria-hidden="@(i == 0 ? "false" : "true")">
+                        <img src="@e["hinhAnh"]" alt="@e["tenSuKien"]" width="1600" height="800" loading="@(i == 0 ? "eager" : "lazy")" onerror="this.onerror=null;this.src='/images/no-image.png';" />
+                    </a>
+                }
+                @if (suKien.Count > 1)
+                {
+                    <button type="button" class="h-banner-nut h-banner-truoc" data-buoc="-1" aria-label="Banner trước"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+                    <button type="button" class="h-banner-nut h-banner-sau" data-buoc="1" aria-label="Banner sau"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+                }
+            </div>
+            @if (suKien.Count > 1)
             {
-                var e = suKien[i];
-                var den = e.Value<DateTime?>("ngayKetThuc");
-                <a href="@(string.IsNullOrEmpty(e.Value<string>("duongDan")) ? Url.Action("Index", "Products") : e["duongDan"])" class="h-event fade-in-up" style="transition-delay:@(i * 80)ms">
-                    <span class="h-event-img"><img src="@e["hinhAnh"]" alt="@e["tenSuKien"]" loading="lazy" /></span>
-                    <span class="h-event-body">
-                        <span class="h-event-name">@e["tenSuKien"]</span>
-                        @if (den.HasValue) { <span class="h-event-date">Đến hết @den.Value.ToString("dd/MM/yyyy")</span> }
-                    </span>
-                    <i class="bi bi-arrow-right h-event-go" aria-hidden="true"></i>
-                </a>
+                <ol class="h-banner-list">
+                    @for (int i = 0; i < suKien.Count; i++)
+                    {
+                        var ketThuc = suKien[i].Value<DateTime>("ngayKetThuc");
+                        var conNgay = (ketThuc.Date - DateTime.Today).Days;
+                        <li>
+                            <button type="button" class="h-banner-item @(i == 0 ? "is-on" : "")" data-i="@i" aria-current="@(i == 0 ? "true" : null)">
+                                <span class="h-banner-ten">@suKien[i]["tenSuKien"]</span>
+                                <span class="h-banner-han">@(conNgay <= 0 ? "Kết thúc hôm nay" : conNgay <= 7 ? $"Còn {conNgay} ngày" : $"Đến {ketThuc:dd/MM}")</span>
+                                <span class="h-banner-tien" aria-hidden="true"></span>
+                            </button>
+                        </li>
+                    }
+                </ol>
             }
         </div>
     </section>
@@ -358,6 +377,23 @@
                 khoi.querySelectorAll('.h-fact').forEach(f => f.hidden = f.dataset.i !== i);
                 disc.className = 'h-disc h-' + a.dataset.nen;
             }));
+        }
+
+        // Banner sự kiện: tự chuyển 6 giây, dừng khi rê chuột / đang chọn / tab ẩn; bấm tên hoặc mũi tên để đổi
+        const banner = document.querySelector('[data-banner]');
+        if (banner) {
+            const slide = [...banner.querySelectorAll('.h-banner-slide')], muc = [...banner.querySelectorAll('.h-banner-item')];
+            let hien = 0, hen = null;
+            const den = i => {
+                hien = (i + slide.length) % slide.length;
+                slide.forEach((s, k) => { s.classList.toggle('is-on', k === hien); s.tabIndex = k === hien ? 0 : -1; s.setAttribute('aria-hidden', k !== hien); });
+                muc.forEach((m, k) => { m.classList.toggle('is-on', k === hien); if (k === hien) m.setAttribute('aria-current', 'true'); else m.removeAttribute('aria-current'); });
+                chay();
+            };
+            const chay = () => { clearTimeout(hen); if (!giam && slide.length > 1) hen = setTimeout(() => { if (!document.hidden && !banner.matches(':hover, :focus-within')) den(hien + 1); else chay(); }, 6000); };
+            muc.forEach(m => m.addEventListener('click', () => den(+m.dataset.i)));
+            banner.querySelectorAll('[data-buoc]').forEach(b => b.addEventListener('click', () => den(hien + +b.dataset.buoc)));
+            chay();
         }
 
         // Video: dừng khi người dùng muốn giảm chuyển động

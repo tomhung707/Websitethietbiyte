@@ -28,8 +28,9 @@ namespace Backend.API.Controllers
         public async Task<ActionResult<IEnumerable<Event>>> GetActiveEvents()
         {
             return await _context.Events
-                .Where(e => e.TrangThai && e.NgayBatDau <= DateTime.Now && e.NgayKetThuc >= DateTime.Now)
-                .OrderByDescending(e => e.EventId)
+                // Ngày kết thúc tính trọn ngày (form nhập theo ngày, lưu 00:00)
+                .Where(e => e.TrangThai && e.NgayBatDau <= DateTime.Now && e.NgayKetThuc >= DateTime.Today)
+                .OrderBy(e => e.NgayKetThuc)
                 .ToListAsync();
         }
 

@@ -165,7 +165,7 @@
     
     function deleteImage(imageId) {
         if (!confirm('Bạn có chắc chắn muốn xóa ảnh này khỏi hệ thống?')) return;
-        fetch('/Products/DeleteImage?imageId=' + imageId, { method: 'POST' })
+        fetch('/Products/DeleteImage?imageId=' + imageId, { method: 'POST', headers: { RequestVerificationToken: document.querySelector('input[name="__RequestVerificationToken"]').value } })
         .then(res => res.json())
         .then(data => {
             if (data.success) {

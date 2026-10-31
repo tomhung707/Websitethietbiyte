@@ -8,6 +8,7 @@
     <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Thêm sự kiện mới</a>
 </div>
 
+@Html.AntiForgeryToken()
 <div class="card shadow mb-4">
     <div class="card-body">
         <div class="table-responsive">
@@ -15,7 +16,7 @@
                 <thead class="table-light">
                     <tr>
                         <th width="50">ID</th>
-                        <th width="150">Hình ảnh</th>
+                        <th width="200">Banner</th>
                         <th>Tên sự kiện</th>
                         <th>Đường dẫn</th>
                         <th>Thời hạn</th>
@@ -28,20 +29,14 @@
                     {
                         var ngayBatDau = Convert.ToDateTime(item["ngayBatDau"]);
                         var ngayKetThuc = Convert.ToDateTime(item["ngayKetThuc"]);
-                        var isHethan = ngayKetThuc < DateTime.Now;
+                        var isHethan = ngayKetThuc.Date < DateTime.Today;
+                        var isSapToi = ngayBatDau > DateTime.Now;
                         var isTrangThai = Convert.ToBoolean(item["trangThai"]);
                         
                         <tr>
                             <td>@item["eventId"]</td>
                             <td>
-                                @{
-                                    string hinhAnhUrl = item["hinhAnh"]?.ToString() ?? "";
-                                    if (hinhAnhUrl.StartsWith("/images/"))
-                                    {
-                                        hinhAnhUrl = "https://localhost:7001" + hinhAnhUrl;
-                                    }
-                                }
-                                <img src="@hinhAnhUrl" class="img-thumbnail" style="max-height: 80px" />
+                                <img src="@item["hinhAnh"]" alt="" class="rounded border w-100" style="aspect-ratio: 2 / 1; object-fit: cover; max-width: 200px" loading="lazy" onerror="this.onerror=null;this.src='/images/no-image.png';" />
                             </td>
                             <td class="fw-bold">@item["tenSuKien"]</td>
                             <td>
@@ -63,14 +58,10 @@
                                 </div>
                             </td>
                             <td>
-                                @if (isTrangThai && !isHethan)
-                                {
-                                    <span class="badge bg-success">Đang hiển thị</span>
-                                }
-                                else if (!isTrangThai)
-                                {
-                                    <span class="badge bg-secondary">Đã ẩn</span>
-                                }
+                                @if (!isTrangThai) { <span class="badge bg-secondary">Đã ẩn</span> }
+                                else if (isHethan) { <span class="badge bg-danger">Hết hạn</span> }
+                                else if (isSapToi) { <span class="badge bg-info text-dark">Sắp diễn ra</span> }
+                                else { <span class="badge bg-success">Đang hiển thị</span> }
                             </td>
                             <td>
                                 <a asp-action="Edit" asp-route-id="@item["eventId"]" class="btn btn-sm btn-info text-white"><i class="bi bi-pencil"></i> Sửa</a>
@@ -103,7 +94,7 @@
                 cancelButtonText: 'Hủy'
             }).then((result) => {
                 if (result.isConfirmed) {
-                    $.post('/Events/Delete/' + id, function(res) {
+                    $.ajax({ url: '/Events/Delete/' + id, type: 'POST', headers: { RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val() } }).done(function(res) {
                         if (res.success) {
                             location.reload();
                         } else {

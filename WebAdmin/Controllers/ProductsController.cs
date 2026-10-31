@@ -9,7 +9,7 @@ public class ProductsController : BaseAdminController
     public ProductsController(ApiClient api) => _api = api;
     public async Task<IActionResult> Index(string? keyword, int page = 1)
     {
-        var url = $"api/products?page={page}&pageSize=15" + (string.IsNullOrEmpty(keyword) ? "" : $"&keyword={keyword}");
+        var url = $"api/products?page={page}&pageSize=15" + (string.IsNullOrEmpty(keyword) ? "" : $"&keyword={Uri.EscapeDataString(keyword)}");
         var data = await _api.GetAsync<JObject>(url);
         ViewBag.Keyword = keyword;
         return View(data);
@@ -41,11 +41,8 @@ public class ProductsController : BaseAdminController
         var (ok, loi, result) = await _api.PostAsync<JObject>("api/products", vm);
         if (!ok) { ViewBag.Loi = ApiClient.DocLoi(loi); await NapDanhSachChonAsync(); return View(vm); }
         var newId = result?.Value<int>("productId") ?? 0;
-        if (newId > 0)
-        {
-            await LuuAnhPhuAsync(newId, vm.HinhAnhPhu);
-            await LuuAnhPhuLinksAsync(newId, vm.HinhAnhPhuLinks);
-        }
+        if (newId > 0 && await LuuAnhPhuAsync(newId, vm.HinhAnhPhu) is string loiPhu) TempData["Loi"] = loiPhu;
+        if (newId > 0) await LuuAnhPhuLinksAsync(newId, vm.HinhAnhPhuLinks);
         TempData["Thanhcong"] = "Thêm sản phẩm thành công";
         return RedirectToAction("Index");
     }
@@ -86,11 +83,13 @@ public class ProductsController : BaseAdminController
                    .Select(u => u.Trim())
                    .Where(u => !string.IsNullOrEmpty(u))
                    .ToList();
-    private async Task LuuAnhPhuAsync(int productId, List<IFormFile>? files)
+    // Trả về lỗi để báo cho người nhập (trước đây ảnh phụ lỗi bị bỏ qua mà vẫn báo thành công)
+    private async Task<string?> LuuAnhPhuAsync(int productId, List<IFormFile>? files)
     {
-        var (urls, _) = await _api.UploadAnhAsync("products", files);
+        var (urls, loi) = await _api.UploadAnhAsync("products", files);
         if (urls.Count > 0)
             await _api.PostAsync<object>($"api/products/{productId}/anh", urls);
+        return loi != null ? "Sản phẩm đã lưu nhưng ảnh phụ chưa tải lên được: " + ApiClient.DocLoi(loi) : null;
     }
     private async Task LuuAnhPhuLinksAsync(int productId, string? links)
     {
@@ -137,7 +136,7 @@ public class ProductsController : BaseAdminController
 
         var (ok, loi) = await _api.PutAsync($"api/products/{id}", vm);
         if (!ok) { ViewBag.Loi = ApiClient.DocLoi(loi); await NapDanhSachChonAsync(); return View(vm); }
-        await LuuAnhPhuAsync(id, vm.HinhAnhPhu);
+        if (await LuuAnhPhuAsync(id, vm.HinhAnhPhu) is string loiPhu) TempData["Loi"] = loiPhu;
         await LuuAnhPhuLinksAsync(id, vm.HinhAnhPhuLinks);
         TempData["Thanhcong"] = "Cập nhật sản phẩm thành công";
         return RedirectToAction("Index");
@@ -152,6 +151,7 @@ public class ProductsController : BaseAdminController
     }
 
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteImage(int imageId)
     {
         var (ok, loi) = await _api.DeleteAsync($"api/products/anh/{imageId}");

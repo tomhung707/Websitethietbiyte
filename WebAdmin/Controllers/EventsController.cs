@@ -17,35 +17,39 @@ public class EventsController : BaseAdminController
         return View(data ?? new List<JObject>());
     }
 
-    public async Task<IActionResult> Create()
+    // Danh mục + sản phẩm (chỉ id, tên, danh mục) cho ô chọn đường dẫn banner; nạp lại mỗi lần trả form
+    private async Task<IActionResult> FormAsync(EventVM vm)
     {
         ViewBag.Categories = await _api.GetAsync<List<JObject>>("api/categories") ?? new List<JObject>();
         var productsRes = await _api.GetAsync<JObject>("api/products?pageSize=1000");
-        ViewBag.Products = productsRes?["items"]?.ToObject<List<JObject>>() ?? new List<JObject>();
-        return View(new EventVM());
+        ViewBag.Products = (productsRes?["items"]?.ToObject<List<JObject>>() ?? new List<JObject>())
+            .Select(p => new { productId = p.Value<int>("productId"), tenSP = p.Value<string>("tenSP"), categoryId = p.Value<int>("categoryId") });
+        return View(vm);
     }
+
+    public Task<IActionResult> Create() => FormAsync(new EventVM());
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(EventVM vm)
     {
         if (!ModelState.IsValid)
-            return View(vm);
-            
+            return await FormAsync(vm);
+
         if (vm.HinhAnhUpload != null)
         {
             var (urls, loiAnh) = await _api.UploadAnhAsync("events", new[] { vm.HinhAnhUpload });
             if (loiAnh != null)
             {
                 ModelState.AddModelError("HinhAnhUpload", ApiClient.DocLoi(loiAnh));
-                return View(vm);
+                return await FormAsync(vm);
             }
             vm.HinhAnh = urls.First();
         }
         else
         {
             ModelState.AddModelError("HinhAnhUpload", "Vui lòng chọn ảnh sự kiện");
-            return View(vm);
+            return await FormAsync(vm);
         }
         
         var apiPayload = new
@@ -66,10 +70,7 @@ public class EventsController : BaseAdminController
         }
         
         TempData["Loi"] = ApiClient.DocLoi(loi);
-        ViewBag.Categories = await _api.GetAsync<List<JObject>>("api/categories") ?? new List<JObject>();
-        var productsRes = await _api.GetAsync<JObject>("api/products?pageSize=1000");
-        ViewBag.Products = productsRes?["items"]?.ToObject<List<JObject>>() ?? new List<JObject>();
-        return View(vm);
+        return await FormAsync(vm);
     }
 
     public async Task<IActionResult> Edit(int id)
@@ -87,10 +88,7 @@ public class EventsController : BaseAdminController
             NgayKetThuc = (DateTime)evt["ngayKetThuc"]!,
             TrangThai = (bool)evt["trangThai"]!
         };
-        ViewBag.Categories = await _api.GetAsync<List<JObject>>("api/categories") ?? new List<JObject>();
-        var productsRes = await _api.GetAsync<JObject>("api/products?pageSize=1000");
-        ViewBag.Products = productsRes?["items"]?.ToObject<List<JObject>>() ?? new List<JObject>();
-        return View(vm);
+        return await FormAsync(vm);
     }
 
     [HttpPost]
@@ -98,17 +96,17 @@ public class EventsController : BaseAdminController
     public async Task<IActionResult> Edit(int id, EventVM vm)
     {
         if (id != vm.EventId) return BadRequest();
-        
+
         if (!ModelState.IsValid)
-            return View(vm);
-            
+            return await FormAsync(vm);
+
         if (vm.HinhAnhUpload != null)
         {
             var (urls, loiAnh) = await _api.UploadAnhAsync("events", new[] { vm.HinhAnhUpload });
             if (loiAnh != null)
             {
                 ModelState.AddModelError("HinhAnhUpload", ApiClient.DocLoi(loiAnh));
-                return View(vm);
+                return await FormAsync(vm);
             }
             vm.HinhAnh = urls.First();
         }
@@ -131,13 +129,11 @@ public class EventsController : BaseAdminController
         }
         
         TempData["Loi"] = ApiClient.DocLoi(loi);
-        ViewBag.Categories = await _api.GetAsync<List<JObject>>("api/categories") ?? new List<JObject>();
-        var productsRes = await _api.GetAsync<JObject>("api/products?pageSize=1000");
-        ViewBag.Products = productsRes?["items"]?.ToObject<List<JObject>>() ?? new List<JObject>();
-        return View(vm);
+        return await FormAsync(vm);
     }
 
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id)
     {
         var (ok, loi) = await _api.DeleteAsync($"api/events/{id}");

@@ -59,7 +59,7 @@
                             <span asp-validation-for="NgayBatDau" class="text-danger"></span>
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label asp-for="NgayKetThuc" class="form-label fw-bold"></label>
+                            <label asp-for="NgayKetThuc" class="form-label fw-bold">Ngày kết thúc <span class="fw-normal text-muted small">(vẫn hiện hết ngày này)</span></label>
                             <input asp-for="NgayKetThuc" class="form-control" type="date" />
                             <span asp-validation-for="NgayKetThuc" class="text-danger"></span>
                         </div>
@@ -74,16 +74,14 @@
                 <div class="col-md-4">
                     <div class="mb-3">
                         <label asp-for="HinhAnhUpload" class="form-label fw-bold">Đổi ảnh (Để trống nếu không đổi)</label>
-                        <input asp-for="HinhAnhUpload" type="file" class="form-control" accept="image/*" id="imgInput" />
+                        <input asp-for="HinhAnhUpload" type="file" class="form-control" accept="image/jpeg,image/png,image/webp" id="imgInput" />
+                        <div class="form-text">Kích thước chuẩn <b>1600 × 800 px</b> (tỉ lệ 2:1), JPG/WebP dưới 500 KB. Giữ chữ và logo cách mép ít nhất 80 px.</div>
+                        <div id="imgCanhBao" class="small text-warning-emphasis mt-1 d-none"></div>
                     </div>
                     
                     <div class="text-center mt-3 p-2 border rounded bg-light">
                         <p class="small text-muted mb-2">Ảnh hiện tại</p>
-                        @{
-                            string hinhAnhPreview = Model.HinhAnh ?? "";
-                            if (hinhAnhPreview.StartsWith("/images/")) hinhAnhPreview = "https://localhost:7001" + hinhAnhPreview;
-                        }
-                        <img id="imgPreview" src="@hinhAnhPreview" class="img-fluid rounded" style="max-height: 250px; object-fit: cover; width: 100%;" />
+                        <img id="imgPreview" src="@Model.HinhAnh"class="img-fluid rounded" style="aspect-ratio: 2 / 1; object-fit: cover; width: 100%;" />
                     </div>
                 </div>
             </div>
@@ -99,15 +97,29 @@
 @section Scripts {
     <script>
         // Preview image
+        // Xem trước đúng khung 2:1 như trang chủ, cảnh báo nếu ảnh lệch tỉ lệ (sẽ bị cắt) hoặc quá nhỏ (bị mờ)
         imgInput.onchange = evt => {
             const [file] = imgInput.files
-            if (file) {
-                imgPreview.src = URL.createObjectURL(file)
-            }
+            if (!file) return;
+            imgPreview.src = URL.createObjectURL(file);
+            imgPreview.onload = () => {
+                const w = imgPreview.naturalWidth, h = imgPreview.naturalHeight, loi = [];
+                if (Math.abs(w / h - 2) > 0.1) loi.push(`Ảnh ${w}×${h} không đúng tỉ lệ 2:1 nên sẽ bị cắt bớt như khung xem trước.`);
+                if (w < 1200) loi.push('Ảnh rộng dưới 1200 px sẽ bị mờ trên màn hình lớn.');
+                if (file.size > 1024 * 1024) loi.push(`Ảnh nặng ${(file.size / 1048576).toFixed(1)} MB, nên nén xuống dưới 500 KB để trang tải nhanh.`);
+                imgCanhBao.textContent = loi.join(' ');
+                imgCanhBao.classList.toggle('d-none', loi.length === 0);
+            };
         }
 
         // Handle DuongDan cascading dropdowns
         const allProducts = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Products ?? new List<Newtonsoft.Json.Linq.JObject>()));
+        const allCategories = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Categories ?? new List<Newtonsoft.Json.Linq.JObject>()));
+        // Sản phẩm luôn thuộc danh mục cuối: chọn danh mục cha thì gồm cả sản phẩm của các danh mục con
+        const idsTrongDanhMuc = catId => {
+            const cha = allCategories.find(c => c.categoryId == catId);
+            return [Number(catId), ...((cha && cha.danhMucCon) || []).map(c => c.categoryId)];
+        };
         const catSelect = document.getElementById('catSelect');
         const prodSelect = document.getElementById('prodSelect');
         const duongDanInput = document.getElementById('duongDan');
@@ -131,7 +143,8 @@
             
             if (catId) {
                 prodSelect.disabled = false;
-                const filteredProducts = allProducts.filter(p => p.categoryId == catId);
+                const ids = idsTrongDanhMuc(catId);
+                const filteredProducts = allProducts.filter(p => ids.includes(p.categoryId));
                 filteredProducts.forEach(p => {
                     const opt = document.createElement('option');
                     opt.value = p.productId;
@@ -157,7 +170,8 @@
                 const prodId = initialDuongDan.replace('/Products/Detail/', '');
                 const prod = allProducts.find(p => p.productId == prodId);
                 if (prod) {
-                    catSelect.value = prod.categoryId;
+                    const cha = allCategories.find(c => c.categoryId == prod.categoryId || (c.danhMucCon || []).some(x => x.categoryId == prod.categoryId));
+                    catSelect.value = cha ? cha.categoryId : prod.categoryId;
                     catSelect.dispatchEvent(new Event('change'));
                     prodSelect.value = prodId;
                 }
