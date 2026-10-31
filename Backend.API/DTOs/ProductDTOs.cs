@@ -63,6 +63,7 @@ public class ProductViewDto
     public decimal Gia { get; set; }
     public string? HinhAnh { get; set; }
     public bool TrangThai { get; set; }
+    public int CategoryId { get; set; }
     public string TenDanhMuc { get; set; } = null!;
     public string TenNCC { get; set; } = null!;
     public int SoLuongTon { get; set; }
