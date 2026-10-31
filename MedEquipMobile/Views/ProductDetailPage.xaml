@@ -14,11 +14,42 @@
                 
                 <VerticalStackLayout IsVisible="{Binding IsNotBusy}" Spacing="15">
                     <!-- Image Card -->
-                    <Border StrokeShape="RoundRectangle 20" Stroke="Transparent" BackgroundColor="White" Padding="20">
+                    <Border StrokeShape="RoundRectangle 20" Stroke="Transparent" BackgroundColor="White" Padding="16">
                         <Border.Shadow>
                             <Shadow Brush="Black" Offset="0,4" Radius="10" Opacity="0.08"/>
                         </Border.Shadow>
-                        <Image Source="{Binding Product.MainImageUrl}" HeightRequest="220" Aspect="AspectFit" />
+                        <VerticalStackLayout Spacing="14">
+                            <Image Source="{Binding SelectedImage}" HeightRequest="240" Aspect="AspectFit" />
+                            <!-- Thư viện ảnh: ảnh chính + ảnh phụ, bấm để xem lớn -->
+                            <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                                <HorizontalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Product.GalleryUrls}">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="x:String">
+                                            <Border WidthRequest="68" HeightRequest="68" StrokeShape="RoundRectangle 12" StrokeThickness="2" BackgroundColor="#F5F7FA" Padding="6">
+                                                <Border.Triggers>
+                                                    <DataTrigger TargetType="Border" Value="True">
+                                                        <DataTrigger.Binding>
+                                                            <MultiBinding Converter="{StaticResource BangNhauConverter}">
+                                                                <Binding Path="." />
+                                                                <Binding Source="{RelativeSource AncestorType={x:Type ContentPage}}" Path="BindingContext.SelectedImage" />
+                                                            </MultiBinding>
+                                                        </DataTrigger.Binding>
+                                                        <Setter Property="Stroke" Value="{StaticResource Primary}" />
+                                                    </DataTrigger>
+                                                </Border.Triggers>
+                                                <Border.Stroke>
+                                                    <SolidColorBrush Color="Transparent" />
+                                                </Border.Stroke>
+                                                <Border.GestureRecognizers>
+                                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.SelectImageCommand}" CommandParameter="{Binding .}" />
+                                                </Border.GestureRecognizers>
+                                                <Image Source="{Binding .}" Aspect="AspectFit" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </HorizontalStackLayout>
+                            </ScrollView>
+                        </VerticalStackLayout>
                     </Border>
 
                     <!-- Title & Price Block -->
@@ -31,8 +62,8 @@
                             <Label Text="{Binding Product.Name}" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" />
                             
                             <HorizontalStackLayout Spacing="5" VerticalOptions="Center">
-                                <Label Text="★★★★★" TextColor="#FFC107" FontSize="16"/>
-                                <Label Text="4.8 / 5.0 (24 đánh giá)" TextColor="{StaticResource TextSecondary}" FontSize="13" VerticalOptions="Center"/>
+                                <Label Text="{Binding Product.RatingStars}" TextColor="#FFC107" FontSize="16"/>
+                                <Label Text="{Binding Product.RatingText}" TextColor="{StaticResource TextSecondary}" FontSize="13" VerticalOptions="Center"/>
                             </HorizontalStackLayout>
 
                             <HorizontalStackLayout Spacing="10" VerticalOptions="Center" Margin="0,5,0,0">
@@ -63,7 +94,7 @@
                             </VerticalStackLayout>
                             <VerticalStackLayout Grid.Column="2" HorizontalOptions="Center" Spacing="4">
                                 <Label Text="{x:Static fonts:IconFont.Lock}" FontFamily="MaterialDesignIcons" FontSize="24" TextColor="{StaticResource Primary}" HorizontalOptions="Center"/>
-                                <Label Text="BH 24 Tháng" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" HorizontalOptions="Center"/>
+                                <Label Text="{Binding Product.WarrantyText}" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" HorizontalOptions="Center"/>
                             </VerticalStackLayout>
                         </Grid>
                     </Border>

@@ -2,48 +2,70 @@
 @model List<JObject>
 @{
     ViewData["Title"] = "Trung tâm Bảo hành & Đổi trả";
+    ViewData["TranVien"] = true; // dải đầu trang tràn viền như trang Quy định
     var conHan = Model.Where(i => i.Value<bool>("coTheDoiTra") || i.Value<bool>("coTheBaoHanh")).ToList();
     var hetHan = Model.Except(conHan).ToList();
+    var dangXuLy = Model.Count(i => i.Value<int?>("yeuCauDangMoId").HasValue);
 }
+@section Styles { <link rel="stylesheet" href="~/css/policy.css" asp-append-version="true" /> }
 
-<div class="container my-5">
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-        <h2 class="mb-0">Trung tâm Bảo hành & Đổi trả</h2>
-        <div class="d-flex gap-2">
-            <a asp-action="Policy" class="btn btn-outline-primary btn-sm"><i class="bi bi-file-earmark-text me-1"></i>Quy định bảo hành & đổi trả</a>
-            <a asp-action="History" class="btn btn-outline-secondary btn-sm"><i class="bi bi-clock-history me-1"></i>Lịch sử yêu cầu</a>
+<section class="p-hero">
+    <div class="container">
+        <p class="p-eyebrow"><i class="bi bi-shield-check" aria-hidden="true"></i> Hỗ trợ sau mua</p>
+        <h1 class="p-title">Trung tâm Bảo hành &amp; Đổi trả</h1>
+        <p class="p-lead">Các sản phẩm bạn đã nhận cùng thời hạn còn lại. Đổi trả trong <strong>15 ngày</strong> kể từ ngày nhận, bảo hành theo thời hạn của từng sản phẩm.</p>
+        <div class="w-stats">
+            <div class="w-stat"><p class="w-stat-num">@conHan.Count</p><p class="w-stat-label">sản phẩm còn hạn hỗ trợ</p></div>
+            <div class="w-stat"><p class="w-stat-num">@dangXuLy</p><p class="w-stat-label">yêu cầu đang xử lý</p></div>
+            <div class="w-stat"><p class="w-stat-num">@hetHan.Count</p><p class="w-stat-label">sản phẩm đã hết hạn</p></div>
+            <div class="w-hero-actions">
+                <a asp-action="History" class="btn p-btn-light"><i class="bi bi-clock-history" aria-hidden="true"></i> Lịch sử yêu cầu</a>
+                <a asp-action="Policy" class="btn p-btn-ghost"><i class="bi bi-file-earmark-text" aria-hidden="true"></i> Xem quy định</a>
+            </div>
         </div>
     </div>
-    <p class="text-muted">Danh sách sản phẩm bạn đã nhận cùng thời hạn đổi trả (15 ngày kể từ ngày nhận) và thời hạn bảo hành còn lại.</p>
+</section>
 
+<div class="container w-body">
     @if (Model.Count == 0)
     {
-        <div class="alert alert-info">Bạn chưa có đơn hàng nào được giao thành công.</div>
-    }
-
-    @if (conHan.Count > 0)
-    {
-        <h5 class="mt-4 mb-3">Còn trong thời hạn hỗ trợ (@conHan.Count)</h5>
-        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-            @foreach (var item in conHan)
-            {
-                @await Html.PartialAsync("_SanPhamBaoHanh", item)
-            }
+        <div class="w-empty">
+            <span class="p-step-icon"><i class="bi bi-box-seam" aria-hidden="true"></i></span>
+            <h2>Chưa có sản phẩm nào để hỗ trợ</h2>
+            <p>Sản phẩm sẽ xuất hiện ở đây sau khi đơn hàng được giao thành công.</p>
+            <a asp-controller="Products" asp-action="Index" class="btn btn-primary btn-rounded">Xem sản phẩm</a>
         </div>
     }
-    else if (Model.Count > 0)
+    else
     {
-        <div class="alert alert-info">Bạn không có sản phẩm nào đang trong thời hạn bảo hành hoặc đổi trả.</div>
-    }
-
-    @if (hetHan.Count > 0)
-    {
-        <h5 class="mt-5 mb-3 text-muted">Đã hết thời hạn (@hetHan.Count)</h5>
-        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 opacity-75">
-            @foreach (var item in hetHan)
-            {
-                @await Html.PartialAsync("_SanPhamBaoHanh", item)
-            }
+        <div class="w-section-head">
+            <h2 class="p-h2"><span class="p-num"><i class="bi bi-check2-circle" aria-hidden="true"></i></span> Còn trong thời hạn hỗ trợ <span class="w-count">@conHan.Count</span></h2>
         </div>
+        @if (conHan.Count > 0)
+        {
+            <div class="w-list">
+                @foreach (var item in conHan)
+                {
+                    @await Html.PartialAsync("_SanPhamBaoHanh", item)
+                }
+            </div>
+        }
+        else
+        {
+            <div class="p-note"><i class="bi bi-info-circle-fill" aria-hidden="true"></i><p>Bạn không có sản phẩm nào đang trong thời hạn bảo hành hoặc đổi trả.</p></div>
+        }
+
+        @if (hetHan.Count > 0)
+        {
+            <div class="w-section-head w-section-muted">
+                <h2 class="p-h2"><span class="p-num"><i class="bi bi-archive" aria-hidden="true"></i></span> Đã hết thời hạn <span class="w-count">@hetHan.Count</span></h2>
+            </div>
+            <div class="w-list w-list-muted">
+                @foreach (var item in hetHan)
+                {
+                    @await Html.PartialAsync("_SanPhamBaoHanh", item)
+                }
+            </div>
+        }
     }
 </div>

@@ -136,6 +136,12 @@ public partial class ProfileViewModel : BaseViewModel
     }
 
     [RelayCommand]
+    private Task GoToWarrantyAsync() => Shell.Current.GoToAsync(nameof(WarrantyCenterPage));
+
+    [RelayCommand]
+    private Task GoToWarrantyPolicyAsync() => Shell.Current.GoToAsync(nameof(WarrantyPolicyPage));
+
+    [RelayCommand]
     private async Task GoToRegisterAsync()
     {
         await Shell.Current.GoToAsync(nameof(RegisterPage));

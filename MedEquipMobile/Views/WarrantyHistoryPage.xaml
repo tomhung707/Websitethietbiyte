@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:MedEquipMobile.Models"
+             x:Class="MedEquipMobile.Views.WarrantyHistoryPage"
+             Title="Lịch sử yêu cầu"
+             BackgroundColor="{StaticResource Background}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="12">
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource Primary}" />
+
+            <Border IsVisible="{Binding IsEmpty}" StrokeShape="RoundRectangle 18" Stroke="Transparent" BackgroundColor="White" Padding="24">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Chưa có yêu cầu nào" FontFamily="AppBold" FontSize="16" HorizontalTextAlignment="Center" TextColor="{StaticResource TextPrimary}" />
+                    <Label Text="Các yêu cầu đổi trả và bảo hành bạn gửi sẽ hiện ở đây." FontSize="13" HorizontalTextAlignment="Center" TextColor="{StaticResource TextSecondary}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Requests}" Spacing="12">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="models:WarrantyRequestItem">
+                        <Border StrokeShape="RoundRectangle 18" Stroke="#140E5E6F" BackgroundColor="White" Padding="16">
+                            <VerticalStackLayout Spacing="12">
+                                <Grid ColumnDefinitions="60,*" ColumnSpacing="12">
+                                    <Border WidthRequest="60" HeightRequest="60" StrokeShape="RoundRectangle 12" Stroke="Transparent" BackgroundColor="#F5F7F6" Padding="6">
+                                        <Image Source="{Binding ImageUrl}" Aspect="AspectFit" />
+                                    </Border>
+                                    <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                            <Label Text="{Binding TieuDe}" FontFamily="AppBold" FontSize="14" TextColor="{StaticResource Primary}" VerticalOptions="Center" />
+                                            <Border Grid.Column="1" StrokeShape="RoundRectangle 12" Stroke="Transparent" BackgroundColor="{Binding TrangThaiNen}" Padding="10,4">
+                                                <Label Text="{Binding TrangThaiText}" FontFamily="AppSemibold" FontSize="12" TextColor="{Binding TrangThaiChu}" />
+                                            </Border>
+                                        </Grid>
+                                        <Label Text="{Binding Product.TenSP}" FontSize="13" TextColor="{StaticResource TextPrimary}" MaxLines="1" LineBreakMode="TailTruncation" />
+                                        <Label Text="{Binding NgayText}" FontSize="12" TextColor="{StaticResource TextSecondary}" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                                <Border StrokeShape="RoundRectangle 12" Stroke="Transparent" BackgroundColor="{StaticResource Background}" Padding="12">
+                                    <VerticalStackLayout Spacing="4">
+                                        <Label Text="{Binding VanDeGapPhai}" FontFamily="AppSemibold" FontSize="13" TextColor="{StaticResource TextPrimary}" />
+                                        <Label Text="{Binding MoTaChiTiet}" FontSize="13" TextColor="{StaticResource TextSecondary}" MaxLines="3" LineBreakMode="TailTruncation" />
+                                    </VerticalStackLayout>
+                                </Border>
+                                <Border IsVisible="{Binding CoLyDoTuChoi}" StrokeShape="RoundRectangle 12" Stroke="#F7C9C4" BackgroundColor="#FDF1EF" Padding="12">
+                                    <Label FontSize="13" TextColor="#B42318">
+                                        <Label.FormattedText>
+                                            <FormattedString>
+                                                <Span Text="Lý do từ chối: " FontFamily="AppSemibold" />
+                                                <Span Text="{Binding LyDoTuChoi}" />
+                                            </FormattedString>
+                                        </Label.FormattedText>
+                                    </Label>
+                                </Border>
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

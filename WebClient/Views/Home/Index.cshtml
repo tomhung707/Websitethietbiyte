@@ -10,26 +10,39 @@
     var goiY = (List<JObject>?)ViewBag.GoiY ?? new List<JObject>();
     var daDangNhap = Context.Session.GetString("Token") != null;
     var chiNhanh = (List<JObject>)ViewBag.ChiNhanh;
+    var uuDai = (List<dynamic>)ViewBag.UuDai;
     var tongSanPham = danhMuc.Sum(c => c.Value<int?>("productCount") ?? 0);
     string Anh(JToken p) => string.IsNullOrEmpty(p["hinhAnh"]?.ToString()) ? "/images/no-image.png" : p["hinhAnh"]!.ToString();
     string Tien(JToken p) => p.Value<decimal>("gia").ToString("N0") + " đ";
     string[] nen = { "f1", "f2", "f3", "f4" };
     // Các ô "mẫu vật" ở màn hình đầu: ô lớn đổi ảnh chậm giữa 3 sản phẩm, các ô còn lại mỗi ô một sản phẩm
     var oLon = noiBat.Take(3).ToList();
-    var oNho = noiBat.Skip(3).Take(5).ToList();
+    var oNho = noiBat.Skip(3).Take(6).ToList();
 }
 @section Styles { <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" /> }
 
 <section class="h-hero" aria-labelledby="h-title">
     <div class="h-hero-text">
-        <h1 id="h-title" class="h-display fade-in-up">Thiết bị y tế cho gia đình</h1>
-        <p class="h-lead fade-in-up" style="transition-delay:80ms">Máy đo huyết áp, nhiệt kế, máy đo đường huyết, xe lăn và vật tư chính hãng, giao từ cửa hàng MedEquip ở TP.HCM.</p>
-        <form asp-controller="Products" asp-action="Index" method="get" class="h-search fade-in-up" style="transition-delay:160ms" role="search">
-            <label for="h-q" class="visually-hidden">Tìm thiết bị y tế</label>
-            <input id="h-q" name="keyword" type="search" autocomplete="off" placeholder="Máy đo huyết áp, nhiệt kế…" />
-            <button type="submit" class="btn btn-primary btn-rounded">Tìm thiết bị</button>
-        </form>
-        <a class="h-more fade-in-up" style="transition-delay:220ms" asp-controller="Products" asp-action="Index">Xem toàn bộ @tongSanPham sản phẩm <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        <p class="h-eyebrow fade-in-up"><i class="bi bi-patch-check-fill" aria-hidden="true"></i> Hàng chính hãng, có hoá đơn</p>
+        <h1 id="h-title" class="h-display fade-in-up">Thiết bị y tế <span class="h-display-accent">cho gia đình</span></h1>
+        <p class="h-lead fade-in-up" style="transition-delay:80ms">Từ chiếc nhiệt kế cho bé đến máy đo huyết áp cho ông bà, hàng có sẵn ở cửa hàng TP.HCM và giao tận nhà.</p>
+        @* Thanh menu đã có ô tìm kiếm, phía dưới đã có "Xem tất cả sản phẩm" nên ở đây không lặp lại *@
+        <div class="h-actions fade-in-up" style="transition-delay:160ms">
+            @if (uuDai.Count > 0)
+            {
+                <a class="btn btn-primary h-cta" href="#h-giamgia"><i class="bi bi-tag" aria-hidden="true"></i> Xem hàng đang giảm giá</a>
+            }
+            else
+            {
+                <a class="btn btn-primary h-cta" href="#h-noibat">Xem sản phẩm nổi bật <i class="bi bi-arrow-down" aria-hidden="true"></i></a>
+            }
+            <a class="btn h-cta h-cta-ghost" asp-controller="Warranty" asp-action="Policy"><i class="bi bi-shield-check" aria-hidden="true"></i> Bảo hành &amp; đổi trả</a>
+        </div>
+        <ul class="h-proof fade-in-up" style="transition-delay:280ms">
+            <li><i class="bi bi-shield-check" aria-hidden="true"></i> Chính hãng, đủ giấy tờ</li>
+            <li><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Đổi trả 15 ngày</li>
+            <li><i class="bi bi-truck" aria-hidden="true"></i> Giao hoả tốc nội thành</li>
+        </ul>
     </div>
     <div class="h-mosaic">
         @if (oLon.Count > 0)
@@ -50,12 +63,40 @@
     </div>
 </section>
 
+@if (uuDai.Count > 0)
+{
+    @* Ưu đãi thật: sản phẩm thuộc khuyến mãi còn hiệu lực, giá đã trừ phần trăm giảm *@
+    <section class="h-section container" aria-labelledby="h-giamgia">
+        <div class="h-shelf-head">
+            <div>
+                <h2 id="h-giamgia" class="h-shelf-title">Đang giảm giá</h2>
+                <p class="h-shelf-note">Giảm tự động khi đặt hàng, không cần nhập mã.</p>
+            </div>
+        </div>
+        <div class="h-deals">
+            @foreach (var d in uuDai)
+            {
+                JObject sp = d.SanPham;
+                var gia = sp.Value<decimal>("gia");
+                var giaGiam = Math.Round(gia * (100 - (int)d.PhanTram) / 100m, 0);
+                <a class="h-deal fade-in-up" asp-controller="Products" asp-action="Detail" asp-route-id="@sp["productId"]">
+                    <span class="h-deal-badge">-@d.PhanTram%</span>
+                    <span class="h-deal-img"><img src="@Anh(sp)" alt="@sp["tenSP"]" loading="lazy" onerror="this.onerror=null;this.src='/images/no-image.png';" /></span>
+                    <span class="h-deal-name">@sp["tenSP"]</span>
+                    <span class="h-deal-price"><b>@giaGiam.ToString("N0") đ</b><s>@gia.ToString("N0") đ</s></span>
+                    <span class="h-deal-until"><i class="bi bi-clock" aria-hidden="true"></i> Đến hết @(((DateTime)d.DenNgay).ToString("dd/MM"))</span>
+                </a>
+            }
+        </div>
+    </section>
+}
+
 @if (suKien.Count > 0)
 {
     @* Banner sự kiện: khung 2:1 (ảnh chuẩn 1600×800), tự chuyển; bên cạnh là danh sách chương trình để chọn *@
-    <section class="h-section container" aria-labelledby="h-uudai">
+    <section class="h-section container" aria-labelledby="h-chuongtrinh">
         <div class="h-shelf-head">
-            <h2 id="h-uudai" class="h-shelf-title">Đang có ưu đãi</h2>
+            <h2 id="h-chuongtrinh" class="h-shelf-title">Chương trình đang chạy</h2>
             <span class="h-shelf-note">@suKien.Count chương trình</span>
         </div>
         <div class="h-banner @(suKien.Count > 1 ? "h-banner-nhieu" : "")" data-banner>
@@ -100,7 +141,7 @@
         <div class="h-shelf-head">
             <div>
                 <h2 id="h-goiy" class="h-shelf-title">Gợi ý dành cho bạn</h2>
-                <p class="h-shelf-note">Chọn theo những sản phẩm bạn đã xem, tìm kiếm và mua gần đây.</p>
+                <p class="h-shelf-note">Dựa trên những món bạn vừa xem và đã mua.</p>
             </div>
         </div>
         <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-3">
@@ -124,7 +165,7 @@
         <a asp-controller="Products" asp-action="Index" class="h-shelf-more">Xem tất cả @tongSanPham sản phẩm <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
     </div>
     <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 g-lg-4">
-        @foreach (var p in noiBat)
+        @foreach (var p in noiBat.Take(8))
         {
             <div class="col"><partial name="_ProductCard" model="p" /></div>
         }
@@ -199,33 +240,46 @@
 }
 
 <section class="h-section container" aria-labelledby="h-yentam">
-    <div class="h-mosaic-tiles">
-        <div class="h-m h-m-head h-m-ground fade-in-up"><h2 id="h-yentam" class="h-heading">Mua sắm yên tâm</h2><p class="h-m-lead">Thiết bị nào cũng rõ nguồn gốc, có hoá đơn và có người chịu trách nhiệm bảo hành sau khi bán.</p></div>
-        <div class="h-m h-m-media fade-in-up" style="transition-delay:80ms">
-            <video autoplay muted loop playsinline preload="metadata" poster="~/images/home/may-do-huyet-ap-poster.jpg" width="854" height="480" aria-hidden="true">
-                <source src="~/images/home/may-do-huyet-ap.webm" type="video/webm" />
-            </video>
+    <div class="h-trust">
+        <div class="h-trust-main">
+            <div class="h-trust-head fade-in-up">
+                <p class="h-eyebrow"><i class="bi bi-heart-pulse-fill" aria-hidden="true"></i> Vì sao nên mua ở đây</p>
+                <h2 id="h-yentam" class="h-heading">Mua sắm yên tâm</h2>
+                <p class="h-trust-lead">Hàng đúng hãng, có hoá đơn, và khi máy trục trặc thì luôn có người lo cho bạn.</p>
+            </div>
+            <div class="h-card h-card-brand fade-in-up" style="transition-delay:80ms">
+                <span class="h-card-icon"><i class="bi bi-arrow-repeat" aria-hidden="true"></i></span>
+                <p class="h-card-big">15 ngày</p>
+                <p class="h-card-text">để đổi máy khác nếu lỗi từ nhà sản xuất</p>
+            </div>
+            <div class="h-card h-card-list fade-in-up" style="transition-delay:120ms">
+                <ul>
+                    <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Hàng chính hãng, đủ giấy tờ</li>
+                    <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Hoá đơn GTGT khi cần</li>
+                    <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Bảo hành theo hãng</li>
+                    <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Giao hoả tốc nội thành</li>
+                </ul>
+            </div>
+            <div class="h-card h-f1 fade-in-up" style="transition-delay:160ms">
+                <span class="h-card-icon"><i class="bi bi-shop" aria-hidden="true"></i></span>
+                <h3 class="h-card-title">Biết trước chỗ nào còn hàng</h3>
+                <p class="h-card-text">Trang sản phẩm ghi rõ từng chi nhánh còn bao nhiêu cái, đặt ở đâu thì giao từ đó.</p>
+            </div>
+            <div class="h-card h-f4 fade-in-up" style="transition-delay:200ms">
+                <span class="h-card-icon"><i class="bi bi-shield-check" aria-hidden="true"></i></span>
+                <h3 class="h-card-title">Bảo hành không cần ra tiệm</h3>
+                <p class="h-card-text">Chụp ảnh máy lỗi, gửi yêu cầu trên web rồi xem tiến độ ngay trong tài khoản.</p>
+            </div>
         </div>
-        <div class="h-m h-m-figure h-m-brand fade-in-up" style="transition-delay:120ms">
-            <p class="h-m-big">15 ngày</p>
-            <p>đổi trả nếu sản phẩm lỗi do nhà sản xuất</p>
-        </div>
-        <div class="h-m h-m-list h-f2 fade-in-up" style="transition-delay:160ms">
-            <ul>
-                <li>Hàng chính hãng, đủ giấy tờ</li>
-                <li>Hoá đơn GTGT khi cần</li>
-                <li>Bảo hành theo hãng</li>
-                <li>Giao hoả tốc nội thành</li>
-            </ul>
-        </div>
-        <div class="h-m h-m-photo fade-in-up" style="transition-delay:200ms">
-            <img src="~/images/home/do-huyet-ap-tai-nha.jpg" alt="Người dùng tự quấn vòng bít, đo huyết áp tại nhà bằng máy Omron" width="1920" height="1719" loading="lazy" />
-        </div>
-        <div class="h-m h-m-sentence h-f1 fade-in-up" style="transition-delay:240ms">
-            <p>Chọn chi nhánh còn hàng ngay trên trang sản phẩm, đơn đi từ đúng nơi đó.</p>
-        </div>
-        <div class="h-m h-m-sentence h-f4 fade-in-up" style="transition-delay:280ms">
-            <p>Gửi yêu cầu bảo hành online, kèm ảnh hoặc video.</p>
+        <div class="h-trust-media">
+            <div class="h-trust-video fade-in-up" style="transition-delay:80ms">
+                <video autoplay muted loop playsinline preload="metadata" poster="~/images/home/may-do-huyet-ap-poster.jpg" width="854" height="480" aria-hidden="true">
+                    <source src="~/images/home/may-do-huyet-ap.webm" type="video/webm" />
+                </video>
+            </div>
+            <div class="h-trust-photo fade-in-up" style="transition-delay:160ms">
+                <img src="~/images/home/do-huyet-ap-tai-nha.jpg" alt="Người dùng tự quấn vòng bít, đo huyết áp tại nhà bằng máy Omron" width="1920" height="1719" loading="lazy" />
+            </div>
         </div>
     </div>
 </section>
@@ -237,18 +291,54 @@
     var duong = ngat > 0 ? diaChi[..ngat] : diaChi;
     var khuVuc = ngat > 0 ? diaChi[(ngat + 1)..].Trim() : "TP. Hồ Chí Minh";
 }
+@{
+    var banDo = "https://www.google.com/maps/search/?api=1&query=" + Uri.EscapeDataString(diaChi);
+    var sdt = cnChinh?.Value<string>("sdt") ?? "19001234";
+}
 <section class="h-visit" aria-labelledby="h-visit-title">
-    <h2 id="h-visit-title" class="h-row h-row-a"><span class="container">Ghé cửa hàng <small class="h-row-label">Mở cửa mọi ngày</small></span></h2>
-    <p class="h-row h-row-b"><span class="container">@(cnChinh?["tenChiNhanh"] ?? "MedEquip") <small class="h-row-label">Chi nhánh</small></span></p>
-    <p class="h-row h-row-a"><a class="container" href="https://www.google.com/maps/search/?api=1&query=@Uri.EscapeDataString(diaChi)" target="_blank" rel="noopener">@duong <small class="h-row-label">Xem bản đồ</small></a></p>
-    <p class="h-row h-row-b"><span class="container">@khuVuc <small class="h-row-label">Khu vực</small></span></p>
-    <p class="h-row h-row-a"><span class="container">8:00 – 21:00 <small class="h-row-label">Giờ mở cửa</small></span></p>
-    <p class="h-row h-row-b"><a class="container" href="tel:@(cnChinh?.Value<string>("sdt") ?? "19001234")">@(cnChinh?["sdt"] ?? "1900 1234") <small class="h-row-label">Gọi điện</small></a></p>
-    <p class="h-row h-row-hello"><a class="container d-flex align-items-center gap-4" asp-controller="Support" asp-action="Index">Hỏi chúng tôi <span class="h-arrow" aria-hidden="true"><i class="bi bi-arrow-right"></i></span></a></p>
-    @if (chiNhanh.Count > 1)
-    {
-        <p class="h-visit-more container">Các chi nhánh khác: @string.Join(" · ", chiNhanh.Skip(1).Select(c => $"{c["tenChiNhanh"]} ({c["diaChi"]})"))</p>
-    }
+    <div class="container h-visit-grid">
+        <div class="h-visit-intro fade-in-up">
+            <p class="h-eyebrow h-eyebrow-light"><i class="bi bi-clock-fill" aria-hidden="true"></i> Mở cửa mọi ngày</p>
+            <h2 id="h-visit-title" class="h-heading">Ghé cửa hàng</h2>
+            <p class="h-visit-lead">Muốn cầm thử máy trước khi mua? Ghé @(cnChinh?["tenChiNhanh"] ?? "MedEquip"), nhân viên sẽ chỉ cách dùng cho bạn.</p>
+            <div class="h-visit-actions">
+                <a class="btn h-btn-light" href="@banDo" target="_blank" rel="noopener"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> Chỉ đường</a>
+                <a class="btn h-btn-ghost" asp-controller="Support" asp-action="Index">Nhắn hỏi trước <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+            </div>
+        </div>
+        <ul class="h-visit-cards">
+            <li class="h-info fade-in-up" style="transition-delay:60ms">
+                <span class="h-info-icon"><i class="bi bi-shop-window" aria-hidden="true"></i></span>
+                <span class="h-info-label">Chi nhánh</span>
+                <span class="h-info-value">@(cnChinh?["tenChiNhanh"] ?? "MedEquip")</span>
+            </li>
+            <li class="h-info fade-in-up" style="transition-delay:120ms">
+                <span class="h-info-icon"><i class="bi bi-geo-alt" aria-hidden="true"></i></span>
+                <span class="h-info-label">Địa chỉ</span>
+                <a class="h-info-value" href="@banDo" target="_blank" rel="noopener">@duong<br /><small>@khuVuc</small></a>
+            </li>
+            <li class="h-info fade-in-up" style="transition-delay:180ms">
+                <span class="h-info-icon"><i class="bi bi-clock" aria-hidden="true"></i></span>
+                <span class="h-info-label">Giờ mở cửa</span>
+                <span class="h-info-value">8:00 – 21:00<br /><small>Tất cả các ngày trong tuần</small></span>
+            </li>
+            <li class="h-info fade-in-up" style="transition-delay:240ms">
+                <span class="h-info-icon"><i class="bi bi-telephone" aria-hidden="true"></i></span>
+                <span class="h-info-label">Hotline</span>
+                <a class="h-info-value" href="tel:@sdt">@(cnChinh?["sdt"] ?? "1900 1234")<br /><small>Gọi hỏi miễn phí</small></a>
+            </li>
+        </ul>
+        @if (chiNhanh.Count > 1)
+        {
+            <div class="h-visit-more">
+                <span>Các chi nhánh khác</span>
+                @foreach (var c in chiNhanh.Skip(1))
+                {
+                    <span class="h-branch-chip"><i class="bi bi-geo-alt" aria-hidden="true"></i> @c["tenChiNhanh"] · @c["diaChi"]</span>
+                }
+            </div>
+        }
+    </div>
 </section>
 
 @section Scripts {
@@ -307,7 +397,7 @@
         }
 
         // Video: dừng khi người dùng muốn giảm chuyển động
-        if (giam) document.querySelectorAll('.h-m-media video').forEach(v => { v.removeAttribute('autoplay'); v.pause(); });
+        if (giam) document.querySelectorAll('.h-trust-video video').forEach(v => { v.removeAttribute('autoplay'); v.pause(); });
     })();
 </script>
 }

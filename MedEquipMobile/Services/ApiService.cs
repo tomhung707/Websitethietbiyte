@@ -221,16 +221,16 @@ public class ApiService
         {
             using var doc = JsonDocument.Parse(json);
             var root = doc.RootElement;
-            if (root.TryGetProperty("message", out var msg)) return msg.GetString() ?? "Đặt hàng thất bại.";
+            if (root.TryGetProperty("message", out var msg)) return msg.GetString() ?? "Thao tác thất bại.";
             if (root.TryGetProperty("errors", out var errors))
             {
                 foreach (var field in errors.EnumerateObject())
                     foreach (var e in field.Value.EnumerateArray())
-                        return e.GetString() ?? "Đặt hàng thất bại.";
+                        return e.GetString() ?? "Thao tác thất bại.";
             }
         }
         catch (JsonException) { }
-        return "Đặt hàng thất bại, vui lòng thử lại.";
+        return "Thao tác thất bại, vui lòng thử lại.";
     }
 
     // Ghi hành vi "xem" để thuật toán gợi ý Top-K học từ app giống như trên web
@@ -244,6 +244,95 @@ public class ApiService
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"RecordProductView error: {ex.Message}");
+        }
+    }
+
+    public async Task<List<WarrantyItem>> GetWarrantyItemsAsync()
+    {
+        try
+        {
+            var savedToken = Preferences.Get("AuthToken", string.Empty);
+            if (string.IsNullOrEmpty(savedToken)) return new List<WarrantyItem>();
+            SetToken(savedToken);
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            return await _httpClient.GetFromJsonAsync<List<WarrantyItem>>("Warranty/eligible-products", options) ?? new List<WarrantyItem>();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"GetWarrantyItems error: {ex.Message}");
+            return new List<WarrantyItem>();
+        }
+    }
+
+    public async Task<List<WarrantyRequestItem>> GetWarrantyRequestsAsync()
+    {
+        try
+        {
+            var savedToken = Preferences.Get("AuthToken", string.Empty);
+            if (string.IsNullOrEmpty(savedToken)) return new List<WarrantyRequestItem>();
+            SetToken(savedToken);
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            return await _httpClient.GetFromJsonAsync<List<WarrantyRequestItem>>("Warranty/requests", options) ?? new List<WarrantyRequestItem>();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"GetWarrantyRequests error: {ex.Message}");
+            return new List<WarrantyRequestItem>();
+        }
+    }
+
+    // Gửi yêu cầu kèm ảnh/video (multipart giống form trên WebClient). Trả về null nếu thành công
+    public async Task<string?> SubmitWarrantyAsync(int orderDetailId, string loaiYeuCau, string vanDe, string moTa, IEnumerable<FileResult> files)
+    {
+        try
+        {
+            var savedToken = Preferences.Get("AuthToken", string.Empty);
+            if (string.IsNullOrEmpty(savedToken)) return "Vui lòng đăng nhập trước khi gửi yêu cầu.";
+            SetToken(savedToken);
+
+            using var form = new MultipartFormDataContent
+            {
+                { new StringContent(orderDetailId.ToString()), "OrderDetailId" },
+                { new StringContent(loaiYeuCau), "LoaiYeuCau" },
+                { new StringContent(vanDe), "VanDeGapPhai" },
+                { new StringContent(moTa), "MoTaChiTiet" }
+            };
+            foreach (var f in files)
+            {
+                var stream = await f.OpenReadAsync();
+                var content = new StreamContent(stream);
+                content.Headers.ContentType = new MediaTypeHeaderValue(string.IsNullOrEmpty(f.ContentType) ? "application/octet-stream" : f.ContentType);
+                form.Add(content, "Images", f.FileName);
+            }
+
+            // Tải ảnh/video có thể lâu hơn timeout mặc định
+            using var cts = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+            var res = await _httpClient.PostAsync("Warranty/requests", form, cts.Token);
+            if (res.IsSuccessStatusCode) return null;
+            var body = await res.Content.ReadAsStringAsync();
+            // API trả lỗi dạng chuỗi JSON ("...") hoặc { message }
+            var b = body.TrimStart();
+            if (b.StartsWith("\"")) return JsonSerializer.Deserialize<string>(b) ?? "Gửi yêu cầu thất bại.";
+            return b.StartsWith("{") ? DocLoi(body) : body;
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"SubmitWarranty error: {ex.Message}");
+            return $"Không gửi được yêu cầu: {ex.Message}";
+        }
+    }
+
+    public async Task<List<ChiNhanh>> GetChiNhanhAsync()
+    {
+        try
+        {
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            return await _httpClient.GetFromJsonAsync<List<ChiNhanh>>("chinhanh/cong-khai", options) ?? new List<ChiNhanh>();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"GetChiNhanh error: {ex.Message}");
+            return new List<ChiNhanh>();
         }
     }
 

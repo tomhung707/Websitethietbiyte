@@ -36,7 +36,8 @@
     --radius: 8px;
 }
 body {
-    font-family: 'Hanken Grotesk', system-ui, -apple-system, "Segoe UI", sans-serif;
+    /* Be Vietnam Pro: thiết kế cho tiếng Việt, dấu thanh không bị dồn sát như các phông Latin thuần */
+    font-family: 'Be Vietnam Pro', system-ui, -apple-system, "Segoe UI", sans-serif;
     font-size: var(--step-body);
     line-height: 1.5;
     background-color: var(--ground);

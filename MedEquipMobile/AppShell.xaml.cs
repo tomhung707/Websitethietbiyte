@@ -10,6 +10,10 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(nameof(Views.ProductDetailPage), typeof(Views.ProductDetailPage));
         Routing.RegisterRoute(nameof(Views.OrderDetailPage), typeof(Views.OrderDetailPage));
         Routing.RegisterRoute(nameof(Views.RegisterPage), typeof(Views.RegisterPage));
+        Routing.RegisterRoute(nameof(Views.WarrantyCenterPage), typeof(Views.WarrantyCenterPage));
+        Routing.RegisterRoute(nameof(Views.WarrantyRequestPage), typeof(Views.WarrantyRequestPage));
+        Routing.RegisterRoute(nameof(Views.WarrantyHistoryPage), typeof(Views.WarrantyHistoryPage));
+        Routing.RegisterRoute(nameof(Views.WarrantyPolicyPage), typeof(Views.WarrantyPolicyPage));
 
 #if WINDOWS
         Navigated += (s, e) => GanSuKienBamTab();

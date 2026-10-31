@@ -12,9 +12,38 @@ public partial class HomeViewModel : BaseViewModel
     private readonly ApiService _apiService;
     private readonly CartService _cartService;
 
-    public ObservableCollection<Category> Categories { get; } = new();
-    public ObservableCollection<Product> RecommendedProducts { get; } = new();
-    public ObservableCollection<Product> LatestProducts { get; } = new();
+    // Gán cả danh sách một lần thay vì Clear + Add từng phần tử: lưới FlexLayout không ảo hoá
+    // sẽ dựng lại bố cục sau mỗi lần Add, 50 sản phẩm làm Android treo (ANR)
+    [ObservableProperty] ObservableCollection<Category> categories = new();
+    [ObservableProperty] ObservableCollection<Product> recommendedProducts = new();
+    [ObservableProperty] ObservableCollection<Product> latestProducts = new();
+
+    // Hiện dần từng trang 10 sản phẩm: dựng cả 50 thẻ cùng lúc làm app khựng ~5 giây lúc mở trên Android
+    private const int SoSanPhamMoiLan = 10;
+    private List<Product> _tatCaSanPham = new();
+    [ObservableProperty] bool conSanPham;
+    [ObservableProperty] string xemThemText;
+
+    private void HienSanPham(List<Product> ds)
+    {
+        _tatCaSanPham = ds;
+        LatestProducts = new ObservableCollection<Product>(ds.Take(SoSanPhamMoiLan));
+        CapNhatXemThem();
+    }
+
+    private void CapNhatXemThem()
+    {
+        var conLai = _tatCaSanPham.Count - LatestProducts.Count;
+        ConSanPham = conLai > 0;
+        XemThemText = $"Xem thêm sản phẩm (còn {conLai})";
+    }
+
+    [RelayCommand]
+    void XemThem()
+    {
+        LatestProducts = new ObservableCollection<Product>(_tatCaSanPham.Take(LatestProducts.Count + SoSanPhamMoiLan));
+        CapNhatXemThem();
+    }
 
     [ObservableProperty]
     string searchText;
@@ -24,6 +53,31 @@ public partial class HomeViewModel : BaseViewModel
 
     [ObservableProperty]
     string productsHeading = "Sản phẩm mới nhất";
+
+    // Khối "Ghé cửa hàng": chi nhánh chính lấy từ API, mặc định như trên web khi chưa tải được
+    [ObservableProperty]
+    ChiNhanh chiNhanhChinh = new() { TenChiNhanh = "MedEquip", DiaChi = "123 Đường Y Tế, Quận 1, TP.HCM", Sdt = "1900 1234" };
+
+    [RelayCommand]
+    Task XemQuyDinhAsync() => Shell.Current.GoToAsync(nameof(WarrantyPolicyPage));
+
+    [RelayCommand]
+    async Task GoiHotlineAsync()
+    {
+        try
+        {
+            if (PhoneDialer.Default.IsSupported) PhoneDialer.Default.Open(ChiNhanhChinh.Sdt.Replace(" ", ""));
+            else await Application.Current.MainPage.DisplayAlert("Hotline", ChiNhanhChinh.Sdt, "OK");
+        }
+        catch { await Application.Current.MainPage.DisplayAlert("Hotline", ChiNhanhChinh.Sdt, "OK"); }
+    }
+
+    [RelayCommand]
+    async Task ChiDuongAsync()
+    {
+        var url = "https://www.google.com/maps/search/?api=1&query=" + Uri.EscapeDataString(ChiNhanhChinh.DiaChi);
+        await Launcher.Default.OpenAsync(url);
+    }
 
     public HomeViewModel(ApiService apiService, CartService cartService)
     {
@@ -41,8 +95,7 @@ public partial class HomeViewModel : BaseViewModel
         {
             IsBusy = true;
             var ketQua = await _apiService.GetProductsAsync(SearchText, SelectedCategory?.CategoryId);
-            LatestProducts.Clear();
-            foreach (var p in ketQua) LatestProducts.Add(p);
+            HienSanPham(ketQua);
 
             var dieuKien = new List<string>();
             if (!string.IsNullOrWhiteSpace(SearchText)) dieuKien.Add($"\"{SearchText.Trim()}\"");
@@ -98,17 +151,11 @@ public partial class HomeViewModel : BaseViewModel
             }
 
 
-            Categories.Clear();
-            if (cats != null)
-            {
-                foreach (var c in cats) Categories.Add(c);
-            }
+            Categories = new ObservableCollection<Category>(cats ?? new List<Category>());
+            HienSanPham(latest ?? new List<Product>());
 
-            LatestProducts.Clear();
-            if (latest != null)
-            {
-                foreach (var p in latest) LatestProducts.Add(p);
-            }
+            var chiNhanh = (await _apiService.GetChiNhanhAsync()).FirstOrDefault();
+            if (chiNhanh != null) ChiNhanhChinh = chiNhanh;
 
             int userId = Preferences.Get("UserId", 0);
             List<Product> recommended = null;
@@ -119,11 +166,10 @@ public partial class HomeViewModel : BaseViewModel
 
             if (recommended == null || recommended.Count == 0)
             {
-                recommended = LatestProducts.Take(6).ToList();
+                recommended = _tatCaSanPham.Take(6).ToList();
             }
 
-            RecommendedProducts.Clear();
-            foreach (var p in recommended) RecommendedProducts.Add(p);
+            RecommendedProducts = new ObservableCollection<Product>(recommended);
         }
         catch (Exception ex)
         {

@@ -7,56 +7,69 @@
     var coTheBaoHanh = Model.Value<bool>("coTheBaoHanh");
     var baoHanhThang = Model.Value<int>("baoHanhThang");
     var hanBaoHanh = Model.Value<DateTime?>("hanBaoHanh");
+    var hanDoiTra = Model.Value<DateTime>("hanDoiTra");
+    var ngayGiao = Model.Value<DateTime>("ngayGiao");
     var yeuCauDangMo = Model.Value<int?>("yeuCauDangMoId");
-}
-<div class="col">
-    <div class="card h-100 shadow-sm">
-        <img src="@(string.IsNullOrEmpty(hinhAnh) ? "/images/no-image.png" : hinhAnh)" onerror="this.onerror=null;this.src='/images/no-image.png';" class="card-img-top" alt="@tenSP" style="height: 180px; object-fit: contain; padding: 10px;">
-        <div class="card-body d-flex flex-column">
-            <h5 class="card-title text-truncate" title="@tenSP">@tenSP</h5>
-            <ul class="list-unstyled small text-muted mb-2">
-                <li>Đơn hàng #@Model["orderId"] · SL: @Model["soLuong"]</li>
-                <li>Ngày mua: @(Model.Value<DateTime>("ngayMua").ToString("dd/MM/yyyy"))</li>
-                <li>Ngày nhận: @(Model.Value<DateTime>("ngayGiao").ToString("dd/MM/yyyy")) (đã nhận <strong>@Model["soNgayDaSuDung"]</strong> ngày)</li>
-            </ul>
 
-            <div class="mb-3">
-                @if (coTheDoiTra)
-                {
-                    <span class="badge bg-success me-1">Đổi trả: còn @Model["soNgayConDoiTra"] ngày</span>
-                }
-                else
-                {
-                    <span class="badge bg-secondary me-1">Hết hạn đổi trả (@(Model.Value<DateTime>("hanDoiTra").ToString("dd/MM/yyyy")))</span>
-                }
+    // Thanh thời hạn: phần trăm thời gian còn lại; dưới 25% chuyển màu cảnh báo
+    var tongDoiTra = Math.Max(1, (hanDoiTra - ngayGiao).TotalDays);
+    var conDoiTra = Math.Max(0, Model.Value<int?>("soNgayConDoiTra") ?? 0);
+    var phanTramDoiTra = coTheDoiTra ? Math.Clamp(conDoiTra / tongDoiTra * 100, 4, 100) : 0;
+    var conBaoHanh = hanBaoHanh.HasValue ? Math.Max(0, (int)Math.Ceiling((hanBaoHanh.Value - DateTime.Now).TotalDays)) : 0;
+    var tongBaoHanh = hanBaoHanh.HasValue ? Math.Max(1, (hanBaoHanh.Value - ngayGiao).TotalDays) : 1;
+    var phanTramBaoHanh = coTheBaoHanh ? Math.Clamp(conBaoHanh / tongBaoHanh * 100, 4, 100) : 0;
+    string Muc(double pt) => pt == 0 ? "is-out" : pt < 25 ? "is-low" : "";
+}
+<article class="w-card">
+    <div class="w-thumb">
+        <img src="@(string.IsNullOrEmpty(hinhAnh) ? "/images/no-image.png" : hinhAnh)" onerror="this.onerror=null;this.src='/images/no-image.png';" alt="@tenSP" loading="lazy" />
+    </div>
+
+    <div class="w-info">
+        <h3 class="w-name" title="@tenSP">@tenSP</h3>
+        <ul class="w-meta">
+            <li><i class="bi bi-receipt" aria-hidden="true"></i> Đơn #@Model["orderId"] · SL @Model["soLuong"]</li>
+            <li><i class="bi bi-calendar3" aria-hidden="true"></i> Mua @(Model.Value<DateTime>("ngayMua").ToString("dd/MM/yyyy"))</li>
+            <li><i class="bi bi-box-seam" aria-hidden="true"></i> Nhận @ngayGiao.ToString("dd/MM/yyyy") · đã dùng <strong>@Model["soNgayDaSuDung"]</strong> ngày</li>
+        </ul>
+    </div>
+
+    <div class="w-terms">
+        <div class="w-term">
+            <div class="w-term-top">
+                <span><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Đổi trả</span>
+                <b class="@Muc(phanTramDoiTra)">@(coTheDoiTra ? $"còn {conDoiTra} ngày" : $"hết hạn {hanDoiTra:dd/MM/yyyy}")</b>
+            </div>
+            <div class="w-bar"><span class="@Muc(phanTramDoiTra)" style="width:@(phanTramDoiTra.ToString("0", System.Globalization.CultureInfo.InvariantCulture))%"></span></div>
+        </div>
+        <div class="w-term">
+            <div class="w-term-top">
+                <span><i class="bi bi-shield-check" aria-hidden="true"></i> Bảo hành @(baoHanhThang > 0 ? $"{baoHanhThang} tháng" : "")</span>
                 @if (baoHanhThang == 0)
                 {
-                    <span class="badge bg-light text-muted border">Không áp dụng bảo hành</span>
-                }
-                else if (coTheBaoHanh)
-                {
-                    <span class="badge bg-primary">Bảo hành đến @hanBaoHanh?.ToString("dd/MM/yyyy")</span>
+                    <b class="is-out">Không áp dụng</b>
                 }
                 else
                 {
-                    <span class="badge bg-danger">Hết bảo hành (@hanBaoHanh?.ToString("dd/MM/yyyy"))</span>
+                    <b class="@Muc(phanTramBaoHanh)">@(coTheBaoHanh ? $"đến {hanBaoHanh:dd/MM/yyyy}" : $"hết hạn {hanBaoHanh:dd/MM/yyyy}")</b>
                 }
             </div>
-
-            <div class="mt-auto">
-                @if (yeuCauDangMo.HasValue)
-                {
-                    <a asp-action="History" class="btn btn-outline-warning w-100"><i class="bi bi-hourglass-split me-1"></i>Đang xử lý yêu cầu #@yeuCauDangMo</a>
-                }
-                else if (coTheDoiTra || coTheBaoHanh)
-                {
-                    <a href="/Warranty/Create/@Model["orderDetailId"]" class="btn btn-outline-primary w-100">Yêu cầu hỗ trợ</a>
-                }
-                else
-                {
-                    <button class="btn btn-outline-secondary w-100" disabled>Đã hết thời hạn hỗ trợ</button>
-                }
-            </div>
+            <div class="w-bar"><span class="@Muc(phanTramBaoHanh)" style="width:@(phanTramBaoHanh.ToString("0", System.Globalization.CultureInfo.InvariantCulture))%"></span></div>
         </div>
     </div>
-</div>
+
+    <div class="w-action">
+        @if (yeuCauDangMo.HasValue)
+        {
+            <a asp-action="History" class="btn w-btn-pending"><i class="bi bi-hourglass-split" aria-hidden="true"></i> Đang xử lý #@yeuCauDangMo</a>
+        }
+        else if (coTheDoiTra || coTheBaoHanh)
+        {
+            <a href="/Warranty/Create/@Model["orderDetailId"]" class="btn btn-primary btn-rounded w-btn"><i class="bi bi-shield-plus" aria-hidden="true"></i> Yêu cầu hỗ trợ</a>
+        }
+        else
+        {
+            <span class="w-expired"><i class="bi bi-slash-circle" aria-hidden="true"></i> Hết thời hạn</span>
+        }
+    </div>
+</article>

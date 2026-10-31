@@ -8,7 +8,7 @@ public class HomeController : Controller
     public HomeController(ApiClient api) => _api = api;
     public async Task<IActionResult> Index()
     {
-        var sanPhamMoi = await _api.GetAsync<JObject>("api/products/featured?limit=8");
+        var sanPhamMoi = await _api.GetAsync<JObject>("api/products/featured?limit=9");
         var danhMuc = await _api.GetAsync<List<JObject>>("api/categories");
         var suKien = await _api.GetAsync<List<JObject>>("api/events/active");
         
@@ -44,6 +44,26 @@ ViewBag.ChiNhanh = await _api.GetAsync<List<JObject>>("api/chinhanh/cong-khai") 
         ViewBag.DanhMuc = danhMuc ?? new List<JObject>();
         ViewBag.GoiY = goiY;
         ViewBag.Events = suKien ?? new List<JObject>();
+
+        // Mục "Đang giảm giá": sản phẩm thuộc các khuyến mãi còn hiệu lực hôm nay (giảm tự động khi đặt hàng)
+        var homNay = DateTime.Now;
+        var khuyenMai = await _api.GetAsync<List<JObject>>("api/promotions") ?? new List<JObject>();
+        ViewBag.UuDai = khuyenMai
+            .Where(km => km.Value<bool>("trangThai")
+                && km.Value<DateTime>("ngayBatDau") <= homNay && km.Value<DateTime>("ngayKetThuc").Date >= homNay.Date)
+            .SelectMany(km => (km["productPromotions"]?.ToObject<List<JObject>>() ?? new List<JObject>())
+                .Where(pp => pp["product"] is JObject sp && sp.Value<bool?>("trangThai") != false)
+                .Select(pp => new
+                {
+                    SanPham = (JObject)pp["product"]!,
+                    PhanTram = km.Value<int>("phanTramGiam"),
+                    TenKM = km.Value<string>("tenKM"),
+                    DenNgay = km.Value<DateTime>("ngayKetThuc")
+                }))
+            .GroupBy(x => x.SanPham.Value<int>("productId"))
+            .Select(g => g.OrderByDescending(x => x.PhanTram).First()) // một sản phẩm nhiều KM: lấy mức giảm cao nhất
+            .Take(8)
+            .ToList<dynamic>();
         return View(sanPhamMoi);
     }
     public IActionResult HuongDan() => View();

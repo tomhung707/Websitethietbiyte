@@ -125,6 +125,26 @@
                             <Label Grid.Column="2" Text=">" FontSize="16" TextColor="{StaticResource TextSecondary}" VerticalOptions="Center"/>
                         </Grid>
 
+                        <!-- Bảo hành & đổi trả -->
+                        <Grid ColumnDefinitions="30, *, Auto">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding GoToWarrantyCommand}"/>
+                            </Grid.GestureRecognizers>
+                            <Label Grid.Column="0" Text="{x:Static fonts:IconFont.ShieldCheck}" FontFamily="MaterialDesignIcons" FontSize="20" TextColor="{StaticResource Primary}" VerticalOptions="Center"/>
+                            <Label Grid.Column="1" Text="Bảo hành &amp; Đổi trả" FontSize="14" TextColor="{StaticResource TextPrimary}" VerticalOptions="Center"/>
+                            <Label Grid.Column="2" Text=">" FontSize="16" TextColor="{StaticResource TextSecondary}" VerticalOptions="Center"/>
+                        </Grid>
+
+                        <!-- Quy định bảo hành -->
+                        <Grid ColumnDefinitions="30, *, Auto">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding GoToWarrantyPolicyCommand}"/>
+                            </Grid.GestureRecognizers>
+                            <Label Grid.Column="0" Text="{x:Static fonts:IconFont.FileDocument}" FontFamily="MaterialDesignIcons" FontSize="20" TextColor="{StaticResource Primary}" VerticalOptions="Center"/>
+                            <Label Grid.Column="1" Text="Quy định bảo hành &amp; đổi trả" FontSize="14" TextColor="{StaticResource TextPrimary}" VerticalOptions="Center"/>
+                            <Label Grid.Column="2" Text=">" FontSize="16" TextColor="{StaticResource TextSecondary}" VerticalOptions="Center"/>
+                        </Grid>
+
                         <!-- Đổi mật khẩu -->
                         <Grid ColumnDefinitions="30, *, Auto">
                             <Grid.GestureRecognizers>
