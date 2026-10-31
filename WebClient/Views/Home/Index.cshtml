@@ -1,202 +1,269 @@
 ﻿@model JObject
-@{ ViewData["Title"] = "Trang chủ"; }
 @{
-    var events = ViewBag.Events as List<Newtonsoft.Json.Linq.JObject>;
+    ViewData["Title"] = "Thiết bị y tế cho gia đình";
+    ViewData["TranVien"] = true;
+    var noiBat = Model?["items"]?.ToObject<List<JObject>>() ?? new List<JObject>();
+    var suKien = (List<JObject>)ViewBag.Events;
+    var nhom = (List<dynamic>)ViewBag.ProductsByCategory;
+    var danhMuc = (List<JObject>)ViewBag.DanhMuc;
+    var coSan = (List<JObject>)ViewBag.CoSan;
+    var goiY = (List<JObject>?)ViewBag.GoiY ?? new List<JObject>();
+    var daDangNhap = Context.Session.GetString("Token") != null;
+    var chiNhanh = (List<JObject>)ViewBag.ChiNhanh;
+    var tongSanPham = danhMuc.Sum(c => c.Value<int?>("productCount") ?? 0);
+    string Anh(JToken p) => string.IsNullOrEmpty(p["hinhAnh"]?.ToString()) ? "/images/no-image.png" : p["hinhAnh"]!.ToString();
+    string Tien(JToken p) => p.Value<decimal>("gia").ToString("N0") + " đ";
+    string[] nen = { "f1", "f2", "f3", "f4" };
+    // Các ô "mẫu vật" ở màn hình đầu: ô lớn đổi ảnh chậm giữa 3 sản phẩm, các ô còn lại mỗi ô một sản phẩm
+    var oLon = noiBat.Take(3).ToList();
+    var oNho = noiBat.Skip(3).Take(5).ToList();
 }
+@section Styles { <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" /> }
 
-<!-- Hero Section with Modern Bento Layout -->
-<div class="row g-4 mb-5 mt-3 fade-in-up">
-    <!-- Left: Categories as a sleek glass menu -->
-    <div class="col-lg-3 d-none d-lg-block">
-        <div class="card border-0 rounded-4 shadow-sm h-100 overflow-hidden bg-white">
-            <div class="card-header bg-transparent border-0 pt-4 pb-2 px-4">
-                <h6 class="fw-bold text-dark text-uppercase mb-0 d-flex align-items-center">
-                    <i class="bi bi-list-nested text-primary fs-5 me-2"></i> Danh mục
-                </h6>
-            </div>
-            <div class="list-group list-group-flush px-2 pb-3" style="max-height: 400px; overflow-y: auto;">
-                @foreach (var c in (List<JObject>)ViewBag.DanhMuc)
-                {
-                    <a asp-controller="Products" asp-action="Index" asp-route-categoryId="@c["categoryId"]" 
-                       class="list-group-item list-group-item-action d-flex justify-content-between align-items-center border-0 rounded-3 my-1 px-3 py-2 text-dark category-item" style="transition: all 0.2s;">
-                        <span class="fw-medium">@c["tenDanhMuc"]</span>
-                        <i class="bi bi-arrow-right-short text-muted opacity-0 arrow-icon" style="transition: opacity 0.2s;"></i>
-                    </a>
-                }
-            </div>
-        </div>
-        <style>
-            .category-item:hover { background-color: var(--light-accent); color: var(--primary-color) !important; padding-left: 1.5rem !important; }
-            .category-item:hover .arrow-icon { opacity: 1; color: var(--primary-color) !important; }
-        </style>
+<section class="h-hero" aria-labelledby="h-title">
+    <div class="h-hero-text">
+        <h1 id="h-title" class="h-display fade-in-up">Thiết bị y tế cho gia đình</h1>
+        <p class="h-lead fade-in-up" style="transition-delay:80ms">Máy đo huyết áp, nhiệt kế, máy đo đường huyết, xe lăn và vật tư chính hãng, giao từ cửa hàng MedEquip ở TP.HCM.</p>
+        <form asp-controller="Products" asp-action="Index" method="get" class="h-search fade-in-up" style="transition-delay:160ms" role="search">
+            <label for="h-q" class="visually-hidden">Tìm thiết bị y tế</label>
+            <input id="h-q" name="keyword" type="search" autocomplete="off" placeholder="Máy đo huyết áp, nhiệt kế…" />
+            <button type="submit" class="btn btn-primary btn-rounded">Tìm thiết bị</button>
+        </form>
+        <a class="h-more fade-in-up" style="transition-delay:220ms" asp-controller="Products" asp-action="Index">Xem toàn bộ @tongSanPham sản phẩm <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
     </div>
-
-    <!-- Center & Right: Carousel and Banners -->
-    <div class="col-lg-9">
-        <div class="row g-4">
-            <!-- Main Slider -->
-            <div class="col-md-12">
-                @if (events != null && events.Count > 0)
-                {
-                    <div id="eventCarousel" class="carousel slide rounded-4 overflow-hidden shadow-sm" style="aspect-ratio: 21/9; max-height: 450px;" data-bs-ride="carousel" data-bs-interval="5000">
-                        <div class="carousel-indicators mb-3">
-                            @for (int i = 0; i < events.Count; i++)
-                            {
-                                <button type="button" data-bs-target="#eventCarousel" data-bs-slide-to="@i" class="@(i == 0 ? "active" : "") bg-white rounded-pill" style="width: 20px; height: 6px;"></button>
-                            }
-                        </div>
-                        <div class="carousel-inner h-100">
-                            @for (int i = 0; i < events.Count; i++)
-                            {
-                                var evt = events[i];
-                                <div class="carousel-item h-100 @(i == 0 ? "active" : "")" style="transition: transform 0.6s ease-in-out;">
-                                    @{
-                                        string hinhAnh = evt["hinhAnh"]?.ToString() ?? "";
-                                    }
-                                    <a href="@evt["duongDan"]" class="d-block w-100 h-100 position-relative" style="background-color: #f8fafc;">
-                                        <img src="@hinhAnh" class="w-100 h-100" style="object-fit: cover;" alt="@evt["tenSuKien"]">
-                                        <div class="position-absolute bottom-0 start-0 w-100 p-4" style="background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);">
-                                            <h4 class="text-white fw-bold mb-0">@evt["tenSuKien"]</h4>
-                                        </div>
-                                    </a>
-                                </div>
-                            }
-                        </div>
-                        <button class="carousel-control-prev" type="button" data-bs-target="#eventCarousel" data-bs-slide="prev">
-                            <div class="bg-white rounded-circle d-flex align-items-center justify-content-center shadow" style="width: 40px; height: 40px; opacity: 0.9;">
-                                <i class="bi bi-chevron-left text-dark fs-5"></i>
-                            </div>
-                        </button>
-                        <button class="carousel-control-next" type="button" data-bs-target="#eventCarousel" data-bs-slide="next">
-                            <div class="bg-white rounded-circle d-flex align-items-center justify-content-center shadow" style="width: 40px; height: 40px; opacity: 0.9;">
-                                <i class="bi bi-chevron-right text-dark fs-5"></i>
-                            </div>
-                        </button>
-                    </div>
-                }
-                else
-                {
-                    <div class="p-5 h-100 rounded-4 position-relative overflow-hidden shadow-sm d-flex flex-column justify-content-center gradient-primary text-white">
-                        <div class="position-relative z-1">
-                            <span class="badge bg-white text-primary mb-3 px-3 py-2 rounded-pill fw-bold shadow-sm">CHUYÊN NGHIỆP & UY TÍN</span>
-                            <h2 class="fw-bold mb-3 display-6">Trang thiết bị y tế chính hãng</h2>
-                            <p class="fs-6 opacity-75 mb-4 max-w-75">Chẩn đoán - Hỗ trợ - Phục hồi. Giao hàng toàn quốc an toàn & nhanh chóng.</p>
-                            <a href="#products" class="btn btn-light rounded-pill px-4 py-2 fw-bold text-primary shadow-sm hover-lift">Khám phá ngay <i class="bi bi-arrow-right ms-1"></i></a>
-                        </div>
-                        <i class="bi bi-heart-pulse position-absolute" style="font-size: 24rem; right: -50px; bottom: -100px; transform: rotate(-15deg); color: rgba(255,255,255,0.1);"></i>
-                    </div>
-                }
-            </div>
-            
-            <!-- Cam kết -->
-            <div class="col-md-12">
-                <div class="row g-3">
-                    <div class="col-6 col-xl-3">
-                        <div class="usp-item"><span class="usp-icon"><i class="bi bi-patch-check"></i></span><div><div class="usp-title">Chính hãng 100%</div><div class="usp-sub">Đủ giấy tờ chứng nhận</div></div></div>
-                    </div>
-                    <div class="col-6 col-xl-3">
-                        <div class="usp-item"><span class="usp-icon"><i class="bi bi-truck"></i></span><div><div class="usp-title">Giao toàn quốc</div><div class="usp-sub">Có giao hoả tốc</div></div></div>
-                    </div>
-                    <div class="col-6 col-xl-3">
-                        <a asp-controller="Warranty" asp-action="Policy" class="usp-item text-decoration-none"><span class="usp-icon"><i class="bi bi-shield-check"></i></span><div><div class="usp-title">Bảo hành chính hãng</div><div class="usp-sub">Gửi yêu cầu online</div></div></a>
-                    </div>
-                    <div class="col-6 col-xl-3">
-                        <a asp-controller="Warranty" asp-action="Policy" class="usp-item text-decoration-none"><span class="usp-icon"><i class="bi bi-arrow-repeat"></i></span><div><div class="usp-title">Đổi trả 15 ngày</div><div class="usp-sub">Thủ tục đơn giản</div></div></a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Danh mục nổi bật -->
-<div class="mb-5 fade-in-up">
-    <div class="d-flex align-items-center justify-content-between mb-4">
-        <h4 class="fw-bold text-dark mb-0 d-flex align-items-center">
-            <i class="bi bi-grid-1x2 text-primary me-2"></i> Danh mục nổi bật
-        </h4>
-    </div>
-    <div class="d-flex overflow-auto hide-scrollbar pb-3 gap-3">
-        @{
-            string[] icons = { "bi-heart-pulse", "bi-capsule", "bi-bandaid", "bi-lungs", "bi-eye", "bi-thermometer", "bi-activity", "bi-droplet" };
-            int iconIndex = 0;
-        }
-        @foreach (var c in (List<JObject>)ViewBag.DanhMuc)
+    <div class="h-mosaic">
+        @if (oLon.Count > 0)
         {
-            var iconClass = icons[iconIndex % icons.Length];
-            iconIndex++;
-            <a asp-controller="Products" asp-action="Index" asp-route-categoryId="@c["categoryId"]" class="text-decoration-none">
-                <div class="card border-0 shadow-sm rounded-4 text-center py-4 px-3 bg-white hover-lift" style="min-width: 160px;">
-                    <div class="mb-3 text-primary d-inline-flex align-items-center justify-content-center bg-light-accent rounded-circle mx-auto" style="width: 60px; height: 60px;">
-                        <i class="bi @iconClass" style="font-size: 1.8rem;"></i>
-                    </div>
-                    <h6 class="fw-bold text-dark mb-1 text-truncate" style="max-width: 140px;">@c["tenDanhMuc"]</h6>
-                    <small class="text-muted">@(c["productCount"] ?? 0) sản phẩm</small>
-                </div>
+            <a class="h-tile h-tile-big h-f1" asp-controller="Products" asp-action="Detail" asp-route-id="@oLon[0]["productId"]" aria-label="Sản phẩm nổi bật: @oLon[0]["tenSP"]">
+                @for (int i = 0; i < oLon.Count; i++)
+                {
+                    <img src="@Anh(oLon[i])" alt="@oLon[i]["tenSP"]" class="@(i == 0 ? "is-on" : "")" data-href="@Url.Action("Detail", "Products", new { id = oLon[i]["productId"] })" data-ten="@oLon[i]["tenSP"]" width="480" height="480" onerror="this.onerror=null;this.src='/images/no-image.png';" />
+                }
+            </a>
+        }
+        @for (int i = 0; i < oNho.Count; i++)
+        {
+            <a class="h-tile h-tile-@(i + 1) h-@nen[(i + 1) % 4]" asp-controller="Products" asp-action="Detail" asp-route-id="@oNho[i]["productId"]">
+                <img src="@Anh(oNho[i])" alt="@oNho[i]["tenSP"]" width="320" height="320" loading="lazy" onerror="this.onerror=null;this.src='/images/no-image.png';" />
             </a>
         }
     </div>
-</div>
-@if (ViewBag.GoiY != null && ((List<JObject>)ViewBag.GoiY).Count > 0)
+</section>
+
+@if (suKien.Count > 0)
 {
-    <div class="mb-5 fade-in-up p-4 p-md-5 rounded-4 shadow-sm" style="background: var(--primary-gradient); border: 1px solid var(--primary-light);">
-        <div class="d-flex align-items-center mb-4">
-            <div class="bg-white text-primary rounded-circle p-2 me-3 d-flex align-items-center justify-content-center shadow-sm" style="width: 48px; height: 48px;">
-                <i class="bi bi-stars fs-4"></i>
-            </div>
-            <div>
-                <h4 class="fw-bold mb-0 text-white">Gợi ý dành cho bạn</h4>
-                <p class="text-white-50 small mb-0">Dựa trên lịch sử tìm kiếm và sở thích của bạn</p>
-            </div>
-        </div>
-        <div class="row g-4">
-            @foreach (var p in (List<JObject>)ViewBag.GoiY)
+    <section class="h-section container" aria-labelledby="h-uudai">
+        <h2 id="h-uudai" class="h-heading fade-in-up">Đang có ưu đãi</h2>
+        <div class="h-events h-events-@Math.Min(suKien.Count, 3)">
+            @for (int i = 0; i < Math.Min(suKien.Count, 3); i++)
             {
-                <div class="col-lg-3 col-md-4 col-6">
-                    <partial name="_ProductCard" model="p" view-data='new ViewDataDictionary(ViewData) { ["Badge"] = "Đề xuất" }' />
-                </div>
+                var e = suKien[i];
+                <a href="@(string.IsNullOrEmpty(e.Value<string>("duongDan")) ? Url.Action("Index", "Products") : e["duongDan"])" class="h-event fade-in-up" style="transition-delay:@(i * 80)ms">
+                    <img src="@e["hinhAnh"]" alt="@e["tenSuKien"]" width="1200" height="520" loading="lazy" />
+                    <span>@e["tenSuKien"]</span>
+                </a>
             }
         </div>
-    </div>
+    </section>
 }
 
-<div class="mb-5 fade-in-up p-4 p-md-5 rounded-4 shadow-sm" style="background-color: #f8f9fa; border: 1px solid #e9ecef;">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h4 class="fw-bold mb-0 text-dark d-flex align-items-center" id="products">
-            <i class="bi bi-star-fill text-warning me-2 fs-3"></i> Sản phẩm nổi bật
-        </h4>
-        <a asp-controller="Products" asp-action="Index" class="text-decoration-none fw-medium text-primary hover-primary text-nowrap">Xem tất cả <i class="bi bi-arrow-right"></i></a>
-    </div>
-    <div class="row g-4">
-        @if (Model != null)
-        {
-            foreach (var p in Model["items"]!)
+@if (goiY.Count > 0)
+{
+    <section class="h-section container" aria-labelledby="h-goiy">
+        <div class="h-shelf-head">
+            <div>
+                <h2 id="h-goiy" class="h-shelf-title">Gợi ý dành cho bạn</h2>
+                <p class="h-shelf-note">Chọn theo những sản phẩm bạn đã xem, tìm kiếm và mua gần đây.</p>
+            </div>
+        </div>
+        <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-3">
+            @foreach (var p in goiY)
             {
-                <div class="col-lg-3 col-md-4 col-6">
-                    <partial name="_ProductCard" model="p" />
-                </div>
+                <div class="col"><partial name="_ProductCard" model="p" view-data='new ViewDataDictionary(ViewData) { ["Compact"] = true, ["Badge"] = "Đề xuất" }' /></div>
             }
+        </div>
+    </section>
+}
+
+<section class="h-section container" aria-labelledby="h-noibat">
+    <div class="h-shelf-head">
+        <div>
+            <h2 id="h-noibat" class="h-shelf-title">Sản phẩm nổi bật</h2>
+            @if (!daDangNhap)
+            {
+                <p class="h-shelf-note"><a asp-controller="Account" asp-action="Login">Đăng nhập</a> để nhận gợi ý sản phẩm riêng cho bạn.</p>
+            }
+        </div>
+        <a asp-controller="Products" asp-action="Index" class="h-shelf-more">Xem tất cả @tongSanPham sản phẩm <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 g-lg-4">
+        @foreach (var p in noiBat)
+        {
+            <div class="col"><partial name="_ProductCard" model="p" /></div>
         }
     </div>
-</div>
+</section>
 
-@if (ViewBag.ProductsByCategory != null)
+@foreach (var g in nhom)
 {
-    foreach (var group in (List<dynamic>)ViewBag.ProductsByCategory)
-    {
-        <div class="fade-in-up mb-5">
-            <div class="d-flex justify-content-between align-items-center gap-3 mb-4">
-                <h4 class="fw-bold mb-0 text-dark">@group.Name</h4>
-                <a asp-controller="Products" asp-action="Index" asp-route-categoryId="@group.Id" class="btn btn-sm btn-outline-primary rounded-pill px-4 fw-medium text-nowrap">Xem thêm <i class="bi bi-arrow-right ms-1"></i></a>
+    var soSP = danhMuc.FirstOrDefault(c => c["categoryId"]?.ToString() == (string)g.Id)?.Value<int?>("productCount") ?? ((List<JObject>)g.Items).Count;
+    <section class="h-shelf container">
+        <div class="h-shelf-head">
+            <h2 class="h-shelf-title">@g.Name</h2>
+            <a asp-controller="Products" asp-action="Index" asp-route-categoryId="@g.Id" class="h-shelf-more">Xem cả @soSP sản phẩm <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-3">
+            @foreach (var p in (List<JObject>)g.Items)
+            {
+                <div class="col"><partial name="_ProductCard" model="p" view-data='new ViewDataDictionary(ViewData) { ["Compact"] = true }' /></div>
+            }
+        </div>
+    </section>
+}
+
+@if (coSan.Count > 0)
+{
+    <section class="h-show" aria-labelledby="h-show-title" data-show>
+        <div class="container h-show-grid">
+            <div class="h-show-stage">
+                <div class="h-disc h-@nen[0]" data-disc>
+                    @for (int i = 0; i < coSan.Count; i++)
+                    {
+                        <img src="@Anh(coSan[i])" alt="@coSan[i]["tenSP"]" class="@(i == 0 ? "is-on" : "")" data-i="@i" width="520" height="520" loading="lazy" onerror="this.onerror=null;this.src='/images/no-image.png';" />
+                    }
+                </div>
             </div>
-            <div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-4">
-                @foreach (var p in (List<JObject>)group.Items)
+            <div class="h-show-list">
+                <h2 id="h-show-title" class="h-show-head">Có sẵn tại chi nhánh</h2>
+                <ul>
+                    @for (int i = 0; i < coSan.Count; i++)
+                    {
+                        <li><a href="@Url.Action("Detail", "Products", new { id = coSan[i]["productId"] })" class="h-show-name @(i == 0 ? "is-on" : "")" data-i="@i" data-nen="@nen[i % 4]" aria-current="@(i == 0 ? "true" : null)">@coSan[i]["tenSP"]</a></li>
+                    }
+                </ul>
+            </div>
+            <div class="h-show-facts" aria-live="polite">
+                @for (int i = 0; i < coSan.Count; i++)
                 {
-                    <div class="col">
-                        <partial name="_ProductCard" model="p" view-data='new ViewDataDictionary(ViewData) { ["Compact"] = true }' />
+                    var p = coSan[i];
+                    var danhGia = p["reviews"]?.ToObject<List<JObject>>() ?? new List<JObject>();
+                    var tonTheoCn = (p["inventories"]?.ToObject<List<JObject>>() ?? new List<JObject>())
+                        .ToDictionary(x => x.Value<int>("chiNhanhId"), x => x.Value<int>("soLuongTon"));
+                    <div class="h-fact" data-i="@i" hidden="@(i != 0)">
+                        <p class="h-fact-price">@Tien(p)</p>
+                        <p class="h-fact-meta">
+                            @(p["category"]?["tenDanhMuc"])
+                            @if (danhGia.Count > 0) { <span>· @danhGia.Average(r => r.Value<int>("soSao")).ToString("0.0") sao, @danhGia.Count đánh giá</span> }
+                            @if (p.Value<int?>("baoHanhThang") > 0) { <span>· bảo hành @p["baoHanhThang"] tháng</span> }
+                        </p>
+                        <ul class="h-stock">
+                            @foreach (var cn in chiNhanh)
+                            {
+                                var ton = tonTheoCn.GetValueOrDefault(cn.Value<int>("chiNhanhId"));
+                                <li><span>@cn["tenChiNhanh"]</span><b class="@(ton > 0 ? "" : "is-out")">@(ton > 0 ? $"còn {ton}" : "hết hàng")</b></li>
+                            }
+                        </ul>
+                        <a asp-controller="Products" asp-action="Detail" asp-route-id="@p["productId"]" class="btn btn-primary btn-rounded px-4">Xem và chọn chi nhánh</a>
                     </div>
                 }
             </div>
         </div>
+    </section>
+}
+
+<section class="h-section container" aria-labelledby="h-yentam">
+    <div class="h-mosaic-tiles">
+        <div class="h-m h-m-head h-m-ground fade-in-up"><h2 id="h-yentam" class="h-heading">Mua sắm yên tâm</h2><p class="h-m-lead">Thiết bị nào cũng rõ nguồn gốc, có hoá đơn và có người chịu trách nhiệm bảo hành sau khi bán.</p></div>
+        <div class="h-m h-m-media fade-in-up" style="transition-delay:80ms">
+            <video autoplay muted loop playsinline preload="metadata" poster="~/images/home/may-do-huyet-ap-poster.jpg" width="854" height="480" aria-hidden="true">
+                <source src="~/images/home/may-do-huyet-ap.webm" type="video/webm" />
+            </video>
+        </div>
+        <div class="h-m h-m-figure h-m-brand fade-in-up" style="transition-delay:120ms">
+            <p class="h-m-big">15 ngày</p>
+            <p>đổi trả nếu sản phẩm lỗi do nhà sản xuất</p>
+        </div>
+        <div class="h-m h-m-list h-f2 fade-in-up" style="transition-delay:160ms">
+            <ul>
+                <li>Hàng chính hãng, đủ giấy tờ</li>
+                <li>Hoá đơn GTGT khi cần</li>
+                <li>Bảo hành theo hãng</li>
+                <li>Giao hoả tốc nội thành</li>
+            </ul>
+        </div>
+        <div class="h-m h-m-photo fade-in-up" style="transition-delay:200ms">
+            <img src="~/images/home/do-huyet-ap-tai-nha.jpg" alt="Người dùng tự quấn vòng bít, đo huyết áp tại nhà bằng máy Omron" width="1920" height="1719" loading="lazy" />
+        </div>
+        <div class="h-m h-m-sentence h-f1 fade-in-up" style="transition-delay:240ms">
+            <p>Chọn chi nhánh còn hàng ngay trên trang sản phẩm, đơn đi từ đúng nơi đó.</p>
+        </div>
+        <div class="h-m h-m-sentence h-f4 fade-in-up" style="transition-delay:280ms">
+            <p>Gửi yêu cầu bảo hành online, kèm ảnh hoặc video.</p>
+        </div>
+    </div>
+</section>
+
+@{
+    var cnChinh = chiNhanh.FirstOrDefault();
+    var diaChi = cnChinh?.Value<string>("diaChi") ?? "123 Đường Y Tế, Quận 1, TP.HCM";
+    var ngat = diaChi.IndexOf(',');
+    var duong = ngat > 0 ? diaChi[..ngat] : diaChi;
+    var khuVuc = ngat > 0 ? diaChi[(ngat + 1)..].Trim() : "TP. Hồ Chí Minh";
+}
+<section class="h-visit" aria-labelledby="h-visit-title">
+    <h2 id="h-visit-title" class="h-row h-row-a"><span class="container">Ghé cửa hàng <small class="h-row-label">Mở cửa mọi ngày</small></span></h2>
+    <p class="h-row h-row-b"><span class="container">@(cnChinh?["tenChiNhanh"] ?? "MedEquip") <small class="h-row-label">Chi nhánh</small></span></p>
+    <p class="h-row h-row-a"><a class="container" href="https://www.google.com/maps/search/?api=1&query=@Uri.EscapeDataString(diaChi)" target="_blank" rel="noopener">@duong <small class="h-row-label">Xem bản đồ</small></a></p>
+    <p class="h-row h-row-b"><span class="container">@khuVuc <small class="h-row-label">Khu vực</small></span></p>
+    <p class="h-row h-row-a"><span class="container">8:00 – 21:00 <small class="h-row-label">Giờ mở cửa</small></span></p>
+    <p class="h-row h-row-b"><a class="container" href="tel:@(cnChinh?.Value<string>("sdt") ?? "19001234")">@(cnChinh?["sdt"] ?? "1900 1234") <small class="h-row-label">Gọi điện</small></a></p>
+    <p class="h-row h-row-hello"><a class="container d-flex align-items-center gap-4" asp-controller="Support" asp-action="Index">Hỏi chúng tôi <span class="h-arrow" aria-hidden="true"><i class="bi bi-arrow-right"></i></span></a></p>
+    @if (chiNhanh.Count > 1)
+    {
+        <p class="h-visit-more container">Các chi nhánh khác: @string.Join(" · ", chiNhanh.Skip(1).Select(c => $"{c["tenChiNhanh"]} ({c["diaChi"]})"))</p>
     }
+</section>
+
+@section Scripts {
+<script>
+    (function () {
+        const giam = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // Ô lớn ở màn hình đầu: đổi chậm giữa 3 sản phẩm nổi bật (giữ ~5,5 giây, chuyển 1,6 giây)
+        const oLon = document.querySelector('.h-tile-big');
+        if (oLon && !giam) {
+            const anh = [...oLon.querySelectorAll('img')];
+            let i = 0;
+            setInterval(() => {
+                if (document.hidden || anh.length < 2) return;
+                anh[i].classList.remove('is-on');
+                i = (i + 1) % anh.length;
+                anh[i].classList.add('is-on');
+                oLon.href = anh[i].dataset.href;
+                oLon.setAttribute('aria-label', 'Sản phẩm nổi bật: ' + anh[i].dataset.ten);
+            }, 5500);
+        }
+
+        // Khối "Có sẵn tại chi nhánh": chạm tên thiết bị để xem ảnh, giá và số hàng từng chi nhánh
+        const khoi = document.querySelector('[data-show]');
+        if (khoi) {
+            const disc = khoi.querySelector('[data-disc]');
+            const ten = [...khoi.querySelectorAll('.h-show-name')];
+            ten.forEach(a => a.addEventListener('click', e => {
+                e.preventDefault();
+                const i = a.dataset.i;
+                ten.forEach(x => {
+                    x.classList.toggle('is-on', x === a);
+                    if (x === a) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current');
+                });
+                disc.querySelectorAll('img').forEach(img => img.classList.toggle('is-on', img.dataset.i === i));
+                khoi.querySelectorAll('.h-fact').forEach(f => f.hidden = f.dataset.i !== i);
+                disc.className = 'h-disc h-' + a.dataset.nen;
+            }));
+        }
+
+        // Video: dừng khi người dùng muốn giảm chuyển động
+        if (giam) document.querySelectorAll('.h-m-media video').forEach(v => { v.removeAttribute('autoplay'); v.pause(); });
+    })();
+</script>
 }

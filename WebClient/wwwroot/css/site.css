@@ -7,8 +7,8 @@
     --light-accent: #E3F4F4;
     --primary-gradient: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
     --background-light: #F8F9FA;
-    --text-main: #2D3748;
-    --text-muted: #718096;
+    --text-main: #13272C;
+    --text-muted: #3E5157;
     --white: #FFFFFF;
     
     /* Shadows for Pro Max feel */
@@ -18,12 +18,35 @@
     --shadow-hover: 0 20px 30px rgba(14, 94, 111, 0.15);
 }
 
-body { 
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
-    background-color: var(--background-light); 
-    color: var(--text-main); 
+/* Hệ chữ và màu (hướng "specimen catalogue"): một phông, năm cỡ chữ, nền trung tính, các ô màu phẳng */
+:root {
+    --ink: #13272C;
+    --muted: #3E5157;
+    --ground: #F6F8F7;
+    --f1: #DDEFEC;
+    --f2: #E3EAF0;
+    --f3: #ECEEE9;
+    --f4: #F3EEE5;
+    --brand-deep: #0B3F4A;
+    --step-small: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
+    --step-body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+    --step-lead: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
+    --step-head: clamp(2rem, 1.3rem + 3.2vw, 4rem);
+    --step-display: clamp(2.75rem, 1rem + 5.4vw, 6rem);
+    --radius: 8px;
+}
+body {
+    font-family: 'Hanken Grotesk', system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: var(--step-body);
+    line-height: 1.5;
+    background-color: var(--ground);
+    color: var(--ink);
     -webkit-font-smoothing: antialiased;
 }
+.text-muted { color: var(--muted) !important; }
+/* Không đổ bóng thứ đang nằm yên; bề mặt tách nhau bằng bậc màu */
+.shadow-sm { box-shadow: none !important; }
+@media (max-width: 575.98px) { .container { padding-left: 20px; padding-right: 20px; } }
 
 /* Bootstrap Color Overrides */
 .text-primary { color: var(--primary-color) !important; }
@@ -36,12 +59,12 @@ body {
     color: var(--white);
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
-.btn-primary:hover, .btn-primary:focus { 
-    background-color: var(--primary-dark) !important; 
-    border-color: var(--primary-dark) !important; 
+.btn-primary:hover, .btn-primary:focus {
+    background-color: var(--primary-dark) !important;
+    border-color: var(--primary-dark) !important;
     transform: translateY(-2px);
-    box-shadow: var(--shadow-md);
 }
+.btn:active { transform: translateY(0) scale(0.98); }
 .btn-outline-primary {
     color: var(--primary-color);
     border-color: var(--primary-color);
@@ -57,14 +80,10 @@ body {
     color: var(--white) !important;
 }
 
-/* Glassmorphism Navbar */
-.navbar { 
-    padding: 1rem 0; 
-    transition: all 0.3s ease;
-    background: rgba(255, 255, 255, 0.85) !important;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+/* Thanh điều hướng phẳng: nền trắng, không kính mờ, không đường kẻ */
+.navbar {
+    padding: 1rem 0;
+    background: #fff !important;
 }
 .navbar-brand { font-size: 1.5rem; letter-spacing: -0.5px; }
 
@@ -97,13 +116,12 @@ body {
 .btn-rounded { border-radius: 50px; font-weight: 600; padding: 0.6rem 1.8rem; }
 
 /* Premium Product Cards */
-.card-product { 
-    border: none; 
-    border-radius: 20px; 
-    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); 
-    overflow: hidden; 
-    background: var(--white); 
-    box-shadow: var(--shadow-sm);
+.card-product {
+    border: none;
+    border-radius: 20px;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+    background: var(--white);
 }
 .card-product:hover { 
     transform: translateY(-10px); 
@@ -276,9 +294,9 @@ body {
 @media (hover: none) { .card-product .product-actions { display: none; } }
 
 /* ===== Header ===== */
-.cart-badge { position: absolute; top: -6px; left: 14px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #dc3545; color: #fff; font-size: 0.7rem; font-weight: 700; line-height: 18px; text-align: center; }
+.cart-badge { position: absolute; top: -8px; left: 14px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #dc3545; color: #fff; font-size: 13px; font-weight: 600; line-height: 20px; text-align: center; }
 .avatar-initial { width: 32px; height: 32px; border-radius: 50%; background: var(--light-accent); color: var(--primary-color); font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.subnav { border-top: 1px solid #eef1f5; font-size: 0.9rem; }
+.subnav { font-size: var(--step-small); background: var(--ground) !important; }
 .subnav a { color: var(--text-main); text-decoration: none; font-weight: 500; padding: 0.55rem 0; display: inline-flex; align-items: center; gap: 6px; }
 .subnav a:hover { color: var(--primary-color); }
 .subnav-hotline { color: var(--primary-color); font-weight: 600; }
@@ -374,3 +392,34 @@ html:not(.js) .fade-in-up { opacity: 1; transform: none; }
     .fade-in-up { opacity: 1; transform: none; }
 }
 :focus-visible { outline: 3px solid rgba(58, 136, 145, 0.45); outline-offset: 2px; }
+
+
+/* ===== Chân trang: tên thương hiệu dựng bằng khối ===== */
+.site-footer { background: var(--brand-deep); color: #fff; padding: clamp(4rem, 8vw, 7rem) 0 2rem; }
+.footer-mark { display: flex; align-items: flex-end; gap: 4px; height: clamp(72px, 9vw, 120px); max-width: 560px; text-decoration: none; }
+.footer-block { flex: 1; display: flex; align-items: flex-end; justify-content: center; border-radius: var(--radius); overflow: hidden; transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+.footer-block span { font-weight: 500; font-size: clamp(2rem, 5vw, 4.25rem); line-height: 0.78;letter-spacing: -0.04em; color: var(--brand-deep); transform: translateY(0.06em); }
+.footer-f1 { background: var(--f1); } .footer-f2 { background: var(--f2); } .footer-f3 { background: var(--f3); } .footer-f4 { background: var(--f4); }
+.footer-mark:hover .footer-block:nth-child(odd) { transform: translateY(-6px); }
+.footer-cols { display: grid; grid-template-columns: repeat(3, 1fr) 1.4fr; gap: 2rem; margin-top: 40px; }
+/* Thanh điều hướng luôn nằm trên các khối dính khác (ví dụ Sổ địa chỉ ở trang thanh toán) */
+.navbar.sticky-top { z-index: 1030; }
+/* Ô chọn dạng thẻ (giao hàng, thanh toán): nút tròn và nhãn nằm cùng hàng */
+.form-check.border { display: flex; align-items: center; gap: 0.75rem; padding-left: 1rem; }
+.form-check.border .form-check-input { float: none; flex-shrink: 0; margin: 0 !important; }
+.form-check.border .form-check-label { flex: 1; min-width: 0; width: auto !important; margin: 0 !important; }
+/* Nút chọn dạng btn-check (người mua trên hoá đơn) dùng màu thương hiệu thay cho xanh mặc định của Bootstrap */
+.btn-check:checked + .btn-outline-primary, .btn-check:checked + .btn-outline-primary:hover { background-color: var(--primary-color); border-color: var(--primary-color); color: #fff; }
+.footer-cols nav, .footer-contact { display: flex; flex-direction: column; gap: 0.5rem; }
+.footer-head { font-size: var(--step-body); font-weight: 600; margin: 0 0 0.25rem; color: #fff; }
+.footer-cols a { color: #d6e4e6; text-decoration: none; font-size: var(--step-small); }
+.footer-cols a:hover, .footer-cols a:focus-visible { color: #fff; text-decoration: underline; }
+.footer-contact p { margin: 0; color: #d6e4e6; font-size: var(--step-small); }
+.footer-cols a.footer-phone { color: #fff; font-size: var(--step-lead); font-weight: 500; }
+.footer-last { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; margin-top: 56px; flex-wrap: wrap; }
+.footer-last p { margin: 0; color: #d6e4e6; font-size: var(--step-small); }
+.footer-credit { flex: 1 1 360px; max-width: 75ch; }
+@media (max-width: 767.98px) {
+    .footer-cols { grid-template-columns: 1fr 1fr; }
+    .footer-contact { grid-column: 1 / -1; }
+}
