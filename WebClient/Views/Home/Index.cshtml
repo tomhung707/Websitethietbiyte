@@ -93,7 +93,7 @@
 
 @if (suKien.Count > 0)
 {
-    @* Banner sự kiện: khung 2:1 (ảnh chuẩn 1600×800), tự chuyển; bên cạnh là danh sách chương trình để chọn *@
+    @* Banner sự kiện: tự chuyển, hiện trọn ảnh (ảnh khác tỉ lệ khung thì phần dư phủ bằng chính ảnh làm mờ); bên cạnh là danh sách chương trình để chọn *@
     <section class="h-section container" aria-labelledby="h-chuongtrinh">
         <div class="h-shelf-head">
             <h2 id="h-chuongtrinh" class="h-shelf-title">Chương trình ưu đãi hiện tại</h2>
@@ -105,7 +105,8 @@
                 {
                     var e = suKien[i];
                     <a href="@(string.IsNullOrEmpty(e.Value<string>("duongDan")) ? Url.Action("Index", "Products") : e["duongDan"])" class="h-banner-slide @(i == 0 ? "is-on" : "")" data-i="@i" tabindex="@(i == 0 ? 0 : -1)" aria-hidden="@(i == 0 ? "false" : "true")">
-                        <img src="@e["hinhAnh"]" alt="@e["tenSuKien"]" width="1600" height="800" loading="@(i == 0 ? "eager" : "lazy")" onerror="this.onerror=null;this.src='/images/no-image.png';" />
+                        <img class="h-banner-nen" src="@e["hinhAnh"]" alt="" aria-hidden="true" loading="@(i == 0 ? "eager" : "lazy")" onerror="this.remove();" />
+                        <img class="h-banner-anh" src="@e["hinhAnh"]" alt="@e["tenSuKien"]" width="1600" height="900" loading="@(i == 0 ? "eager" : "lazy")" onerror="this.onerror=null;this.src='/images/no-image.png';" />
                     </a>
                 }
                 @if (suKien.Count > 1)
@@ -123,8 +124,11 @@
                         var conNgay = (ketThuc.Date - DateTime.Today).Days;
                         <li>
                             <button type="button" class="h-banner-item @(i == 0 ? "is-on" : "")" data-i="@i" aria-current="@(i == 0 ? "true" : null)">
-                                <span class="h-banner-ten">@suKien[i]["tenSuKien"]</span>
-                                <span class="h-banner-han">@(conNgay <= 0 ? "Kết thúc hôm nay" : conNgay <= 7 ? $"Còn {conNgay} ngày" : $"Đến {ketThuc:dd/MM}")</span>
+                                <img class="h-banner-thumb" src="@suKien[i]["hinhAnh"]" alt="" loading="lazy" onerror="this.onerror=null;this.src='/images/no-image.png';" />
+                                <span class="h-banner-chu">
+                                    <span class="h-banner-ten">@suKien[i]["tenSuKien"]</span>
+                                    <span class="h-banner-han">@(conNgay <= 0 ? "Kết thúc hôm nay" : conNgay <= 7 ? $"Còn {conNgay} ngày" : $"Đến {ketThuc:dd/MM}")</span>
+                                </span>
                                 <span class="h-banner-tien" aria-hidden="true"></span>
                             </button>
                         </li>
