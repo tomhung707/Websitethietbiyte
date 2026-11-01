@@ -129,6 +129,24 @@ else
     document.querySelectorAll('[data-sidebar-toggle]').forEach(el =>
         el.addEventListener('click', () => document.body.classList.toggle('sidebar-open')));
     document.addEventListener('keydown', e => { if (e.key === 'Escape') document.body.classList.remove('sidebar-open'); });
+
+    // Giữ vị trí cuộn của menu trái khi chuyển trang
+    (function () {
+        const nav = document.querySelector('.sidebar-nav');
+        if (!nav) return;
+        const KEY = 'sidebarScroll';
+        let daLuu = null;
+        try { daLuu = sessionStorage.getItem(KEY); } catch (e) { }
+        if (daLuu !== null) {
+            nav.scrollTop = parseInt(daLuu, 10) || 0;
+        } else {
+            const dangChon = nav.querySelector('.nav-link.active');
+            if (dangChon) dangChon.scrollIntoView({ block: 'nearest' });
+        }
+        const luu = () => { try { sessionStorage.setItem(KEY, nav.scrollTop); } catch (e) { } };
+        nav.addEventListener('click', luu);
+        window.addEventListener('pagehide', luu);
+    })();
 </script>
 @await RenderSectionAsync("Scripts", required: false)
 </body>
