@@ -21,7 +21,7 @@
                         <th>Đường dẫn</th>
                         <th>Thời hạn</th>
                         <th width="120">Trạng thái</th>
-                        <th width="150">Thao tác</th>
+                        <th class="text-nowrap">Thao tác</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -64,8 +64,10 @@
                                 else { <span class="badge bg-success">Đang hiển thị</span> }
                             </td>
                             <td>
-                                <a asp-action="Edit" asp-route-id="@item["eventId"]" class="btn btn-sm btn-info text-white"><i class="bi bi-pencil"></i> Sửa</a>
-                                <button type="button" class="btn btn-sm btn-danger btn-delete" data-id="@item["eventId"]"><i class="bi bi-trash"></i> Xóa</button>
+                                <div class="thao-tac">
+                                    <a asp-action="Edit" asp-route-id="@item["eventId"]" class="btn btn-sm btn-info text-white"><i class="bi bi-pencil"></i> Sửa</a>
+                                    <button type="button" class="btn btn-sm btn-danger btn-delete" data-id="@item["eventId"]"><i class="bi bi-trash"></i> Xóa</button>
+                                </div>
                             </td>
                         </tr>
                     }

@@ -49,21 +49,21 @@
                                 }
                             </td>
                             <td class="text-center pe-4">
-                                <div class="d-flex justify-content-center gap-1">
+                                <div class="thao-tac">
                                     @if (!daDuyet)
                                     {
                                         <form asp-action="Duyet" asp-route-id="@r["reviewId"]" method="post" class="d-inline">
-                                            <button class="btn btn-sm btn-outline-primary rounded-pill px-3" 
+                                            <button class="btn btn-sm btn-outline-primary rounded-pill px-2" 
                                                     onclick="return confirm('Duyệt đánh giá này để hiển thị công khai?');">
                                                 <i class="bi bi-check2-circle"></i> Duyệt
                                             </button>
                                         </form>
                                     }
-                                    <button type="button" class="btn btn-sm btn-outline-info rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#replyModal-@r["reviewId"]">
+                                    <button type="button" class="btn btn-sm btn-outline-info rounded-pill px-2" data-bs-toggle="modal" data-bs-target="#replyModal-@r["reviewId"]">
                                         <i class="bi bi-reply"></i> Phản hồi
                                     </button>
                                     <form asp-action="Delete" asp-route-id="@r["reviewId"]" method="post" class="d-inline form-delete">
-                                        <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 btn-delete">
+                                        <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-2 btn-delete">
                                             <i class="bi bi-trash"></i> Xóa
                                         </button>
                                     </form>

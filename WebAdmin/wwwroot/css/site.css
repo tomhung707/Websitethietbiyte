@@ -94,7 +94,7 @@ body { font-family: 'Inter', sans-serif; background-color: var(--background-ligh
     border-radius: 16px;
 }
 .btn-rounded { border-radius: 50px; }
-.table > :not(caption) > * > * { padding: 1rem; }
+.table > :not(caption) > * > * { padding: 0.8rem 0.75rem; }
 
 /* Dashboard specific */
 .card-stat { border-radius: 16px; border: none; box-shadow: 0 4px 15px rgba(0,0,0,0.03); }
@@ -370,3 +370,18 @@ body { font-family: 'Inter', sans-serif; background-color: var(--background-ligh
 .care-note { display: flex; gap: 8px; max-width: 640px; }
 .care-note input { border-radius: 999px; }
 @media (max-width: 991.98px) { .care-item { flex-wrap: wrap; } .care-actions { width: 100%; justify-content: flex-start; padding-left: 60px; } }
+
+/* ===== Bảng quản trị: nút và nhãn luôn một dòng, các nút cách nhau rõ ràng ===== */
+.table .btn, .table .badge { white-space: nowrap; }
+.table td > .btn + .btn, .table td > .btn + form, .table td > form + .btn, .table td > form + form { margin-left: 0.5rem; }
+.thao-tac { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; flex-wrap: nowrap; }
+/* Ô nhập số trong bảng (tồn kho, mức tối thiểu): đủ rộng để thấy hết con số */
+.o-nhap-so { flex-wrap: nowrap; width: auto; }
+.o-nhap-so > .form-control { flex: 0 0 auto; width: 4.75rem; min-width: 4.75rem; text-align: center; padding-left: 0.25rem; padding-right: 0.25rem; }
+/* Thanh tìm kiếm ở đầu trang: ô nhập và nút tìm dính liền, không rớt xuống dòng */
+.thanh-tim { flex-wrap: nowrap; width: auto; min-width: 280px; }
+.thanh-tim > .form-control { min-width: 0; }
+.huong-dan-excel li { margin-bottom: 0.5rem; line-height: 1.55; }
+.huong-dan-excel li:last-child { margin-bottom: 0; }
+/* Bảng tồn kho nhiều cột: ô gọn hơn để cả phần cập nhật nằm vừa màn hình */
+.bang-kho > :not(caption) > * > * { padding: 0.7rem 0.6rem; }

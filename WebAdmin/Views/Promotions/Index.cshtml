@@ -35,10 +35,12 @@
                     else { <span class="badge bg-secondary">Tạm dừng</span> }
                 </td>
                 <td class="text-end">
-                    <a asp-action="Edit" asp-route-id="@p["promotionId"]" class="btn btn-warning btn-sm me-1"><i class="bi bi-pencil"></i> Sửa</a>
-                    <form asp-action="Delete" asp-route-id="@p["promotionId"]" method="post" class="d-inline form-delete">
-                        <button type="button" class="btn btn-danger btn-sm btn-delete"><i class="bi bi-trash"></i> Xóa</button>
-                    </form>
+                    <div class="thao-tac">
+                        <a asp-action="Edit" asp-route-id="@p["promotionId"]" class="btn btn-warning btn-sm"><i class="bi bi-pencil"></i> Sửa</a>
+                        <form asp-action="Delete" asp-route-id="@p["promotionId"]" method="post" class="form-delete m-0">
+                            <button type="button" class="btn btn-danger btn-sm btn-delete"><i class="bi bi-trash"></i> Xóa</button>
+                        </form>
+                    </div>
                 </td>
             </tr>
         }

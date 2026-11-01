@@ -54,11 +54,13 @@
                                 else { <span class="badge bg-secondary bg-opacity-10 text-secondary rounded-pill px-3">Ngừng bán</span> }
                             </td>
                             <td class="text-end pe-4">
-                                <a class="btn btn-sm btn-light text-info rounded-circle me-1" asp-action="ThongKe" asp-route-id="@p["productId"]" title="Thống kê"><i class="bi bi-bar-chart-fill"></i></a>
-                                <a class="btn btn-sm btn-light text-primary rounded-circle me-1" asp-action="Edit" asp-route-id="@p["productId"]" title="Sửa"><i class="bi bi-pencil-square"></i></a>
-                                <form asp-action="Delete" asp-route-id="@p["productId"]" method="post" class="d-inline form-delete">
-                                    <button type="button" class="btn btn-sm btn-light text-danger rounded-circle btn-delete" title="Xóa/Ngừng bán"><i class="bi bi-trash"></i></button>
-                                </form>
+                                <div class="thao-tac">
+                                    <a class="btn btn-sm btn-light text-info rounded-circle" asp-action="ThongKe" asp-route-id="@p["productId"]" title="Thống kê" aria-label="Thống kê"><i class="bi bi-bar-chart-fill"></i></a>
+                                    <a class="btn btn-sm btn-light text-primary rounded-circle" asp-action="Edit" asp-route-id="@p["productId"]" title="Sửa" aria-label="Sửa"><i class="bi bi-pencil-square"></i></a>
+                                    <form asp-action="Delete" asp-route-id="@p["productId"]" method="post" class="form-delete m-0">
+                                        <button type="button" class="btn btn-sm btn-light text-danger rounded-circle btn-delete" title="Xóa/Ngừng bán" aria-label="Xóa hoặc ngừng bán"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     }

@@ -37,8 +37,8 @@
 </div>
 <div class="card p-3">
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead class="table-light"><tr><th>Mã SP</th><th>Sản phẩm</th>@if (hienCotChiNhanh) { <th>Chi nhánh</th> }<th class="text-center">SL tồn</th><th class="text-center">SL tối thiểu</th><th>Trạng thái</th><th style="width:330px">Cập nhật</th></tr></thead>
+        <table class="table table-hover align-middle mb-0 bang-kho">
+            <thead class="table-light"><tr><th class="text-nowrap">Mã SP</th><th style="min-width:11.5rem">Sản phẩm</th>@if (hienCotChiNhanh) { <th class="text-nowrap">Chi nhánh</th> }<th class="text-center text-nowrap">SL tồn</th><th class="text-center text-nowrap">Tối thiểu</th><th class="text-nowrap">Trạng thái</th><th class="text-nowrap">Cập nhật</th></tr></thead>
             <tbody>
             @foreach (var i in Model)
             {
@@ -54,15 +54,15 @@
                         else { <span class="badge bg-success">Ổn định</span> }
                     </td>
                     <td>
-                        <form asp-action="CapNhat" method="post" class="d-flex gap-2">
+                        <form asp-action="CapNhat" method="post" class="d-flex flex-nowrap align-items-center gap-2">
                             <input type="hidden" name="productId" value="@i["productId"]" />
                             <input type="hidden" name="chiNhanhId" value="@i["chiNhanhId"]" />
                             <input type="hidden" name="locChiNhanhId" value="@chiNhanhId" />
-                            <div class="input-group input-group-sm">
+                            <div class="input-group input-group-sm o-nhap-so">
                                 <span class="input-group-text">Tồn</span>
                                 <input type="number" name="soLuongTon" value="@i["soLuongTon"]" min="0" class="form-control" aria-label="Số lượng tồn" />
                             </div>
-                            <div class="input-group input-group-sm">
+                            <div class="input-group input-group-sm o-nhap-so">
                                 <span class="input-group-text">Tối thiểu</span>
                                 <input type="number" name="soLuongToiThieu" value="@i["soLuongToiThieu"]" min="0" class="form-control" aria-label="Số lượng tối thiểu" />
                             </div>

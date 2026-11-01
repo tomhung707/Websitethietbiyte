@@ -31,8 +31,10 @@
                 }
             </select>
         }
-        <input type="search" name="tuKhoa" value="@tuKhoa" class="form-control" placeholder="Mã đơn, tên khách, SĐT..." style="min-width:240px" />
-        <button class="btn btn-outline-primary"><i class="bi bi-search"></i></button>
+        <div class="input-group thanh-tim">
+            <input type="search" name="tuKhoa" value="@tuKhoa" class="form-control" placeholder="Mã đơn, tên khách, SĐT..." aria-label="Tìm đơn hàng" />
+            <button class="btn btn-outline-primary" aria-label="Tìm"><i class="bi bi-search"></i></button>
+        </div>
     </form>
 </div>
 @if (ViewBag.Loi != null)

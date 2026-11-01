@@ -28,9 +28,8 @@
                         <th>Mã YC</th>
                         <th>Khách hàng</th>
                         <th>Sản phẩm</th>
-                        <th>Thời hạn (hiện tại)</th>
-                        <th>Loại yêu cầu</th>
-                        <th>Vấn đề</th>
+                        <th class="text-nowrap">Thời hạn</th>
+                        <th>Yêu cầu</th>
                         <th>Trạng thái</th>
                         <th>Ngày tạo</th>
                         <th>Hành động</th>
@@ -57,8 +56,8 @@
                                     <small>@sdt</small>
                                 </td>
                                 <td>
-                                    <div class="text-truncate" style="max-width: 200px;" title="@tenSP">@tenSP</div>
-                                    <small class="text-muted">Đơn #@item["order"]?["orderId"] · mua @(item["order"]?["ngayMua"] != null ? Convert.ToDateTime(item["order"]!["ngayMua"]).ToString("dd/MM/yyyy") : "")</small>
+                                    <div class="text-truncate" style="max-width: 180px;" title="@tenSP">@tenSP</div>
+                                    <small class="text-muted d-block">Đơn #@item["order"]?["orderId"]</small><small class="text-muted">Mua @(item["order"]?["ngayMua"] != null ? Convert.ToDateTime(item["order"]!["ngayMua"]).ToString("dd/MM/yyyy") : "")</small>
                                 </td>
                                 <td>
                                     @if (item["thoiHan"] != null) { @await Html.PartialAsync("_ThoiHanBaoHanh", item["thoiHan"]) }
@@ -70,8 +69,8 @@
                                     {
                                         <br /><span class="badge bg-warning text-dark mt-1" title="Lúc khách gửi yêu cầu, sản phẩm đã quá thời hạn theo quy định"><i class="bi bi-exclamation-triangle"></i> Quá hạn lúc gửi</span>
                                     }
+                                    <div class="small text-muted mt-1">@vanDe</div>
                                 </td>
-                                <td>@vanDe</td>
                                 <td>
                                     @if(trangThai == "ChoDuyet") { <span class="badge bg-warning text-dark">Chờ duyệt</span> }
                                     else if(trangThai == "DangXuLy") { <span class="badge bg-info text-white">Đang xử lý</span> }
@@ -79,10 +78,10 @@
                                     else if(trangThai == "HoanThanh") { <span class="badge bg-success text-white">Hoàn thành</span> }
                                     else if(trangThai == "TuChoi") { <span class="badge bg-danger text-white">Từ chối</span> }
                                 </td>
-                                <td>@ngayTao</td>
+                                <td class="text-nowrap">@(ngayTao.Length > 10 ? ngayTao[..10] : ngayTao)<div class="small text-muted">@(ngayTao.Length > 10 ? ngayTao[11..] : "")</div></td>
                                 <td>
                                     <button type="button" class="btn btn-sm btn-info" data-bs-toggle="modal" data-bs-target="#detailModal-@reqId">
-                                        <i class="bi bi-eye"></i> Xem / Xử lý
+                                        <i class="bi bi-eye"></i> Xử lý
                                     </button>
                                 </td>
                             </tr>
@@ -91,7 +90,7 @@
                     else
                     {
                         <tr>
-                            <td colspan="9" class="text-center">Không có dữ liệu</td>
+                            <td colspan="8" class="text-center">Không có dữ liệu</td>
                         </tr>
                     }
                 </tbody>

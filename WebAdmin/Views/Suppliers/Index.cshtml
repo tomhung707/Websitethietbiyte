@@ -21,10 +21,12 @@
                 <td>@s["email"]</td>
                 <td>@s["nguoiLienHe"]</td>
                 <td>
-                    <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@s["supplierId"]">Sửa</a>
-                    <form asp-action="Delete" asp-route-id="@s["supplierId"]" method="post" style="display:inline" class="form-delete">
-                        <button type="button" class="btn btn-sm btn-outline-danger btn-delete">Xóa</button>
-                    </form>
+                    <div class="thao-tac">
+                        <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@s["supplierId"]"><i class="bi bi-pencil me-1"></i>Sửa</a>
+                        <form asp-action="Delete" asp-route-id="@s["supplierId"]" method="post" class="form-delete m-0">
+                            <button type="button" class="btn btn-sm btn-outline-danger btn-delete"><i class="bi bi-trash me-1"></i>Xóa</button>
+                        </form>
+                    </div>
                 </td>
             </tr>
         }
