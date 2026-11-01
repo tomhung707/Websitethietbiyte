@@ -1,0 +1,103 @@
+@startuml
+' Thay cho sơ đồ cơ sở dữ liệu nhóm đơn hàng, đánh giá và bảo hành (bổ sung các cột khuyến mãi, chi nhánh, hoá đơn GTGT của Orders)
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+hide circle
+left to right direction
+
+entity "Tinh" as Tinh {
+  * TinhId : int
+  TenTinh
+}
+entity "PhuongXa" as PX {
+  * PhuongXaId : int
+  TenPhuongXa
+  TinhId <<FK>>
+}
+entity "Users" as U {
+  * UserId : int
+  HoTen, Email, SDT
+  PasswordHash : nvarchar
+  SoNhaTenDuong
+  TinhId, PhuongXaId <<FK>>
+  TrangThai, NgayTao
+  RoleId : int <<FK>>
+}
+entity "Products" as P {
+  * ProductId : int
+  ...
+}
+entity "Promotions" as KM {
+  * PromotionId : int
+  ...
+}
+entity "ChiNhanh" as CN {
+  * ChiNhanhId : int
+  ...
+}
+entity "Orders" as O {
+  * OrderId : int
+  UserId : int <<FK>>
+  NgayDat, NgayGiaoThanhCong
+  TrangThai : nvarchar
+  TongTien, SoTienGiam : decimal
+  SoNhaTenDuongGiao, SDTNhan
+  TinhId, PhuongXaId <<FK>>
+  XacNhanChinhChu : bit
+  PhuongThucThanhToan
+  PhuongThucGiaoHang
+  DaThanhToan : bit
+  NhanVienXuLyId <<FK>>
+  ChiNhanhId <<FK>>
+  PromotionId <<FK>>
+  XuatHoaDon : bit, LoaiNguoiMuaHD
+  TenNguoiMuaHD, MaSoThueHD
+  SoDinhDanhHD, DiaChiHD, EmailHD
+  KyHieuHoaDon, SoHoaDon
+  NgayLapHoaDon
+}
+entity "OrderDetails" as OD {
+  * OrderDetailId : int
+  OrderId : int <<FK>>
+  ProductId : int <<FK>>
+  SoLuong : int
+  DonGia : decimal
+}
+entity "Reviews" as R {
+  * ReviewId : int
+  ProductId, UserId <<FK>>
+  SoSao : int
+  NoiDung, HinhAnh
+  DaDuyet : bit
+  PhanHoi, NgayPhanHoi
+}
+entity "WarrantyRequests" as WR {
+  * RequestId : int
+  UserId : int <<FK>>
+  OrderDetailId : int <<FK>>
+  LoaiYeuCau, VanDeGapPhai
+  MoTaChiTiet
+  TrangThai, LyDoTuChoi
+  NgayTao, NgayCapNhat
+}
+entity "WarrantyMedias" as WM {
+  * MediaId : int
+  RequestId : int <<FK>>
+  FilePath, MediaType
+  NgayTao
+}
+
+Tinh ||--o{ PX
+PX ||--o{ O
+U ||--o{ O
+CN |o--o{ O
+KM |o--o{ O
+U ||--o{ R
+P ||--o{ R
+O ||--|{ OD
+P ||--o{ OD
+OD ||--o{ WR
+WR ||--o{ WM
+@enduml
