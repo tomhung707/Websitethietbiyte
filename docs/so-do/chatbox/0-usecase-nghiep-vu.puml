@@ -20,7 +20,8 @@ rectangle "Hoạt động kinh doanh trang thiết bị y tế" {
   usecase "Yêu cầu bảo hành, đổi trả" as B5
   usecase "Liên hệ hỗ trợ" as B6
   usecase "Quản lý thiết bị, danh mục,\nnhà cung cấp" as B7
-  usecase "Quản lý tồn kho" as B8
+  usecase "Quản lý tồn kho,\nnhập tồn kho bằng Excel" as B8
+  usecase "Quản lý chi nhánh" as B16
   usecase "Xử lý đơn hàng" as B9
   usecase "Thẩm định bảo hành, đổi trả" as B10
   usecase "Chăm sóc khách hàng sau bán" as B11
@@ -44,4 +45,5 @@ B11 -- CSKH
 B12 -- QTV
 B13 -- QTV
 B15 -- QTV
+B16 -- QTV
 @enduml

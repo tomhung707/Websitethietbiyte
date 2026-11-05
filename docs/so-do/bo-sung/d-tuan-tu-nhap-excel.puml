@@ -1,0 +1,46 @@
+@startuml
+' Hình mới (mục 4.3.2): Sơ đồ tuần tự chức năng nhập tồn kho bằng Excel
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+autonumber
+hide footbox
+skinparam ParticipantBackgroundColor #F1F1F1
+skinparam ActorBackgroundColor #E2E2E2
+skinparam BoundaryBackgroundColor #E2E2E2
+skinparam ControlBackgroundColor #E2E2E2
+skinparam EntityBackgroundColor #E2E2E2
+
+actor "Nhân viên kho,\nquản trị viên" as NV
+boundary "MHNhapExcel" as MH
+control "ChiNhanhController" as CC
+control "NhapKhoExcelService" as SV
+entity "Product,\nInventory" as P
+entity "ChiNhanh,\nLichSuNhapKho" as CN
+
+NV -> MH : Chọn file .xlsx, chế độ nhập
+MH -> CC : POST /api/ChiNhanh/{id}/nhap-excel\n(xemTruoc = true)
+CC -> CC : Kiểm tra quyền, phạm vi chi nhánh,\nđịnh dạng và dung lượng file
+alt File hoặc quyền không hợp lệ
+  CC --> MH : Báo lỗi
+  MH --> NV : Hiện thông báo
+else Hợp lệ
+  CC -> SV : NhapAsync(xemTruoc = true)
+  SV -> P : Đọc sản phẩm, tồn kho hiện có
+  P --> SV : Dữ liệu hiện tại
+  SV --> CC : Kết quả từng dòng, không ghi dữ liệu
+  CC --> MH : Bảng xem trước
+  MH --> NV : Hiện số dòng hợp lệ, dòng lỗi
+  opt Không còn dòng lỗi và người dùng xác nhận
+    NV -> MH : Nhấn xác nhận nhập
+    MH -> CC : POST /api/ChiNhanh/{id}/nhap-excel\n(xemTruoc = false)
+    CC -> SV : NhapAsync(xemTruoc = false)
+    SV -> P : Trong một giao dịch: thêm sản phẩm mới,\ncập nhật tồn kho của chi nhánh
+    SV -> CN : Ghi lịch sử nhập, chuyển chi nhánh\n"Chưa nhập kho" sang "Hoạt động"
+    SV --> CC : DaLuu = true
+    CC --> MH : Kết quả đã lưu
+    MH --> NV : Báo nhập thành công
+  end
+end
+@enduml

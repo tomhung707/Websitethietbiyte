@@ -1,0 +1,32 @@
+@startuml
+' Thay cho sơ đồ tuần tự chức năng quản lý tồn kho (tồn kho theo chi nhánh)
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+autonumber
+hide footbox
+skinparam ParticipantBackgroundColor #F1F1F1
+skinparam ActorBackgroundColor #E2E2E2
+skinparam BoundaryBackgroundColor #E2E2E2
+skinparam ControlBackgroundColor #E2E2E2
+skinparam EntityBackgroundColor #E2E2E2
+actor "Nhân viên kho" as NV
+boundary "MHTonKho" as MH
+control "InventoryController" as C
+entity "Inventory" as I
+NV -> MH : Mở trang tồn kho, chọn chi nhánh
+MH -> C : GET /api/inventory
+C -> C : Giới hạn theo chi nhánh\ncủa nhân viên nếu đã được gán
+C -> I : Đọc tồn kho kèm tên, mã sản phẩm
+C -> C : Gắn cờ CanhBaoSapHet
+C --> MH : Danh sách
+NV -> MH : Sửa tồn hoặc ngưỡng tối thiểu
+MH -> C : PUT /api/inventory/{productId}
+alt Số âm hoặc chi nhánh không được gán
+  C --> MH : Từ chối
+else Hợp lệ
+  C -> I : Cập nhật, ghi NgayCapNhat
+  C --> MH : Bản ghi mới
+end
+@enduml

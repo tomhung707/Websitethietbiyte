@@ -1,0 +1,39 @@
+@startuml
+' Thay cho sơ đồ tuần tự chức năng quản lý tài khoản người dùng (thêm gán chi nhánh)
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+autonumber
+hide footbox
+skinparam ParticipantBackgroundColor #F1F1F1
+skinparam ActorBackgroundColor #E2E2E2
+skinparam BoundaryBackgroundColor #E2E2E2
+skinparam ControlBackgroundColor #E2E2E2
+skinparam EntityBackgroundColor #E2E2E2
+actor "Quản trị viên" as QT
+boundary "MHNguoiDung" as MH
+control "UsersController" as C
+entity "User" as U
+entity "Order" as O
+QT -> MH : Mở trang người dùng
+MH -> C : GET /api/users
+C -> U : Đọc tài khoản kèm vai trò, chi nhánh
+C --> MH : Danh sách
+QT -> MH : Xem chi tiết
+MH -> C : GET /api/users/{id}/details
+C -> O : Thống kê đơn hàng nếu là khách
+C --> MH : Chi tiết
+QT -> MH : Chọn chi nhánh cho nhân viên
+MH -> C : PUT /api/users/{id}/chi-nhanh
+C -> U : Lưu ChiNhanhId
+C --> MH : Đã gán
+QT -> MH : Nhấn "Khoá" hoặc "Mở khoá"
+MH -> C : PUT /api/users/{id}/toggle-status
+alt Đích là Admin hoặc cùng vai trò CSKH
+  C --> MH : Từ chối
+else Hợp lệ
+  C -> U : Đảo TrangThai
+  C --> MH : Trạng thái mới
+end
+@enduml

@@ -1,0 +1,66 @@
+@startuml
+' Thay cho sơ đồ ba lớp chức năng giỏ hàng và đặt hàng
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+hide circle
+hide empty members
+skinparam classAttributeIconSize 0
+class "MHGioHang,\nMHDatHang" as MH <<boundary>> {
+  +themVaoGio()
+  +capNhatSoLuong()
+  +nhapThongTinGiao()
+  +chonUuDai()
+  +nhapThongTinHoaDon()
+  +datHang()
+}
+class OrdersController <<control>> {
+  +Create(OrderCreateDto)
+}
+class HoaDonService <<control>> {
+  +ChuanHoaMaSoThue(ma, loai)
+  +EmailHopLe(email)
+}
+class Order <<entity>> {
+  OrderId
+  UserId, ChiNhanhId
+  TrangThai, TongTien
+  PromotionId, SoTienGiam
+  XuatHoaDon, MaSoThueHD
+}
+class OrderDetail <<entity>> {
+  OrderId
+  ProductId
+  SoLuong
+  DonGia
+}
+class Inventory <<entity>> {
+  ProductId
+  ChiNhanhId
+  SoLuongTon
+}
+class Promotion <<entity>> {
+  PromotionId
+  PhanTramGiam
+  NgayBatDau, NgayKetThuc
+}
+class ChiNhanh <<entity>> {
+  ChiNhanhId
+  TrangThai
+}
+class UserBehavior <<entity>> {
+  UserId
+  ProductId
+  LoaiHanhVi
+  GiaTri
+}
+MH --> OrdersController : gửi yêu cầu
+OrdersController --> HoaDonService
+OrdersController --> Order
+OrdersController --> OrderDetail
+OrdersController --> Inventory
+OrdersController --> Promotion
+OrdersController --> ChiNhanh
+OrdersController --> UserBehavior
+@enduml

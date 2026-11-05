@@ -1,0 +1,47 @@
+@startuml
+' Thay cho sơ đồ hoạt động đặt hàng (thêm chi nhánh, ưu đãi, hoá đơn GTGT)
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+|Khách hàng|
+start
+:Mở trang đặt hàng từ giỏ;
+|Hệ thống|
+if (Đã đăng nhập?) then (Chưa)
+  :Chuyển đến trang đăng nhập;
+  stop
+else (Rồi)
+endif
+:Điền sẵn địa chỉ mặc định,\ncho biết chi nhánh lấy hàng,\nchọn sẵn ưu đãi có lợi nhất;
+|Khách hàng|
+:Chọn Tỉnh, Xã/Phường, nhập số nhà,\nsố điện thoại người nhận;
+:Chọn giao hàng tiêu chuẩn hoặc hoả tốc,\nchọn phương thức thanh toán;
+:Đổi ưu đãi nếu muốn;
+:Nhập thông tin người mua\nlên hoá đơn nếu cần;
+:Tích xác nhận chính chủ, nhấn "Đặt hàng";
+|Hệ thống|
+if (Chính chủ, địa chỉ, chi nhánh,\nthông tin hoá đơn, ưu đãi hợp lệ?) then (Không)
+  :Báo lỗi tương ứng;
+  stop
+else (Có)
+endif
+while (Còn sản phẩm trong đơn?) is (Có)
+  :Khoá dòng tồn kho tại chi nhánh;
+  if (Hết hạn hoặc không đủ hàng?) then (Có)
+    :Báo tên sản phẩm\nvà số lượng còn lại;
+    stop
+  else (Không)
+  endif
+  :Thêm chi tiết đơn theo giá hiện tại;
+  :Ghi hành vi Mua (trọng số 3);
+  :Trừ tồn kho của chi nhánh;
+endwhile (Hết)
+:Tính số tiền giảm theo ưu đãi;
+:Tổng tiền = tiền hàng - số tiền giảm\n+ phí giao 30.000 đ hoặc 50.000 đ;
+:Lưu đơn trạng thái "Chờ xác nhận";
+:Xoá giỏ hàng;
+|Khách hàng|
+:Xem trang đặt hàng thành công;
+stop
+@enduml

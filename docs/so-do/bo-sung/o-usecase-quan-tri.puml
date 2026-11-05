@@ -1,0 +1,27 @@
+@startuml
+' Thay cho sơ đồ use case chức năng riêng của quản trị viên
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+left to right direction
+actor "Quản trị viên" as QT
+rectangle "Chức năng riêng của quản trị viên" {
+  usecase "Quản lý khuyến mãi" as U1
+  usecase "Gắn sản phẩm vào khuyến mãi" as U2
+  usecase "Quản lý chi nhánh" as U3
+  usecase "Quản lý tài khoản người dùng" as U4
+  usecase "Gán nhân viên vào chi nhánh" as U5
+  usecase "Thống kê Dashboard" as U6
+  usecase "Sao lưu cơ sở dữ liệu" as U7
+  usecase "Tạo dữ liệu mẫu" as U8
+}
+QT -- U1
+QT -- U3
+QT -- U4
+QT -- U6
+QT -- U7
+QT -- U8
+U2 ..> U1 : <<extend>>
+U5 ..> U4 : <<extend>>
+@enduml

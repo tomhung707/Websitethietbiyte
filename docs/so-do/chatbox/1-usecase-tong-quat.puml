@@ -18,7 +18,8 @@ rectangle "Hệ thống MedEquip" {
   usecase "Nhận gợi ý Top-K" as U3
   usecase "Hỏi trợ lý tư vấn AI" as U14
   usecase "Quản lý thiết bị,\ndanh mục, nhà cung cấp" as U4
-  usecase "Quản lý tồn kho" as U5
+  usecase "Quản lý tồn kho,\nnhập tồn kho bằng Excel" as U5
+  usecase "Quản lý chi nhánh" as U12
   usecase "Xử lý đơn hàng" as U6
   usecase "Thẩm định bảo hành,\nkiểm duyệt đánh giá" as U7
   usecase "Hỗ trợ và chăm sóc\nkhách hàng" as U8
@@ -40,4 +41,5 @@ U8 -- CSKH
 U9 -- QTV
 U10 -- QTV
 U11 -- QTV
+U12 -- QTV
 @enduml

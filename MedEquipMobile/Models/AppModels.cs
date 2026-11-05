@@ -232,7 +232,16 @@ public class Order
     public decimal TongTien { get; set; }
     public decimal TotalAmount => TongTien;
     public string TrangThai { get; set; } = "ChoXacNhan";
-    public string Status => TrangThai;
+    // Trạng thái hiển thị cho khách, giữ TrangThai là mã gốc từ API
+    public string Status => TrangThai switch
+    {
+        "ChoXacNhan" => "Chờ xác nhận",
+        "DaXacNhan" => "Đã xác nhận",
+        "DangGiao" => "Đang giao",
+        "DaGiao" => "Đã giao",
+        "DaHuy" => "Đã huỷ",
+        _ => TrangThai
+    };
     public string PhuongThucThanhToan { get; set; } = "COD";
     public string PaymentMethod => PhuongThucThanhToan;
     public string SoNhaTenDuongGiao { get; set; }

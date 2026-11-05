@@ -1,0 +1,39 @@
+@startuml
+' Hình mới (mục 3.2.3): Sơ đồ hoạt động quản lý chi nhánh và nhập tồn kho bằng Excel
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+
+|Quản trị viên, nhân viên kho|
+start
+:Mở trang chi nhánh;
+if (Chi nhánh đã có?) then (Chưa)
+  :Quản trị viên nhập tên,\nđịa chỉ, số điện thoại;
+  |Hệ thống|
+  :Tạo chi nhánh ở trạng thái\n"Chưa nhập kho";
+  |Quản trị viên, nhân viên kho|
+else (Rồi)
+endif
+:Tải file mẫu, điền số lượng;
+:Tải file lên, chọn đặt lại\nhoặc cộng thêm;
+|Hệ thống|
+:Kiểm tra từng dòng,\nchưa ghi dữ liệu;
+:Hiện kết quả xem trước;
+|Quản trị viên, nhân viên kho|
+if (File còn dòng lỗi?) then (Có)
+  :Sửa file, tải lại;
+  stop
+else (Không)
+endif
+:Xác nhận nhập;
+|Hệ thống|
+:Tạo sản phẩm, danh mục,\nnhà cung cấp mới (nếu có);
+:Cập nhật tồn kho của chi nhánh;
+:Ghi lịch sử nhập kho;
+if (Chi nhánh đang "Chưa nhập kho"?) then (Có)
+  :Chuyển sang "Hoạt động",\nkhách đặt được hàng;
+else (Không)
+endif
+stop
+@enduml

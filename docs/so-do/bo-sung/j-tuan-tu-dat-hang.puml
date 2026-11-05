@@ -1,0 +1,45 @@
+@startuml
+' Thay cho sơ đồ tuần tự chức năng giỏ hàng và đặt hàng
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+autonumber
+hide footbox
+skinparam ParticipantBackgroundColor #F1F1F1
+skinparam ActorBackgroundColor #E2E2E2
+skinparam BoundaryBackgroundColor #E2E2E2
+skinparam ControlBackgroundColor #E2E2E2
+skinparam EntityBackgroundColor #E2E2E2
+actor "Khách hàng" as KH
+boundary "MHGioHang,\nMHDatHang" as MH
+control "OrdersController" as OC
+entity "ChiNhanh,\nPromotion" as CK
+entity "Inventory" as I
+entity "OrderDetail" as D
+entity "UserBehavior" as B
+entity "Order" as O
+KH -> MH : Thêm vào giỏ, chỉnh số lượng
+MH -> MH : Lưu giỏ hàng trong Session
+KH -> MH : Nhập địa chỉ, chọn giao hàng,\nthanh toán, ưu đãi, thông tin\nhoá đơn, tích chính chủ
+MH -> OC : POST /api/orders
+OC -> OC : Kiểm tra chính chủ, Xã/Phường\nthuộc Tỉnh, thông tin hoá đơn
+OC -> CK : Kiểm tra chi nhánh nhận đơn,\nưu đãi còn hiệu lực
+CK --> OC : Hợp lệ hoặc báo lỗi 400
+loop Mỗi sản phẩm trong đơn
+  OC -> I : Khoá dòng tồn kho tại chi nhánh
+  alt Hết hạn hoặc không đủ hàng
+    OC --> MH : 400 kèm tên sản phẩm, số lượng còn
+  else Hợp lệ
+    OC -> D : Thêm chi tiết đơn (giá hiện tại)
+    OC -> B : Ghi hành vi Mua
+    OC -> I : Trừ tồn kho
+  end
+end
+OC -> OC : Tính số tiền giảm, tổng tiền = tiền hàng\n- số tiền giảm + phí giao
+OC -> O : Lưu đơn "Chờ xác nhận"
+O --> OC : OrderId
+OC --> MH : Đơn hàng đã tạo
+MH -> MH : Xoá giỏ hàng
+MH --> KH : Trang đặt hàng thành công
+@enduml

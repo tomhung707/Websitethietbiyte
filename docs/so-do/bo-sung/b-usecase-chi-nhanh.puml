@@ -1,0 +1,33 @@
+@startuml
+' Hình mới (mục 3.3.1): Sơ đồ use case quản lý chi nhánh và nhập tồn kho bằng Excel
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+left to right direction
+
+actor "Quản trị viên" as QTV
+
+rectangle "Chỉ quản trị viên" {
+  usecase "Thêm, sửa chi nhánh" as U1
+  usecase "Tạm ngưng, mở bán lại\nchi nhánh" as U2
+  usecase "Gán nhân viên vào chi nhánh" as U3
+}
+rectangle "Quản trị viên và nhân viên kho" {
+  usecase "Tải file mẫu" as U5
+  usecase "Nhập tồn kho bằng Excel" as U4
+  usecase "Xem trước kết quả kiểm tra" as U6
+  usecase "Xem lịch sử nhập kho" as U7
+}
+actor "Nhân viên kho" as NVK
+
+QTV -- U1
+QTV -- U2
+QTV -- U3
+NVK -- U5
+NVK -- U4
+NVK -- U7
+QTV -[hidden]- NVK
+U4 ..> U6 : <<include>>
+U5 ..> U4 : <<extend>>
+@enduml

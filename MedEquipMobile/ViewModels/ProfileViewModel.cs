@@ -73,7 +73,7 @@ public partial class ProfileViewModel : BaseViewModel
                 UserEmail = string.IsNullOrEmpty(profile.Email) ? UserEmail : profile.Email;
                 Phone = string.IsNullOrEmpty(profile.SDT) ? "Chưa cập nhật SĐT" : profile.SDT;
                 Address = string.IsNullOrEmpty(profile.SoNhaTenDuong) ? (profile.DiaChi ?? "Chưa cập nhật địa chỉ") : profile.SoNhaTenDuong;
-                RoleName = string.IsNullOrEmpty(profile.RoleName) ? "Khách hàng" : profile.RoleName;
+                RoleName = profile.RoleName switch { "Admin" => "Quản trị viên", "NhanVienKho" => "Nhân viên kho", "NhanVienCSKH" => "Nhân viên CSKH", _ => "Khách hàng" };
 
                 Preferences.Set("UserEmail", UserEmail);
                 Preferences.Set("UserName", UserName);

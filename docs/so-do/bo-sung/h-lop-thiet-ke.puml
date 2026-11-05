@@ -1,0 +1,82 @@
+@startuml
+' Thay cho sơ đồ lớp mức thiết kế nhóm sản phẩm, đơn hàng và gợi ý
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+hide circle
+skinparam classAttributeIconSize 0
+package "Backend API" {
+class TokenService {
+  +CreateToken(User, roleName)
+}
+class RecommendationController {
+  +TopK(k, boQua)
+}
+class ProductsController {
+  +GetAll(keyword, categoryId, minPrice, maxPrice, sortOrder, page)
+  +GetById(id)
+  +Create(dto) / Update / Delete
+  +GhiNhanXem(id)
+  +GetRecommendations(productId, k)
+}
+class RecommendationService {
+  +GetTopKForUserAsync(userId, k, boQuaProductId)
+  +BanChayAsync(k, boQua)
+  +GhiNhatKyAsync(userId, productIds)
+}
+class OrdersController {
+  +GetAll() / GetById(id)
+  +Create(OrderCreateDto)
+  +HoaDon(id)
+  +CancelOrder(id)
+  +CapNhatTrangThai(id, dto)
+}
+class HoaDonService <<static>> {
+  +ChuanHoaMaSoThue(ma, loai)
+  +EmailHopLe(email)
+  +TinhDong(order)
+  +DocSoTien(soTien)
+}
+class ChiNhanhController {
+  +GetAll() / CongKhai()
+  +Create(dto) / Update(id, dto)
+  +DoiTrangThai(id, dto)
+  +MauExcel(chiNhanhId)
+  +NhapExcel(id, file, cheDo, xemTruoc)
+  +LichSuNhap(id)
+}
+class NhapKhoExcelService {
+  +TaoFileMauAsync(chiNhanhId)
+  +NhapAsync(file, tenFile, chiNhanh, cheDo, xemTruoc, nguoiNhapId)
+}
+class DashboardController {
+  +TongQuan(timeRange)
+}
+class CareService {
+  +LayDanhSachAsync()
+  +MauEmail(CareTask)
+}
+class EmailService {
+  +SendEmailAsync(to, subject, body)
+}
+class AppDbContext {
+  +Products, Orders, OrderDetails
+  +Inventories, ChiNhanhs, LichSuNhapKhos
+  +UserBehaviors, RecommendationLogs, ...
+  +SaveChangesAsync()
+}
+RecommendationController ..> RecommendationService
+ProductsController ..> RecommendationService
+ProductsController ..> AppDbContext
+RecommendationService ..> AppDbContext
+OrdersController ..> HoaDonService
+OrdersController ..> AppDbContext
+ChiNhanhController ..> NhapKhoExcelService
+ChiNhanhController ..> AppDbContext
+NhapKhoExcelService ..> AppDbContext
+DashboardController ..> AppDbContext
+CareService ..> AppDbContext
+CareService ..> EmailService
+}
+@enduml

@@ -1,0 +1,31 @@
+@startuml
+' Thay cho sơ đồ use case phân hệ nhân viên kho
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+left to right direction
+actor "Nhân viên kho" as NV
+rectangle "Phân hệ quản trị (WebAdmin) - nhân viên kho" {
+  usecase "Đăng nhập" as U0
+  usecase "Quản lý danh mục phân cấp" as U1
+  usecase "Quản lý nhà cung cấp" as U2
+  usecase "Quản lý thông tin thiết bị" as U3
+  usecase "Tải ảnh sản phẩm" as U4
+  usecase "Quản lý tồn kho theo chi nhánh" as U5
+  usecase "Xem cảnh báo sắp hết hàng" as U6
+  usecase "Nhập tồn kho bằng Excel" as U9
+  usecase "Quản lý sự kiện, banner" as U7
+  usecase "Xem Dashboard" as U8
+}
+NV -- U0
+NV -- U1
+NV -- U2
+NV -- U3
+NV -- U5
+NV -- U9
+NV -- U7
+NV -- U8
+U3 ..> U4 : <<include>>
+U6 ..> U5 : <<extend>>
+@enduml

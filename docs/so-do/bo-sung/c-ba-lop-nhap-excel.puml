@@ -1,0 +1,67 @@
+@startuml
+' Hình mới (mục 4.3.2): Sơ đồ ba lớp chức năng quản lý chi nhánh và nhập tồn kho bằng Excel
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+hide circle
+hide empty members
+skinparam classAttributeIconSize 0
+
+class "MHChiNhanh" as MH1 <<boundary>> {
+  +xemDanhSach()
+  +themChiNhanh()
+  +doiTrangThai()
+}
+class "MHNhapExcel" as MH2 <<boundary>> {
+  +taiFileMau()
+  +kiemTraFile()
+  +xacNhanNhap()
+}
+class "ChiNhanhController" as CC <<control>> {
+  +GetAll()
+  +Create(dto)
+  +Update(id, dto)
+  +DoiTrangThai(id, dto)
+  +MauExcel(chiNhanhId)
+  +NhapExcel(id, file, cheDo, xemTruoc)
+  +LichSuNhap(id)
+}
+class "NhapKhoExcelService" as SV <<control>> {
+  +TaoFileMauAsync(chiNhanhId)
+  +NhapAsync(file, chiNhanh, cheDo, xemTruoc, nguoiNhapId)
+}
+class "ChiNhanh" as CN <<entity>> {
+  ChiNhanhId
+  TenChiNhanh
+  TrangThai
+}
+class "Inventory" as I <<entity>> {
+  ProductId
+  ChiNhanhId
+  SoLuongTon
+  SoLuongToiThieu
+}
+class "Product" as P <<entity>> {
+  ProductId
+  MaSP
+  TenSP
+  Gia
+}
+class "LichSuNhapKho" as LS <<entity>> {
+  LichSuNhapKhoId
+  TenFile
+  CheDo
+  NgayNhap
+}
+
+MH1 --> CC
+MH2 --> CC
+CC --> SV : đọc và kiểm tra file
+CC --> CN
+CC --> LS
+SV --> CN
+SV --> I
+SV --> P
+SV --> LS
+@enduml

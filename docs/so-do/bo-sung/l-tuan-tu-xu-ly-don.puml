@@ -1,0 +1,44 @@
+@startuml
+' Thay cho sơ đồ tuần tự chức năng xử lý đơn hàng (phạm vi chi nhánh, cấp số hoá đơn)
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+autonumber
+hide footbox
+skinparam ParticipantBackgroundColor #F1F1F1
+skinparam ActorBackgroundColor #E2E2E2
+skinparam BoundaryBackgroundColor #E2E2E2
+skinparam ControlBackgroundColor #E2E2E2
+skinparam EntityBackgroundColor #E2E2E2
+actor "Nhân viên CSKH" as NV
+boundary "MHDonHangAdmin" as MH
+control "OrdersController" as C
+entity "Order" as O
+entity "Inventory" as I
+control "HoaDonService" as HD
+NV -> MH : Mở trang đơn hàng
+MH -> C : GET /api/orders
+C -> O : Đọc đơn theo phạm vi chi nhánh
+C --> MH : Danh sách
+NV -> MH : Chọn trạng thái mới cho đơn
+MH -> C : PUT /api/orders/{id}/trangthai
+C -> O : Đọc đơn
+alt Đơn đã huỷ, đã giao, trạng thái sai\nhoặc thuộc chi nhánh khác
+  C --> MH : 400 / 403
+else Hợp lệ
+  opt Chuyển sang "Đã huỷ"
+    C -> I : Hoàn trả tồn kho của chi nhánh
+  end
+  opt Chuyển sang "Đã giao"
+    C -> O : Ghi NgayGiaoThanhCong, DaThanhToan,\nký hiệu, số và ngày lập hoá đơn
+  end
+  C -> O : Lưu trạng thái, nhân viên xử lý
+  C --> MH : Đơn đã cập nhật
+end
+NV -> MH : Nhấn "Xem trước hoá đơn"
+MH -> C : GET /api/orders/{id}/hoa-don
+C -> HD : TinhDong(đơn): tách tiền\nchưa thuế, tiền thuế
+HD --> C : Các dòng và thuế suất
+C --> MH : Nội dung hoá đơn
+@enduml

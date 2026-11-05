@@ -1,0 +1,99 @@
+@startuml
+' Thay cho sơ đồ cơ sở dữ liệu nhóm sản phẩm, kho và khuyến mãi (bổ sung ChiNhanh, LichSuNhapKho, Inventory.ChiNhanhId, Products.MaSP)
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+hide circle
+left to right direction
+
+entity "Events" as E {
+  * EventId : int
+  TenSuKien, HinhAnh, DuongDan
+  NgayBatDau, NgayKetThuc
+  TrangThai : bit
+}
+entity "Categories" as C {
+  * CategoryId : int
+  TenDanhMuc : nvarchar
+  MoTa : nvarchar
+  DanhMucChaId : int <<FK>>
+}
+entity "Suppliers" as S {
+  * SupplierId : int
+  TenNCC : nvarchar
+  DiaChi, SDT, Email
+  NguoiLienHe : nvarchar
+}
+entity "Promotions" as KM {
+  * PromotionId : int
+  TenKM, MoTa
+  PhanTramGiam : int
+  NgayBatDau, NgayKetThuc
+  TrangThai : bit
+}
+entity "Products" as P {
+  * ProductId : int
+  MaSP : nvarchar
+  TenSP : nvarchar
+  Gia : decimal
+  MoTa, ThongSoKyThuat
+  HuongDanSuDung
+  HanSuDung : datetime
+  BaoHanhThang : int
+  HinhAnh, TrangThai, NgayTao
+  CategoryId : int <<FK>>
+  SupplierId : int <<FK>>
+}
+entity "ProductImages" as PI {
+  * ImageId : int
+  ProductId : int <<FK>>
+  Url : nvarchar
+  IsMain : bit
+}
+entity "ProductPromotions" as PP {
+  * ProductId : int <<FK>>
+  * PromotionId : int <<FK>>
+}
+entity "Inventory" as I {
+  * InventoryId : int
+  ProductId : int <<FK>>
+  ChiNhanhId : int <<FK>>
+  SoLuongTon : int
+  SoLuongToiThieu : int
+  NgayCapNhat : datetime
+}
+entity "ChiNhanh" as CN {
+  * ChiNhanhId : int
+  TenChiNhanh : nvarchar
+  DiaChi, SDT
+  TrangThai : nvarchar
+  NgayTao : datetime2
+}
+entity "LichSuNhapKho" as LS {
+  * LichSuNhapKhoId : int
+  ChiNhanhId : int <<FK>>
+  NguoiNhapId : int <<FK>>
+  TenFile, CheDo
+  SoDongTonKho, SoSanPhamMoi
+  SoDanhMucMoi : int
+  NgayNhap : datetime2
+}
+entity "Users" as U {
+  * UserId : int
+  ...
+  ChiNhanhId : int <<FK>>
+}
+
+C |o--o{ C
+C ||--o{ P
+S ||--o{ P
+P ||--o{ PI
+P ||--o{ PP
+KM ||--o{ PP
+P ||--o{ I
+CN ||--o{ I
+CN ||--o{ LS
+CN |o--o{ U
+U ||--o{ LS
+@enduml

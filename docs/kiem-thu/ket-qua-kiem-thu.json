@@ -73,7 +73,7 @@
         "Ma":  "TC11",
         "TruongHop":  "Đặt hàng hợp lệ",
         "MongDoi":  "Tạo đơn Chờ xác nhận, tồn giảm 1, cộng phí 30.000 đ",
-        "ThucTe":  "Mã 201, đơn #82 ChoXacNhan, tồn 48 → 47, tổng 3520000 (giá 3490000 + 30000)",
+        "ThucTe":  "Mã 201, đơn #1082 ChoXacNhan, tồn 48 → 47, tổng 3520000 (giá 3490000 + 30000)",
         "DanhGia":  "Đạt"
     },
     {
@@ -129,7 +129,7 @@
         "Ma":  "TC19",
         "TruongHop":  "Dashboard toàn thời gian",
         "MongDoi":  "Trả KPI, chỉ số gợi ý",
-        "ThucTe":  "Mã 200, recommendedSales = 1, totalBehaviors = 386",
+        "ThucTe":  "Mã 200, recommendedSales = 1, totalBehaviors = 413",
         "DanhGia":  "Đạt"
     },
     {
@@ -143,7 +143,7 @@
         "Ma":  "TC21",
         "TruongHop":  "Gửi phiếu hỗ trợ hợp lệ",
         "MongDoi":  "Tạo phiếu trạng thái Mới",
-        "ThucTe":  "Mã 200, phiếu #1, trạng thái Moi",
+        "ThucTe":  "Mã 200, phiếu #2, trạng thái Moi",
         "DanhGia":  "Đạt"
     },
     {
@@ -165,6 +165,76 @@
         "TruongHop":  "Gửi câu hỏi thứ 31 trong 10 phút từ cùng một máy",
         "MongDoi":  "Từ chối, mã 429",
         "ThucTe":  "30 câu đầu không bị chặn (0 lần 429), câu thứ 31: mã 429: Bạn đã hỏi khá nhiều trong thời gian ngắn, vui lòng thử lại sau ít phút.",
+        "DanhGia":  "Đạt"
+    },
+    {
+        "Ma":  "TC29",
+        "TruongHop":  "Tải file Excel mẫu của chi nhánh",
+        "MongDoi":  "Trả file .xlsx",
+        "ThucTe":  "Mã 200, 13144 byte",
+        "DanhGia":  "Đạt"
+    },
+    {
+        "Ma":  "TC30",
+        "TruongHop":  "Nhập file không phải .xlsx",
+        "MongDoi":  "Từ chối, nêu định dạng hỗ trợ",
+        "ThucTe":  "Mã 400: Chỉ hỗ trợ file .xlsx. Nếu đang dùng .xls hoặc .csv, hãy mở bằng Excel và lưu lại dạng .xlsx.",
+        "DanhGia":  "Đạt"
+    },
+    {
+        "Ma":  "TC31",
+        "TruongHop":  "Kiểm tra file ở bước xem trước",
+        "MongDoi":  "Trả kết quả từng dòng, tồn kho không đổi",
+        "ThucTe":  "Mã 200, 1 dòng cập nhật, chưa lưu, tồn 100 → 100",
+        "DanhGia":  "Đạt"
+    },
+    {
+        "Ma":  "TC32",
+        "TruongHop":  "Xác nhận nhập file còn dòng lỗi",
+        "MongDoi":  "Không ghi dòng nào, báo lỗi theo dòng",
+        "ThucTe":  "Mã 200, 1 dòng lỗi, chưa lưu, tồn 100 → 100",
+        "DanhGia":  "Đạt"
+    },
+    {
+        "Ma":  "TC33",
+        "TruongHop":  "Xác nhận nhập file hợp lệ, chế độ cộng thêm",
+        "MongDoi":  "Tồn kho tăng đúng, ghi lịch sử nhập",
+        "ThucTe":  "Mã 200, đã lưu, tồn 100 → 107, số lần nhập 0 → 1",
+        "DanhGia":  "Đạt"
+    },
+    {
+        "Ma":  "TC34",
+        "TruongHop":  "Chi nhánh mới nhập kho lần đầu",
+        "MongDoi":  "Trước khi nhập khách chưa thấy; sau khi nhập chuyển Hoạt động",
+        "ThucTe":  "Trước khi nhập: khách không thấy; sau khi nhập: trạng thái HoatDong, khách thấy",
+        "DanhGia":  "Đạt"
+    },
+    {
+        "Ma":  "TC35",
+        "TruongHop":  "Nhân viên kho nhập cho chi nhánh không được gán",
+        "MongDoi":  "Từ chối, mã 403",
+        "ThucTe":  "Mã 403: Bạn chỉ được nhập kho cho chi nhánh của mình.",
+        "DanhGia":  "Đạt"
+    },
+    {
+        "Ma":  "TC36",
+        "TruongHop":  "Đặt hàng có chọn ưu đãi",
+        "MongDoi":  "Máy chủ tự tính số tiền giảm, tổng tiền đúng",
+        "ThucTe":  "Mã 201, giá 4990000, giảm 12% = 598800, tổng 4421200",
+        "DanhGia":  "Đạt"
+    },
+    {
+        "Ma":  "TC37",
+        "TruongHop":  "Yêu cầu hoá đơn với mã số thuế sai",
+        "MongDoi":  "Từ chối, không tạo đơn",
+        "ThucTe":  "Mã 400: Mã số thuế không hợp lệ (doanh nghiệp 10 số, chi nhánh 13 số dạng 0101234567-001).",
+        "DanhGia":  "Đạt"
+    },
+    {
+        "Ma":  "TC38",
+        "TruongHop":  "Lập hoá đơn khi đơn chuyển sang Đã giao",
+        "MongDoi":  "Cấp ký hiệu, số hoá đơn; tổng hoá đơn bằng tổng đơn",
+        "ThucTe":  "Mã 200, hoá đơn C26TME-61, tiền chưa thuế 4209873 + thuế 211327 = 4421200",
         "DanhGia":  "Đạt"
     }
 ]

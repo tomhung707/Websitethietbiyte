@@ -4,6 +4,10 @@ using Backend.API.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+// Số tiền trong thông báo hiển thị kiểu Việt Nam (3.490.000 đ)
+var vanHoa = (System.Globalization.CultureInfo)System.Globalization.CultureInfo.InvariantCulture.Clone();
+vanHoa.NumberFormat.NumberGroupSeparator = ".";
+System.Globalization.CultureInfo.DefaultThreadCurrentCulture = vanHoa;
 var builder = WebApplication.CreateBuilder(args);
 // Cấu hình riêng từng máy (chuỗi kết nối SQL Server...), file này không commit lên git
 // để các thành viên không ghi đè cấu hình của nhau. Biến môi trường vẫn được ưu tiên cao nhất.

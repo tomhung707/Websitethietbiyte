@@ -94,17 +94,17 @@
                 <VerticalStackLayout Spacing="4" IsVisible="{Binding CoUuDai}">
                     <Grid ColumnDefinitions="*,Auto">
                         <Label Text="Tiền hàng:" TextColor="{StaticResource TextSecondary}" />
-                        <Label Grid.Column="1" Text="{Binding TienHang, StringFormat='{0:N0} VNĐ'}" TextColor="{StaticResource TextPrimary}" />
+                        <Label Grid.Column="1" Text="{Binding TienHang, StringFormat='{0:N0} đ'}" TextColor="{StaticResource TextPrimary}" />
                     </Grid>
                     <Grid ColumnDefinitions="*,Auto">
                         <Label Text="{Binding TenUuDai, StringFormat='Ưu đãi ({0}):'}" TextColor="{StaticResource TextSecondary}" LineBreakMode="TailTruncation" />
-                        <Label Grid.Column="1" Text="{Binding TienGiam, StringFormat='-{0:N0} VNĐ'}" TextColor="{StaticResource Success}" FontAttributes="Bold" />
+                        <Label Grid.Column="1" Text="{Binding TienGiam, StringFormat='-{0:N0} đ'}" TextColor="{StaticResource Success}" FontAttributes="Bold" />
                     </Grid>
                 </VerticalStackLayout>
 
                 <Grid ColumnDefinitions="*,*">
                     <Label Grid.Column="0" Text="Tổng cộng:" TextColor="{StaticResource TextSecondary}" FontSize="16" VerticalOptions="Center"/>
-                    <Label Grid.Column="1" Text="{Binding TotalAmount, StringFormat='{0:N0} VNĐ'}" TextColor="{StaticResource Error}" FontAttributes="Bold" FontSize="22" HorizontalOptions="End" VerticalOptions="Center"/>
+                    <Label Grid.Column="1" Text="{Binding TotalAmount, StringFormat='{0:N0} đ'}" TextColor="{StaticResource Error}" FontAttributes="Bold" FontSize="22" HorizontalOptions="End" VerticalOptions="Center"/>
                 </Grid>
                 
                 <Button Text="ĐẶT HÀNG NGAY" 

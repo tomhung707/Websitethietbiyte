@@ -1,4 +1,9 @@
-﻿using WebClient.Services;
+﻿using System.Globalization;
+using WebClient.Services;
+// Số tiền hiển thị kiểu Việt Nam (3.490.000 đ); dấu thập phân vẫn là dấu chấm để đọc dữ liệu form như cũ
+var vanHoa = (CultureInfo)CultureInfo.InvariantCulture.Clone();
+vanHoa.NumberFormat.NumberGroupSeparator = ".";
+CultureInfo.DefaultThreadCurrentCulture = vanHoa;
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 builder.Services.AddHttpContextAccessor();

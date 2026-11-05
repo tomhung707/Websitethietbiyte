@@ -140,7 +140,7 @@
                         <input asp-for="XuatHoaDon" class="form-check-input" id="xuatHoaDon" aria-controls="khungHoaDon" />
                         <label class="form-check-label" for="xuatHoaDon">Ghi thông tin người mua lên hoá đơn</label>
                     </div>
-                    <div id="ghiChuKhongHD" class="small text-muted">Không cần nhập gì thêm. Nhà thuốc vẫn lập hoá đơn điện tử cho đơn hàng theo quy định, hoá đơn không ghi tên, mã số thuế của người mua.</div>
+                    <div id="ghiChuKhongHD" class="small text-muted">Không cần nhập gì thêm. MedEquip vẫn lập hoá đơn điện tử cho đơn hàng theo quy định, hoá đơn không ghi tên, mã số thuế của người mua.</div>
                     <div id="khungHoaDon" class="border rounded-3 p-3 mt-2 @(Model?.XuatHoaDon == true ? "" : "d-none")">
                         <div class="row g-2 mb-3" role="radiogroup" aria-label="Người mua trên hoá đơn">
                             @foreach (var (gt, nhan) in new[] { ("DoanhNghiep", "Doanh nghiệp / tổ chức"), ("HoKinhDoanh", "Hộ kinh doanh"), ("CaNhan", "Cá nhân") })
