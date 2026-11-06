@@ -73,7 +73,7 @@
         "Ma":  "TC11",
         "TruongHop":  "Đặt hàng hợp lệ",
         "MongDoi":  "Tạo đơn Chờ xác nhận, tồn giảm 1, cộng phí 30.000 đ",
-        "ThucTe":  "Mã 201, đơn #1082 ChoXacNhan, tồn 48 → 47, tổng 3520000 (giá 3490000 + 30000)",
+        "ThucTe":  "Mã 201, đơn #82 ChoXacNhan, tồn 48 → 47, tổng 3520000 (giá 3490000 + 30000)",
         "DanhGia":  "Đạt"
     },
     {
@@ -129,7 +129,7 @@
         "Ma":  "TC19",
         "TruongHop":  "Dashboard toàn thời gian",
         "MongDoi":  "Trả KPI, chỉ số gợi ý",
-        "ThucTe":  "Mã 200, recommendedSales = 1, totalBehaviors = 413",
+        "ThucTe":  "Mã 200, recommendedSales = 1, totalBehaviors = 386",
         "DanhGia":  "Đạt"
     },
     {
@@ -143,7 +143,7 @@
         "Ma":  "TC21",
         "TruongHop":  "Gửi phiếu hỗ trợ hợp lệ",
         "MongDoi":  "Tạo phiếu trạng thái Mới",
-        "ThucTe":  "Mã 200, phiếu #2, trạng thái Moi",
+        "ThucTe":  "Mã 200, phiếu #1, trạng thái Moi",
         "DanhGia":  "Đạt"
     },
     {
@@ -171,7 +171,7 @@
         "Ma":  "TC29",
         "TruongHop":  "Tải file Excel mẫu của chi nhánh",
         "MongDoi":  "Trả file .xlsx",
-        "ThucTe":  "Mã 200, 13144 byte",
+        "ThucTe":  "Mã 200, 13165 byte",
         "DanhGia":  "Đạt"
     },
     {
@@ -220,7 +220,7 @@
         "Ma":  "TC36",
         "TruongHop":  "Đặt hàng có chọn ưu đãi",
         "MongDoi":  "Máy chủ tự tính số tiền giảm, tổng tiền đúng",
-        "ThucTe":  "Mã 201, giá 4990000, giảm 12% = 598800, tổng 4421200",
+        "ThucTe":  "Mã 201, giá 12990000, giảm 12% = 1558800, tổng 11461200",
         "DanhGia":  "Đạt"
     },
     {
@@ -234,7 +234,77 @@
         "Ma":  "TC38",
         "TruongHop":  "Lập hoá đơn khi đơn chuyển sang Đã giao",
         "MongDoi":  "Cấp ký hiệu, số hoá đơn; tổng hoá đơn bằng tổng đơn",
-        "ThucTe":  "Mã 200, hoá đơn C26TME-61, tiền chưa thuế 4209873 + thuế 211327 = 4421200",
+        "ThucTe":  "Mã 200, hoá đơn C26TME-61, tiền chưa thuế 10914636 + thuế 546564 = 11461200",
+        "DanhGia":  "Đạt"
+    },
+    {
+        "Ma":  "TC39",
+        "TruongHop":  "Nhân viên xác nhận đơn hàng",
+        "MongDoi":  "Khách có thêm thông báo chưa đọc về đúng đơn",
+        "ThucTe":  "Đặt đơn #94 rồi xác nhận (mã 200): chưa đọc 16 → 18, mới nhất: Đơn hàng #94 đã được xác nhận",
+        "DanhGia":  "Đạt"
+    },
+    {
+        "Ma":  "TC40",
+        "TruongHop":  "Khách mở một thông báo",
+        "MongDoi":  "Thông báo chuyển sang đã đọc, số chưa đọc giảm 1",
+        "ThucTe":  "Mã 200, chưa đọc 18 → 17",
+        "DanhGia":  "Đạt"
+    },
+    {
+        "Ma":  "TC41",
+        "TruongHop":  "Tài khoản khác đánh dấu thông báo của khách",
+        "MongDoi":  "Không tìm thấy, mã 404",
+        "ThucTe":  "Mã 404",
+        "DanhGia":  "Đạt"
+    },
+    {
+        "Ma":  "TC42",
+        "TruongHop":  "Hai nhân viên cùng mở form và lần lượt lưu một sản phẩm",
+        "MongDoi":  "Người lưu trước thành công; người lưu sau bị từ chối mã 409, không ghi đè",
+        "ThucTe":  "Lần 1 mã 200; lần 2 mã 409: Sản phẩm vừa được người khác cập nhật. Vui lòng tải lại trang để xem dữ liệu mới rồi sửa lại.; tên hiện tại: Máy đo huyết áp bắp tay Omron HEM-7120 (A)",
+        "DanhGia":  "Đạt"
+    },
+    {
+        "Ma":  "TC43",
+        "TruongHop":  "Quản trị viên thêm tài khoản nhân viên kho",
+        "MongDoi":  "Tạo tài khoản, đăng nhập được với vai trò NhanVienKho",
+        "ThucTe":  "Mã 201, tài khoản #17, đăng nhập mã 200, vai trò NhanVienKho",
+        "DanhGia":  "Đạt"
+    },
+    {
+        "Ma":  "TC44",
+        "TruongHop":  "Thêm tài khoản trùng email",
+        "MongDoi":  "Từ chối, báo email đã được dùng",
+        "ThucTe":  "Mã 400: Email đã được dùng cho tài khoản khác.",
+        "DanhGia":  "Đạt"
+    },
+    {
+        "Ma":  "TC45",
+        "TruongHop":  "Sửa vai trò tài khoản, rồi lưu lại từ form cũ",
+        "MongDoi":  "Lần 1 đổi được vai trò; lần 2 bị từ chối mã 409",
+        "ThucTe":  "Lần 1 mã 200, vai trò NhanVienCSKH; lần 2 mã 409: Tài khoản vừa được cập nhật bởi người khác. Vui lòng tải lại trang rồi sửa lại.",
+        "DanhGia":  "Đạt"
+    },
+    {
+        "Ma":  "TC46",
+        "TruongHop":  "Nhân viên CSKH gọi API thêm tài khoản",
+        "MongDoi":  "Từ chối, mã 403",
+        "ThucTe":  "Mã 403",
+        "DanhGia":  "Đạt"
+    },
+    {
+        "Ma":  "TC47",
+        "TruongHop":  "Xoá tài khoản đã có đơn hàng và tài khoản chưa phát sinh giao dịch",
+        "MongDoi":  "Tài khoản có đơn bị từ chối; tài khoản mới bị xoá",
+        "ThucTe":  "Có đơn: mã 400 (Tài khoản đã phát sinh đơn hàng, đánh giá hoặc lịch sử xử lý nên không thể xoá. Hãy dùng chức năng Khoá tài khoản.); chưa giao dịch: mã 200, còn 0 bản ghi",
+        "DanhGia":  "Đạt"
+    },
+    {
+        "Ma":  "TC48",
+        "TruongHop":  "Khách thêm cùng một sản phẩm vào giỏ hai lần trong ngày",
+        "MongDoi":  "Ghi hành vi ThemGioHang trọng số 2, chỉ một lần mỗi ngày",
+        "ThucTe":  "Mã 200/200, số bản ghi trong ngày 0 → 1",
         "DanhGia":  "Đạt"
     }
 ]

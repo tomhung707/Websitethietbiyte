@@ -72,6 +72,7 @@ public class ProductDetailViewModel : BaseViewModel
     {
         if (Product == null) return;
         _cartService.AddToCart(Product);
+        _ = _apiService.RecordAddToCartAsync(ProductId);
         await Shell.Current.DisplayAlert("Thành công", "Đã thêm sản phẩm vào giỏ hàng!", "OK");
     }
 }

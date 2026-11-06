@@ -1,0 +1,17 @@
+=== Rà soát câu dẫn bảng, hình và bảng yêu cầu ===
+@@ SUA Một cửa hàng phân phối thiết bị y tế vừa và nhỏ thường có cơ cấu như Hình 1.1.
+Một cửa hàng phân phối thiết bị y tế vừa và nhỏ thường gồm Ban Giám đốc và năm bộ phận chuyên môn (Hình 1.1).
+@@ SUA Hình 3.27 cho thấy bốn tác nhân và các nhóm chức năng chính.
+Hệ thống có bốn tác nhân, mỗi tác nhân gắn với một nhóm chức năng chính (Hình 3.27). Quản trị viên có mọi quyền của nhân viên kho và nhân viên chăm sóc khách hàng; trong mã nguồn, vai trò Admin luôn có trong danh sách vai trò được phép của các API dành cho nhân viên.
+@@ SUA Bảng 4.1 tóm tắt vai trò của từng dự án trong solution.
+Mã nguồn gồm bảy dự án và một thư mục script cơ sở dữ liệu, với công nghệ và vai trò của từng phần ở Bảng 4.1.
+@@ THEMDONGSAU Công cụ dòng lệnh đọc nhanh số liệu từ cơ sở dữ liệu
+| ThucNghiemGoiY | .NET 8 Console | Chạy thực nghiệm Chương 5, gọi trực tiếp hàm xếp hạng của RecommendationService |
+@@ SUA Đăng ký có xác thực OTP, đăng nhập, quản lý hồ sơ và sổ địa chỉ
+Đăng ký có xác thực OTP, đăng nhập, quản lý hồ sơ và sổ địa chỉ, tìm kiếm và lọc sản phẩm, xem chi tiết, nhận gợi ý, giỏ hàng, đặt hàng có áp ưu đãi và ghi thông tin hoá đơn GTGT, theo dõi và huỷ đơn, nhận thông báo khi đơn đổi trạng thái, đánh giá, yêu cầu bảo hành hoặc đổi trả, gửi phiếu hỗ trợ, hỏi trợ lý tư vấn AI
+@@ SUA Toàn bộ chức năng trên, thêm quản lý chi nhánh, gán nhân viên vào chi nhánh
+Toàn bộ chức năng trên, thêm quản lý chi nhánh, gán nhân viên vào chi nhánh, quản lý khuyến mãi, thêm, sửa, xoá, khoá hoặc mở tài khoản, Dashboard thống kê, sao lưu cơ sở dữ liệu
+@@ SUA Không cho đặt hàng vượt tồn kho hoặc sản phẩm đã hết hạn
+Không cho đặt hàng vượt tồn kho hoặc sản phẩm đã hết hạn kể cả khi nhiều đơn đến cùng lúc, hoàn kho khi huỷ đơn, không ghi đè khi hai nhân viên cùng sửa một bản ghi, không xoá cứng dữ liệu đã có giao dịch
+@@ THEMDONGSAU Bộ xử lý Intel Core i9-9980HK
+| Máy chạy thực nghiệm và đo thời gian (Chương 5) | Bộ xử lý AMD Ryzen 7 H 255 (8 nhân, 16 luồng), RAM 32 GB, Windows 11 Home, SQL Server 2022 Express |

@@ -6,6 +6,7 @@
 <div class="card p-4" style="max-width:700px">
     <form asp-action="Edit" asp-route-id="@Model.ProductId" method="post" enctype="multipart/form-data">
         <input type="hidden" asp-for="ProductId" />
+        <input type="hidden" asp-for="RowVersion" />
         <div class="row">
             <div class="col-md-4 mb-3"><label class="form-label">Mã SP</label><input asp-for="MaSP" class="form-control" /><span asp-validation-for="MaSP" class="text-danger"></span></div>
             <div class="col-md-8 mb-3"><label class="form-label">Tên sản phẩm</label><input asp-for="TenSP" class="form-control" required /></div>

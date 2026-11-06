@@ -7,6 +7,10 @@
 }
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h3 class="fw-bold text-primary"><i class="bi bi-people-fill me-2"></i>Quản lý Người dùng</h3>
+    @if (laAdmin)
+    {
+        <a asp-action="Create" class="btn btn-primary rounded-pill px-3"><i class="bi bi-person-plus me-1"></i>Thêm tài khoản</a>
+    }
 </div>
 <div class="card border-0 shadow-sm rounded-4">
     <div class="card-body p-0">
@@ -83,12 +87,23 @@
                                             <i class="bi bi-eye"></i>
                                         </a>
                                     }
+                                    @if (laAdmin && targetRole != "Admin")
+                                    {
+                                        <a asp-action="Edit" asp-route-id="@user["userId"]" class="btn btn-sm btn-outline-secondary rounded-circle" title="Sửa tài khoản" aria-label="Sửa tài khoản">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <form asp-action="Delete" asp-route-id="@user["userId"]" method="post" class="d-inline form-xoa">
+                                            <button type="button" class="btn btn-sm btn-outline-danger rounded-circle btn-xoa" title="Xoá tài khoản" aria-label="Xoá tài khoản">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    }
                                     @if (canLock)
                                     {
                                         <form asp-action="ToggleStatus" asp-route-id="@user["userId"]" method="post" class="d-inline form-toggle">
-                                            <button type="button" class="btn btn-sm @(isAct ? "btn-outline-danger" : "btn-outline-success") rounded-pill px-2 btn-toggle" data-is-act="@isAct.ToString().ToLower()">
+                                            <button type="button" class="btn btn-sm @(isAct ? "btn-outline-warning" : "btn-outline-success") rounded-circle btn-toggle" data-is-act="@isAct.ToString().ToLower()"
+                                                    title="@(isAct ? "Khóa tài khoản" : "Mở khóa tài khoản")" aria-label="@(isAct ? "Khóa tài khoản" : "Mở khóa tài khoản")">
                                                 <i class="bi @(isAct ? "bi-lock" : "bi-unlock")"></i>
-                                                @(isAct ? "Khóa" : "Mở khóa")
                                             </button>
                                         </form>
                                     }
@@ -105,6 +120,20 @@
 @section Scripts {
     <script>
         $(document).ready(function() {
+            $('.btn-xoa').click(function(e) {
+                e.preventDefault();
+                var form = $(this).closest('form');
+                Swal.fire({
+                    title: 'Xoá tài khoản?',
+                    text: 'Chỉ xoá được tài khoản chưa phát sinh đơn hàng, đánh giá hay lịch sử xử lý. Thao tác không hoàn tác được.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'Xoá',
+                    cancelButtonText: 'Huỷ'
+                }).then((result) => { if (result.isConfirmed) form.submit(); });
+            });
             $('.btn-toggle').click(function(e) {
                 e.preventDefault();
                 var form = $(this).closest('form');

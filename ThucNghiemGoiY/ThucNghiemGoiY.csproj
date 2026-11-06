@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Chương trình chạy thực nghiệm Chương 5: gọi trực tiếp hàm xếp hạng của RecommendationService -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Backend.API\Backend.API.csproj" />
+  </ItemGroup>
+</Project>

@@ -59,6 +59,8 @@ public class CartController : Controller
             ChiNhanhId = chiNhanhId.Value,
             TenChiNhanh = tenChiNhanh
         });
+        // Hành vi "thêm vào giỏ" cho mô-đun gợi ý (lỗi ghi nhận không làm hỏng thao tác thêm giỏ)
+        try { await _api.PostAsync<object>($"api/products/{productId}/gio-hang", new { }); } catch { }
         TempData["ToastMessage"] = $"Đã thêm {soLuong} sản phẩm vào giỏ hàng!";
         return RedirectToAction("Detail", "Products", new { id = productId });
     }

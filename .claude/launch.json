@@ -2,6 +2,34 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "api-kiemthu",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": ["-NoProfile", "-Command", "dotnet build Backend.API -o $env:TEMP\\api_kiemthu -nologo -v q; if ($?) { $env:ASPNETCORE_ENVIRONMENT='Development'; $env:ConnectionStrings__DefaultConnection='Server=.\\SQLEXPRESS;Database=WebsiteTrangThietBiYTe_KiemThu;Trusted_Connection=True;TrustServerCertificate=True;'; $env:EmailSettings__SenderPassword=''; $env:Claude__ApiKey=''; dotnet $env:TEMP\\api_kiemthu\\Backend.API.dll --urls 'http://localhost:7020;http://localhost:7000' --contentRoot (Resolve-Path Backend.API).Path }"],
+      "port": 7020,
+      "autoPort": false
+    },
+    {
+      "name": "webadmin-kiemthu",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": ["-NoProfile", "-Command", "dotnet build WebAdmin -o $env:TEMP\\wa_kiemthu -nologo -v q; if ($?) { $env:ASPNETCORE_ENVIRONMENT='Development'; $env:ApiBaseUrl='http://localhost:7020/'; dotnet $env:TEMP\\wa_kiemthu\\WebAdmin.dll --urls http://localhost:7008 --contentRoot (Resolve-Path WebAdmin).Path }"],
+      "port": 7008,
+      "autoPort": false
+    },
+    {
+      "name": "webclient-kiemthu",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": ["-NoProfile", "-Command", "dotnet build WebClient -o $env:TEMP\\wc_kiemthu -nologo -v q; if ($?) { $env:ASPNETCORE_ENVIRONMENT='Development'; $env:ApiBaseUrl='http://localhost:7020/'; dotnet $env:TEMP\\wc_kiemthu\\WebClient.dll --urls http://localhost:7009 --contentRoot (Resolve-Path WebClient).Path }"],
+      "port": 7009,
+      "autoPort": false
+    },
+    {
+      "name": "api-kiemthu-keygia",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": ["-NoProfile", "-Command", "$env:ASPNETCORE_ENVIRONMENT='Development'; $env:ConnectionStrings__DefaultConnection='Server=.\\SQLEXPRESS;Database=WebsiteTrangThietBiYTe_KiemThu;Trusted_Connection=True;TrustServerCertificate=True;'; $env:EmailSettings__SenderPassword=''; $env:Claude__ApiKey='sk-ant-khoa-gia-de-kiem-thu'; dotnet $env:TEMP\\api_kiemthu\\Backend.API.dll --urls 'http://localhost:7021' --contentRoot (Resolve-Path Backend.API).Path"],
+      "port": 7021,
+      "autoPort": false
+    },
+    {
       "name": "api-preview",
       "runtimeExecutable": "powershell",
       "runtimeArgs": ["-NoProfile", "-Command", "dotnet build Backend.API -o $env:TEMP\\api_preview -nologo -v q; if ($?) { $env:ASPNETCORE_ENVIRONMENT='Development'; dotnet $env:TEMP\\api_preview\\Backend.API.dll --urls 'https://localhost:7011;http://localhost:7010' --contentRoot (Resolve-Path Backend.API).Path }"],

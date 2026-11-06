@@ -1,0 +1,108 @@
+@startuml
+' Sơ đồ lớp mức thiết kế nhóm sản phẩm, đơn hàng, gợi ý, thông báo và tài khoản
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+hide circle
+skinparam classAttributeIconSize 0
+package "Backend API" {
+class TokenService {
+  +CreateToken(User, roleName)
+}
+class RecommendationController {
+  +TopK(k, boQua)
+}
+class ProductsController {
+  +GetAll(keyword, categoryId, minPrice, maxPrice, sortOrder, page)
+  +GetById(id)
+  +Create(dto) / Update(id, dto, RowVersion) / Delete
+  +GhiNhanXem(id) / GhiNhanGioHang(id)
+  +GetRecommendations(productId, k)
+}
+class RecommendationService {
+  +GetTopKForUserAsync(userId, k, boQuaProductId)
+  +{static} XepHang(hanhVi, ungVien, doTuongDong, thamSo, k)
+  +{static} TinhDoTuongDong(tuongTac, soLangGieng)
+  +BanChayAsync(k, boQua)
+  +GhiNhatKyAsync(userId, productIds)
+}
+class OrdersController {
+  +GetAll() / GetById(id)
+  +Create(OrderCreateDto)
+  +HoaDon(id)
+  +CancelOrder(id)
+  +CapNhatTrangThai(id, dto)
+}
+class HoaDonService <<static>> {
+  +ChuanHoaMaSoThue(ma, loai)
+  +EmailHopLe(email)
+  +TinhDong(order)
+  +DocSoTien(soTien)
+}
+class ChiNhanhController {
+  +GetAll() / CongKhai()
+  +Create(dto) / Update(id, dto)
+  +DoiTrangThai(id, dto)
+  +MauExcel(chiNhanhId)
+  +NhapExcel(id, file, cheDo, xemTruoc)
+  +LichSuNhap(id)
+}
+class NhapKhoExcelService {
+  +TaoFileMauAsync(chiNhanhId)
+  +NhapAsync(file, tenFile, chiNhanh, cheDo, xemTruoc, nguoiNhapId)
+}
+class DashboardController {
+  +TongQuan(timeRange)
+}
+class CareService {
+  +LayDanhSachAsync()
+  +MauEmail(CareTask)
+}
+class ThongBaoService {
+  +SoanNoiDung(orderId, trangThai)
+  +BaoTrangThaiDonAsync(order)
+}
+class NotificationsController {
+  +GetMine(limit) / UnreadCount()
+  +MarkRead(id) / MarkAllRead()
+}
+class UsersController {
+  +GetAll() / GetById(id)
+  +Create(dto) / Update(id, dto) / Delete(id)
+  +ToggleStatus(id) / GanChiNhanh(id, dto)
+}
+class KhoaLacQuan <<static>> {
+  +GanPhienBanGoc(entry, rowVersion)
+}
+class EmailService {
+  +SendEmailAsync(to, subject, body)
+}
+class AppDbContext {
+  +Products, Orders, OrderDetails
+  +Inventories, ChiNhanhs, LichSuNhapKhos
+  +UserBehaviors, RecommendationLogs
+  +Notifications, Users, ...
+  +SaveChangesAsync()
+}
+RecommendationController ..> RecommendationService
+ProductsController ..> RecommendationService
+ProductsController ..> AppDbContext
+RecommendationService ..> AppDbContext
+OrdersController ..> HoaDonService
+OrdersController ..> AppDbContext
+ChiNhanhController ..> NhapKhoExcelService
+ChiNhanhController ..> AppDbContext
+NhapKhoExcelService ..> AppDbContext
+DashboardController ..> AppDbContext
+CareService ..> AppDbContext
+CareService ..> EmailService
+OrdersController ..> ThongBaoService
+ThongBaoService ..> EmailService
+ThongBaoService ..> AppDbContext
+NotificationsController ..> AppDbContext
+UsersController ..> AppDbContext
+UsersController ..> KhoaLacQuan
+ProductsController ..> KhoaLacQuan
+}
+@enduml

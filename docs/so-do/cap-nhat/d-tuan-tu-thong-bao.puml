@@ -1,0 +1,33 @@
+@startuml
+' Sơ đồ tuần tự chức năng xem thông báo trạng thái đơn hàng (web và ứng dụng)
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+autonumber
+hide footbox
+skinparam ParticipantBackgroundColor #F1F1F1
+skinparam ActorBackgroundColor #E2E2E2
+skinparam BoundaryBackgroundColor #E2E2E2
+skinparam ControlBackgroundColor #E2E2E2
+skinparam EntityBackgroundColor #E2E2E2
+actor "Khách hàng" as KH
+boundary "Chuông thông báo\n(WebClient, App)" as MH
+control "NotificationsController" as C
+entity "Notification" as N
+loop Mỗi 30 giây khi trang hoặc ứng dụng đang mở
+  MH -> C : GET /api/notifications/unread-count
+  C -> N : Đếm thông báo chưa đọc của khách
+  C --> MH : soChuaDoc
+  opt Số chưa đọc tăng
+    MH -> C : GET /api/notifications?limit=5
+    C --> MH : Danh sách mới nhất
+    MH --> KH : Cập nhật số trên chuông,\nhiện hộp thông báo
+  end
+end
+KH -> MH : Bấm vào một thông báo
+MH -> C : PUT /api/notifications/{id}/read
+C -> N : Đặt DaDoc = true\n(chỉ thông báo của chính khách)
+C --> MH : 200 / 404
+MH --> KH : Mở chi tiết đơn hàng liên quan
+@enduml

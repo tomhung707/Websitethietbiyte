@@ -1,0 +1,51 @@
+@startuml
+' Quan hệ của bảng Notifications, các cột RowVersion và loại hành vi mới
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+hide circle
+skinparam classAttributeIconSize 0
+entity "Users" as U {
+  * UserId : int <<PK>>
+  --
+  HoTen, Email, SDT, RoleId, ChiNhanhId
+  RowVersion : rowversion
+}
+entity "Orders" as O {
+  * OrderId : int <<PK>>
+  --
+  UserId : int <<FK>>
+  TrangThai : nvarchar
+}
+entity "Notifications" as N {
+  * NotificationId : int <<PK>>
+  --
+  UserId : int <<FK>>
+  OrderId : int <<FK>>, cho phép null
+  TieuDe : nvarchar(200)
+  NoiDung : nvarchar(1000)
+  DaDoc : bit
+  NgayTao : datetime2
+}
+entity "Products" as P {
+  * ProductId : int <<PK>>
+  --
+  TenSP, Gia, CategoryId, ...
+  RowVersion : rowversion
+}
+entity "UserBehaviors" as B {
+  * BehaviorId : int <<PK>>
+  --
+  UserId, ProductId : int <<FK>>
+  LoaiHanhVi : Xem, TimKiem, ThemGioHang,
+  DanhGia, Mua
+  GiaTri : float
+  ThoiGian : datetime2
+}
+U ||--o{ N
+O |o--o{ N
+U ||--o{ O
+U ||--o{ B
+P ||--o{ B
+@enduml

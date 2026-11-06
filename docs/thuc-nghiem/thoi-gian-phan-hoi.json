@@ -1,0 +1,42 @@
+﻿[
+    {
+        "Api":  "Gợi ý trang chủ, K = 6",
+        "SoHanhVi":  "khachhang1",
+        "TrungBinh":  28.5,
+        "TrungVi":  24.8,
+        "P95":  47.2,
+        "LonNhat":  49.9
+    },
+    {
+        "Api":  "Gợi ý trang chủ, K = 6",
+        "SoHanhVi":  "tomhungkhach1",
+        "TrungBinh":  31.5,
+        "TrungVi":  25.1,
+        "P95":  47.6,
+        "LonNhat":  249.2
+    },
+    {
+        "Api":  "Gợi ý trang chủ, K = 10",
+        "SoHanhVi":  "khachhang1",
+        "TrungBinh":  29.7,
+        "TrungVi":  24.8,
+        "P95":  47.6,
+        "LonNhat":  89.4
+    },
+    {
+        "Api":  "Gợi ý trang chi tiết, K = 4",
+        "SoHanhVi":  "khachhang1",
+        "TrungBinh":  29.4,
+        "TrungVi":  25,
+        "P95":  46.9,
+        "LonNhat":  62.5
+    },
+    {
+        "Api":  "Đối chứng: danh sách 12 sản phẩm",
+        "SoHanhVi":  "",
+        "TrungBinh":  17.5,
+        "TrungVi":  13.8,
+        "P95":  34.6,
+        "LonNhat":  41.8
+    }
+]

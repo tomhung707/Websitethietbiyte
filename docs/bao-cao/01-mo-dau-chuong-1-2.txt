@@ -1,0 +1,146 @@
+=== MỞ ĐẦU: chia 3 mục theo mẫu của Khoa ===
+@@ TRUOC Vài năm trở lại đây, nhiều gia đình Việt Nam
+## 1. Giới thiệu
+
+@@ SUA Từ hai vấn đề đó, nhóm chọn đề tài
+Từ hai vấn đề trên, đề tài “Xây dựng website mua bán trang thiết bị y tế” (mã đề tài CNTT-KLCN106) được lựa chọn. Sản phẩm của đề tài là hệ thống MedEquip gồm một Web API trung tâm phục vụ ba ứng dụng: website bán hàng cho khách, website quản trị cho nhân viên và ứng dụng di động. Ngoài các chức năng thương mại điện tử thông thường, đề tài tập trung vào hai bài toán: gợi ý Top-K sản phẩm theo hành vi của từng khách hàng và giữ cho đơn hàng, tồn kho luôn khớp nhau khi nhiều nền tảng cùng ghi dữ liệu.
+
+@@ SUA Về ý nghĩa khoa học, đề tài thử nghiệm
+Về ý nghĩa khoa học, đề tài xây dựng một mô-đun gợi ý lai giữa lọc theo nội dung và lọc cộng tác theo sản phẩm, chạy được ngay khi dữ liệu còn ít, và đánh giá mô-đun này bằng thực nghiệm có đối chứng thay vì chỉ mô tả thuật toán. Về ý nghĩa thực tiễn, hệ thống có thể dùng làm nền cho một cửa hàng thiết bị y tế vừa và nhỏ muốn bán hàng trực tuyến, quản lý kho, bảo hành và chăm sóc khách hàng trên cùng một nơi.
+
+@@ SAU Về ý nghĩa khoa học, đề tài xây dựng
+## 2. Mục tiêu đề tài
+Mục tiêu thứ nhất là xây dựng hệ thống bán thiết bị y tế chạy trên web và điện thoại, có Web API dùng chung, phân quyền theo bốn vai trò, quản lý tồn kho theo chi nhánh và thông báo trạng thái đơn hàng cho khách qua web, ứng dụng và email.
+Mục tiêu thứ hai là xây dựng mô-đun gợi ý Top-K kết hợp hồ sơ quan tâm theo danh mục với lọc cộng tác theo sản phẩm (Item-Based CF), có xử lý khởi đầu lạnh cho khách mới và sản phẩm mới, có cơ chế đo số sản phẩm bán ra nhờ gợi ý và có thực nghiệm so sánh với các phương án đối chứng.
+Mục tiêu thứ ba là bảo đảm dữ liệu nhất quán khi nhiều người cùng thao tác: khoá bi quan khi trừ tồn kho lúc đặt hàng và khoá lạc quan (Optimistic Locking) khi nhân viên sửa thông tin sản phẩm, tài khoản; các cơ chế này được kiểm chứng bằng kiểm thử tự động và kiểm thử chức năng.
+## 3. Đối tượng và phạm vi
+Đối tượng của đề tài là quy trình kinh doanh trang thiết bị y tế tại cửa hàng vừa và nhỏ cùng các công nghệ .NET 8 (ASP.NET Core Web API, ASP.NET Core MVC, Entity Framework Core, .NET MAUI), SQL Server và các phương pháp gợi ý dựa trên hành vi người dùng.
+Về phạm vi, hệ thống phục vụ bán lẻ cho cá nhân, gia đình và phòng khám nhỏ; thanh toán trực tuyến dừng ở mức mô phỏng; giao hàng do cửa hàng tự cập nhật trạng thái; hoá đơn GTGT ở dạng bản xem trước. Đề tài thực hiện trong 12 tuần, từ ngày 07/09/2026 đến ngày 29/11/2026.
+## 4. Bố cục khoá luận
+
+=== CHƯƠNG 1 ===
+@@ SUA Qua tìm hiểu một số cửa hàng thiết bị y tế quy mô nhỏ
+Khảo sát một số cửa hàng thiết bị y tế quy mô nhỏ tại TP. Hồ Chí Minh cho thấy phần lớn công việc vẫn dựa vào sổ sách và bảng tính. Số lượng tồn kho thường chỉ được cập nhật cuối ngày nên nhân viên bán hàng có lúc báo còn hàng trong khi kho đã hết. Phiếu bảo hành bằng giấy, khách làm mất thì rất khó đối chiếu. Cửa hàng cũng không có cách nào biết khách đang quan tâm sản phẩm gì để tư vấn thêm.
+
+@@ SUA Phần nhóm đầu tư nhiều nhất là mô-đun gợi ý
+Trọng tâm nghiên cứu của đề tài là mô-đun gợi ý Top-K sản phẩm. Mỗi lần khách xem, tìm kiếm, thêm vào giỏ, đánh giá hay mua một sản phẩm, hệ thống ghi lại hành vi kèm trọng số. Từ lịch sử đó, hệ thống tính mức quan tâm của khách với từng danh mục, đồng thời tìm các sản phẩm thường được những khách khác quan tâm cùng, rồi đề xuất K sản phẩm phù hợp ở trang chủ và trang chi tiết. Mỗi lượt gợi ý được ghi nhật ký để đối chiếu với đơn hàng, qua đó biết được bao nhiêu sản phẩm thật sự bán ra nhờ gợi ý.
+
+@@ SUA Về nghiệp vụ, nhóm đặt mục tiêu khảo sát
+Về nghiệp vụ, đề tài khảo sát quy trình bán hàng, quản lý kho, bảo hành và chăm sóc khách hàng ở các cửa hàng thiết bị y tế, sau đó mô hình hoá bằng UML gồm sơ đồ use case, sơ đồ hoạt động, sơ đồ lớp và sơ đồ tuần tự.
+
+@@ SUA Về kỹ thuật, hệ thống phải có một Web API dùng chung
+Về kỹ thuật, hệ thống phải có một Web API dùng chung, xác thực bằng JWT và phân quyền theo bốn vai trò là khách hàng, nhân viên kho, nhân viên chăm sóc khách hàng và quản trị viên. Khi đặt hàng, hệ thống kiểm tra hạn sử dụng và tồn kho rồi trừ kho ngay; khi đơn bị huỷ thì hoàn kho tự động. Mỗi lần đơn đổi trạng thái, khách nhận thông báo trên website, ứng dụng và qua email. Khi hai nhân viên cùng sửa một bản ghi, người lưu sau được cảnh báo thay vì ghi đè dữ liệu của người trước. Địa chỉ giao hàng được chuẩn hoá theo hai cấp Tỉnh/Thành phố và Xã/Phường theo đơn vị hành chính áp dụng từ ngày 01/07/2025.
+
+@@ SUA Về nghiên cứu, nhóm xây dựng thuật toán gợi ý Top-K
+Về nghiên cứu, đề tài xây dựng thuật toán gợi ý Top-K kết hợp lọc theo nội dung và lọc cộng tác theo sản phẩm, có xử lý khởi đầu lạnh, có cơ chế đo hiệu quả trên Dashboard và có thực nghiệm so sánh với các phương án đối chứng.
+
+@@ SUA Về kiểm thử, nhóm viết bộ kiểm thử tự động
+Về kiểm thử, đề tài xây dựng bộ kiểm thử tự động cho các phần tính toán dễ sai nhất và một kịch bản kiểm thử chức năng gọi trực tiếp các API trên cơ sở dữ liệu kiểm thử.
+
+@@ SUA Nội dung đầu tiên là khảo sát hiện trạng và xác định yêu cầu.
+Nội dung đầu tiên là khảo sát hiện trạng và xác định yêu cầu: tìm hiểu cách các cửa hàng đang bán hàng, quản lý kho và bảo hành, thu thập các biểu mẫu đang dùng, từ đó rút ra yêu cầu chức năng và phi chức năng cho hệ thống.
+
+@@ SUA Nội dung thứ hai là phân tích và thiết kế.
+Nội dung thứ hai là phân tích và thiết kế: mô hình hoá nghiệp vụ và chức năng bằng UML, thiết kế kiến trúc nhiều thành phần dùng chung một Web API, thiết kế cơ sở dữ liệu 27 bảng và thiết kế giao diện cho từng phân hệ.
+
+@@ SUA Nội dung thứ ba là nghiên cứu mô-đun gợi ý.
+Nội dung thứ ba là nghiên cứu mô-đun gợi ý: tìm hiểu các hướng tiếp cận hệ gợi ý, chọn cách kết hợp phù hợp với dữ liệu ít của hệ thống mới, cài đặt thuật toán và xây dựng cách đo hiệu quả.
+
+@@ SUA Nội dung cuối cùng là cài đặt, kiểm thử và đánh giá.
+Nội dung cuối cùng là cài đặt, kiểm thử và đánh giá: lập trình bốn thành phần, viết kiểm thử tự động, chạy kiểm thử chức năng và thực nghiệm đánh giá mô-đun gợi ý.
+
+@@ SUA Nhóm dùng phương pháp nghiên cứu tài liệu
+Phương pháp nghiên cứu tài liệu được dùng để tìm hiểu kỹ thuật phần mềm, phân tích thiết kế hướng đối tượng với UML [3], [18], kiến trúc RESTful [5] và các công trình về hệ gợi ý [15], [16].
+
+@@ SUA Phương pháp thực nghiệm được dùng cho cả việc phát triển
+Phương pháp thực nghiệm được dùng cho cả việc phát triển phần mềm lẫn đánh giá thuật toán. Hệ thống được làm theo các vòng lặp ngắn, mỗi vòng hoàn thành một cụm chức năng rồi chạy thử. Thuật toán gợi ý được đánh giá trên dữ liệu thật của hệ thống và trên dữ liệu mô phỏng có kiểm soát, so sánh với các phương án đối chứng bằng các chỉ số HR@K, Precision@K và NDCG@K.
+
+@@ SAU Phương pháp thực nghiệm được dùng cho cả việc phát triển
+### 1.4.3. Kế hoạch thực hiện
+Đề tài được chia thành sáu giai đoạn trong 12 tuần. Mỗi giai đoạn kết thúc bằng một sản phẩm kiểm tra được, nhờ vậy tiến độ được theo dõi theo kết quả thay vì theo thời gian.
+!BANG Bảng ?kehoach: Kế hoạch thực hiện đề tài theo tuần || rong=9,21,42,28
+| Tuần | Thời gian | Công việc chính | Kết quả |
+| 1–2 | 07/09 – 20/09/2026 | Khảo sát cửa hàng, thu thập biểu mẫu, xác định yêu cầu, chọn công nghệ | Danh sách yêu cầu, Chương 1 và Chương 2 bản nháp |
+| 3–4 | 21/09 – 04/10/2026 | Mô hình hoá nghiệp vụ và chức năng, thiết kế cơ sở dữ liệu, dựng khung bốn dự án | Sơ đồ use case, sơ đồ lớp, script cơ sở dữ liệu |
+| 5–6 | 05/10 – 18/10/2026 | Xác thực JWT, phân quyền, sản phẩm, danh mục, tồn kho theo chi nhánh, giỏ hàng, đặt hàng | Luồng mua hàng chạy được trên WebClient |
+| 7–8 | 19/10 – 01/11/2026 | WebAdmin, ứng dụng di động, bảo hành, phiếu hỗ trợ, chăm sóc khách hàng, Dashboard | Ba ứng dụng dùng chung API |
+| 9–10 | 02/11 – 15/11/2026 | Mô-đun gợi ý Top-K, thông báo trạng thái đơn, khoá lạc quan, trợ lý tư vấn AI | Mô-đun gợi ý và các chức năng bổ sung hoàn chỉnh |
+| 11–12 | 16/11 – 29/11/2026 | Thực nghiệm Chương 5, kiểm thử tự động và kiểm thử chức năng, hoàn thiện báo cáo và slide | Báo cáo, kết quả kiểm thử, bản trình bày |
+
+@@ SUA Bảng 1.1 liệt kê các công cụ phần mềm nhóm dùng
+Toàn bộ hệ thống được phát triển bằng các công cụ của hệ sinh thái .NET cùng SQL Server, Git và PlantUML; mục đích của từng công cụ được ghi trong Bảng 1.1.
+
+@@ SUA Khi khảo sát, nhóm tập trung vào ba câu hỏi
+Quá trình khảo sát tập trung vào ba câu hỏi: khách hàng mua thiết bị như thế nào, cửa hàng quản lý hàng hoá và đơn hàng ra sao, và sau khi bán thì cửa hàng chăm sóc khách hàng bằng cách nào. Câu trả lời cho ba câu hỏi này là cơ sở để xác định các phân hệ của MedEquip.
+
+@@ SUA Khi đưa vào hệ thống, nhóm gộp các vai trò này
+Khi đưa vào hệ thống, các vai trò này được gộp thành bốn tác nhân. Khách hàng thao tác trên WebClient hoặc ứng dụng di động. Nhân viên kho phụ trách thiết bị, danh mục, nhà cung cấp, tồn kho và nhập tồn kho bằng file Excel. Nhân viên chăm sóc khách hàng xử lý đơn, bảo hành, đánh giá, phiếu hỗ trợ và chăm sóc sau bán. Quản trị viên có toàn bộ quyền của hai loại nhân viên, thêm quyền quản lý chi nhánh, khuyến mãi, tài khoản và sao lưu dữ liệu.
+
+@@ SUA Nhóm đã ghi nhận các loại chứng từ chính
+Các loại chứng từ chính đang được dùng ở cửa hàng được tóm tắt trong Bảng 1.3, kèm hạn chế của từng loại và bảng dữ liệu thay thế trong hệ thống.
+
+@@ SUA Từ đó nhóm xác định các yêu cầu cho hệ thống
+Từ kết quả khảo sát, yêu cầu của hệ thống được chia thành bốn nhóm chức năng theo tác nhân và ba nhóm phi chức năng là bảo mật, toàn vẹn dữ liệu và khả năng dùng (Bảng 1.4).
+
+=== CHƯƠNG 2: diễn đạt lại phần lý thuyết, bỏ danh xưng ===
+@@ SUA Để xây dựng được bốn thành phần dùng chung một nguồn dữ liệu
+Bốn thành phần của MedEquip dùng chung một nguồn dữ liệu nên toàn bộ hệ thống được xây dựng trên hệ sinh thái .NET. Web API, hai website và ứng dụng di động đều viết bằng C#, vì vậy mô hình dữ liệu và cách xử lý lỗi được dùng lại giữa các phần mà không phải chuyển đổi qua lại giữa nhiều ngôn ngữ. Chương này trình bày các công nghệ đó và vị trí của từng công nghệ trong MedEquip.
+
+@@ SUA .NET là nền tảng phát triển mã nguồn mở
+Nền tảng .NET do Microsoft phát triển và phát hành dưới dạng mã nguồn mở; cùng một chương trình có thể chạy trên Windows, Linux hoặc macOS. Bản .NET 8 thuộc nhóm phát hành được hỗ trợ dài hạn, đã có sẵn các thư viện để làm Web API, website MVC và ứng dụng đa nền tảng. Ngôn ngữ C# dùng trong đề tài có kiểu dữ liệu tĩnh, cho phép viết mã bất đồng bộ bằng cặp từ khoá async/await và viết truy vấn trên tập dữ liệu bằng LINQ [10].
+
+@@ SUA REST là kiểu kiến trúc trong đó mỗi tài nguyên
+Theo Fielding, REST là một tập ràng buộc thiết kế cho hệ thống phân tán, trong đó dữ liệu được tổ chức thành các tài nguyên có địa chỉ riêng, máy chủ không giữ trạng thái phiên giữa hai yêu cầu và mọi thao tác dùng một giao diện thống nhất [5]. Với Web API, giao diện thống nhất đó là các phương thức HTTP: GET để đọc, POST để tạo, PUT để cập nhật, DELETE để xoá; dữ liệu trao đổi ở dạng JSON. Vì không gắn với giao diện cụ thể nào, cùng một API phục vụ được cả website lẫn ứng dụng di động.
+
+@@ SUA Backend.API của MedEquip có 21 controller
+Backend.API của MedEquip có 22 controller, mỗi controller phụ trách một loại tài nguyên như sản phẩm, đơn hàng, bảo hành, phiếu hỗ trợ, thông báo hay gợi ý. Ví dụ, GET /api/products trả danh sách sản phẩm có phân trang và lọc, POST /api/orders tạo đơn mới, GET /api/recommendation/top-k trả danh sách gợi ý cho khách đang đăng nhập, GET /api/notifications/unread-count trả số thông báo chưa đọc.
+
+@@ SUA Mỗi yêu cầu gửi tới ASP.NET Core đi qua một chuỗi middleware
+Trong ASP.NET Core, một yêu cầu HTTP lần lượt đi qua các middleware được khai báo trong Program.cs trước khi tới controller [10]. Chuỗi middleware của Backend.API gồm: bắt ngoại lệ tập trung, chuyển hướng HTTPS, phục vụ tệp tĩnh, CORS, xác thực rồi phân quyền. Khi có lỗi không lường trước, phía client chỉ nhận thông báo chung; chi tiết lỗi chỉ hiện ở môi trường phát triển nên cấu trúc mã nguồn không bị lộ khi triển khai.
+
+@@ SUA Dependency Injection là cơ chế cho phép một lớp
+Với cơ chế tiêm phụ thuộc (Dependency Injection), một lớp khai báo các đối tượng nó cần ở hàm khởi tạo và để bộ chứa dịch vụ cung cấp, thay vì tự tạo. AppDbContext, TokenService, EmailService, RecommendationService, ThongBaoService và CareService được đăng ký với vòng đời Scoped, tức mỗi yêu cầu HTTP có một thể hiện riêng. Cũng nhờ cơ chế này, bộ kiểm thử truyền được một AppDbContext chạy trên cơ sở dữ liệu trong bộ nhớ vào RecommendationService mà không cần SQL Server.
+
+@@ SUA Swagger sinh tài liệu API tự động từ mã nguồn
+Swagger đọc các controller để tự sinh tài liệu mô tả từng API và cung cấp một trang web gọi thử trực tiếp. Trang Swagger của Backend.API có thêm ô nhập Bearer token nên thử được cả các API yêu cầu đăng nhập. Trong giai đoạn phát triển, người làm giao diện tra trang này để biết API nhận và trả dữ liệu gì thay vì đọc mã phía máy chủ.
+
+@@ SUA SQL Server là hệ quản trị cơ sở dữ liệu quan hệ của Microsoft
+SQL Server lưu dữ liệu dưới dạng bảng quan hệ, hỗ trợ giao dịch, khoá ngoại, ràng buộc kiểm tra và kiểu chuỗi Unicode cho tiếng Việt. Entity Framework Core là thư viện ánh xạ đối tượng và quan hệ (ORM): mỗi bảng tương ứng một lớp C#, mỗi dòng là một đối tượng, câu truy vấn viết bằng LINQ được thư viện chuyển thành câu lệnh SQL [11].
+
+@@ SUA Lớp AppDbContext khai báo 24 tập thực thể
+Lớp AppDbContext khai báo 27 tập thực thể cùng các quan hệ như khoá kép của ProductPromotions, quan hệ cha con của Categories, quan hệ một nhiều giữa Products và Inventory (mỗi sản phẩm có một dòng tồn kho tại từng chi nhánh). Các trường tiền tệ dùng kiểu decimal(18,0) để tránh sai số làm tròn. Thay vì chạy migration mỗi khi thêm bảng, lớp DbSchemaUpdater tự bổ sung bảng và cột còn thiếu lúc API khởi động, nên cơ sở dữ liệu tạo từ script cũ vẫn chạy được với mã nguồn mới.
+
+@@ SAU Khi lưu dữ liệu, mỗi lần gọi SaveChangesAsync
+EF Core hỗ trợ hai cách xử lý khi nhiều người cùng ghi một dữ liệu [11]. Khoá bi quan giữ dòng dữ liệu ngay từ lúc đọc, người khác phải chờ; cách này phù hợp với thao tác ngắn và có xung đột thường xuyên như trừ tồn kho khi đặt hàng. Khoá lạc quan không giữ dòng mà gắn cho mỗi dòng một cột phiên bản; khi lưu, câu lệnh UPDATE kèm điều kiện phiên bản phải còn đúng giá trị lúc đọc, nếu không khớp thì EF Core báo DbUpdateConcurrencyException. MedEquip dùng kiểu rowversion của SQL Server làm cột phiên bản cho bảng Products và Users: giá trị do SQL Server tự tăng sau mỗi lần cập nhật dòng.
+
+@@ SUA ASP.NET Core MVC tổ chức ứng dụng web theo ba phần
+ASP.NET Core MVC chia một ứng dụng web thành Model là dữ liệu, View là trang Razor sinh HTML và Controller nhận yêu cầu rồi chọn View trả về [10]. WebClient và WebAdmin đều theo mô hình này nhưng không kết nối thẳng cơ sở dữ liệu: controller gọi Backend.API qua lớp ApiClient dùng HttpClient và gắn token lấy từ Session.
+
+@@ SUA .NET MAUI cho phép viết một mã nguồn C# và XAML
+Với .NET MAUI, một bộ mã C# và XAML được biên dịch thành ứng dụng cho Android, iOS và Windows [12]. Giao diện khai báo bằng XAML, phần xử lý nằm trong ViewModel theo mô hình MVVM (Hình 2.1).
+
+@@ SUA JWT là chuỗi gồm ba phần header, payload và chữ ký
+Một JSON Web Token gồm ba đoạn mã hoá Base64URL nối bằng dấu chấm: phần đầu ghi thuật toán ký, phần thân chứa các thông tin về người dùng, phần cuối là chữ ký tạo từ khoá bí mật của máy chủ [8]. Vì chữ ký chỉ máy chủ tạo được, máy chủ không cần lưu phiên đăng nhập mà chỉ cần kiểm tra chữ ký và thời hạn của token gửi kèm mỗi yêu cầu (Hình 2.2).
+
+@@ SUA BCrypt là hàm băm có muối ngẫu nhiên
+BCrypt do Provos và Mazières đề xuất dựa trên thuật toán mã hoá Blowfish; mỗi lần băm dùng một chuỗi muối ngẫu nhiên và một hệ số chi phí quyết định số vòng lặp, nên tăng hệ số là làm chậm việc dò mật khẩu theo cấp số mũ [14]. Hệ thống dùng thư viện BCrypt.Net-Next với hệ số 11. Mật khẩu chỉ được lưu ở dạng băm và được so khớp bằng hàm Verify khi đăng nhập; thuộc tính PasswordHash của lớp User được đánh dấu JsonIgnore để không bao giờ xuất hiện trong dữ liệu JSON trả về.
+
+@@ SUA Khi đăng ký, hệ thống sinh mã OTP sáu chữ số
+Khi đăng ký, hệ thống sinh mã OTP sáu chữ số, giữ trong bộ nhớ đệm 5 phút và gửi tới email người dùng qua máy chủ SMTP của Gmail bằng thư viện MailKit. Tài khoản chỉ được tạo khi nhập đúng mã còn hạn. Ở môi trường phát triển chưa cấu hình tài khoản gửi thư, API trả mã OTP trong thông báo lỗi để phục vụ kiểm thử; chế độ này phải tắt khi triển khai thật.
+
+@@ SUA Hệ gợi ý là hệ thống dự đoán những mục
+Hệ gợi ý ước lượng mức độ một người dùng sẽ quan tâm tới từng sản phẩm rồi chọn ra những sản phẩm có ước lượng cao nhất [15]. Lọc theo nội dung (Content-Based) xây hồ sơ sở thích của người dùng từ đặc trưng của các sản phẩm họ đã tương tác, như danh mục hay thương hiệu, rồi tìm sản phẩm có đặc trưng tương tự [13]. Lọc cộng tác (Collaborative Filtering) không cần đặc trưng sản phẩm mà khai thác hành vi của cộng đồng: những sản phẩm được cùng một nhóm người quan tâm thì có khả năng hợp với nhau. Phương pháp lai ghép hai nguồn tín hiệu để bù điểm yếu của nhau.
+Lọc cộng tác theo sản phẩm (Item-Based CF) do Sarwar và cộng sự đề xuất tính độ tương đồng giữa từng cặp sản phẩm dựa trên vectơ tương tác của chúng trên toàn bộ người dùng, thường dùng độ đo cosine [16]: sim(i, j) = Σ_u r(u,i)·r(u,j) / (‖r(·,i)‖·‖r(·,j)‖). Điểm của sản phẩm i với người dùng u là tổng độ tương đồng giữa i và các sản phẩm u đã tương tác, có nhân trọng số tương tác. Vì quan hệ giữa các sản phẩm thay đổi chậm hơn sở thích của từng người, ma trận độ tương đồng có thể tính trước rồi dùng lại, giúp gợi ý nhanh khi số người dùng tăng.
+Khởi đầu lạnh (cold-start) là tình huống hệ thống chưa có dữ liệu: người dùng mới chưa có lịch sử, hoặc sản phẩm mới chưa ai tương tác. Lọc cộng tác không xử lý được sản phẩm mới vì sản phẩm đó không có trong ma trận tương tác, trong khi lọc theo nội dung vẫn chấm điểm được nhờ danh mục; với người dùng mới, cách phổ biến là gợi ý sản phẩm bán chạy [15].
+
+@@ SUA Bài toán Top-K yêu cầu hệ thống trả về K sản phẩm
+Bài toán Top-K yêu cầu trả về K sản phẩm có điểm phù hợp cao nhất cho một người dùng. Chất lượng danh sách thường được đo bằng HR@K (tỷ lệ người dùng có sản phẩm đúng nằm trong K gợi ý), Precision@K (tỷ lệ sản phẩm đúng trong K gợi ý) và NDCG@K (có tính đến vị trí của sản phẩm đúng) [7]. Cách kết hợp hai hướng lọc trong MedEquip và kết quả đánh giá được trình bày ở Chương 5.
+
+@@ SUA Mô hình ngôn ngữ lớn (Large Language Model, LLM)
+Mô hình ngôn ngữ lớn (Large Language Model, LLM) là mạng nơ-ron học sâu được huấn luyện trên kho văn bản rất lớn để dự đoán từ tiếp theo, nhờ đó có thể hiểu câu hỏi bằng ngôn ngữ tự nhiên và sinh câu trả lời. Đề tài dùng mô hình Claude của Anthropic thông qua Claude API, gọi từ Backend.API bằng thư viện Anthropic SDK cho C# [2]. Khoá API chỉ lưu ở máy chủ, trong tệp appsettings.Local.json hoặc biến môi trường, không gửi xuống trình duyệt.
+
+@@ SUA xUnit là khung kiểm thử phổ biến cho .NET.
+xUnit là khung kiểm thử đơn vị cho .NET; mỗi phương thức gắn thuộc tính Fact là một ca kiểm thử, phương thức gắn Theory chạy một lần cho mỗi bộ dữ liệu InlineData. Khi kết hợp với gói EF Core InMemory, mỗi ca tạo một cơ sở dữ liệu trống trong bộ nhớ, nạp vài dòng dữ liệu mẫu, gọi hàm cần kiểm tra rồi so sánh kết quả. Các ca chạy nhanh, độc lập với SQL Server và cho kết quả lặp lại được.
+
+@@ SUA Chương 2 đã trình bày các công nghệ dùng trong đề tài
+Chương 2 đã trình bày các công nghệ dùng trong đề tài: .NET 8 và C#, ASP.NET Core Web API, Entity Framework Core với SQL Server và hai cơ chế khoá dữ liệu, ASP.NET Core MVC, .NET MAUI, các biện pháp bảo mật, cơ sở lý thuyết của hệ gợi ý gồm lọc theo nội dung và lọc cộng tác theo sản phẩm, mô hình ngôn ngữ lớn với Claude API và công cụ kiểm thử. Việc dùng chung một nền tảng giúp mô hình dữ liệu thống nhất giữa các thành phần. Chương 3 dùng các kiến thức này để phân tích hệ thống.

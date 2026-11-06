@@ -241,6 +241,27 @@ public static class DbSchemaUpdater
         @"IF OBJECT_ID('CK_Events_Ngay', 'C') IS NULL AND NOT EXISTS (SELECT 1 FROM dbo.Events WHERE NgayKetThuc < NgayBatDau)
             ALTER TABLE dbo.Events ADD CONSTRAINT CK_Events_Ngay CHECK (NgayKetThuc >= NgayBatDau);",
 
+        // Thông báo trạng thái đơn hàng cho khách (chuông thông báo trên web, app)
+        @"IF OBJECT_ID('dbo.Notifications', 'U') IS NULL
+          BEGIN
+            CREATE TABLE dbo.Notifications(
+                NotificationId int IDENTITY(1,1) NOT NULL CONSTRAINT PK_Notifications PRIMARY KEY,
+                UserId int NOT NULL CONSTRAINT FK_Notifications_Users_UserId REFERENCES dbo.Users(UserId) ON DELETE CASCADE,
+                OrderId int NULL CONSTRAINT FK_Notifications_Orders_OrderId REFERENCES dbo.Orders(OrderId),
+                TieuDe nvarchar(200) NOT NULL,
+                NoiDung nvarchar(1000) NOT NULL,
+                DaDoc bit NOT NULL CONSTRAINT DF_Notifications_DaDoc DEFAULT (0),
+                NgayTao datetime2(7) NOT NULL);
+            CREATE INDEX IX_Notifications_UserId_DaDoc ON dbo.Notifications(UserId, DaDoc);
+          END",
+
+        // Khoá lạc quan: SQL Server tự tăng rowversion mỗi lần cập nhật dòng, EF so sánh khi lưu
+        // để phát hiện hai người cùng sửa một bản ghi (người lưu sau nhận lỗi 409 thay vì ghi đè)
+        @"IF COL_LENGTH('dbo.Products', 'RowVersion') IS NULL
+            ALTER TABLE dbo.Products ADD RowVersion rowversion NOT NULL;",
+        @"IF COL_LENGTH('dbo.Users', 'RowVersion') IS NULL
+            ALTER TABLE dbo.Users ADD RowVersion rowversion NOT NULL;",
+
         // Ảnh img_1..img_36 từng bị gán lệch (sản phẩm N lấy ảnh img_N nhưng file img_N là sản phẩm khác).
         // Chỉ sửa khi ảnh vẫn đúng là giá trị lệch cũ, nên ảnh đã được admin đổi tay sẽ không bị đè.
         // NULL = không có file ảnh đúng (các xe lăn, Accutrend Plus) -> hiện ảnh mặc định thay vì ảnh sai.

@@ -197,7 +197,18 @@ public class ProductsController : ControllerBase
         p.CategoryId = dto.CategoryId;
         p.SupplierId = dto.SupplierId;
         p.TrangThai = dto.TrangThai;
-        await _db.SaveChangesAsync();
+        // Khoá lạc quan: so RowVersion lúc mở form với giá trị trong CSDL khi lưu.
+        // Nếu người khác đã lưu trước, câu UPDATE ... WHERE RowVersion = @cu không khớp dòng nào -> báo 409, không ghi đè.
+        if (!Services.KhoaLacQuan.GanPhienBanGoc(_db.Entry(p), dto.RowVersion))
+            return BadRequest(new { message = "Phiên bản dữ liệu không hợp lệ, vui lòng tải lại trang." });
+        try
+        {
+            await _db.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return Conflict(new { message = "Sản phẩm vừa được người khác cập nhật. Vui lòng tải lại trang để xem dữ liệu mới rồi sửa lại." });
+        }
         return Ok(p);
     }
     // Thêm nhiều ảnh phụ cho 1 sản phẩm (khác ảnh đại diện HinhAnh)
@@ -290,6 +301,31 @@ public class ProductsController : ControllerBase
             GiaTri = 1
         });
         await _db.SaveChangesAsync();
+        return Ok();
+    }
+
+    // Ghi hành vi "thêm vào giỏ hàng" (giỏ hàng lưu ở phía web/app nên client gọi API này khi khách bấm thêm).
+    // Một khách thêm cùng sản phẩm nhiều lần trong ngày chỉ tính một lần để không thổi phồng mức quan tâm.
+    [HttpPost("{id}/gio-hang")]
+    [Authorize]
+    public async Task<IActionResult> GhiNhanGioHang(int id)
+    {
+        var userId = int.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value);
+        if (!await _db.Products.AnyAsync(p => p.ProductId == id)) return NotFound();
+        var homNay = DateTime.Today;
+        var daGhi = await _db.UserBehaviors.AnyAsync(b => b.UserId == userId && b.ProductId == id
+            && b.LoaiHanhVi == BehaviorType.ThemGioHang && b.ThoiGian >= homNay);
+        if (!daGhi)
+        {
+            _db.UserBehaviors.Add(new UserBehavior
+            {
+                UserId = userId,
+                ProductId = id,
+                LoaiHanhVi = BehaviorType.ThemGioHang,
+                GiaTri = 2
+            });
+            await _db.SaveChangesAsync();
+        }
         return Ok();
     }
 

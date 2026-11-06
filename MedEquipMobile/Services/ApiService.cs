@@ -247,6 +247,20 @@ public class ApiService
         }
     }
 
+    // Ghi hành vi "thêm vào giỏ hàng" (giỏ hàng của app lưu trên máy nên phải báo cho API)
+    public async Task RecordAddToCartAsync(int productId)
+    {
+        if (string.IsNullOrEmpty(Preferences.Get("AuthToken", string.Empty))) return;
+        try
+        {
+            await _httpClient.PostAsync($"Products/{productId}/gio-hang", null);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"RecordAddToCart error: {ex.Message}");
+        }
+    }
+
     public async Task<List<WarrantyItem>> GetWarrantyItemsAsync()
     {
         try
@@ -262,6 +276,52 @@ public class ApiService
             System.Diagnostics.Debug.WriteLine($"GetWarrantyItems error: {ex.Message}");
             return new List<WarrantyItem>();
         }
+    }
+
+    // ===== Thông báo trạng thái đơn hàng =====
+    public async Task<List<NotificationItem>> GetNotificationsAsync()
+    {
+        try
+        {
+            var savedToken = Preferences.Get("AuthToken", string.Empty);
+            if (string.IsNullOrEmpty(savedToken)) return new List<NotificationItem>();
+            SetToken(savedToken);
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            return await _httpClient.GetFromJsonAsync<List<NotificationItem>>("Notifications", options) ?? new List<NotificationItem>();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"GetNotifications error: {ex.Message}");
+            return new List<NotificationItem>();
+        }
+    }
+
+    public async Task<int> GetUnreadNotificationCountAsync()
+    {
+        try
+        {
+            var savedToken = Preferences.Get("AuthToken", string.Empty);
+            if (string.IsNullOrEmpty(savedToken)) return 0;
+            SetToken(savedToken);
+            var res = await _httpClient.GetFromJsonAsync<JsonElement>("Notifications/unread-count");
+            return res.TryGetProperty("soChuaDoc", out var v) ? v.GetInt32() : 0;
+        }
+        catch
+        {
+            return 0;
+        }
+    }
+
+    public async Task MarkNotificationReadAsync(int id)
+    {
+        try { await _httpClient.PutAsync($"Notifications/{id}/read", null); }
+        catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"MarkNotificationRead error: {ex.Message}"); }
+    }
+
+    public async Task MarkAllNotificationsReadAsync()
+    {
+        try { await _httpClient.PutAsync("Notifications/read-all", null); }
+        catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"MarkAllNotificationsRead error: {ex.Message}"); }
     }
 
     public async Task<List<WarrantyRequestItem>> GetWarrantyRequestsAsync()

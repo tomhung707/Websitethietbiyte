@@ -1,0 +1,51 @@
+@startuml
+' Sơ đồ ba lớp chức năng thông báo trạng thái đơn hàng
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+hide circle
+hide empty members
+skinparam classAttributeIconSize 0
+class "Chuông thông báo,\nMHThongBao" as MH <<boundary>> {
+  +hienSoChuaDoc()
+  +moThongBao()
+  +danhDauDocHet()
+}
+class NotificationsController <<control>> {
+  +GetMine(limit)
+  +UnreadCount()
+  +MarkRead(id)
+  +MarkAllRead()
+}
+class OrdersController <<control>> {
+  +Create(dto)
+  +CancelOrder(id)
+  +CapNhatTrangThai(id, dto)
+}
+class ThongBaoService <<control>> {
+  +SoanNoiDung(orderId, trangThai)
+  +BaoTrangThaiDonAsync(order)
+}
+class EmailService <<control>> {
+  +SendEmailAsync(to, subject, body)
+}
+class Notification <<entity>> {
+  NotificationId
+  UserId, OrderId
+  TieuDe, NoiDung
+  DaDoc, NgayTao
+}
+class Order <<entity>> {
+  OrderId
+  UserId
+  TrangThai
+}
+MH --> NotificationsController
+NotificationsController --> Notification
+OrdersController --> Order
+OrdersController --> ThongBaoService
+ThongBaoService --> Notification
+ThongBaoService --> EmailService
+Notification --> Order
+@enduml

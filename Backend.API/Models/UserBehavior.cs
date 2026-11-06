@@ -3,6 +3,7 @@ public static class BehaviorType
 {
     public const string Xem = "Xem";
     public const string TimKiem = "TimKiem";
+    public const string ThemGioHang = "ThemGioHang";
     public const string Mua = "Mua";
     public const string DanhGia = "DanhGia";
 }

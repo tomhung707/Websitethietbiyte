@@ -30,6 +30,7 @@ public class AppDbContext : DbContext
     public DbSet<CareActivity> CareActivities => Set<CareActivity>();
     public DbSet<ChiNhanh> ChiNhanhs => Set<ChiNhanh>();
     public DbSet<LichSuNhapKho> LichSuNhapKhos => Set<LichSuNhapKho>();
+    public DbSet<Notification> Notifications => Set<Notification>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -127,6 +128,12 @@ public class AppDbContext : DbContext
             .HasOne(m => m.Ticket).WithMany(t => t.Messages).HasForeignKey(m => m.TicketId).OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<SupportMessage>()
             .HasOne(m => m.NguoiGui).WithMany().HasForeignKey(m => m.NguoiGuiId).OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Notification>().HasKey(n => n.NotificationId);
+        modelBuilder.Entity<Notification>()
+            .HasOne(n => n.User).WithMany().HasForeignKey(n => n.UserId).OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<Notification>().Property(n => n.TieuDe).HasMaxLength(200);
+        modelBuilder.Entity<Notification>().Property(n => n.NoiDung).HasMaxLength(1000);
 
         modelBuilder.Entity<CareActivity>().HasKey(c => c.CareId);
         modelBuilder.Entity<CareActivity>()

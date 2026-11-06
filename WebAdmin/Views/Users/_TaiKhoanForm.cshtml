@@ -1,0 +1,72 @@
+@using Newtonsoft.Json.Linq
+@model WebAdmin.Models.TaiKhoanVM
+@{
+    var dsChiNhanh = (List<JObject>)ViewBag.ChiNhanh;
+    var laSua = Model.UserId > 0;
+}
+@if (ViewBag.Loi != null) { <div class="alert alert-danger">@ViewBag.Loi</div> }
+<div class="card border-0 shadow-sm rounded-4 p-4" style="max-width:720px">
+    <form method="post" asp-action="@(laSua ? "Edit" : "Create")" asp-route-id="@(laSua ? Model.UserId : null)">
+        <input type="hidden" asp-for="UserId" />
+        <input type="hidden" asp-for="RowVersion" />
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="HoTen" class="form-label">Họ tên</label>
+                <input asp-for="HoTen" class="form-control" />
+                <span asp-validation-for="HoTen" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Email" class="form-label">Email đăng nhập</label>
+                @if (laSua)
+                {
+                    <input asp-for="Email" class="form-control" readonly />
+                    <div class="form-text">Email là tên đăng nhập nên không đổi được.</div>
+                }
+                else
+                {
+                    <input asp-for="Email" class="form-control" type="email" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                }
+            </div>
+            <div class="col-md-6">
+                <label asp-for="SDT" class="form-label">Số điện thoại</label>
+                <input asp-for="SDT" class="form-control" />
+                <span asp-validation-for="SDT" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="MatKhau" class="form-label">@(laSua ? "Đặt lại mật khẩu" : "Mật khẩu")</label>
+                <input asp-for="MatKhau" class="form-control" type="password" autocomplete="new-password" placeholder="@(laSua ? "Để trống nếu giữ mật khẩu cũ" : "Tối thiểu 6 ký tự")" />
+                <span asp-validation-for="MatKhau" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="RoleName" class="form-label">Vai trò</label>
+                <select asp-for="RoleName" class="form-select" id="chonVaiTro">
+                    <option value="NhanVienKho">Nhân viên kho</option>
+                    <option value="NhanVienCSKH">Nhân viên CSKH</option>
+                    <option value="KhachHang">Khách hàng</option>
+                </select>
+            </div>
+            <div class="col-md-6" id="oChiNhanh">
+                <label asp-for="ChiNhanhId" class="form-label">Chi nhánh làm việc</label>
+                <select asp-for="ChiNhanhId" class="form-select">
+                    <option value="">Toàn hệ thống</option>
+                    @foreach (var cn in dsChiNhanh)
+                    {
+                        <option value="@cn["chiNhanhId"]">@cn["tenChiNhanh"]</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary rounded-pill px-4"><i class="bi bi-save me-1"></i>Lưu</button>
+            <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">Quay lại</a>
+        </div>
+    </form>
+</div>
+<script>
+    (function () {
+        const vaiTro = document.getElementById('chonVaiTro'), o = document.getElementById('oChiNhanh');
+        const capNhat = () => o.style.display = vaiTro.value === 'KhachHang' ? 'none' : '';
+        vaiTro.addEventListener('change', capNhat); capNhat();
+    })();
+</script>

@@ -1,0 +1,126 @@
+=== CHỮ VIẾT TẮT ===
+@@ THEMDONGSAU Blowfish-based password hashing
+| CF | Collaborative Filtering | Lọc cộng tác |
+
+=== CHƯƠNG 6 ===
+@@ SUA Windows 11 Pro
+Windows 11 (Home, Pro)
+@@ THAYCHU SQL Server 2022 Developer Edition => SQL Server 2022 (Developer hoặc Express Edition)
+@@ SUA Để mỗi thành viên dùng chuỗi kết nối riêng mà không ghi đè tệp chung
+Để mỗi máy dùng chuỗi kết nối riêng mà không ghi đè tệp chung, tệp appsettings.json được giữ nguyên; cấu hình riêng nằm ở appsettings.Local.json, sao chép từ appsettings.Local.example.json rồi khai báo chuỗi kết nối, ví dụ Server=.\SQLEXPRESS;Database=WebsiteTrangThietBiYTe;Trusted_Connection=True;TrustServerCertificate=True. Tệp này đã được đưa vào .gitignore. Khi Backend.API khởi động, lớp DbSchemaUpdater tự bổ sung các bảng, cột mới (như bảng Notifications và cột RowVersion) nếu cơ sở dữ liệu được tạo từ bản script cũ.
+@@ SUA Chức năng gửi mã OTP đăng ký, mã đặt lại mật khẩu, thông báo bảo hành
+Chức năng gửi mã OTP đăng ký, mã đặt lại mật khẩu, thông báo trạng thái đơn hàng, thông báo bảo hành, trả lời phiếu hỗ trợ và email nhắc chăm sóc dùng Gmail SMTP. Thông tin gửi thư được khai báo trong mục EmailSettings của appsettings.Local.json, gồm địa chỉ Gmail và mật khẩu ứng dụng. Nếu chưa khai báo, hệ thống vẫn chạy bình thường và chỉ bỏ qua bước gửi thư; thông báo trên website và ứng dụng vẫn được tạo.
+@@ SUA Mở MedEquip.sln bằng Visual Studio 2022, chạy Backend.API trước
+Mở MedEquip.sln bằng Visual Studio 2022, chạy Backend.API trước, sau đó chạy WebAdmin và WebClient. Ứng dụng di động được đặt làm dự án khởi động và chạy trên máy ảo Android, với các cổng mặc định ở Bảng 6.2. Thực nghiệm Chương 5 chạy bằng lệnh dotnet run --project ThucNghiemGoiY -c Release.
+
+@@ SUA Bộ kiểm thử Backend.API.Tests hiện gồm 43 ca kiểm thử
+Bộ kiểm thử Backend.API.Tests gồm 54 ca kiểm thử viết bằng xUnit, kiểm tra mô-đun gợi ý (gồm phần lọc cộng tác), phép tính tổng tiền, hoá đơn GTGT, thông báo trạng thái đơn, khoá lạc quan và các công cụ tra cứu của trợ lý tư vấn AI. Các ca dùng cơ sở dữ liệu trong bộ nhớ (EF Core InMemory) nên chạy độc lập với SQL Server. Khi chạy lệnh dotnet test ngày 06/11/2026, cả 54 ca đều đạt. Trong đó, 21 ca kiểm tra trực tiếp các quy tắc nghiệp vụ (Bảng 6.4).
+@@ THEMDONG Bảng 6.4: Kết quả kiểm thử tự động
+| 16 | RecommendationTests | DoTuongDong_​TinhDungCongThucCosine | Độ tương đồng giữa hai sản phẩm đúng công thức cosine và đối xứng | Đạt |
+| 17 | RecommendationTests | ItemBasedCF_​GoiYSanPhamMuaKemThuocDanhMucKhac | Sản phẩm được nhiều khách mua kèm được gợi ý dù thuộc nhóm thiết bị khác | Đạt |
+| 18 | RecommendationTests | SanPhamMoiChuaCoTuongTac_​VanDuocGoiYQuaDanhMuc | Sản phẩm chưa có tương tác vẫn được gợi ý nhờ thành phần danh mục | Đạt |
+| 19 | ThongBaoVaKhoaTests | DoiTrangThaiDon_​TaoThongBaoChuaDocChoDungKhach | Đổi trạng thái đơn tạo đúng một thông báo chưa đọc cho chủ đơn | Đạt |
+| 20 | ThongBaoVaKhoaTests | KhoaLacQuan_​PhienBanCu_​BiChanKhongGhiDe | Lưu với RowVersion cũ bị chặn bằng DbUpdateConcurrencyException | Đạt |
+| 21 | ThongBaoVaKhoaTests | KhoaLacQuan_​DungPhienBan_​LuuThanhCong | Lưu với RowVersion đúng thì cập nhật thành công | Đạt |
+
+@@ SUA Nhóm viết một kịch bản gọi trực tiếp các API
+Kiểm thử chức năng dùng một kịch bản PowerShell gọi trực tiếp các API trên cơ sở dữ liệu kiểm thử tạo mới từ script mẫu, kiểm tra cả trường hợp hợp lệ lẫn các trường hợp phải bị chặn. Cột “Kết quả thực tế” ghi nguyên văn phản hồi của API. Kịch bản nằm ở tệp docs/kiem-thu/kiem-thu-api.ps1 và được chạy lại ngày 06/11/2026; TC28 chạy trên một phiên bản Backend.API thứ hai có khoá API giả.
+@@ BANG Bảng 6.5: Kết quả kiểm thử chức năng qua API
+| Mã | Trường hợp | Kết quả mong đợi | Kết quả thực tế | Đánh giá |
+| TC01 | Đăng nhập sai mật khẩu | Từ chối, mã 401 | Mã 401: Email hoặc mật khẩu không đúng | Đạt |
+| TC02 | Đăng nhập đúng | Trả token, vai trò KhachHang | Mã 200, vai trò KhachHang | Đạt |
+| TC03 | Gửi OTP cho email đã tồn tại | Báo email đã được sử dụng | Mã 400: Email đã được sử dụng | Đạt |
+| TC04 | Đăng ký với OTP sai | Báo OTP không hợp lệ | Mã 400: Mã OTP không đúng hoặc đã hết hạn (sai quá 5 lần cần gửi lại mã mới) | Đạt |
+| TC05 | Gọi API gợi ý khi chưa đăng nhập | Từ chối, mã 401 | Mã 401 | Đạt |
+| TC06 | Gợi ý Top-K cho khách có lịch sử | Trả đúng 6 sản phẩm, không trùng | Mã 200, 6 sản phẩm, 6 sản phẩm khác nhau | Đạt |
+| TC07 | Gợi ý ở trang chi tiết cho khách vãng lai | Trả 4 sản phẩm bán chạy, không chứa sản phẩm đang xem | Mã 200, 4 sản phẩm, không chứa sản phẩm 1 | Đạt |
+| TC08 | Đặt hàng chưa xác nhận chính chủ | Từ chối đặt hàng | Mã 400: Bạn phải xác nhận đây là thông tin chính chủ trước khi đặt hàng | Đạt |
+| TC09 | Đặt hàng sai địa giới | Báo lỗi địa chỉ | Mã 400: Xã/Phường không thuộc Tỉnh/Thành phố đã chọn | Đạt |
+| TC10 | Đặt vượt số lượng tồn | Báo không đủ hàng, nêu số còn lại | Mã 400: Sản phẩm Máy đo huyết áp bắp tay Omron HEM-7120 không đủ số lượng tại chi nhánh đã chọn. (Còn lại: 48) | Đạt |
+| TC11 | Đặt hàng hợp lệ | Tạo đơn Chờ xác nhận, tồn giảm 1, cộng phí 30.000 đ | Mã 201, đơn #82 ChoXacNhan, tồn 48 → 47, tổng 3520000 (giá 3490000 + 30000) | Đạt |
+| TC12 | Khách huỷ đơn chờ xác nhận | Đơn Đã huỷ, tồn kho được hoàn | Mã 200, trạng thái DaHuy, tồn 47 → 48 | Đạt |
+| TC13 | Mở lại đơn đã huỷ | Từ chối | Mã 400: Đơn hàng đã hủy không thể chuyển sang trạng thái khác. Hãy tạo đơn mới. | Đạt |
+| TC14 | Đánh giá sản phẩm chưa mua | Từ chối | Mã 400: Bạn chỉ có thể đánh giá sản phẩm sau khi đã mua và nhận hàng thành công. | Đạt |
+| TC15 | Khách gọi API cập nhật tồn kho | Từ chối, mã 403 | Mã 403 | Đạt |
+| TC16 | Cập nhật tồn kho số âm | Báo lỗi | Mã 400: Số lượng không được là số âm. | Đạt |
+| TC17 | Xoá danh mục còn danh mục con | Từ chối, nêu lý do | Mã 400: Không thể xóa vì danh mục này đang chứa các danh mục con. | Đạt |
+| TC18 | Khoá tài khoản quản trị viên | Từ chối | Mã 403: Không thể khóa tài khoản Admin. | Đạt |
+| TC19 | Dashboard toàn thời gian | Trả KPI, chỉ số gợi ý | Mã 200, recommendedSales = 1, totalBehaviors = 386 | Đạt |
+| TC20 | Gửi phiếu hỗ trợ thiếu nội dung | Báo lỗi nhập liệu | Mã 400: Vui lòng nhập chủ đề và mô tả vấn đề. | Đạt |
+| TC21 | Gửi phiếu hỗ trợ hợp lệ | Tạo phiếu trạng thái Mới | Mã 200, phiếu #1, trạng thái Moi | Đạt |
+| TC22 | Đặt hàng đồng thời khi kho còn 1 | Chỉ 1 đơn thành công, tồn kho bằng 0 | 10 vòng, mỗi vòng 10 yêu cầu gửi cùng lúc: số đơn thành công mỗi vòng [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], tổng 10 đơn cho 10 sản phẩm; tồn cuối [0, 0, 0, 0, 0, 0, 0, 0, 0, 0] | Đạt |
+| TC23 | Hỏi trợ lý khi chưa cấu hình khoá API | Từ chối, mã 503, đề nghị gọi hotline | Mã 503: Trợ lý AI chưa được bật. Bạn vui lòng gọi hotline 1900 1234 hoặc gửi phiếu hỗ trợ. | Đạt |
+| TC28 | Gửi câu hỏi thứ 31 trong 10 phút từ cùng một máy | Từ chối, mã 429 | 30 câu đầu không bị chặn (0 lần 429), câu thứ 31: mã 429: Bạn đã hỏi khá nhiều trong thời gian ngắn, vui lòng thử lại sau ít phút. | Đạt |
+| TC29 | Tải file Excel mẫu của chi nhánh | Trả file .xlsx | Mã 200, 13165 byte | Đạt |
+| TC30 | Nhập file không phải .xlsx | Từ chối, nêu định dạng hỗ trợ | Mã 400: Chỉ hỗ trợ file .xlsx. Nếu đang dùng .xls hoặc .csv, hãy mở bằng Excel và lưu lại dạng .xlsx. | Đạt |
+| TC31 | Kiểm tra file ở bước xem trước | Trả kết quả từng dòng, tồn kho không đổi | Mã 200, 1 dòng cập nhật, chưa lưu, tồn 100 → 100 | Đạt |
+| TC32 | Xác nhận nhập file còn dòng lỗi | Không ghi dòng nào, báo lỗi theo dòng | Mã 200, 1 dòng lỗi, chưa lưu, tồn 100 → 100 | Đạt |
+| TC33 | Xác nhận nhập file hợp lệ, chế độ cộng thêm | Tồn kho tăng đúng, ghi lịch sử nhập | Mã 200, đã lưu, tồn 100 → 107, số lần nhập 0 → 1 | Đạt |
+| TC34 | Chi nhánh mới nhập kho lần đầu | Trước khi nhập khách chưa thấy; sau khi nhập chuyển Hoạt động | Trước khi nhập: khách không thấy; sau khi nhập: trạng thái HoatDong, khách thấy | Đạt |
+| TC35 | Nhân viên kho nhập cho chi nhánh không được gán | Từ chối, mã 403 | Mã 403: Bạn chỉ được nhập kho cho chi nhánh của mình. | Đạt |
+| TC36 | Đặt hàng có chọn ưu đãi | Máy chủ tự tính số tiền giảm, tổng tiền đúng | Mã 201, giá 12990000, giảm 12% = 1558800, tổng 11461200 | Đạt |
+| TC37 | Yêu cầu hoá đơn với mã số thuế sai | Từ chối, không tạo đơn | Mã 400: Mã số thuế không hợp lệ (doanh nghiệp 10 số, chi nhánh 13 số dạng 0101234567-001). | Đạt |
+| TC38 | Lập hoá đơn khi đơn chuyển sang Đã giao | Cấp ký hiệu, số hoá đơn; tổng hoá đơn bằng tổng đơn | Mã 200, hoá đơn C26TME-61, tiền chưa thuế 10914636 + thuế 546564 = 11461200 | Đạt |
+| TC39 | Nhân viên xác nhận đơn hàng | Khách có thêm thông báo chưa đọc về đúng đơn | Đặt đơn #94 rồi xác nhận (mã 200): chưa đọc 16 → 18, mới nhất: Đơn hàng #94 đã được xác nhận | Đạt |
+| TC40 | Khách mở một thông báo | Thông báo chuyển sang đã đọc, số chưa đọc giảm 1 | Mã 200, chưa đọc 18 → 17 | Đạt |
+| TC41 | Tài khoản khác đánh dấu thông báo của khách | Không tìm thấy, mã 404 | Mã 404 | Đạt |
+| TC42 | Hai nhân viên cùng mở form và lần lượt lưu một sản phẩm | Người lưu trước thành công; người lưu sau bị từ chối mã 409, không ghi đè | Lần 1 mã 200; lần 2 mã 409: Sản phẩm vừa được người khác cập nhật. Vui lòng tải lại trang để xem dữ liệu mới rồi sửa lại.; tên hiện tại: Máy đo huyết áp bắp tay Omron HEM-7120 (A) | Đạt |
+| TC43 | Quản trị viên thêm tài khoản nhân viên kho | Tạo tài khoản, đăng nhập được với vai trò NhanVienKho | Mã 201, tài khoản #17, đăng nhập mã 200, vai trò NhanVienKho | Đạt |
+| TC44 | Thêm tài khoản trùng email | Từ chối, báo email đã được dùng | Mã 400: Email đã được dùng cho tài khoản khác. | Đạt |
+| TC45 | Sửa vai trò tài khoản, rồi lưu lại từ form cũ | Lần 1 đổi được vai trò; lần 2 bị từ chối mã 409 | Lần 1 mã 200, vai trò NhanVienCSKH; lần 2 mã 409: Tài khoản vừa được cập nhật bởi người khác. Vui lòng tải lại trang rồi sửa lại. | Đạt |
+| TC46 | Nhân viên CSKH gọi API thêm tài khoản | Từ chối, mã 403 | Mã 403 | Đạt |
+| TC47 | Xoá tài khoản đã có đơn hàng và tài khoản chưa phát sinh giao dịch | Tài khoản có đơn bị từ chối; tài khoản mới bị xoá | Có đơn: mã 400 (Tài khoản đã phát sinh đơn hàng, đánh giá hoặc lịch sử xử lý nên không thể xoá. Hãy dùng chức năng Khoá tài khoản.); chưa giao dịch: mã 200, còn 0 bản ghi | Đạt |
+| TC48 | Khách thêm cùng một sản phẩm vào giỏ hai lần trong ngày | Ghi hành vi ThemGioHang trọng số 2, chỉ một lần mỗi ngày | Mã 200/200, số bản ghi trong ngày 0 → 1 | Đạt |
+@@ SUA Với trợ lý tư vấn AI, nhóm kiểm thử những phần không phụ thuộc
+Với trợ lý tư vấn AI, phần được kiểm thử là những phần không phụ thuộc vào mô hình ngôn ngữ: năm ca tự động trong lớp ChatToolTests kiểm tra các công cụ tra cứu sản phẩm, giá sau ưu đãi, tồn kho và khuyến mãi (Bảng 6.4); TC23 và TC28 kiểm tra việc báo trợ lý chưa được bật và giới hạn số lượt hỏi. Chất lượng câu trả lời do mô hình Claude sinh ra chỉ đánh giá được khi có khoá API thật nên không nằm trong phạm vi kiểm thử của đề tài.
+@@ SUA Ngoài kịch bản tự động, nhóm thao tác thử trên giao diện
+Ngoài kịch bản tự động, các luồng chính được thao tác thử trên giao diện: đăng ký, đặt hàng trên WebClient và ứng dụng di động, duyệt đơn và nhận thông báo, thêm và sửa tài khoản trên WebAdmin, sửa sản phẩm đồng thời từ hai phiên làm việc, gửi và thẩm định bảo hành, trả lời phiếu hỗ trợ, xử lý việc cần chăm sóc, nhập tồn kho bằng Excel. Các ảnh giao diện ở Chương 4 được chụp từ hệ thống chạy trên cơ sở dữ liệu kiểm thử với tài khoản mẫu; ảnh ứng dụng di động được chụp trên máy ảo Android.
+
+@@ SUA Nhóm đã khắc phục bằng cách đặt toàn bộ bước tạo đơn
+Lỗi này được khắc phục bằng khoá bi quan: toàn bộ bước tạo đơn nằm trong một giao dịch và dòng tồn kho được đọc với khoá UPDLOCK, ROWLOCK. Yêu cầu đến sau phải chờ yêu cầu trước ghi xong nên đọc được số tồn đã trừ và bị từ chối khi hết hàng; các dòng tồn kho được khoá theo thứ tự mã sản phẩm để hai đơn nhiều sản phẩm chạy cùng lúc không khoá chéo nhau. Việc huỷ đơn và hoàn kho cũng dùng cùng cơ chế. Khi chạy lại TC22 với 10 vòng, mỗi vòng 10 yêu cầu gửi cùng lúc, mỗi vòng chỉ có đúng 1 đơn thành công và tồn kho cuối luôn bằng 0.
+@@ SAU Lỗi này được khắc phục bằng khoá bi quan
+Với thao tác sửa thông tin của nhân viên, xung đột hiếm khi xảy ra nhưng thời gian giữa lúc mở form và lúc lưu có thể kéo dài vài phút, nên khoá bi quan không phù hợp vì sẽ giữ dòng dữ liệu suốt thời gian đó. Hệ thống dùng khoá lạc quan với cột RowVersion cho bảng Products và Users. TC42 mô phỏng hai nhân viên cùng mở một sản phẩm rồi lần lượt lưu: lần lưu đầu thành công, lần lưu thứ hai bị từ chối với mã 409 và tên sản phẩm giữ nguyên giá trị của người lưu trước. TC45 cho kết quả tương tự với tài khoản người dùng. Như vậy mỗi loại thao tác dùng đúng kiểu khoá phù hợp: khoá bi quan cho trừ tồn kho, nơi xung đột thường xuyên và thao tác ngắn; khoá lạc quan cho chỉnh sửa thông tin, nơi xung đột hiếm và thời gian thao tác dài.
+Đơn hàng còn được đồng bộ tới khách: TC39 và TC40 cho thấy mỗi lần đơn đổi trạng thái, khách có thêm một thông báo chưa đọc gắn đúng đơn, và thông báo chuyển sang đã đọc khi khách mở; TC41 xác nhận một tài khoản không đánh dấu được thông báo của tài khoản khác.
+
+@@ SUA Chương 6 đã trình bày môi trường, các bước cài đặt và kết quả kiểm thử.
+Chương 6 đã trình bày môi trường, các bước cài đặt và kết quả kiểm thử. Bộ kiểm thử tự động 54 ca đều đạt; 44 ca kiểm thử chức năng đều đạt, gồm ca đặt hàng đồng thời khi tồn kho chỉ còn 1, các ca thông báo trạng thái đơn, khoá lạc quan và quản lý tài khoản. Chất lượng câu trả lời do mô hình Claude sinh ra chỉ đánh giá được khi có khoá API thật nên chưa nằm trong phạm vi kiểm thử.
+
+=== KẾT LUẬN ===
+@@ SUA Sau 12 tuần, nhóm đã hoàn thành hệ thống MedEquip
+Sau 12 tuần, đề tài đã hoàn thành hệ thống MedEquip gồm Backend.API, website bán hàng, website quản trị và ứng dụng di động, dùng chung một cơ sở dữ liệu 27 bảng. Về nghiệp vụ, hệ thống bao phủ chuỗi công việc từ quản lý thiết bị, tồn kho theo chi nhánh, nhập tồn kho bằng Excel, bán hàng, hoá đơn, xử lý đơn và thông báo trạng thái đơn cho khách đến bảo hành, đổi trả, phiếu hỗ trợ và chăm sóc khách hàng sau bán; đây là những phần mà khảo sát cho thấy cửa hàng đang làm thủ công nhiều nhất.
+@@ SUA Về kỹ thuật, hệ thống có xác thực JWT
+Về kỹ thuật, hệ thống có xác thực JWT, phân quyền bốn vai trò ở từng API, mật khẩu băm BCrypt, xác thực email bằng OTP, kiểm soát tệp tải lên, địa chỉ chuẩn hoá theo hai cấp hành chính mới, xử lý lỗi tập trung, khoá bi quan khi trừ tồn kho và khoá lạc quan khi sửa sản phẩm, tài khoản. Quản trị viên quản lý trọn vòng đời tài khoản: thêm, sửa, khoá, xoá và gán chi nhánh.
+@@ SUA Về nghiên cứu, nhóm đã xây dựng mô-đun gợi ý Top-K
+Về nghiên cứu, đề tài đã xây dựng mô-đun gợi ý Top-K lai giữa lọc theo nội dung (hồ sơ quan tâm theo danh mục có suy giảm thời gian và lan truyền theo cây danh mục) và lọc cộng tác theo sản phẩm (độ tương đồng cosine), có xử lý khởi đầu lạnh cho khách mới và sản phẩm mới, có cơ chế đo số sản phẩm bán nhờ gợi ý ngay trên Dashboard. Thực nghiệm trên ba kịch bản cho HR@6 từ 0,393 đến 0,711, cao hơn nhiều so với gợi ý bán chạy (0,081 đến 0,135); thời gian phản hồi thực tế khoảng 30 ms.
+@@ SUA Về kiểm thử, toàn bộ 43 ca kiểm thử tự động
+Về kiểm thử, toàn bộ 54 ca kiểm thử tự động và 44 ca kiểm thử chức năng đều đạt, kể cả ca đặt hàng đồng thời và ca hai nhân viên cùng sửa một sản phẩm.
+@@ SAU Về kiểm thử, toàn bộ 54 ca kiểm thử tự động
+## 2. Đánh giá kết quả
+So với mục tiêu đặt ra ở phần Mở đầu, mục tiêu xây dựng hệ thống bán hàng đa nền tảng đã đạt: ba ứng dụng dùng chung một Web API, đơn đặt từ ứng dụng di động hiện ngay trên website quản trị, khách nhận thông báo khi đơn đổi trạng thái. Mục tiêu về mô-đun gợi ý đã đạt ở mức cài đặt và thực nghiệm mô phỏng; mức độ hiệu quả trên khách thật chưa được kiểm chứng vì dữ liệu thật mới có 3 trường hợp thử. Mục tiêu về tính nhất quán dữ liệu đã đạt và được chứng minh bằng TC22, TC42 và TC45.
+Điểm mạnh của đề tài là các quyết định thiết kế đều có số liệu đi kèm: bộ trọng số gợi ý được chọn từ bảng phân tích độ nhạy, cơ chế dồn trọng số cho sản phẩm mới được bổ sung sau khi thực nghiệm cho thấy sản phẩm mới bị lép vế, khoá bi quan được thêm sau khi TC22 phát hiện lỗi ghi đè cập nhật. Điểm còn yếu là phần đánh giá gợi ý dựa nhiều vào giả định của kịch bản mô phỏng, và thông báo trên ứng dụng di động chỉ hoạt động khi ứng dụng đang mở.
+@@ SUA 2. Hạn chế
+3. Hạn chế
+@@ SUA Hệ thống còn một số hạn chế. Thanh toán trực tuyến mới ở mức mô phỏng
+Hệ thống còn một số hạn chế. Thanh toán trực tuyến mới ở mức mô phỏng, chưa kết nối cổng thanh toán. Giao hàng chưa kết nối đơn vị vận chuyển. Ứng dụng di động chưa có chức năng đánh giá sản phẩm và phiếu hỗ trợ, mới đặt hàng theo hình thức thanh toán khi nhận hàng với giao hàng tiêu chuẩn, và chỉ nhận thông báo khi đang mở vì chưa dùng dịch vụ thông báo đẩy. Hoá đơn GTGT mới là bản xem trước, chưa kết nối hệ thống hoá đơn điện tử. File Excel nhập tồn kho chưa kèm được ảnh sản phẩm.
+@@ SUA Mỗi đơn hàng chỉ áp dụng được một chương trình khuyến mãi
+Mỗi đơn hàng chỉ áp dụng được một chương trình khuyến mãi; khi giỏ có sản phẩm thuộc nhiều chương trình, trang thanh toán chọn sẵn chương trình giảm được nhiều tiền nhất chứ chưa cộng dồn. Đánh giá mô-đun gợi ý chủ yếu dựa trên dữ liệu mô phỏng do dữ liệu thật còn ít, chưa có thử nghiệm A/B để đo tác động thật của gợi ý lên doanh số, và ma trận độ tương đồng còn tính lại toàn bộ thay vì cập nhật dần khi có hành vi mới.
+@@ SUA 3. Hướng phát triển
+4. Hướng phát triển
+@@ SUA Trong thời gian tới, nhóm ưu tiên bổ sung chức năng đánh giá
+Hướng phát triển gần nhất là bổ sung chức năng đánh giá sản phẩm và phiếu hỗ trợ cho ứng dụng di động, cho phép cộng dồn nhiều chương trình khuyến mãi trong cùng một đơn và tích hợp Firebase Cloud Messaging để gửi thông báo đẩy cả khi ứng dụng đã đóng.
+@@ SUA Với mô-đun gợi ý, nhóm sẽ đổi bộ trọng số theo kết quả
+Với mô-đun gợi ý, cần thu thập dữ liệu khách thật trong vài tháng rồi hiệu chỉnh lại tỷ lệ giữa thành phần danh mục và thành phần lọc cộng tác cũng như thời gian bán rã. Khi số khách lớn, ma trận độ tương đồng nên được cập nhật dần theo lô thay vì tính lại toàn bộ, và có thể thử phân rã ma trận [9]. Thử nghiệm A/B giữa nhóm khách có và không có gợi ý sẽ cho biết tác động thật của mô-đun lên tỷ lệ chuyển đổi.
+@@ SUA Về nghiệp vụ, có thể tích hợp cổng thanh toán VNPAY
+Về nghiệp vụ, có thể tích hợp cổng thanh toán VNPAY hoặc MoMo, kết nối API của các đơn vị vận chuyển để tính phí và theo dõi vận đơn, và quản lý tồn kho theo số lô, hạn dùng thay vì một hạn dùng chung cho mỗi sản phẩm. Hoá đơn GTGT có thể kết nối với nhà cung cấp hoá đơn điện tử để ký số và lấy mã của cơ quan thuế.
+@@ SUA Với trợ lý tư vấn AI, nhóm dự định đưa trợ lý
+Với trợ lý tư vấn AI, có thể đưa trợ lý lên ứng dụng di động, lưu lịch sử hội thoại khi khách đồng ý để thống kê câu hỏi thường gặp, và cho phép chuyển cuộc trò chuyện sang nhân viên chăm sóc khách hàng khi cần.
+
+=== TÀI LIỆU THAM KHẢO ===
+@@ SUA [2] Anthropic, Claude API documentation
+[2] Anthropic, Claude API documentation – Tool use, https://platform.claude.com/docs, truy cập ngày 06/11/2026.
+@@ SUA [10] Microsoft, ASP.NET Core documentation
+[10] Microsoft, ASP.NET Core documentation, https://learn.microsoft.com/aspnet/core, truy cập ngày 15/10/2026.
+@@ SUA [11] Microsoft, Entity Framework Core documentation
+[11] Microsoft, Entity Framework Core documentation, https://learn.microsoft.com/ef/core, truy cập ngày 15/10/2026.
+@@ SUA [12] Microsoft, .NET Multi-platform App UI
+[12] Microsoft, .NET Multi-platform App UI (.NET MAUI) documentation, https://learn.microsoft.com/dotnet/maui, truy cập ngày 15/10/2026.

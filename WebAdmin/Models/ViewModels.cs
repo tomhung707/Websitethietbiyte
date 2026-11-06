@@ -47,6 +47,9 @@ public class ProductVM
 {
     public int ProductId { get; set; }
 
+    // Phiên bản bản ghi lúc mở form (khoá lạc quan), API trả 409 nếu người khác đã lưu trước
+    public string? RowVersion { get; set; }
+
     [MaxLength(50, ErrorMessage = "Mã sản phẩm tối đa 50 ký tự")]
     public string? MaSP { get; set; }
     
@@ -95,4 +98,23 @@ public class ProductVM
 
     // Chi nhánh nhận tồn kho ban đầu khi thêm sản phẩm
     public int? ChiNhanhId { get; set; }
+}
+// Form quản trị viên thêm / sửa tài khoản
+public class TaiKhoanVM
+{
+    public int UserId { get; set; }
+    [Required(ErrorMessage = "Họ tên là bắt buộc")]
+    [MaxLength(100, ErrorMessage = "Họ tên tối đa 100 ký tự")]
+    public string HoTen { get; set; } = "";
+    [Required(ErrorMessage = "Email là bắt buộc")]
+    [EmailAddress(ErrorMessage = "Email không hợp lệ")]
+    public string Email { get; set; } = "";
+    [RegularExpression(@"^0\d{9}$", ErrorMessage = "Số điện thoại gồm 10 chữ số, bắt đầu bằng 0")]
+    public string? SDT { get; set; }
+    // Khi thêm: bắt buộc. Khi sửa: để trống nếu không đặt lại mật khẩu
+    [MinLength(6, ErrorMessage = "Mật khẩu tối thiểu 6 ký tự")]
+    public string? MatKhau { get; set; }
+    public string RoleName { get; set; } = "NhanVienKho";
+    public int? ChiNhanhId { get; set; }
+    public string? RowVersion { get; set; }
 }

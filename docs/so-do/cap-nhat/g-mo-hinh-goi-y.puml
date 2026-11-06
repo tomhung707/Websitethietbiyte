@@ -1,0 +1,39 @@
+@startuml
+' Mô hình xử lý của mô-đun gợi ý Top-K (Content-Based kết hợp Item-Based CF)
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+skinparam ActivityBackgroundColor #F1F1F1
+start
+:Nhận userId, K, sản phẩm đang xem p0;
+:Đọc hành vi B(u) của khách;
+if (B(u) rỗng?) then (có: khởi đầu lạnh)
+  :Trả K sản phẩm bán chạy;
+  stop
+else (không)
+endif
+:BoQua = các sản phẩm đã mua và p0;
+fork
+  :Content-Based: hồ sơ quan tâm Q(c)
+  theo danh mục, suy giảm theo thời gian,
+  lan truyền lên danh mục cha;
+fork again
+  :Item-Based CF: ma trận độ tương đồng
+  cosine giữa các sản phẩm (cache 10 phút),
+  cf(p) = Σ sim(p, j)·w(u, j);
+end fork
+:Lọc ứng viên: đang bán, còn hàng, còn hạn,
+không thuộc BoQua, có q(p) > 0 hoặc cf(p) > 0;
+:Chấm điểm S(u, p) = 0,60·q + 0,30·cf
++ 0,0625·đánh giá + 0,0375·bán chạy
+(sản phẩm chưa có tương tác: trọng số CF dồn cho q);
+:Lấy K sản phẩm điểm cao nhất;
+if (Ít hơn K?) then (có)
+  :Bù bằng sản phẩm bán chạy;
+endif
+:Ghi RecommendationLogs
+(mỗi cặp khách, sản phẩm 1 lần/ngày);
+:Trả danh sách K sản phẩm;
+stop
+@enduml

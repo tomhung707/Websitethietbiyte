@@ -1,0 +1,633 @@
+{
+  "thongKe": {
+    "SoSanPham": 80,
+    "SoSanPhamDangBan": 80,
+    "SoDanhMuc": 26,
+    "SoDanhMucLaCoSP": 20,
+    "SoDanhMucGoc": 5,
+    "SoKhachCoHanhVi": 9,
+    "SoHanhVi": 285,
+    "TheoLoai": {
+      "DanhGia": 21,
+      "Xem": 184,
+      "TimKiem": 53,
+      "Mua": 27
+    },
+    "SoDonHang": 79,
+    "SoDonDaGiao": 60,
+    "SoDanhGia": 29,
+    "SoNhatKyGoiY": 361
+  },
+  "soSanh": {
+    "ChonDeu": {
+      "Ngẫu nhiên": {
+        "HR@4": 0.051,
+        "NDCG@4": 0.035,
+        "P@4": 0.013,
+        "HR@6": 0.081,
+        "NDCG@6": 0.046,
+        "P@6": 0.013,
+        "HR@10": 0.13,
+        "NDCG@10": 0.061,
+        "P@10": 0.013,
+        "DoPhu@6": 1
+      },
+      "Bán chạy": {
+        "HR@4": 0.042,
+        "NDCG@4": 0.026,
+        "P@4": 0.011,
+        "HR@6": 0.094,
+        "NDCG@6": 0.045,
+        "P@6": 0.016,
+        "HR@10": 0.14,
+        "NDCG@10": 0.06,
+        "P@10": 0.014,
+        "DoPhu@6": 0.092
+      },
+      "Phiên bản bản thảo ban đầu": {
+        "HR@4": 0.114,
+        "NDCG@4": 0.082,
+        "P@4": 0.028,
+        "HR@6": 0.132,
+        "NDCG@6": 0.089,
+        "P@6": 0.022,
+        "HR@10": 0.158,
+        "NDCG@10": 0.097,
+        "P@10": 0.016,
+        "DoPhu@6": 1
+      },
+      "Content-Based (bản trước, 0,60/0,25/0,15)": {
+        "HR@4": 0.569,
+        "NDCG@4": 0.433,
+        "P@4": 0.142,
+        "HR@6": 0.655,
+        "NDCG@6": 0.466,
+        "P@6": 0.109,
+        "HR@10": 0.742,
+        "NDCG@10": 0.493,
+        "P@10": 0.074,
+        "DoPhu@6": 0.943
+      },
+      "Content-Based (0,90/0,0625/0,0375)": {
+        "HR@4": 0.608,
+        "NDCG@4": 0.455,
+        "P@4": 0.152,
+        "HR@6": 0.699,
+        "NDCG@6": 0.49,
+        "P@6": 0.117,
+        "HR@10": 0.809,
+        "NDCG@10": 0.524,
+        "P@10": 0.081,
+        "DoPhu@6": 0.943
+      },
+      "Item-Based CF thuần": {
+        "HR@4": 0.541,
+        "NDCG@4": 0.419,
+        "P@4": 0.135,
+        "HR@6": 0.611,
+        "NDCG@6": 0.446,
+        "P@6": 0.102,
+        "HR@10": 0.678,
+        "NDCG@10": 0.467,
+        "P@10": 0.068,
+        "DoPhu@6": 0.997
+      },
+      "Kết hợp, bỏ suy giảm thời gian": {
+        "HR@4": 0.525,
+        "NDCG@4": 0.38,
+        "P@4": 0.131,
+        "HR@6": 0.621,
+        "NDCG@6": 0.415,
+        "P@6": 0.103,
+        "HR@10": 0.756,
+        "NDCG@10": 0.458,
+        "P@10": 0.076,
+        "DoPhu@6": 0.992
+      },
+      "Kết hợp, bỏ lan truyền danh mục cha": {
+        "HR@4": 0.552,
+        "NDCG@4": 0.43,
+        "P@4": 0.138,
+        "HR@6": 0.619,
+        "NDCG@6": 0.456,
+        "P@6": 0.103,
+        "HR@10": 0.687,
+        "NDCG@10": 0.477,
+        "P@10": 0.069,
+        "DoPhu@6": 0.997
+      },
+      "Kết hợp (cài đặt hiện tại)": {
+        "HR@4": 0.594,
+        "NDCG@4": 0.451,
+        "P@4": 0.148,
+        "HR@6": 0.695,
+        "NDCG@6": 0.489,
+        "P@6": 0.116,
+        "HR@10": 0.796,
+        "NDCG@10": 0.52,
+        "P@10": 0.08,
+        "DoPhu@6": 0.995
+      }
+    },
+    "UuTienPhoBien": {
+      "Ngẫu nhiên": {
+        "HR@4": 0.047,
+        "NDCG@4": 0.03,
+        "P@4": 0.012,
+        "HR@6": 0.069,
+        "NDCG@6": 0.039,
+        "P@6": 0.012,
+        "HR@10": 0.114,
+        "NDCG@10": 0.052,
+        "P@10": 0.011,
+        "DoPhu@6": 1
+      },
+      "Bán chạy": {
+        "HR@4": 0.07,
+        "NDCG@4": 0.044,
+        "P@4": 0.017,
+        "HR@6": 0.135,
+        "NDCG@6": 0.068,
+        "P@6": 0.022,
+        "HR@10": 0.189,
+        "NDCG@10": 0.085,
+        "P@10": 0.019,
+        "DoPhu@6": 0.092
+      },
+      "Phiên bản bản thảo ban đầu": {
+        "HR@4": 0.107,
+        "NDCG@4": 0.081,
+        "P@4": 0.027,
+        "HR@6": 0.124,
+        "NDCG@6": 0.087,
+        "P@6": 0.021,
+        "HR@10": 0.149,
+        "NDCG@10": 0.095,
+        "P@10": 0.015,
+        "DoPhu@6": 1
+      },
+      "Content-Based (bản trước, 0,60/0,25/0,15)": {
+        "HR@4": 0.611,
+        "NDCG@4": 0.483,
+        "P@4": 0.153,
+        "HR@6": 0.682,
+        "NDCG@6": 0.509,
+        "P@6": 0.114,
+        "HR@10": 0.758,
+        "NDCG@10": 0.533,
+        "P@10": 0.076,
+        "DoPhu@6": 0.945
+      },
+      "Content-Based (0,90/0,0625/0,0375)": {
+        "HR@4": 0.65,
+        "NDCG@4": 0.506,
+        "P@4": 0.162,
+        "HR@6": 0.725,
+        "NDCG@6": 0.534,
+        "P@6": 0.121,
+        "HR@10": 0.827,
+        "NDCG@10": 0.565,
+        "P@10": 0.083,
+        "DoPhu@6": 0.945
+      },
+      "Item-Based CF thuần": {
+        "HR@4": 0.536,
+        "NDCG@4": 0.419,
+        "P@4": 0.134,
+        "HR@6": 0.603,
+        "NDCG@6": 0.444,
+        "P@6": 0.101,
+        "HR@10": 0.677,
+        "NDCG@10": 0.468,
+        "P@10": 0.068,
+        "DoPhu@6": 1
+      },
+      "Kết hợp, bỏ suy giảm thời gian": {
+        "HR@4": 0.539,
+        "NDCG@4": 0.386,
+        "P@4": 0.135,
+        "HR@6": 0.644,
+        "NDCG@6": 0.426,
+        "P@6": 0.107,
+        "HR@10": 0.763,
+        "NDCG@10": 0.463,
+        "P@10": 0.076,
+        "DoPhu@6": 0.997
+      },
+      "Kết hợp, bỏ lan truyền danh mục cha": {
+        "HR@4": 0.574,
+        "NDCG@4": 0.45,
+        "P@4": 0.144,
+        "HR@6": 0.631,
+        "NDCG@6": 0.472,
+        "P@6": 0.105,
+        "HR@10": 0.692,
+        "NDCG@10": 0.491,
+        "P@10": 0.069,
+        "DoPhu@6": 0.997
+      },
+      "Kết hợp (cài đặt hiện tại)": {
+        "HR@4": 0.616,
+        "NDCG@4": 0.472,
+        "P@4": 0.154,
+        "HR@6": 0.711,
+        "NDCG@6": 0.507,
+        "P@6": 0.118,
+        "HR@10": 0.806,
+        "NDCG@10": 0.537,
+        "P@10": 0.081,
+        "DoPhu@6": 0.997
+      }
+    },
+    "MuaKem": {
+      "Ngẫu nhiên": {
+        "HR@4": 0.048,
+        "NDCG@4": 0.03,
+        "P@4": 0.012,
+        "HR@6": 0.077,
+        "NDCG@6": 0.041,
+        "P@6": 0.013,
+        "HR@10": 0.124,
+        "NDCG@10": 0.055,
+        "P@10": 0.012,
+        "DoPhu@6": 1
+      },
+      "Bán chạy": {
+        "HR@4": 0.043,
+        "NDCG@4": 0.027,
+        "P@4": 0.011,
+        "HR@6": 0.081,
+        "NDCG@6": 0.041,
+        "P@6": 0.014,
+        "HR@10": 0.124,
+        "NDCG@10": 0.054,
+        "P@10": 0.012,
+        "DoPhu@6": 0.097
+      },
+      "Phiên bản bản thảo ban đầu": {
+        "HR@4": 0.073,
+        "NDCG@4": 0.053,
+        "P@4": 0.018,
+        "HR@6": 0.101,
+        "NDCG@6": 0.063,
+        "P@6": 0.017,
+        "HR@10": 0.134,
+        "NDCG@10": 0.073,
+        "P@10": 0.013,
+        "DoPhu@6": 1
+      },
+      "Content-Based (bản trước, 0,60/0,25/0,15)": {
+        "HR@4": 0.301,
+        "NDCG@4": 0.234,
+        "P@4": 0.075,
+        "HR@6": 0.344,
+        "NDCG@6": 0.25,
+        "P@6": 0.057,
+        "HR@10": 0.394,
+        "NDCG@10": 0.265,
+        "P@10": 0.039,
+        "DoPhu@6": 0.948
+      },
+      "Content-Based (0,90/0,0625/0,0375)": {
+        "HR@4": 0.319,
+        "NDCG@4": 0.246,
+        "P@4": 0.08,
+        "HR@6": 0.369,
+        "NDCG@6": 0.265,
+        "P@6": 0.062,
+        "HR@10": 0.426,
+        "NDCG@10": 0.282,
+        "P@10": 0.043,
+        "DoPhu@6": 0.948
+      },
+      "Item-Based CF thuần": {
+        "HR@4": 0.373,
+        "NDCG@4": 0.274,
+        "P@4": 0.093,
+        "HR@6": 0.452,
+        "NDCG@6": 0.303,
+        "P@6": 0.075,
+        "HR@10": 0.571,
+        "NDCG@10": 0.34,
+        "P@10": 0.057,
+        "DoPhu@6": 1
+      },
+      "Kết hợp, bỏ suy giảm thời gian": {
+        "HR@4": 0.298,
+        "NDCG@4": 0.214,
+        "P@4": 0.074,
+        "HR@6": 0.354,
+        "NDCG@6": 0.234,
+        "P@6": 0.059,
+        "HR@10": 0.454,
+        "NDCG@10": 0.265,
+        "P@10": 0.045,
+        "DoPhu@6": 0.997
+      },
+      "Kết hợp, bỏ lan truyền danh mục cha": {
+        "HR@4": 0.339,
+        "NDCG@4": 0.258,
+        "P@4": 0.085,
+        "HR@6": 0.396,
+        "NDCG@6": 0.279,
+        "P@6": 0.066,
+        "HR@10": 0.486,
+        "NDCG@10": 0.307,
+        "P@10": 0.049,
+        "DoPhu@6": 1
+      },
+      "Kết hợp (cài đặt hiện tại)": {
+        "HR@4": 0.333,
+        "NDCG@4": 0.255,
+        "P@4": 0.083,
+        "HR@6": 0.393,
+        "NDCG@6": 0.277,
+        "P@6": 0.065,
+        "HR@10": 0.481,
+        "NDCG@10": 0.305,
+        "P@10": 0.048,
+        "DoPhu@6": 0.997
+      }
+    }
+  },
+  "doNhayCF": [
+    {
+      "trongSoDanhMuc": 0.9,
+      "trongSoCF": 0,
+      "ChonDeu_HR6": 0.699,
+      "ChonDeu_NDCG6": 0.49,
+      "ChonDeu_HR10": 0.809,
+      "UuTienPhoBien_HR6": 0.725,
+      "UuTienPhoBien_NDCG6": 0.534,
+      "UuTienPhoBien_HR10": 0.827,
+      "MuaKem_HR6": 0.369,
+      "MuaKem_NDCG6": 0.265,
+      "MuaKem_HR10": 0.426
+    },
+    {
+      "trongSoDanhMuc": 0.8,
+      "trongSoCF": 0.1,
+      "ChonDeu_HR6": 0.701,
+      "ChonDeu_NDCG6": 0.494,
+      "ChonDeu_HR10": 0.803,
+      "UuTienPhoBien_HR6": 0.721,
+      "UuTienPhoBien_NDCG6": 0.521,
+      "UuTienPhoBien_HR10": 0.822,
+      "MuaKem_HR6": 0.37,
+      "MuaKem_NDCG6": 0.268,
+      "MuaKem_HR10": 0.44
+    },
+    {
+      "trongSoDanhMuc": 0.7,
+      "trongSoCF": 0.2,
+      "ChonDeu_HR6": 0.697,
+      "ChonDeu_NDCG6": 0.492,
+      "ChonDeu_HR10": 0.803,
+      "UuTienPhoBien_HR6": 0.716,
+      "UuTienPhoBien_NDCG6": 0.514,
+      "UuTienPhoBien_HR10": 0.819,
+      "MuaKem_HR6": 0.385,
+      "MuaKem_NDCG6": 0.275,
+      "MuaKem_HR10": 0.459
+    },
+    {
+      "trongSoDanhMuc": 0.6,
+      "trongSoCF": 0.3,
+      "ChonDeu_HR6": 0.695,
+      "ChonDeu_NDCG6": 0.489,
+      "ChonDeu_HR10": 0.796,
+      "UuTienPhoBien_HR6": 0.711,
+      "UuTienPhoBien_NDCG6": 0.507,
+      "UuTienPhoBien_HR10": 0.806,
+      "MuaKem_HR6": 0.393,
+      "MuaKem_NDCG6": 0.277,
+      "MuaKem_HR10": 0.481
+    },
+    {
+      "trongSoDanhMuc": 0.5,
+      "trongSoCF": 0.4,
+      "ChonDeu_HR6": 0.685,
+      "ChonDeu_NDCG6": 0.483,
+      "ChonDeu_HR10": 0.787,
+      "UuTienPhoBien_HR6": 0.691,
+      "UuTienPhoBien_NDCG6": 0.497,
+      "UuTienPhoBien_HR10": 0.792,
+      "MuaKem_HR6": 0.407,
+      "MuaKem_NDCG6": 0.284,
+      "MuaKem_HR10": 0.503
+    },
+    {
+      "trongSoDanhMuc": 0.4,
+      "trongSoCF": 0.5,
+      "ChonDeu_HR6": 0.668,
+      "ChonDeu_NDCG6": 0.476,
+      "ChonDeu_HR10": 0.771,
+      "UuTienPhoBien_HR6": 0.674,
+      "UuTienPhoBien_NDCG6": 0.487,
+      "UuTienPhoBien_HR10": 0.776,
+      "MuaKem_HR6": 0.42,
+      "MuaKem_NDCG6": 0.291,
+      "MuaKem_HR10": 0.529
+    },
+    {
+      "trongSoDanhMuc": 0.3,
+      "trongSoCF": 0.6,
+      "ChonDeu_HR6": 0.655,
+      "ChonDeu_NDCG6": 0.469,
+      "ChonDeu_HR10": 0.744,
+      "UuTienPhoBien_HR6": 0.657,
+      "UuTienPhoBien_NDCG6": 0.477,
+      "UuTienPhoBien_HR10": 0.746,
+      "MuaKem_HR6": 0.436,
+      "MuaKem_NDCG6": 0.297,
+      "MuaKem_HR10": 0.553
+    },
+    {
+      "trongSoDanhMuc": 0.2,
+      "trongSoCF": 0.7,
+      "ChonDeu_HR6": 0.642,
+      "ChonDeu_NDCG6": 0.462,
+      "ChonDeu_HR10": 0.722,
+      "UuTienPhoBien_HR6": 0.642,
+      "UuTienPhoBien_NDCG6": 0.466,
+      "UuTienPhoBien_HR10": 0.72,
+      "MuaKem_HR6": 0.448,
+      "MuaKem_NDCG6": 0.302,
+      "MuaKem_HR10": 0.564
+    },
+    {
+      "trongSoDanhMuc": 0.1,
+      "trongSoCF": 0.8,
+      "ChonDeu_HR6": 0.623,
+      "ChonDeu_NDCG6": 0.452,
+      "ChonDeu_HR10": 0.701,
+      "UuTienPhoBien_HR6": 0.625,
+      "UuTienPhoBien_NDCG6": 0.456,
+      "UuTienPhoBien_HR10": 0.697,
+      "MuaKem_HR6": 0.455,
+      "MuaKem_NDCG6": 0.304,
+      "MuaKem_HR10": 0.568
+    },
+    {
+      "trongSoDanhMuc": 0,
+      "trongSoCF": 0.9,
+      "ChonDeu_HR6": 0.611,
+      "ChonDeu_NDCG6": 0.446,
+      "ChonDeu_HR10": 0.678,
+      "UuTienPhoBien_HR6": 0.603,
+      "UuTienPhoBien_NDCG6": 0.444,
+      "UuTienPhoBien_HR10": 0.677,
+      "MuaKem_HR6": 0.452,
+      "MuaKem_NDCG6": 0.303,
+      "MuaKem_HR10": 0.571
+    }
+  ],
+  "doNhayBanRa": [
+    {
+      "banRaNgay": "15",
+      "UuTienPhoBien_HR6": 0.746,
+      "UuTienPhoBien_NDCG6": 0.531,
+      "MuaKem_HR6": 0.418,
+      "MuaKem_NDCG6": 0.29
+    },
+    {
+      "banRaNgay": "30",
+      "UuTienPhoBien_HR6": 0.731,
+      "UuTienPhoBien_NDCG6": 0.527,
+      "MuaKem_HR6": 0.403,
+      "MuaKem_NDCG6": 0.287
+    },
+    {
+      "banRaNgay": "60",
+      "UuTienPhoBien_HR6": 0.711,
+      "UuTienPhoBien_NDCG6": 0.507,
+      "MuaKem_HR6": 0.393,
+      "MuaKem_NDCG6": 0.277
+    },
+    {
+      "banRaNgay": "120",
+      "UuTienPhoBien_HR6": 0.673,
+      "UuTienPhoBien_NDCG6": 0.469,
+      "MuaKem_HR6": 0.37,
+      "MuaKem_NDCG6": 0.255
+    },
+    {
+      "banRaNgay": "Không suy giảm",
+      "UuTienPhoBien_HR6": 0.644,
+      "UuTienPhoBien_NDCG6": 0.426,
+      "MuaKem_HR6": 0.354,
+      "MuaKem_NDCG6": 0.234
+    }
+  ],
+  "khachMoi": [
+    {
+      "soHanhVi": "0",
+      "Bán chạy": 0.081,
+      "Content-Based (0,90/0,0625/0,0375)": 0.081,
+      "Item-Based CF thuần": 0.081,
+      "Kết hợp (cài đặt hiện tại)": 0.081
+    },
+    {
+      "soHanhVi": "1",
+      "Bán chạy": 0.081,
+      "Content-Based (0,90/0,0625/0,0375)": 0.332,
+      "Item-Based CF thuần": 0.373,
+      "Kết hợp (cài đặt hiện tại)": 0.349
+    },
+    {
+      "soHanhVi": "2",
+      "Bán chạy": 0.081,
+      "Content-Based (0,90/0,0625/0,0375)": 0.355,
+      "Item-Based CF thuần": 0.415,
+      "Kết hợp (cài đặt hiện tại)": 0.381
+    },
+    {
+      "soHanhVi": "3",
+      "Bán chạy": 0.081,
+      "Content-Based (0,90/0,0625/0,0375)": 0.362,
+      "Item-Based CF thuần": 0.44,
+      "Kết hợp (cài đặt hiện tại)": 0.378
+    },
+    {
+      "soHanhVi": "5",
+      "Bán chạy": 0.081,
+      "Content-Based (0,90/0,0625/0,0375)": 0.372,
+      "Item-Based CF thuần": 0.453,
+      "Kết hợp (cài đặt hiện tại)": 0.389
+    },
+    {
+      "soHanhVi": "Toàn bộ",
+      "Bán chạy": 0.081,
+      "Content-Based (0,90/0,0625/0,0375)": 0.369,
+      "Item-Based CF thuần": 0.452,
+      "Kết hợp (cài đặt hiện tại)": 0.393
+    }
+  ],
+  "sanPhamMoi": {
+    "Bán chạy": {
+      "HR6": 0.071,
+      "HR10": 0.135
+    },
+    "soCa": 303,
+    "Content-Based (0,90/0,0625/0,0375)": {
+      "HR6": 0.345,
+      "HR10": 0.401
+    },
+    "Item-Based CF thuần": {
+      "HR6": 0.3,
+      "HR10": 0.337
+    },
+    "Kết hợp (cài đặt hiện tại)": {
+      "HR6": 0.356,
+      "HR10": 0.42
+    }
+  },
+  "duLieuThat": {
+    "soCa": 3,
+    "Ngẫu nhiên": {
+      "HR@4": 0,
+      "HR@6": 0,
+      "HR@10": 0
+    },
+    "Bán chạy": {
+      "HR@4": 0,
+      "HR@6": 0,
+      "HR@10": 0
+    },
+    "Phiên bản bản thảo ban đầu": {
+      "HR@4": 0.667,
+      "HR@6": 0.667,
+      "HR@10": 0.667
+    },
+    "Content-Based (bản trước, 0,60/0,25/0,15)": {
+      "HR@4": 0.333,
+      "HR@6": 0.333,
+      "HR@10": 0.333
+    },
+    "Content-Based (0,90/0,0625/0,0375)": {
+      "HR@4": 0.333,
+      "HR@6": 0.333,
+      "HR@10": 0.667
+    },
+    "Item-Based CF thuần": {
+      "HR@4": 0,
+      "HR@6": 0.333,
+      "HR@10": 0.333
+    },
+    "Kết hợp, bỏ suy giảm thời gian": {
+      "HR@4": 0,
+      "HR@6": 0.333,
+      "HR@10": 0.333
+    },
+    "Kết hợp, bỏ lan truyền danh mục cha": {
+      "HR@4": 0,
+      "HR@6": 0.333,
+      "HR@10": 0.667
+    },
+    "Kết hợp (cài đặt hiện tại)": {
+      "HR@4": 0,
+      "HR@6": 0.333,
+      "HR@10": 0.333
+    }
+  }
+}

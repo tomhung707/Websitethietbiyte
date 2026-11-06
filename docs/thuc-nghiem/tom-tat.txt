@@ -1,0 +1,55 @@
+== ChonDeu
+Ng?u nhiˆn                                    HR4 0.051 N4 0.035 HR6 0.081 N6 0.046 HR10 0.130 N10 0.061 Phu 1.000
+B n ch?y                                      HR4 0.042 N4 0.026 HR6 0.094 N6 0.045 HR10 0.140 N10 0.060 Phu 0.092
+Phiˆn b?n b?n th?o ban d?u                    HR4 0.114 N4 0.082 HR6 0.132 N6 0.089 HR10 0.158 N10 0.097 Phu 1.000
+Content-Based (b?n tru?c, 0,60/0,25/0,15)     HR4 0.569 N4 0.433 HR6 0.655 N6 0.466 HR10 0.742 N10 0.493 Phu 0.943
+Content-Based (0,90/0,0625/0,0375)            HR4 0.608 N4 0.455 HR6 0.699 N6 0.490 HR10 0.809 N10 0.524 Phu 0.943
+Item-Based CF thu?n                           HR4 0.541 N4 0.419 HR6 0.611 N6 0.446 HR10 0.678 N10 0.467 Phu 0.997
+K?t h?p, b? suy gi?m th?i gian                HR4 0.525 N4 0.380 HR6 0.621 N6 0.415 HR10 0.756 N10 0.458 Phu 0.992
+K?t h?p, b? lan truy?n danh m?c cha           HR4 0.552 N4 0.430 HR6 0.619 N6 0.456 HR10 0.687 N10 0.477 Phu 0.997
+K?t h?p (c…i d?t hi?n t?i)                    HR4 0.594 N4 0.451 HR6 0.695 N6 0.489 HR10 0.796 N10 0.520 Phu 0.995
+== UuTienPhoBien
+Ng?u nhiˆn                                    HR4 0.047 N4 0.030 HR6 0.069 N6 0.039 HR10 0.114 N10 0.052 Phu 1.000
+B n ch?y                                      HR4 0.070 N4 0.044 HR6 0.135 N6 0.068 HR10 0.189 N10 0.085 Phu 0.092
+Phiˆn b?n b?n th?o ban d?u                    HR4 0.107 N4 0.081 HR6 0.124 N6 0.087 HR10 0.149 N10 0.095 Phu 1.000
+Content-Based (b?n tru?c, 0,60/0,25/0,15)     HR4 0.611 N4 0.483 HR6 0.682 N6 0.509 HR10 0.758 N10 0.533 Phu 0.945
+Content-Based (0,90/0,0625/0,0375)            HR4 0.650 N4 0.506 HR6 0.725 N6 0.534 HR10 0.827 N10 0.565 Phu 0.945
+Item-Based CF thu?n                           HR4 0.536 N4 0.419 HR6 0.603 N6 0.444 HR10 0.677 N10 0.468 Phu 1.000
+K?t h?p, b? suy gi?m th?i gian                HR4 0.539 N4 0.386 HR6 0.644 N6 0.426 HR10 0.763 N10 0.463 Phu 0.997
+K?t h?p, b? lan truy?n danh m?c cha           HR4 0.574 N4 0.450 HR6 0.631 N6 0.472 HR10 0.692 N10 0.491 Phu 0.997
+K?t h?p (c…i d?t hi?n t?i)                    HR4 0.616 N4 0.472 HR6 0.711 N6 0.507 HR10 0.806 N10 0.537 Phu 0.997
+== MuaKem
+Ng?u nhiˆn                                    HR4 0.048 N4 0.030 HR6 0.077 N6 0.041 HR10 0.124 N10 0.055 Phu 1.000
+B n ch?y                                      HR4 0.043 N4 0.027 HR6 0.081 N6 0.041 HR10 0.124 N10 0.054 Phu 0.097
+Phiˆn b?n b?n th?o ban d?u                    HR4 0.073 N4 0.053 HR6 0.101 N6 0.063 HR10 0.134 N10 0.073 Phu 1.000
+Content-Based (b?n tru?c, 0,60/0,25/0,15)     HR4 0.301 N4 0.234 HR6 0.344 N6 0.250 HR10 0.394 N10 0.265 Phu 0.948
+Content-Based (0,90/0,0625/0,0375)            HR4 0.319 N4 0.246 HR6 0.369 N6 0.265 HR10 0.426 N10 0.282 Phu 0.948
+Item-Based CF thu?n                           HR4 0.373 N4 0.274 HR6 0.452 N6 0.303 HR10 0.571 N10 0.340 Phu 1.000
+K?t h?p, b? suy gi?m th?i gian                HR4 0.298 N4 0.214 HR6 0.354 N6 0.234 HR10 0.454 N10 0.265 Phu 0.997
+K?t h?p, b? lan truy?n danh m?c cha           HR4 0.339 N4 0.258 HR6 0.396 N6 0.279 HR10 0.486 N10 0.307 Phu 1.000
+K?t h?p (c…i d?t hi?n t?i)                    HR4 0.333 N4 0.255 HR6 0.393 N6 0.277 HR10 0.481 N10 0.305 Phu 0.997
+
+banRaNgay      UuTienPhoBien_HR6 UuTienPhoBien_NDCG6 MuaKem_HR6 MuaKem_NDCG6
+---------      ----------------- ------------------- ---------- ------------
+15                         0.746               0.531      0.418         0.29
+30                         0.731               0.527      0.403        0.287
+60                         0.711               0.507      0.393        0.277
+120                        0.673               0.469       0.37        0.255
+Kh“ng suy gi?m             0.644               0.426      0.354        0.234
+
+
+
+
+soHanhVi B n ch?y Content-Based (0,90/0,0625/0,0375) Item-Based CF thu?n K?t h?p (c…i d?t hi?n t?i)
+-------- -------- ---------------------------------- ------------------- --------------------------
+0           0.081                              0.081               0.081                      0.081
+1           0.081                              0.332               0.373                      0.349
+2           0.081                              0.355               0.415                      0.381
+3           0.081                              0.362                0.44                      0.378
+5           0.081                              0.372               0.453                      0.389
+To…n b?     0.081                              0.369               0.452                      0.393
+
+
+
+{"B n ch?y":{"HR6":0.071,"HR10":0.135},"soCa":303,"Content-Based (0,90/0,0625/0,0375)":{"HR6":0.345,"HR10":0.401},"Item-Based CF thu?n":{"HR6":0.3,"HR10":0.337},"K?t h?p (c…i d?t hi?n t?i)":{"HR6":0.356,"HR10":0.42}}
+{"soCa":3,"Ng?u nhiˆn":{"HR@4":0,"HR@6":0,"HR@10":0},"B n ch?y":{"HR@4":0,"HR@6":0,"HR@10":0},"Phiˆn b?n b?n th?o ban d?u":{"HR@4":0.667,"HR@6":0.667,"HR@10":0.667},"Content-Based (b?n tru?c, 0,60/0,25/0,15)":{"HR@4":0.333,"HR@6":0.333,"HR@10":0.333},"Content-Based (0,90/0,0625/0,0375)":{"HR@4":0.333,"HR@6":0.333,"HR@10":0.667},"Item-Based CF thu?n":{"HR@4":0,"HR@6":0.333,"HR@10":0.333},"K?t h?p, b? suy gi?m th?i gian":{"HR@4":0,"HR@6":0.333,"HR@10":0.333},"K?t h?p, b? lan truy?n danh m?c cha":{"HR@4":0,"HR@6":0.333,"HR@10":0.667},"K?t h?p (c…i d?t hi?n t?i)":{"HR@4":0,"HR@6":0.333,"HR@10":0.333}}

@@ -1,0 +1,30 @@
+@startuml
+' Sơ đồ tuần tự khoá lạc quan khi hai nhân viên cùng sửa một sản phẩm
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+autonumber
+hide footbox
+skinparam ParticipantBackgroundColor #F1F1F1
+skinparam ActorBackgroundColor #E2E2E2
+skinparam ControlBackgroundColor #E2E2E2
+skinparam DatabaseBackgroundColor #E2E2E2
+actor "Nhân viên A" as A
+actor "Nhân viên B" as B
+control "ProductsController" as C
+database "Products\n(RowVersion)" as DB
+A -> C : GET /api/products/5
+C -> DB : Đọc sản phẩm
+C --> A : Dữ liệu, RowVersion = v1
+B -> C : GET /api/products/5
+C --> B : Dữ liệu, RowVersion = v1
+A -> C : PUT /api/products/5 (RowVersion = v1)
+C -> DB : UPDATE ... WHERE ProductId = 5\nAND RowVersion = v1
+DB --> C : 1 dòng; RowVersion mới = v2
+C --> A : 200 Đã lưu
+B -> C : PUT /api/products/5 (RowVersion = v1)
+C -> DB : UPDATE ... WHERE ProductId = 5\nAND RowVersion = v1
+DB --> C : 0 dòng (DbUpdateConcurrencyException)
+C --> B : 409 "Sản phẩm vừa được\nngười khác cập nhật"
+@enduml

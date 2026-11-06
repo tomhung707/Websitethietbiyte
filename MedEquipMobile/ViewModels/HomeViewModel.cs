@@ -186,6 +186,7 @@ public partial class HomeViewModel : BaseViewModel
     {
         if (product == null) return;
         _cartService.AddToCart(product);
+        _ = _apiService.RecordAddToCartAsync(product.ProductId);
         await Application.Current.MainPage.DisplayAlert("Thành công", $"Đã thêm \"{product.Name}\" vào giỏ hàng", "OK");
     }
 

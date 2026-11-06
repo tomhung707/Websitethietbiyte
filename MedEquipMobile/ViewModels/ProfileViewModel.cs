@@ -82,8 +82,18 @@ public partial class ProfileViewModel : BaseViewModel
             // Fetch my orders count off UI thread
             var orders = await Task.Run(() => _apiService.GetMyOrdersAsync());
             OrderCount = orders != null ? orders.Count : 0;
+
+            UnreadNotifications = await Task.Run(() => _apiService.GetUnreadNotificationCountAsync());
         }
     }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasUnreadNotifications))]
+    private int unreadNotifications;
+    public bool HasUnreadNotifications => UnreadNotifications > 0;
+
+    [RelayCommand]
+    private Task GoToNotificationsAsync() => Shell.Current.GoToAsync(nameof(NotificationsPage));
 
     [RelayCommand]
     private void FillDemoAccount()

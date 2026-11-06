@@ -1,0 +1,114 @@
+=== CHƯƠNG 3 ===
+@@ SUA Hình 3.1 thể hiện các hoạt động nghiệp vụ chính
+Ở mức nghiệp vụ, cửa hàng có hai nhóm người tham gia là khách hàng và nhân viên; các hoạt động chính của từng nhóm được mô hình hoá trong sơ đồ use case nghiệp vụ tổng quát (Hình 3.1).
+
+--- Use case nghiệp vụ nhận thông báo đơn hàng (khách hàng) ---
+@@ SAU Bảng 3.12: Bảng đặc tả use case nghiệp vụ tư vấn qua trợ lý AI
+!BANG Bảng ?nvthongbao: Bảng đặc tả use case nghiệp vụ nhận thông báo trạng thái đơn hàng || mau=Bảng 3.12
+| {m=0}Use case nghiệp vụ: Nhận thông báo trạng thái đơn hàng ¶ Bắt đầu khi đơn hàng của khách được tạo hoặc đổi trạng thái. ¶ Mục tiêu: Khách biết ngay đơn đang ở bước nào mà không phải gọi điện hỏi cửa hàng. |
+| {m=1}Các dòng cơ bản: ¶ 1. Khách đặt hàng, hoặc nhân viên xác nhận, giao, huỷ đơn. ¶ 2. Hệ thống tạo một thông báo chưa đọc gắn với đơn và gửi email cho khách. ¶ 3. Trên website và ứng dụng, chuông thông báo hiện số thông báo chưa đọc; khi có thông báo mới, một hộp thông báo hiện lên. ¶ 4. Khách bấm vào thông báo, hệ thống đánh dấu đã đọc và mở chi tiết đơn hàng. |
+| {m=2}Các dòng thay thế: ¶ Tại bước 2, nếu chưa cấu hình máy chủ gửi thư, hệ thống bỏ qua email nhưng thông báo trên website và ứng dụng vẫn được tạo. ¶ Tại bước 4, khách có thể chọn “Đánh dấu đã đọc tất cả”. |
+
+@@ SAU Hình 3.13: Sơ đồ hoạt động tư vấn qua trợ lý AI
+!HINH docs/so-do/cap-nhat/k-hoat-dong-thong-bao.png | 14 | Hình ?hdthongbao: Sơ đồ hoạt động nhận và xem thông báo trạng thái đơn hàng
+
+--- Use case nghiệp vụ xử lý đơn hàng: thêm bước thông báo ---
+@@ SUA 4. Hệ thống lưu trạng thái và nhân viên xử lý; nếu là “Đã giao”
+4. Hệ thống lưu trạng thái và nhân viên xử lý; nếu là “Đã giao” thì ghi ngày giao thành công và đánh dấu đã thanh toán.
+5. Hệ thống gửi thông báo trạng thái mới cho khách trên website, ứng dụng và qua email.
+
+--- Use case nghiệp vụ quản lý tài khoản ---
+@@ SUA Bắt đầu khi cần xem thông tin hoặc khoá một tài khoản.
+Bắt đầu khi cần cấp tài khoản cho nhân viên mới, sửa thông tin, khoá hoặc xoá một tài khoản.
+@@ SUA Mục tiêu: Kiểm soát quyền truy cập của tài khoản.
+Mục tiêu: Quản lý vòng đời và quyền truy cập của tài khoản.
+@@ SUA 2. Người quản lý xem chi tiết tài khoản.
+2. Người quản lý xem chi tiết tài khoản; quản trị viên thêm tài khoản mới hoặc sửa họ tên, số điện thoại, vai trò, chi nhánh làm việc.
+@@ SUA 3. Người quản lý khoá hoặc mở khoá.
+3. Người quản lý khoá hoặc mở khoá; quản trị viên xoá được tài khoản chưa phát sinh giao dịch.
+@@ SUA Tại bước 3, không ai khoá được tài khoản quản trị viên
+Tại bước 3, không ai khoá hoặc xoá được tài khoản quản trị viên; nhân viên CSKH không khoá được tài khoản cùng vai trò.
+Tại bước 2, nếu người khác đã lưu thay đổi trên cùng tài khoản sau khi form được mở, hệ thống từ chối lưu và yêu cầu tải lại dữ liệu mới.
+Tại bước 3, tài khoản đã có đơn hàng, đánh giá hoặc lịch sử xử lý không được xoá mà chỉ được khoá.
+
+--- Sơ đồ use case hệ thống ---
+@@ ANH Hình 3.28: Sơ đồ use case phân hệ khách hàng | docs/so-do/cap-nhat/a-usecase-khach-hang.png
+@@ TRUOC Hình 3.28: Sơ đồ use case phân hệ khách hàng
+Ngoài các use case mua hàng, phân hệ khách hàng có thêm use case Xem thông báo trạng thái đơn hàng cho khách theo dõi đơn mà không cần mở lại trang đơn hàng.
+@@ ANH Hình 3.31: Sơ đồ use case chức năng riêng của quản trị viên | docs/so-do/cap-nhat/b-usecase-quan-tri.png
+@@ TRUOC Hình 3.31: Sơ đồ use case chức năng riêng của quản trị viên
+Quản lý tài khoản người dùng được mở rộng bằng hai use case: thêm, sửa, xoá tài khoản và gán nhân viên vào chi nhánh; cả hai chỉ dành cho quản trị viên.
+
+--- UC05 gợi ý ---
+@@ SUA 2. Hệ thống đọc hành vi, tính mức quan tâm danh mục có suy giảm theo thời gian.
+2. Hệ thống đọc hành vi, tính mức quan tâm danh mục có suy giảm theo thời gian và điểm lọc cộng tác từ ma trận độ tương đồng giữa các sản phẩm.
+@@ SUA 3. Hệ thống lọc ứng viên còn bán, còn hàng, còn hạn, chưa mua.
+3. Hệ thống lọc ứng viên còn bán, còn hàng, còn hạn, chưa mua và có ít nhất một tín hiệu cá nhân (danh mục quan tâm hoặc độ tương đồng).
+@@ SUA Khách chưa đăng nhập hoặc chưa có hành vi: trả K sản phẩm bán chạy.
+Khách chưa đăng nhập hoặc chưa có hành vi: trả K sản phẩm bán chạy. Không đủ K: bù bằng sản phẩm bán chạy. Sản phẩm mới chưa có tương tác: trọng số lọc cộng tác được dồn cho thành phần danh mục.
+
+--- UC06 giỏ hàng ---
+@@ SUA 2. Hệ thống lấy thông tin sản phẩm và thêm vào giỏ.
+2. Hệ thống lấy thông tin sản phẩm và thêm vào giỏ; nếu khách đã đăng nhập, hệ thống ghi hành vi “Thêm vào giỏ” với trọng số 2.
+@@ SUA Sản phẩm đã có trong giỏ thì cộng dồn số lượng.
+Sản phẩm đã có trong giỏ thì cộng dồn số lượng. Hành vi thêm cùng một sản phẩm vào giỏ chỉ được ghi một lần mỗi ngày.
+
+--- UC26 mới: xem thông báo ---
+@@ SAU Bảng 3.37: Bảng đặc tả use case hệ thống hỏi trợ lý tư vấn AI
+!BANG Bảng ?ucthongbao: Bảng đặc tả use case hệ thống xem thông báo trạng thái đơn hàng || mau=Bảng 3.37
+| {m=0}Mã UC và tên UC | UC26: Xem thông báo trạng thái đơn hàng |
+| {m=1}Tác nhân chính | Khách hàng | Tác nhân phụ | Dịch vụ gửi email (Gmail SMTP) |
+| {m=2}Kích hoạt | Đơn hàng của khách được tạo hoặc đổi trạng thái; khách mở chuông thông báo. |
+| {m=3}Mô tả | Báo cho khách mỗi lần đơn đổi trạng thái trên website, ứng dụng và qua email. |
+| {m=4}Điều kiện tiên quyết | 1. Khách đã đăng nhập. |
+| {m=5}Điều kiện hậu kết | 1. Thông báo được lưu ở bảng Notifications. ¶ 2. Thông báo đã mở được đánh dấu đã đọc. |
+| {m=6}Luồng sự kiện chính | 1. Khi đơn được tạo, xác nhận, giao hoặc huỷ, ThongBaoService tạo một thông báo chưa đọc và gửi email. ¶ 2. Website và ứng dụng gọi GET /api/notifications/unread-count mỗi 30 giây. ¶ 3. Khi số chưa đọc tăng, hệ thống lấy 5 thông báo mới nhất, cập nhật chuông và hiện hộp thông báo. ¶ 4. Khách bấm một thông báo; hệ thống gọi PUT /api/notifications/{id}/read và mở chi tiết đơn. |
+| {m=7}Luồng sự kiện thay thế | Khách mở trang Thông báo để xem 100 thông báo gần nhất hoặc đánh dấu đã đọc tất cả. |
+| {m=8}Ngoại lệ | Đánh dấu thông báo không thuộc tài khoản đang đăng nhập: trả mã 404. ¶ Chưa cấu hình máy chủ gửi thư: bỏ qua email, thông báo vẫn được tạo. |
+| {m=9}Ưu tiên | Trung bình |
+| {m=10}Tần suất sử dụng | Thường xuyên |
+| {m=11}Quy tắc nghiệp vụ | Lỗi khi tạo thông báo hoặc gửi email không làm hỏng thao tác xử lý đơn. Email được gửi không đồng bộ nên nhân viên không phải chờ máy chủ thư. |
+| {m=12}Thông tin khác | Thông báo đẩy qua Firebase cần tài khoản Google Cloud nên chưa dùng; ứng dụng tự hỏi API định kỳ khi đang mở. |
+
+--- UC14 thiết bị: khoá lạc quan ---
+@@ SUA 4. Hệ thống lưu sản phẩm, tạo tồn kho với ngưỡng tối thiểu 5.
+4. Hệ thống lưu sản phẩm, tạo tồn kho với ngưỡng tối thiểu 5.
+5. Khi sửa, form giữ giá trị RowVersion lúc mở; hệ thống chỉ lưu nếu giá trị này còn khớp với cơ sở dữ liệu.
+@@ SUA Giá âm, tệp ảnh sai định dạng hoặc quá 10 MB: báo lỗi.
+Giá âm, tệp ảnh sai định dạng hoặc quá 10 MB: báo lỗi.
+Sản phẩm đã được người khác sửa sau khi form được mở: từ chối lưu với mã 409, yêu cầu tải lại trang.
+
+--- UC16 xử lý đơn ---
+@@ SUA 2. Đơn chuyển sang “Đã giao” được cấp ký hiệu, số và ngày lập hoá đơn.
+2. Đơn chuyển sang “Đã giao” được cấp ký hiệu, số và ngày lập hoá đơn.
+3. Khách nhận thông báo trạng thái mới trên website, ứng dụng và qua email.
+@@ SUA 5. Khi đơn chuyển sang “Đã giao”, hệ thống cấp ký hiệu, số hoá đơn không trùng
+5. Khi đơn chuyển sang “Đã giao”, hệ thống cấp ký hiệu, số hoá đơn không trùng và ngày lập; nhân viên và khách xem được bản xem trước của hoá đơn.
+6. Hệ thống tạo thông báo cho khách và gửi email báo trạng thái mới.
+
+--- UC22 tài khoản ---
+@@ SUA Xem và khoá, mở khoá tài khoản; quản trị viên gán nhân viên vào chi nhánh.
+Xem, khoá, mở khoá tài khoản; quản trị viên thêm, sửa, xoá tài khoản và gán nhân viên vào chi nhánh.
+@@ SUA 1. Trạng thái tài khoản thay đổi.
+1. Tài khoản được tạo, cập nhật, xoá hoặc đổi trạng thái.
+@@ SUA 3. Người quản lý khoá hoặc mở khoá.
+3. Người quản lý khoá hoặc mở khoá; quản trị viên thêm tài khoản mới (họ tên, email, số điện thoại, mật khẩu, vai trò, chi nhánh) hoặc sửa tài khoản có sẵn.
+@@ SUA 4. Hệ thống kiểm tra quyền và lưu.
+4. Hệ thống kiểm tra quyền, kiểm tra email không trùng, băm mật khẩu bằng BCrypt và lưu.
+@@ SUA Quản trị viên chọn chi nhánh làm việc cho nhân viên kho
+Quản trị viên chọn chi nhánh làm việc cho nhân viên kho, nhân viên CSKH, hoặc để toàn hệ thống.
+Quản trị viên xoá tài khoản chưa phát sinh đơn hàng, đánh giá, phiếu hỗ trợ hay lịch sử xử lý.
+@@ SUA Khoá tài khoản Admin hoặc CSKH khoá tài khoản CSKH khác: từ chối.
+Khoá, sửa hoặc xoá tài khoản Admin; CSKH khoá tài khoản CSKH khác: từ chối.
+Email đã tồn tại: từ chối tạo. Tài khoản đã có giao dịch: từ chối xoá, đề nghị khoá. Người khác đã lưu trước (RowVersion không khớp): trả mã 409.
+@@ SUA Chỉ quản trị viên được gán chi nhánh.
+Chỉ quản trị viên được thêm, sửa, xoá tài khoản và gán chi nhánh. Không tạo thêm tài khoản Admin qua giao diện. Nhân viên đã được gán chỉ thấy dữ liệu của chi nhánh đó.
+
+--- 3.4 Sơ đồ lớp phân tích ---
+@@ SUA Ở mức phân tích, hệ thống có 23 lớp thực thể chính.
+Ở mức phân tích, hệ thống có 24 lớp thực thể chính, được chia thành hai sơ đồ cho dễ đọc. Sơ đồ thứ nhất (Hình 3.33) gồm các lớp xoay quanh sản phẩm, chi nhánh, tồn kho, đơn hàng, đánh giá, bảo hành và thông báo; lớp User xuất hiện ở dạng tham chiếu. Sơ đồ thứ hai (Hình 3.34) gồm các lớp xoay quanh người dùng: địa chỉ, hành vi, nhật ký gợi ý, phiếu hỗ trợ và chăm sóc khách hàng.
+@@ ANH Hình 3.33: Sơ đồ lớp mức phân tích, nhóm sản phẩm và đơn hàng | docs/so-do/cap-nhat/l-lop-phan-tich.png
+@@ SUA Hai lớp UserBehavior và RecommendationLog là đầu vào và đầu ra
+Hai lớp UserBehavior và RecommendationLog là đầu vào và đầu ra của mô-đun gợi ý. UserBehavior lưu mỗi lần khách xem, tìm kiếm, thêm vào giỏ, đánh giá hay mua một sản phẩm kèm trọng số; RecommendationLog lưu mỗi lần một sản phẩm được gợi ý cho một khách. Lớp Notification lưu thông báo trạng thái đơn hàng gửi tới khách. Các lớp SupportTicket, CareActivity và CustomerNote phục vụ chăm sóc khách hàng, vốn là điểm yếu rõ nhất của các cửa hàng được khảo sát.
+@@ SUA Chương 3 đã mô hình hoá 25 quy trình nghiệp vụ, 25 use case hệ thống
+Chương 3 đã mô hình hoá 26 quy trình nghiệp vụ, 26 use case hệ thống chia cho bốn tác nhân và xây dựng sơ đồ lớp mức phân tích gồm 24 lớp. Các đặc tả bám theo luồng xử lý trong mã nguồn, kể cả các quy tắc như hạn đổi trả 15 ngày, ngưỡng phân nhóm khách VIP, khoá lạc quan khi sửa sản phẩm và tài khoản, hay quy định không xoá cứng dữ liệu đã có giao dịch. Đây là căn cứ để thiết kế chi tiết ở Chương 4.

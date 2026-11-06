@@ -225,6 +225,65 @@ foreach ($tt in 'DaXacNhan', 'DangGiao', 'DaGiao') { $rTT = Goi 'PUT' "$Api/api/
 $r = Goi 'GET' "$Api/api/orders/$($donKM.orderId)/hoa-don" $null $khach.token
 GhiKetQua 'TC38' 'Lập hoá đơn khi đơn chuyển sang Đã giao' 'Cấp ký hiệu, số hoá đơn; tổng hoá đơn bằng tổng đơn' "Mã $($r.Code), hoá đơn $($r.Json.kyHieuHoaDon)-$($r.Json.soHoaDon), tiền chưa thuế $($r.Json.tongChuaThue) + thuế $($r.Json.tongThue) = $($r.Json.tongThanhToan)" ($r.Code -eq 200 -and $r.Json.soHoaDon -gt 0 -and [decimal]$r.Json.tongChuaThue + [decimal]$r.Json.tongThue -eq [decimal]$donKM.tongTien -and [decimal]$r.Json.tongThanhToan -eq [decimal]$donKM.tongTien)
 
+# ---------- TC39 - TC41: thông báo trạng thái đơn hàng ----------
+function SoChuaDoc([string]$token) { [int](Goi 'GET' "$Api/api/notifications/unread-count" $null $token).Json.soChuaDoc }
+$truocTB = SoChuaDoc $khach.token
+$r = Goi 'POST' "$Api/api/orders" (DonHang $mot) $khach.token; $donTB = $r.Json
+$rTT = Goi 'PUT' "$Api/api/orders/$($donTB.orderId)/trangthai" @{ TrangThai = 'DaXacNhan' } $cskh.token
+$sauTB = SoChuaDoc $khach.token
+$moiNhat = @((Goi 'GET' "$Api/api/notifications?limit=1" $null $khach.token).Json)[0]
+GhiKetQua 'TC39' 'Nhân viên xác nhận đơn hàng' 'Khách có thêm thông báo chưa đọc về đúng đơn' "Đặt đơn #$($donTB.orderId) rồi xác nhận (mã $($rTT.Code)): chưa đọc $truocTB → $sauTB, mới nhất: $($moiNhat.tieuDe)" ($rTT.Code -eq 200 -and $sauTB -eq $truocTB + 2 -and $moiNhat.orderId -eq $donTB.orderId -and $moiNhat.tieuDe -like '*xác nhận*')
+
+$r = Goi 'PUT' "$Api/api/notifications/$($moiNhat.notificationId)/read" $null $khach.token
+$sauDoc = SoChuaDoc $khach.token
+GhiKetQua 'TC40' 'Khách mở một thông báo' 'Thông báo chuyển sang đã đọc, số chưa đọc giảm 1' "Mã $($r.Code), chưa đọc $sauTB → $sauDoc" ($r.Code -eq 200 -and $sauDoc -eq $sauTB - 1)
+
+$r = Goi 'PUT' "$Api/api/notifications/$($moiNhat.notificationId)/read" $null $cskh.token
+GhiKetQua 'TC41' 'Tài khoản khác đánh dấu thông báo của khách' 'Không tìm thấy, mã 404' "Mã $($r.Code)" ($r.Code -eq 404)
+[void](Goi 'POST' "$Api/api/orders/$($donTB.orderId)/cancel" $null $khach.token)
+
+# ---------- TC42: khoá lạc quan khi hai nhân viên cùng sửa một sản phẩm ----------
+$goc = (Goi 'GET' "$Api/api/products/$($p1.ProductId)").Json
+function BanSua($p, [string]$ten) { @{ MaSP = $p.maSP; TenSP = $ten; MoTa = $p.moTa; ThongSoKyThuat = $p.thongSoKyThuat; HuongDanSuDung = $p.huongDanSuDung; HanSuDung = $p.hanSuDung; BaoHanhThang = $p.baoHanhThang; Gia = $p.gia; HinhAnh = $p.hinhAnh; CategoryId = $p.categoryId; SupplierId = $p.supplierId; TrangThai = $p.trangThai; RowVersion = $p.rowVersion } }
+$r1 = Goi 'PUT' "$Api/api/products/$($p1.ProductId)" (BanSua $goc "$($goc.tenSP) (A)") $kho.token
+$r2 = Goi 'PUT' "$Api/api/products/$($p1.ProductId)" (BanSua $goc "$($goc.tenSP) (B)") $admin.token
+$tenSau = (Goi 'GET' "$Api/api/products/$($p1.ProductId)").Json.tenSP
+GhiKetQua 'TC42' 'Hai nhân viên cùng mở form và lần lượt lưu một sản phẩm' 'Người lưu trước thành công; người lưu sau bị từ chối mã 409, không ghi đè' "Lần 1 mã $($r1.Code); lần 2 mã $($r2.Code): $(ThongBao $r2); tên hiện tại: $tenSau" ($r1.Code -eq 200 -and $r2.Code -eq 409 -and $tenSau -like '*(A)')
+$moi = (Goi 'GET' "$Api/api/products/$($p1.ProductId)").Json
+[void](Goi 'PUT' "$Api/api/products/$($p1.ProductId)" (BanSua $moi $goc.tenSP) $admin.token)
+
+# ---------- TC43 - TC47: quản trị viên thêm, sửa, xoá tài khoản ----------
+$emailMoi = "nhanvien$([DateTime]::Now.Ticks)@medequip.vn"
+$r = Goi 'POST' "$Api/api/users" @{ HoTen = 'Nhân Viên Kiểm Thử'; Email = $emailMoi; SDT = '0912345678'; MatKhau = '123456'; RoleName = 'NhanVienKho'; ChiNhanhId = 1 } $admin.token
+$idMoi = [int]$r.Json.userId
+$rLogin = Goi 'POST' "$Api/api/auth/login" @{ Email = $emailMoi; MatKhau = '123456' }
+GhiKetQua 'TC43' 'Quản trị viên thêm tài khoản nhân viên kho' 'Tạo tài khoản, đăng nhập được với vai trò NhanVienKho' "Mã $($r.Code), tài khoản #$idMoi, đăng nhập mã $($rLogin.Code), vai trò $($rLogin.Json.roleName)" ($r.Code -eq 201 -and $rLogin.Code -eq 200 -and $rLogin.Json.roleName -eq 'NhanVienKho')
+
+$r = Goi 'POST' "$Api/api/users" @{ HoTen = 'Trùng'; Email = $emailMoi; MatKhau = '123456'; RoleName = 'NhanVienKho' } $admin.token
+GhiKetQua 'TC44' 'Thêm tài khoản trùng email' 'Từ chối, báo email đã được dùng' "Mã $($r.Code): $(ThongBao $r)" ($r.Code -eq 400)
+
+$tk = (Goi 'GET' "$Api/api/users/$idMoi" $null $admin.token).Json
+$r1 = Goi 'PUT' "$Api/api/users/$idMoi" @{ HoTen = 'Nhân Viên CSKH Kiểm Thử'; SDT = $tk.sdt; RoleName = 'NhanVienCSKH'; ChiNhanhId = $null; RowVersion = $tk.rowVersion } $admin.token
+$r2 = Goi 'PUT' "$Api/api/users/$idMoi" @{ HoTen = 'Ghi đè'; SDT = $tk.sdt; RoleName = 'NhanVienKho'; ChiNhanhId = 1; RowVersion = $tk.rowVersion } $admin.token
+$tkSau = (Goi 'GET' "$Api/api/users/$idMoi" $null $admin.token).Json
+GhiKetQua 'TC45' 'Sửa vai trò tài khoản, rồi lưu lại từ form cũ' 'Lần 1 đổi được vai trò; lần 2 bị từ chối mã 409' "Lần 1 mã $($r1.Code), vai trò $($tkSau.roleName); lần 2 mã $($r2.Code): $(ThongBao $r2)" ($r1.Code -eq 200 -and $r2.Code -eq 409 -and $tkSau.roleName -eq 'NhanVienCSKH')
+
+$r = Goi 'POST' "$Api/api/users" @{ HoTen = 'Thử'; Email = "cskh$([DateTime]::Now.Ticks)@medequip.vn"; MatKhau = '123456'; RoleName = 'NhanVienKho' } $cskh.token
+GhiKetQua 'TC46' 'Nhân viên CSKH gọi API thêm tài khoản' 'Từ chối, mã 403' "Mã $($r.Code)" ($r.Code -eq 403)
+
+$rCo = Goi 'DELETE' "$Api/api/users/$($khach.userId)" $null $admin.token
+$rKhong = Goi 'DELETE' "$Api/api/users/$idMoi" $null $admin.token
+$conTk = [int](Sql "SELECT COUNT(*) FROM Users WHERE UserId = $idMoi").Rows[0][0]
+GhiKetQua 'TC47' 'Xoá tài khoản đã có đơn hàng và tài khoản chưa phát sinh giao dịch' 'Tài khoản có đơn bị từ chối; tài khoản mới bị xoá' "Có đơn: mã $($rCo.Code) ($(ThongBao $rCo)); chưa giao dịch: mã $($rKhong.Code), còn $conTk bản ghi" ($rCo.Code -eq 400 -and $rKhong.Code -eq 200 -and $conTk -eq 0)
+
+# ---------- TC48: ghi hành vi thêm vào giỏ hàng ----------
+$demGio = { [int](Sql "SELECT COUNT(*) FROM UserBehaviors WHERE UserId = $($khach.userId) AND ProductId = $($p1.ProductId) AND LoaiHanhVi = 'ThemGioHang' AND ThoiGian >= CAST(GETDATE() AS date)").Rows[0][0] }
+$gioTruoc = & $demGio
+$r1 = Goi 'POST' "$Api/api/products/$($p1.ProductId)/gio-hang" $null $khach.token
+$r2 = Goi 'POST' "$Api/api/products/$($p1.ProductId)/gio-hang" $null $khach.token
+$gioSau = & $demGio
+GhiKetQua 'TC48' 'Khách thêm cùng một sản phẩm vào giỏ hai lần trong ngày' 'Ghi hành vi ThemGioHang trọng số 2, chỉ một lần mỗi ngày' "Mã $($r1.Code)/$($r2.Code), số bản ghi trong ngày $gioTruoc → $gioSau" ($r1.Code -eq 200 -and $r2.Code -eq 200 -and $gioSau -eq [Math]::Max(1, $gioTruoc))
+
 # ---------- Ghi file kết quả ----------
 $md = @("# Kết quả kiểm thử chức năng qua API", "", "Chạy lúc $(Get-Date -Format 'dd/MM/yyyy HH:mm') trên CSDL kiểm thử, API $Api.", "",
   "| Mã | Trường hợp | Kết quả mong đợi | Kết quả thực tế | Đánh giá |", "|---|---|---|---|---|")

@@ -49,14 +49,26 @@
                     {
                         <span class="cart-badge">@(soLuongGio > 99 ? "99+" : soLuongGio.ToString())</span>
                     }
-                    <span class="d-none d-xl-inline">Giỏ hàng</span>
+                    <span class="d-none d-xl-inline text-nowrap">Giỏ hàng</span>
                 </a>
                 @if (dangNhap)
                 {
                     <a class="text-dark text-decoration-none nav-icon-link d-flex align-items-center" asp-controller="Orders" asp-action="Index">
                         <i class="bi bi-receipt fs-4 me-1"></i>
-                        <span class="d-none d-xl-inline">Đơn hàng</span>
+                        <span class="d-none d-xl-inline text-nowrap">Đơn hàng</span>
                     </a>
+                    <div class="dropdown" id="thongBaoMenu">
+                        <a href="#" class="text-dark text-decoration-none nav-icon-link d-flex align-items-center position-relative" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Thông báo">
+                            <i class="bi bi-bell fs-4 me-1"></i>
+                            <span class="cart-badge d-none" id="thongBaoBadge"></span>
+                            <span class="d-none d-xxl-inline text-nowrap">Thông báo</span>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end shadow border-0 mt-2 rounded-3 p-0" style="width: 340px;">
+                            <div class="px-3 py-2 border-bottom fw-semibold">Thông báo</div>
+                            <div id="thongBaoDs"><div class="px-3 py-3 small text-muted">Đang tải...</div></div>
+                            <a class="dropdown-item text-center small py-2 border-top text-primary" asp-controller="ThongBao" asp-action="Index">Xem tất cả</a>
+                        </div>
+                    </div>
                     <div class="dropdown">
                         <a href="#" class="text-dark text-decoration-none nav-icon-link d-flex align-items-center dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
                             <span class="avatar-initial me-2">@chuCaiDau</span>
@@ -247,6 +259,52 @@
 <style>
     .hover-bg-light:hover { background-color: #f8fafc; }
 </style>
+@if (dangNhap)
+{
+    <script>
+        // Chuông thông báo: hỏi WebClient mỗi 30 giây, có thông báo mới thì bật toast góc màn hình
+        (function () {
+            const badge = document.getElementById('thongBaoBadge');
+            const dsEl = document.getElementById('thongBaoDs');
+            if (!badge || !dsEl) return;
+            let soTruoc = -1;
+            function ve(ds) {
+                dsEl.innerHTML = '';
+                if (!ds.length) { dsEl.innerHTML = '<div class="px-3 py-3 small text-muted">Chưa có thông báo.</div>'; return; }
+                ds.forEach(n => {
+                    const a = document.createElement('a');
+                    a.className = 'dropdown-item py-2 text-wrap border-bottom' + (n.daDoc ? '' : ' bg-primary-subtle');
+                    a.href = `/ThongBao/Mo/${n.notificationId}` + (n.orderId ? `?orderId=${n.orderId}` : '');
+                    a.innerHTML = '<div class="fw-semibold small"></div><div class="small text-muted"></div><div class="text-muted" style="font-size:.75rem"></div>';
+                    a.children[0].textContent = n.tieuDe;
+                    a.children[1].textContent = n.noiDung;
+                    const d = new Date(n.ngayTao), p = x => String(x).padStart(2, '0');
+                    a.children[2].textContent = `${p(d.getHours())}:${p(d.getMinutes())} ${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}`;
+                    dsEl.appendChild(a);
+                });
+            }
+            function kiemTra() {
+                fetch('/ThongBao/MoiNhat', { headers: { 'Accept': 'application/json' } })
+                    .then(r => r.ok ? r.json() : null)
+                    .then(d => {
+                        if (!d) return;
+                        badge.textContent = d.soChuaDoc > 99 ? '99+' : d.soChuaDoc;
+                        badge.classList.toggle('d-none', d.soChuaDoc === 0);
+                        ve(d.ds || []);
+                        const moi = (d.ds || []).find(n => !n.daDoc);
+                        if (soTruoc >= 0 && d.soChuaDoc > soTruoc && moi && window.Swal) {
+                            Swal.fire({ toast: true, position: 'top-end', icon: 'info', title: moi.tieuDe, text: moi.noiDung,
+                                showConfirmButton: false, timer: 6000, timerProgressBar: true });
+                        }
+                        soTruoc = d.soChuaDoc;
+                    })
+                    .catch(() => { });
+            }
+            kiemTra();
+            setInterval(kiemTra, 30000);
+        })();
+    </script>
+}
 @if (TempData["ToastMessage"] != null)
 {
     <script>

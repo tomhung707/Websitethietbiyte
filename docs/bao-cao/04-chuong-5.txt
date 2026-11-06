@@ -1,0 +1,270 @@
+=== CHƯƠNG 5 ===
+@@ SUA Chương này trình bày phần nghiên cứu chính của khoá luận
+Chương này trình bày phần nghiên cứu chính của khoá luận: một phương pháp gợi ý Top-K sản phẩm cho hệ thống thương mại điện tử trang thiết bị y tế, kết hợp lọc theo nội dung dựa trên cây danh mục với lọc cộng tác theo sản phẩm (Item-Based Collaborative Filtering). Nội dung được phát triển từ bản thảo bài báo khoa học viết song song với khoá luận và đã chỉnh cho khớp với phiên bản thuật toán đang chạy trong mã nguồn.
+
+@@ SUA Bài toán xuất phát từ một quan sát đơn giản khi khảo sát
+Bài toán xuất phát từ hai quan sát khi khảo sát. Thứ nhất, khách mua thiết bị y tế thường không biết chính xác mình cần sản phẩm nào, nhưng hành vi trên website cho biết khá rõ họ đang quan tâm nhóm thiết bị gì: người vừa xem ba mẫu máy đo huyết áp nhiều khả năng sẽ mua máy đo huyết áp hoặc thiết bị cùng nhóm chẩn đoán. Thứ hai, thiết bị y tế hay được mua kèm vật tư thuộc nhóm khác, chẳng hạn máy xông mũi họng đi cùng khẩu trang, máy đo đường huyết đi cùng bông cồn; quan hệ này không nằm trong cây danh mục mà chỉ lộ ra qua hành vi của nhiều khách. Lọc theo nội dung nắm được quan sát thứ nhất, lọc cộng tác theo sản phẩm nắm được quan sát thứ hai.
+
+@@ SUA Đóng góp của chương gồm ba phần.
+Đóng góp của chương gồm bốn phần. Thứ nhất là thuật toán gợi ý lai: mức quan tâm theo danh mục có suy giảm theo thời gian và lan truyền theo cây danh mục, cộng với điểm độ tương đồng cosine giữa các sản phẩm, điểm đánh giá và độ bán chạy. Thứ hai là cách xử lý khởi đầu lạnh cho cả khách mới và sản phẩm mới. Thứ ba là cơ chế ghi nhật ký gợi ý và đối chiếu với đơn hàng để đo số sản phẩm bán ra nhờ gợi ý. Thứ tư là thực nghiệm so sánh với các phương án đối chứng trên ba kịch bản hành vi, kèm phân tích độ nhạy tham số làm căn cứ chọn bộ trọng số đang dùng.
+
+@@ SUA Hệ gợi ý được nghiên cứu rộng rãi trong thương mại điện tử [15].
+Hệ gợi ý là một nhánh nghiên cứu lâu năm của thương mại điện tử [15]. Lọc theo nội dung so khớp đặc trưng của sản phẩm với hồ sơ sở thích của người dùng [13]; ưu điểm là chấm điểm được cả sản phẩm mới chưa ai mua, nhược điểm là danh sách dễ bị bó hẹp quanh vài nhóm hàng quen thuộc. Lọc cộng tác dựa trên độ tương đồng giữa các sản phẩm [16] hoặc phân rã ma trận người dùng và sản phẩm [9] cho kết quả tốt hơn khi dữ liệu tương tác dồi dào, nhưng gặp khó ở giai đoạn đầu khi ma trận tương tác còn thưa.
+
+@@ SUA Schafer và cộng sự đã tổng hợp nhiều cách ứng dụng hệ gợi ý
+Schafer và cộng sự tổng hợp nhiều ứng dụng gợi ý trên các trang bán lẻ và chỉ ra rằng hiệu quả cá nhân hoá phụ thuộc nhiều vào lượng và chất lượng dữ liệu hành vi [17]. Sarwar và cộng sự đề xuất tính trước độ tương đồng giữa các sản phẩm thay vì giữa các người dùng; vì quan hệ giữa sản phẩm ổn định hơn sở thích của từng người, cách này vừa nhanh vừa cho chất lượng tốt trên dữ liệu thưa [16]. Với phản hồi ngầm như lượt xem hay lượt tìm kiếm, Hu và cộng sự coi mỗi loại tương tác là một mức tin cậy khác nhau về sở thích thay vì một điểm đánh giá tuyệt đối [6]; MedEquip áp dụng ý tưởng này khi gán trọng số cho năm loại hành vi. Ding và Li cho thấy giảm dần ảnh hưởng của tương tác cũ giúp mô hình theo kịp sự thay đổi sở thích [4].
+
+@@ SUA Ở trong nước, nhóm tác giả của giảng viên hướng dẫn
+Ở trong nước, nhóm nghiên cứu của giảng viên hướng dẫn đã xây dựng hệ tư vấn đăng ký học phần dựa trên hồ sơ và ontology chương trình đào tạo [1], cho thấy cách tiếp cận dựa trên hồ sơ người dùng có thể đưa vào ứng dụng thực tế với quy mô dữ liệu vừa phải.
+
+@@ SUA Đối với MedEquip, số khách hàng và số giao dịch trong giai đoạn đầu
+Đối với MedEquip, số khách hàng và số giao dịch trong giai đoạn đầu rất ít, nên lọc cộng tác đứng riêng khó phát huy. Thuật toán được chọn là một mô hình lai có trọng số: cây danh mục làm đặc trưng nội dung, hồ sơ quan tâm của từng khách được xây từ hành vi có trọng số và suy giảm theo thời gian; điểm lọc cộng tác theo sản phẩm được cộng vào để nắm các quan hệ mua kèm vượt ra ngoài cây danh mục; điểm đánh giá và độ bán chạy dùng để phân định các sản phẩm có mức phù hợp gần nhau. Mô hình chạy được ngay khi khách mới có vài lượt tương tác và tự mạnh lên khi dữ liệu hành vi tăng.
+
+@@ SUA Gọi P là tập sản phẩm của cửa hàng.
+Gọi P là tập sản phẩm của cửa hàng, U là tập khách hàng. Mỗi sản phẩm p thuộc một danh mục lá c(p); mỗi danh mục có thể có một danh mục cha π(c). Gọi B(u) là tập hành vi của khách u; mỗi hành vi b gồm sản phẩm p(b), loại hành vi, trọng số v(b) và thời điểm t(b).
+
+@@ SUA Hành vi được ghi vào bảng UserBehaviors tại bốn điểm trong Backend.API.
+Hành vi được ghi vào bảng UserBehaviors tại năm điểm trong Backend.API, với trọng số tăng dần theo mức độ cam kết của hành động (Bảng 5.1).
+@@ BANG Bảng 5.1: Các loại hành vi và trọng số
+| Hành vi | Trọng số v(b) | Thời điểm ghi nhận | Vị trí trong mã nguồn |
+| Xem | 1 | Khách đã đăng nhập mở trang chi tiết sản phẩm | ProductsController.GhiNhanXem |
+| Tìm kiếm | 1 | Khách tìm theo từ khoá (không tính gợi ý khi đang gõ), ghi cho 5 kết quả đầu của trang 1 | ProductsController.GetAll |
+| Thêm vào giỏ | 2 | Khách bấm thêm vào giỏ trên web hoặc ứng dụng; mỗi sản phẩm tối đa một lần mỗi ngày | ProductsController.GhiNhanGioHang |
+| Đánh giá | 2 | Khách gửi đánh giá thành công | ReviewsController.Create |
+| Mua | 3 | Đơn hàng được tạo thành công, ghi cho từng sản phẩm trong đơn | OrdersController.Create |
+
+@@ SUA So với bản thảo bài báo ban đầu, trọng số của hành vi tìm kiếm
+So với bản thảo bài báo ban đầu, trọng số của hành vi tìm kiếm được hạ từ 1,5 xuống 1, vì một lượt tìm kiếm ghi cho tới năm sản phẩm cùng lúc; nếu giữ 1,5 thì một lần gõ từ khoá sẽ nặng hơn cả một lần mua. Hành vi thêm vào giỏ được bổ sung với trọng số 2, ngang hành vi đánh giá: khách đã chọn sản phẩm vào giỏ thể hiện ý định mua rõ hơn một lượt xem nhưng chưa chắc chắn như một đơn hàng. Giỏ hàng lưu ở phía WebClient và ứng dụng nên hai nơi này phải báo cho API qua POST /api/products/{id}/gio-hang.
+
+@@ SUA Việc chỉ ghi tìm kiếm cho năm kết quả đầu
+Việc chỉ ghi tìm kiếm cho năm kết quả đầu, bỏ qua các lời gọi gợi ý nhanh khi khách đang gõ (tham số ghiNhan=false) và chỉ ghi hành vi thêm vào giỏ một lần mỗi ngày giúp giảm nhiễu: nếu không lọc, mỗi ký tự khách gõ hay mỗi lần bấm tăng số lượng sẽ sinh ra một loạt hành vi giả.
+
+--- 5.5 Thuật toán ---
+@@ SUA Mỗi hành vi được giảm trọng số theo tuổi của nó.
+Mỗi hành vi được giảm trọng số theo tuổi của nó. Với Δt(b) là số ngày từ lúc phát sinh hành vi đến hiện tại và H = 60 ngày là thời gian bán rã, trọng số hiệu dụng là:
+@@ SUA Như vậy một lượt mua cách đây 60 ngày chỉ còn tương đương 1,5 điểm
+Một lượt mua cách đây 60 ngày chỉ còn 1,5 điểm, cách đây 120 ngày còn 0,75 điểm. Mức quan tâm của khách với danh mục c bằng tổng trọng số hiệu dụng của các hành vi trên sản phẩm thuộc c, cộng thêm một nửa trọng số của các hành vi ở danh mục con của c:
+@@ SUA Việc lan truyền lên danh mục cha giúp hệ thống gợi ý được các sản phẩm
+Lan truyền lên danh mục cha giúp hệ thống gợi ý được các sản phẩm “anh em”: khách quan tâm máy đo đường huyết thì que thử đường huyết, nằm ở danh mục lá khác nhưng cùng cha, vẫn có điểm. Mức quan tâm của sản phẩm p lấy giá trị lớn hơn giữa mức quan tâm của danh mục lá và một nửa mức quan tâm của danh mục cha:
+@@ SAU q(p) = max( Q(c(p)), 0,5 × Q(π(c(p))) )
+### 5.5.2. Độ tương đồng giữa các sản phẩm
+Thành phần lọc cộng tác dùng ma trận tương tác giữa khách và sản phẩm. Mỗi ô là r(u, i) = ln(1 + Σ v(b)), lấy tổng trọng số mọi hành vi của khách u trên sản phẩm i; hàm logarit làm giảm ảnh hưởng của việc một khách xem đi xem lại một sản phẩm nhiều lần. Độ tương đồng giữa hai sản phẩm i và j là cosine giữa hai cột của ma trận [16]:
+$$ sim(i, j) = Σ_u r(u, i) · r(u, j) / ( √Σ_u r(u, i)² · √Σ_u r(u, j)² )
+Hai sản phẩm có độ tương đồng cao khi được cùng một nhóm khách quan tâm, kể cả khi chúng thuộc hai nhánh danh mục khác nhau. Mỗi sản phẩm chỉ giữ 30 láng giềng có độ tương đồng lớn nhất. Ma trận được tính trên toàn bộ bảng UserBehaviors và giữ trong bộ nhớ đệm 10 phút, vì quan hệ giữa các sản phẩm thay đổi chậm hơn nhiều so với tần suất khách mở trang. Điểm lọc cộng tác của ứng viên p với khách u là tổng độ tương đồng giữa p và các sản phẩm j khách đã tương tác, nhân với w(u, j) là tổng trọng số hiệu dụng các hành vi của khách trên j:
+$$ cf(u, p) = Σ_j sim(p, j) · w(u, j)
+@@ SUA 5.5.2. Lọc ứng viên
+5.5.3. Lọc ứng viên
+@@ SUA Tập ứng viên C(u) chỉ gồm sản phẩm đang kinh doanh
+Tập ứng viên C(u) gồm sản phẩm đang kinh doanh, còn hàng (hoặc chưa có bản ghi tồn kho), chưa hết hạn sử dụng và có ít nhất một tín hiệu cá nhân, tức q(p) > 0 hoặc cf(u, p) > 0. Những sản phẩm khách đã mua và sản phẩm khách đang xem ở trang chi tiết bị loại khỏi tập ứng viên.
+@@ SUA Khác với bản thảo ban đầu, sản phẩm khách mới chỉ xem vẫn được giữ lại.
+Khác với bản thảo ban đầu, sản phẩm khách mới chỉ xem vẫn được giữ lại. Khách thường xem đi xem lại một sản phẩm vài lần trước khi quyết định mua; nếu loại ngay sau lần xem đầu, hệ thống bỏ qua chính sản phẩm khách đang cân nhắc. Mục 5.7 cho thấy thay đổi này ảnh hưởng rất lớn đến kết quả.
+@@ SUA 5.5.3. Hàm chấm điểm
+5.5.4. Hàm chấm điểm
+@@ SUA Điểm của mỗi ứng viên là tổ hợp tuyến tính của ba thành phần
+Điểm của mỗi ứng viên là tổ hợp tuyến tính của bốn thành phần đã chuẩn hoá về đoạn [0, 1]: mức quan tâm so với danh mục được quan tâm nhiều nhất, điểm lọc cộng tác so với ứng viên có điểm lọc cộng tác lớn nhất, điểm đánh giá trung bình r(p) trên thang 5 và số lượng đã bán s(p) (không tính đơn huỷ) so với sản phẩm bán chạy nhất:
+@@ SUA S(u, p) = 0,60 × q(p) / max Q  +  0,25 × r(p) / 5  +  0,15 × s(p) / max s
+S(u, p) = 0,60 × q(p) / max Q  +  0,30 × cf(u, p) / max cf  +  0,0625 × r(p) / 5  +  0,0375 × s(p) / max s
+@@ SUA Thành phần quan tâm thể hiện sở thích riêng của khách
+Hai thành phần đầu thể hiện sở thích riêng của khách, hai thành phần sau là tín hiệu chung về chất lượng và độ tin cậy của sản phẩm. Trọng số của hai thành phần sau được giữ nhỏ (tổng 0,1) để chúng chỉ phân định thứ tự giữa các sản phẩm có mức phù hợp gần nhau; tỷ lệ giữa thành phần danh mục và thành phần lọc cộng tác được chọn theo phân tích độ nhạy ở mục 5.7.5. Các trọng số nằm trong record ThamSoGoiY của Backend.API.
+@@ SUA 5.5.4. Xử lý khởi đầu lạnh và bù danh sách
+5.5.5. Xử lý khởi đầu lạnh và bù danh sách
+@@ SUA Nếu khách chưa đăng nhập hoặc chưa có hành vi nào
+Khởi đầu lạnh phía khách: nếu khách chưa đăng nhập hoặc chưa có hành vi nào, hệ thống trả về K sản phẩm bán chạy nhất, sắp theo số lượng bán rồi đến điểm đánh giá. Khi khách mới có một vài hành vi, cả hai thành phần cá nhân đều hoạt động ngay: chỉ một lượt xem đã cho biết danh mục quan tâm và cho cả danh sách láng giềng của sản phẩm vừa xem.
+Khởi đầu lạnh phía sản phẩm: sản phẩm mới lên kệ chưa có tương tác nào nên không có trong ma trận độ tương đồng và cf(u, p) luôn bằng 0. Nếu giữ nguyên công thức, sản phẩm mới luôn thua sản phẩm cũ cùng danh mục 0,30 điểm. Vì vậy với sản phẩm chưa có trong ma trận, trọng số của thành phần lọc cộng tác được dồn sang thành phần danh mục (0,60 + 0,30 = 0,90); sản phẩm mới khi đó cạnh tranh ngang hàng với sản phẩm cũ cùng danh mục.
+Bù danh sách: nếu số ứng viên có tín hiệu cá nhân ít hơn K, chẳng hạn khách đã mua gần hết sản phẩm trong nhóm quan tâm, phần còn thiếu được bù bằng sản phẩm bán chạy chưa có trong danh sách, nên khối gợi ý không bao giờ rỗng.
+@@ SUA 5.5.5. Mã giả và mô hình xử lý
+5.5.6. Mã giả và mô hình xử lý
+@@ BANG Bảng 5.2: Mã giả thuật toán gợi ý Top-K
+| {m=0}Thuật toán GOIY_TOPK |
+| {m=1}Đầu vào: khách u, số lượng K, sản phẩm đang xem p0 (có thể rỗng) |
+| {m=2}Đầu ra: danh sách L gồm K sản phẩm |
+| {m=3}BoQua ← { p(b) : b ∈ B(u), b là hành vi Mua } ∪ { p0 } |
+| {m=4}nếu B(u) = ∅ thì trả về BanChay(K, BoQua) |
+| {m=5}Q ← bảng rỗng; W ← bảng rỗng |
+| {m=6}với mỗi b ∈ B(u): |
+| {m=7}w ← v(b) × 0,5^(Δt(b) / 60) |
+| {m=8}Q[c(p(b))] ← Q[c(p(b))] + w;  W[p(b)] ← W[p(b)] + w |
+| {m=9}nếu c(p(b)) có cha thì Q[π(c(p(b)))] ← Q[π(c(p(b)))] + 0,5 × w |
+| {m=5}SIM ← ma trận độ tương đồng (lấy từ bộ nhớ đệm, hết hạn thì tính lại) |
+| {m=6}với mỗi j ∈ W, với mỗi (p, s) ∈ SIM[j]:  CF[p] ← CF[p] + s × W[j] |
+| {m=10}UngVien ← { p ∈ P : đang bán, còn hàng, còn hạn, p ∉ BoQua } |
+| {m=11}với mỗi p ∈ UngVien: |
+| {m=12}q ← max(Q[c(p)], 0,5 × Q[π(c(p))]) |
+| {m=12}nếu p ∉ SIM thì (a, b) ← (0,90; 0) ngược lại (a, b) ← (0,60; 0,30) |
+| {m=13}nếu q > 0 hoặc CF[p] > 0 thì S[p] ← a·q/max Q + b·CF[p]/max CF + 0,0625·r(p)/5 + 0,0375·s(p)/max s |
+| {m=14}L ← K sản phẩm có S cao nhất |
+| {m=15}nếu L có ít hơn K phần tử thì bổ sung BanChay(K − số phần tử của L, BoQua ∪ L) vào L |
+| {m=16}GhiNhatKy(u, L)   // mỗi cặp (u, p) tối đa 1 lần/ngày |
+| {m=17}trả về L |
+@@ SUA Hình 5.1 tóm tắt các bước xử lý của mô-đun.
+Hai nhánh tính toán theo nội dung và theo hành vi cộng đồng chạy độc lập rồi gặp nhau ở bước chấm điểm (Hình 5.1).
+@@ ANH Hình 5.1: Mô hình xử lý của mô-đun gợi ý Top-K | docs/so-do/cap-nhat/g-mo-hinh-goi-y.png | 11
+@@ SUA 5.5.6. Độ phức tạp
+5.5.7. Độ phức tạp
+@@ SUA Gọi m là số hành vi của khách và n là số sản phẩm.
+Gọi m là số hành vi của khách, n là số sản phẩm và N = 30 là số láng giềng giữ lại. Bước xây hồ sơ duyệt m hành vi, chi phí O(m). Bước cộng điểm lọc cộng tác duyệt tối đa m sản phẩm đã tương tác, mỗi sản phẩm N láng giềng, chi phí O(m·N). Bước chấm điểm duyệt tối đa n ứng viên, chi phí O(n), và bước sắp xếp tốn O(n log n). Tổng chi phí cho mỗi lượt gợi ý là O(m·N + n log n). Riêng việc dựng ma trận độ tương đồng tốn O(Σ_u |I(u)|²) với I(u) là tập sản phẩm khách u đã tương tác, nhưng chỉ chạy khi bộ nhớ đệm hết hạn, tối đa mỗi 10 phút một lần. Với vài trăm sản phẩm, thuật toán đủ nhanh để tính trực tiếp mỗi lần khách mở trang; số đo thực tế nằm ở mục 5.7.6.
+
+@@ SUA Cần lưu ý chỉ số này là thước đo quy kết
+Chỉ số này là thước đo quy kết: nó cho biết sản phẩm đã từng được gợi ý trước khi khách mua, chứ chưa chứng minh khách mua vì được gợi ý. Muốn đo tác động nhân quả cần thử nghiệm A/B, được đề xuất ở phần hướng phát triển.
+
+--- 5.7 Thực nghiệm ---
+@@ SUA Dữ liệu thật được lấy từ script Database/CreateDatabase.sql
+Dữ liệu thật là cơ sở dữ liệu WebsiteTrangThietBiYTe của hệ thống tại thời điểm thực nghiệm (ngày 06/11/2026), với các thống kê chính ở Bảng 5.3.
+@@ BANG Bảng 5.3: Thống kê dữ liệu thật của hệ thống
+| Đại lượng | Giá trị |
+| Số sản phẩm | 80 (đều đang kinh doanh) |
+| Số danh mục | 26, trong đó 20 danh mục lá có sản phẩm, 5 danh mục gốc |
+| Số tài khoản có hành vi | 9 |
+| Số hành vi | 285 (Xem 184, Tìm kiếm 53, Đánh giá 21, Mua 27) |
+| Số đơn hàng | 79 (60 đã giao) |
+| Số đánh giá | 29 |
+| Số bản ghi nhật ký gợi ý | 361 |
+@@ SUA Dữ liệu này đủ để chạy và kiểm tra chức năng nhưng quá nhỏ
+Dữ liệu này đủ để chạy và kiểm tra chức năng nhưng quá nhỏ để đánh giá thống kê: chỉ có 3 khách có lịch sử trước lần mua cuối để làm phép thử giữ lại một lần mua. Vì vậy thực nghiệm chính dùng dữ liệu mô phỏng có kiểm soát. Dữ liệu mô phỏng dùng đúng 80 sản phẩm, cây danh mục, điểm đánh giá và số lượng bán thật của hệ thống; chỉ phần hành vi khách hàng được sinh theo kịch bản.
+@@ SUA Mỗi lần chạy sinh 300 khách.
+Mỗi lần chạy sinh 300 khách. Mỗi khách có một danh mục quan tâm cũ với 4 đến 10 hành vi trong khoảng 60 đến 180 ngày trước, và một danh mục quan tâm hiện tại với 2 đến 5 hành vi trong 20 ngày gần nhất; 35% khách đổi sang danh mục mới, số còn lại giữ nguyên danh mục cũ. Mỗi khách có thêm 1 đến 4 hành vi nhiễu ở danh mục ngẫu nhiên. Tỷ lệ các loại hành vi là 55% xem, 22% tìm kiếm, 10% thêm vào giỏ, 6% đánh giá và 7% mua. Ma trận độ tương đồng được dựng từ lịch sử của cả 300 khách, không chứa sản phẩm đáp án.
+@@ SUA Nhóm xét hai kịch bản chọn sản phẩm mua.
+Ba kịch bản chọn sản phẩm mua tiếp theo được xét. Ở kịch bản 1 và 2, sản phẩm khách mua tiếp theo nằm trong danh mục hiện tại với xác suất 65% và ở một danh mục anh em cùng cha với xác suất 35%; kịch bản 1 chọn đều trong danh mục, kịch bản 2 chọn có trọng số 1 + 2·s(p)/max s + r(p)/5, phản ánh xu hướng ưu tiên sản phẩm được mua nhiều và đánh giá tốt. Kịch bản 3 bổ sung quan hệ mua kèm: mỗi sản phẩm có hai sản phẩm bổ trợ thuộc nhóm thiết bị gốc khác; khi khách thêm vào giỏ hoặc mua một sản phẩm, với xác suất 60% khách xem hoặc mua kèm một sản phẩm bổ trợ của nó, và một nửa số đáp án là sản phẩm bổ trợ của sản phẩm khách đang quan tâm, phần còn lại sinh như kịch bản 2. Đây là giả định của người thiết kế thực nghiệm, mô phỏng thói quen mua thiết bị kèm vật tư; kịch bản này cho biết lọc cộng tác đóng góp được bao nhiêu khi quan hệ mua kèm thật sự tồn tại. Mỗi kịch bản chạy với 5 hạt giống ngẫu nhiên, kết quả lấy trung bình.
+@@ SUA Nhóm dùng phương pháp đánh giá ngoại tuyến.
+Thực nghiệm dùng phương pháp đánh giá ngoại tuyến. Với dữ liệu thật, mỗi khách được giữ lại lần mua cuối cùng làm đáp án, chỉ đưa các hành vi trước thời điểm đặt đơn đó vào thuật toán, và ma trận độ tương đồng cũng chỉ dùng hành vi trước mốc này. Với dữ liệu mô phỏng, đáp án là sản phẩm khách mua tiếp theo. Chương trình thực nghiệm là một dự án C# riêng (ThucNghiemGoiY) gọi trực tiếp các hàm tĩnh RecommendationService.XepHang và TinhDoTuongDong của Backend.API, nên kết quả phản ánh đúng mã nguồn đang chạy chứ không qua một bản cài đặt lại.
+@@ SUA Ba chỉ số được dùng. HR@K bằng tỷ lệ khách
+Ba chỉ số được dùng. HR@K bằng tỷ lệ khách có sản phẩm đáp án nằm trong K gợi ý. Precision@K bằng số sản phẩm đúng chia cho K; vì mỗi khách chỉ có một đáp án nên Precision@K = HR@K / K. NDCG@K tính thêm vị trí của sản phẩm đúng: đáp án ở vị trí i được tính 1/log2(i + 1) điểm rồi chuẩn hoá về [0, 1] [7]. Độ phủ@6 là tỷ lệ sản phẩm của cửa hàng xuất hiện trong ít nhất một danh sách 6 gợi ý.
+@@ SUA Thuật toán được so sánh với sáu phương án.
+Cài đặt hiện tại được so sánh với tám phương án. Hai phương án đối chứng là gợi ý ngẫu nhiên và gợi ý sản phẩm bán chạy. Phương án thứ ba là phiên bản trong bản thảo bài báo ban đầu: cộng trọng số hành vi theo danh mục, không suy giảm, không lan truyền, loại mọi sản phẩm đã tương tác, khách mới nhận sản phẩm có điểm đánh giá cao nhất. Hai phương án Content-Based chỉ dùng mức quan tâm theo danh mục, một với bộ trọng số cũ 0,60/0,25/0,15 của phiên bản trước, một với bộ trọng số 0,90/0,0625/0,0375. Phương án Item-Based CF thuần chỉ dùng điểm lọc cộng tác. Hai phương án cuối là cài đặt hiện tại bỏ suy giảm thời gian hoặc bỏ lan truyền lên danh mục cha.
+
+@@ BANG Bảng 5.4: Kết quả trên dữ liệu mô phỏng, kịch bản 1
+| Phương án | HR@4 | NDCG@4 | HR@6 | NDCG@6 | HR@10 | NDCG@10 |
+| Ngẫu nhiên | 0,051 | 0,035 | 0,081 | 0,046 | 0,130 | 0,061 |
+| Bán chạy | 0,042 | 0,026 | 0,094 | 0,045 | 0,140 | 0,060 |
+| Phiên bản bản thảo ban đầu | 0,114 | 0,082 | 0,132 | 0,089 | 0,158 | 0,097 |
+| Content-Based, trọng số cũ 0,60/0,25/0,15 | 0,569 | 0,433 | 0,655 | 0,466 | 0,742 | 0,493 |
+| Content-Based, trọng số 0,90/0,0625/0,0375 | 0,608 | 0,455 | 0,699 | 0,490 | 0,809 | 0,524 |
+| Item-Based CF thuần | 0,541 | 0,419 | 0,611 | 0,446 | 0,678 | 0,467 |
+| Kết hợp, bỏ suy giảm thời gian | 0,525 | 0,380 | 0,621 | 0,415 | 0,756 | 0,458 |
+| Kết hợp, bỏ lan truyền danh mục cha | 0,552 | 0,430 | 0,619 | 0,456 | 0,687 | 0,477 |
+| **Kết hợp (cài đặt hiện tại)** | 0,594 | 0,451 | 0,695 | 0,489 | 0,796 | 0,520 |
+@@ BANG Bảng 5.5: Kết quả trên dữ liệu mô phỏng, kịch bản 2
+| Phương án | HR@4 | NDCG@4 | HR@6 | NDCG@6 | HR@10 | NDCG@10 |
+| Ngẫu nhiên | 0,047 | 0,030 | 0,069 | 0,039 | 0,114 | 0,052 |
+| Bán chạy | 0,070 | 0,044 | 0,135 | 0,068 | 0,189 | 0,085 |
+| Phiên bản bản thảo ban đầu | 0,107 | 0,081 | 0,124 | 0,087 | 0,149 | 0,095 |
+| Content-Based, trọng số cũ 0,60/0,25/0,15 | 0,611 | 0,483 | 0,682 | 0,509 | 0,758 | 0,533 |
+| Content-Based, trọng số 0,90/0,0625/0,0375 | 0,650 | 0,506 | 0,725 | 0,534 | 0,827 | 0,565 |
+| Item-Based CF thuần | 0,536 | 0,419 | 0,603 | 0,444 | 0,677 | 0,468 |
+| Kết hợp, bỏ suy giảm thời gian | 0,539 | 0,386 | 0,644 | 0,426 | 0,763 | 0,463 |
+| Kết hợp, bỏ lan truyền danh mục cha | 0,574 | 0,450 | 0,631 | 0,472 | 0,692 | 0,491 |
+| **Kết hợp (cài đặt hiện tại)** | 0,616 | 0,472 | 0,711 | 0,507 | 0,806 | 0,537 |
+@@ SAU Bảng 5.5: Kết quả trên dữ liệu mô phỏng, kịch bản 2
+!BANG Bảng ?kb3: Kết quả trên dữ liệu mô phỏng, kịch bản 3 (có quan hệ mua kèm giữa các nhóm thiết bị) || mau=Bảng 5.5
+| Phương án | HR@4 | NDCG@4 | HR@6 | NDCG@6 | HR@10 | NDCG@10 |
+| Ngẫu nhiên | 0,048 | 0,030 | 0,077 | 0,041 | 0,124 | 0,055 |
+| Bán chạy | 0,043 | 0,027 | 0,081 | 0,041 | 0,124 | 0,054 |
+| Phiên bản bản thảo ban đầu | 0,073 | 0,053 | 0,101 | 0,063 | 0,134 | 0,073 |
+| Content-Based, trọng số cũ 0,60/0,25/0,15 | 0,301 | 0,234 | 0,344 | 0,250 | 0,394 | 0,265 |
+| Content-Based, trọng số 0,90/0,0625/0,0375 | 0,319 | 0,246 | 0,369 | 0,265 | 0,426 | 0,282 |
+| Item-Based CF thuần | 0,373 | 0,274 | 0,452 | 0,303 | 0,571 | 0,340 |
+| Kết hợp, bỏ suy giảm thời gian | 0,298 | 0,214 | 0,354 | 0,234 | 0,454 | 0,265 |
+| Kết hợp, bỏ lan truyền danh mục cha | 0,339 | 0,258 | 0,396 | 0,279 | 0,486 | 0,307 |
+| **Kết hợp (cài đặt hiện tại)** | 0,333 | 0,255 | 0,393 | 0,277 | 0,481 | 0,305 |
+@@ SUA Bảng 5.4: Kết quả trên dữ liệu mô phỏng, kịch bản 1
+Bảng 5.4: Kết quả trên dữ liệu mô phỏng, kịch bản 1 (chọn đều trong danh mục)
+@@ SUA Bảng 5.5: Kết quả trên dữ liệu mô phỏng, kịch bản 2
+Bảng 5.5: Kết quả trên dữ liệu mô phỏng, kịch bản 2 (ưu tiên sản phẩm bán chạy, đánh giá tốt)
+@@ SUA Hình 5.3 so sánh HR@K của các phương án ở kịch bản 2.
+Độ phủ@6 của các phương án dựa trên hành vi đều trên 0,94, riêng gợi ý bán chạy chỉ phủ khoảng 9% số sản phẩm vì mọi khách nhận gần như cùng một danh sách. Cài đặt hiện tại phủ 99,5% đến 99,7% sản phẩm, cao hơn Content-Based (94,3% đến 94,8%) nhờ thành phần lọc cộng tác đưa được sản phẩm của các danh mục khác vào danh sách. Trên cả ba kịch bản, các phương án dựa trên hành vi đều cách xa nhóm đối chứng, còn thứ tự giữa Content-Based và lọc cộng tác đảo chiều ở kịch bản 3 (Hình 5.3).
+@@ ANH Hình 5.3: So sánh HR@K giữa các phương án trên kịch bản 2 | docs/thuc-nghiem/hinh-so-sanh-hr6.png | 16
+@@ SUA Hình 5.3: So sánh HR@K giữa các phương án trên kịch bản 2
+Hình 5.3: HR@6 của các phương án chính trên ba kịch bản
+@@ SUA Trên dữ liệu thật, với 2 trường hợp thử
+Trên dữ liệu thật chỉ có 3 trường hợp thử, nên mỗi lần trúng hay trượt làm HR thay đổi 0,333. Cài đặt hiện tại trúng 1 trên 3 trường hợp ở K = 6; phiên bản bản thảo ban đầu trúng 2 trên 3; gợi ý ngẫu nhiên và bán chạy không trúng trường hợp nào. Với cỡ mẫu này, khác biệt giữa các phương án không có ý nghĩa thống kê; con số chỉ cho thấy toàn bộ quy trình chạy được trên dữ liệu thật.
+@@ SAU Trên dữ liệu thật chỉ có 3 trường hợp thử
+### 5.7.4. Khả năng xử lý khởi đầu lạnh
+Khởi đầu lạnh phía khách được kiểm tra bằng cách chỉ giữ m hành vi gần nhất của mỗi khách ở kịch bản 3, còn ma trận độ tương đồng giữ nguyên. Khi m = 0, mọi phương án đều rơi về danh sách bán chạy nên có cùng HR@6 = 0,081. Chỉ cần một hành vi, HR@6 của cài đặt hiện tại đã lên 0,349, gấp hơn bốn lần danh sách bán chạy; từ m = 2 trở đi, kết quả gần như không đổi so với khi dùng toàn bộ lịch sử.
+!BANG Bảng ?khachmoi: HR@6 theo số hành vi gần nhất được giữ lại của mỗi khách (kịch bản 3) || mau=Bảng 5.7
+| Số hành vi giữ lại | Bán chạy | Content-Based | Item-Based CF thuần | Kết hợp |
+| 0 | 0,081 | 0,081 | 0,081 | 0,081 |
+| 1 | 0,081 | 0,332 | 0,373 | 0,349 |
+| 2 | 0,081 | 0,355 | 0,415 | 0,381 |
+| 3 | 0,081 | 0,362 | 0,440 | 0,378 |
+| 5 | 0,081 | 0,372 | 0,453 | 0,389 |
+| Toàn bộ | 0,081 | 0,369 | 0,452 | 0,393 |
+!HINH docs/thuc-nghiem/hinh-khach-moi.png | 15 | Hình ?hinhkhachmoi: HR@6 theo số hành vi của khách (kịch bản 3)
+Khởi đầu lạnh phía sản phẩm được kiểm tra bằng cách chọn ngẫu nhiên 20% sản phẩm làm “sản phẩm mới”: mọi tương tác với các sản phẩm này bị xoá khỏi dữ liệu, rồi chỉ đánh giá những khách có đáp án là sản phẩm mới (303 trường hợp qua 5 lần chạy). Lọc cộng tác thuần không thể tự đưa sản phẩm mới vào danh sách; giá trị 0,300 của phương án này có được là nhờ cơ chế dồn trọng số sang thành phần danh mục. Cài đặt hiện tại đạt HR@6 = 0,356, nhỉnh hơn Content-Based (0,345), tức sản phẩm mới không bị thiệt so với sản phẩm cũ.
+!BANG Bảng ?spmoi: Kết quả trên các đáp án là sản phẩm chưa có tương tác (kịch bản 3) || mau=Bảng 5.7
+| Phương án | HR@6 | HR@10 |
+| Bán chạy | 0,071 | 0,135 |
+| Content-Based | 0,345 | 0,401 |
+| Item-Based CF thuần | 0,300 | 0,337 |
+| Kết hợp (cài đặt hiện tại) | 0,356 | 0,420 |
+@@ SUA 5.7.4. Phân tích độ nhạy tham số
+5.7.5. Phân tích độ nhạy tham số
+@@ SUA Ở kết quả trên, biến thể chỉ dùng mức quan tâm cho HR cao hơn
+Tỷ lệ giữa thành phần danh mục và thành phần lọc cộng tác được khảo sát bằng cách giữ tổng của hai trọng số là 0,9 (phần 0,1 còn lại chia cho đánh giá và bán chạy theo tỷ lệ 0,0625 : 0,0375), rồi tăng dần trọng số lọc cộng tác β từ 0 đến 0,9 (Bảng 5.6, Hình 5.4).
+@@ BANG Bảng 5.6: Ảnh hưởng của bộ trọng số đến chất lượng gợi ý
+| Trọng số (danh mục; CF) | KB1 HR@6 | KB2 HR@6 | KB3 HR@6 | KB3 NDCG@6 | HR@6 trung bình |
+| (0,9; 0,0) | 0,699 | 0,725 | 0,369 | 0,265 | 0,598 |
+| (0,8; 0,1) | 0,701 | 0,721 | 0,370 | 0,268 | 0,597 |
+| (0,7; 0,2) | 0,697 | 0,716 | 0,385 | 0,275 | 0,599 |
+| **(0,6; 0,3)** | 0,695 | 0,711 | 0,393 | 0,277 | **0,600** |
+| (0,5; 0,4) | 0,685 | 0,691 | 0,407 | 0,284 | 0,594 |
+| (0,4; 0,5) | 0,668 | 0,674 | 0,420 | 0,291 | 0,587 |
+| (0,3; 0,6) | 0,655 | 0,657 | 0,436 | 0,297 | 0,583 |
+| (0,2; 0,7) | 0,642 | 0,642 | 0,448 | 0,302 | 0,577 |
+| (0,1; 0,8) | 0,623 | 0,625 | 0,455 | 0,304 | 0,568 |
+| (0,0; 0,9) | 0,611 | 0,603 | 0,452 | 0,303 | 0,555 |
+@@ SUA Bảng 5.6: Ảnh hưởng của bộ trọng số đến chất lượng gợi ý
+Bảng 5.6: Ảnh hưởng của tỷ lệ trọng số danh mục và lọc cộng tác
+@@ ANH Hình 5.4: HR@K theo trọng số của thành phần quan tâm | docs/thuc-nghiem/hinh-do-nhay-cf.png | 15
+@@ SUA Hình 5.4: HR@K theo trọng số của thành phần quan tâm
+Hình 5.4: HR@6 theo trọng số của thành phần lọc cộng tác
+@@ SUA Nhóm cũng thay đổi thời gian bán rã H trên kịch bản 2 với K = 6.
+Thời gian bán rã H được thay đổi trên kịch bản 2 và kịch bản 3 với K = 6, các trọng số giữ như cài đặt hiện tại (Bảng 5.7, Hình 5.5).
+@@ BANG Bảng 5.7: Ảnh hưởng của thời gian bán rã
+| Thời gian bán rã H | KB2 HR@6 | KB2 NDCG@6 | KB3 HR@6 | KB3 NDCG@6 |
+| 15 ngày | 0,746 | 0,531 | 0,418 | 0,290 |
+| 30 ngày | 0,731 | 0,527 | 0,403 | 0,287 |
+| 60 ngày | 0,711 | 0,507 | 0,393 | 0,277 |
+| 120 ngày | 0,673 | 0,469 | 0,370 | 0,255 |
+| Không suy giảm | 0,644 | 0,426 | 0,354 | 0,234 |
+@@ SUA Bảng 5.7: Ảnh hưởng của thời gian bán rã
+Bảng 5.7: Ảnh hưởng của thời gian bán rã (K = 6)
+@@ ANH Hình 5.5: HR@6 và NDCG@6 theo thời gian bán rã | docs/thuc-nghiem/hinh-ban-ra.png | 15
+@@ SUA 5.7.5. Thời gian phản hồi
+5.7.6. Thời gian phản hồi
+@@ SUA Nhóm đo thời gian phản hồi của API trên máy phát triển
+Thời gian phản hồi được đo trên máy phát triển (AMD Ryzen 7 H 255, 8 nhân 16 luồng, RAM 32 GB, Windows 11, SQL Server 2022 Express cùng máy), Backend.API chạy trên cơ sở dữ liệu kiểm thử có 385 hành vi. Mỗi API được gọi 5 lần khởi động rồi đo 100 lần từ phía client qua HTTP (script docs/thuc-nghiem/do-thoi-gian.ps1).
+@@ BANG Bảng 5.8: Thời gian phản hồi của API gợi ý (mili giây)
+| API | Trung bình | Trung vị | P95 | Lớn nhất |
+| Gợi ý trang chủ, K = 6, khách có 39 hành vi | 28,5 | 24,8 | 47,2 | 49,9 |
+| Gợi ý trang chủ, K = 6, khách có 207 hành vi | 31,5 | 25,1 | 47,6 | 249,2 |
+| Gợi ý trang chủ, K = 10 | 29,7 | 24,8 | 47,6 | 89,4 |
+| Gợi ý trang chi tiết, K = 4 | 29,4 | 25,0 | 46,9 | 62,5 |
+| Đối chứng: danh sách 12 sản phẩm | 17,5 | 13,8 | 34,6 | 41,8 |
+@@ SUA Thời gian gợi ý khoảng 30 ms, gấp chưa tới hai lần
+Thời gian gợi ý khoảng 30 ms (trung vị khoảng 25 ms), gấp chưa tới hai lần API lấy danh sách sản phẩm thông thường, và gần như không đổi khi số hành vi của khách tăng từ 39 lên 207. Phần lớn thời gian nằm ở các truy vấn cơ sở dữ liệu (hành vi của khách, tổng số lượng bán, ứng viên) và thao tác ghi nhật ký; ma trận độ tương đồng chỉ được dựng lại khi bộ nhớ đệm hết hạn nên không xuất hiện trong phần lớn lượt gọi. Giá trị lớn nhất 249,2 ms là một lượt đơn lẻ, P95 vẫn dưới 48 ms.
+@@ SUA 5.7.6. Thảo luận
+5.7.7. Thảo luận
+@@ SUA Thứ nhất, cách tiếp cận dựa trên hành vi vượt xa
+Thứ nhất, các phương án dựa trên hành vi vượt xa hai phương án đối chứng. Ở kịch bản 2 với K = 6, cài đặt hiện tại đạt HR@6 = 0,711 trong khi gợi ý bán chạy chỉ đạt 0,135 và ngẫu nhiên đạt 0,069. Điều này hợp lý vì cửa hàng có 20 nhóm thiết bị khác nhau; sản phẩm bán chạy của nhóm này không có ý nghĩa với khách đang cần nhóm khác.
+@@ SUA Thứ hai, phiên bản trong bản thảo ban đầu chỉ đạt HR@6 = 0,097
+Thứ hai, phiên bản trong bản thảo ban đầu chỉ đạt HR@6 từ 0,101 đến 0,132, gần mức ngẫu nhiên. Nguyên nhân chính là phiên bản đó loại mọi sản phẩm khách đã tương tác, kể cả sản phẩm mới xem. Mỗi danh mục lá chỉ có 2 đến 11 sản phẩm, nên sau vài lượt xem gần như không còn ứng viên nào trong nhóm khách quan tâm. Chỉ loại sản phẩm đã mua là thay đổi quan trọng nhất khi chuyển từ bản thảo sang cài đặt thật.
+@@ SUA Thứ ba, cả hai thành phần mới đều có ích.
+Thứ ba, suy giảm theo thời gian và lan truyền lên danh mục cha đều có ích trong cả ba kịch bản. Ở kịch bản 2, bỏ suy giảm làm HR@6 giảm từ 0,711 xuống 0,644, vì hồ sơ bị các hành vi cũ chi phối khi khách đã chuyển sang nhu cầu khác; bỏ lan truyền làm HR@6 giảm xuống 0,631, vì hệ thống không còn gợi ý được sản phẩm ở danh mục anh em.
+@@ SUA Thứ tư, bộ trọng số hiện tại 0,60/0,25/0,15 chưa tối ưu.
+Thứ tư, đóng góp của lọc cộng tác phụ thuộc vào việc hành vi có chứa quan hệ mua kèm hay không. Ở kịch bản 1 và 2, nơi khách chỉ mua trong danh mục đang quan tâm, Content-Based đã nắm gần hết tín hiệu nên thêm lọc cộng tác làm HR@6 giảm nhẹ (từ 0,699 xuống 0,695 và từ 0,725 xuống 0,711). Ở kịch bản 3, lọc cộng tác thuần đạt HR@6 = 0,452, cao hơn hẳn Content-Based (0,369), vì chỉ nó nhận ra được sản phẩm bổ trợ thuộc nhóm thiết bị khác. Không có bộ trọng số nào tốt nhất ở cả ba kịch bản; bộ (0,60; 0,30) cho HR@6 trung bình cao nhất (0,600), chỉ thua Content-Based tối đa 0,014 ở kịch bản 2 nhưng hơn 0,024 ở kịch bản 3, và tăng độ phủ từ khoảng 94% lên hơn 99%. Đây là lý do bộ trọng số này được chọn cho hệ thống. So với bộ trọng số cũ 0,60/0,25/0,15 của phiên bản trước, cài đặt hiện tại tăng HR@6 ở cả ba kịch bản (0,655 lên 0,695; 0,682 lên 0,711; 0,344 lên 0,393).
+@@ SUA Thứ năm, thời gian bán rã ngắn hơn cho kết quả tốt hơn
+Thứ năm, thời gian bán rã ngắn hơn cho kết quả tốt hơn trên dữ liệu mô phỏng, nhưng điều này phụ thuộc vào giả định khách đổi nhu cầu trong vòng 20 ngày. Thiết bị y tế có chu kỳ mua rất khác nhau: vật tư tiêu hao được mua lại sau vài tuần, máy móc thì vài năm. Vì vậy giá trị 60 ngày được giữ lại và sẽ hiệu chỉnh khi có dữ liệu thật.
+Thứ sáu, cơ chế dồn trọng số cho sản phẩm chưa có tương tác là cần thiết. Ở lần chạy đầu tiên, khi chưa có cơ chế này, HR@6 của cài đặt hiện tại trên các đáp án là sản phẩm mới chỉ đạt 0,200 do sản phẩm mới luôn thiếu điểm lọc cộng tác; sau khi bổ sung, con số tăng lên 0,356.
+@@ SUA Cuối cùng, chỉ số trên Dashboard của dữ liệu mẫu hiện là 1 trên 237
+Cuối cùng, chỉ số bán nhờ gợi ý trên Dashboard của dữ liệu mẫu còn rất thấp (1 sản phẩm). Con số này chưa nói lên chất lượng gợi ý: phần lớn đơn mẫu được tạo trước ngày bắt đầu ghi nhật ký (26/09/2026) và tập trung ở một tài khoản demo không có hành vi. Chỉ số chỉ có ý nghĩa khi hệ thống chạy với khách thật trong một khoảng thời gian đủ dài.
+@@ SUA 5.7.7. Hạn chế của thực nghiệm
+5.7.8. Hạn chế của thực nghiệm
+@@ SUA Thực nghiệm có ba hạn chế cần nói rõ.
+Thực nghiệm có ba hạn chế. Một là dữ liệu thật quá ít nên kết luận chủ yếu dựa trên mô phỏng, mà mô phỏng phản ánh giả định của người thiết kế kịch bản, đặc biệt là quan hệ mua kèm ở kịch bản 3; các con số tuyệt đối vì thế chỉ nên dùng để so sánh tương đối giữa các phương án, không nên so với hệ thống khác. Hai là đánh giá ngoại tuyến không đo được việc khách có bị thuyết phục mua bởi gợi ý hay không. Ba là ma trận độ tương đồng trong mô phỏng được dựng từ 300 khách; với cửa hàng thật ở giai đoạn đầu, số khách ít hơn nên thành phần lọc cộng tác sẽ yếu hơn trong vài tháng đầu, và phần lớn điểm khi đó do thành phần danh mục đảm nhận.
+
+@@ SUA Mô-đun được đưa vào ba vị trí.
+Mô-đun được đưa vào ba vị trí. Trang chủ WebClient gọi API top-k với K = 6 và hiển thị khối “Gợi ý dành cho bạn” khi khách đã đăng nhập (Hình 5.6). Trang chi tiết gọi API recommendations với K = 4, loại sản phẩm đang xem; khách vãng lai nhận danh sách bán chạy. Dashboard của WebAdmin hiển thị số hành vi đã ghi và số sản phẩm bán nhờ gợi ý (Hình 5.7). Ứng dụng di động dùng cùng API top-k cho khối gợi ý ở trang chủ.
+@@ SUA Tài khoản trong Hình trên có lịch sử chủ yếu ở nhóm thiết bị chẩn đoán
+Tài khoản khachhang1@gmail.com có lịch sử chủ yếu ở nhóm thiết bị chẩn đoán (máy đo huyết áp, nhiệt kế); các sản phẩm được gợi ý tập trung ở nhóm này, những sản phẩm khách đã mua không xuất hiện lại.
+@@ SUA Chương 5 đã trình bày phương pháp gợi ý Top-K kết hợp hồ sơ quan tâm
+Chương 5 đã trình bày phương pháp gợi ý Top-K lai giữa lọc theo nội dung và lọc cộng tác theo sản phẩm: hồ sơ quan tâm theo danh mục có suy giảm thời gian và lan truyền theo cây danh mục, cộng với độ tương đồng cosine giữa các sản phẩm, điểm đánh giá và độ bán chạy; kèm cách xử lý khởi đầu lạnh cho khách mới và sản phẩm mới, và cơ chế ghi nhật ký để đo hiệu quả trong vận hành. Thực nghiệm trên ba kịch bản cho thấy phương pháp vượt rõ các phương án đối chứng, các thành phần đều có đóng góp, lọc cộng tác phát huy khi tồn tại quan hệ mua kèm giữa các nhóm thiết bị, và bộ trọng số 0,60/0,30/0,0625/0,0375 cho kết quả trung bình tốt nhất. Thời gian phản hồi khoảng 30 ms phù hợp để tính trực tiếp mỗi lần khách mở trang.

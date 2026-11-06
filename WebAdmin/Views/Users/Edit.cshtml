@@ -1,0 +1,4 @@
+@model WebAdmin.Models.TaiKhoanVM
+@{ ViewData["Title"] = "Sửa tài khoản"; }
+<h3 class="fw-bold text-primary mb-4"><i class="bi bi-pencil-square me-2"></i>Sửa tài khoản #@Model.UserId</h3>
+<partial name="_TaiKhoanForm" model="Model" />

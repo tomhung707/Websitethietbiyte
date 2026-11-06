@@ -1,0 +1,105 @@
+@startuml
+' Sơ đồ lớp mức phân tích, nhóm sản phẩm và đơn hàng (có lớp Notification)
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+hide circle
+hide empty methods
+hide empty fields
+class Category {
+  TenDanhMuc
+  MoTa
+}
+class Supplier {
+  TenNCC
+  NguoiLienHe
+  SDT, Email
+}
+class Promotion {
+  TenKM
+  PhanTramGiam
+  NgayBatDau, NgayKetThuc
+}
+class Product {
+  MaSP
+  TenSP
+  Gia
+  ThongSoKyThuat
+  HanSuDung
+  BaoHanhThang
+  TrangThai
+}
+class ChiNhanh {
+  TenChiNhanh
+  DiaChi, SDT
+  TrangThai
+}
+class Inventory {
+  SoLuongTon
+  SoLuongToiThieu
+}
+class LichSuNhapKho {
+  TenFile
+  CheDo
+  SoDongTonKho
+  NgayNhap
+}
+class User <<tham chiếu>>
+class Order {
+  NgayDat
+  TrangThai
+  TongTien, SoTienGiam
+  PhuongThucThanhToan
+  PhuongThucGiaoHang
+  XuatHoaDon, TenNguoiMuaHD
+  KyHieuHoaDon, SoHoaDon
+}
+class OrderDetail {
+  SoLuong
+  DonGia
+}
+class Review {
+  SoSao
+  NoiDung
+  DaDuyet
+  PhanHoi
+}
+class WarrantyRequest {
+  LoaiYeuCau
+  VanDeGapPhai
+  TrangThai
+  LyDoTuChoi
+}
+class Notification {
+  NotificationId
+  TieuDe
+  NoiDung
+  DaDoc
+  NgayTao
+}
+class WarrantyMedia {
+  FilePath
+  MediaType
+}
+Category "0..1" -- "*" Category : cha
+Category "1" -- "*" Product
+Supplier "1" -- "*" Product
+Promotion "*" -- "*" Product
+Product "1" -- "*" Inventory
+ChiNhanh "1" -- "*" Inventory
+ChiNhanh "1" -- "*" LichSuNhapKho
+User "1" -- "*" LichSuNhapKho
+ChiNhanh "0..1" -- "*" User
+ChiNhanh "0..1" -- "*" Order
+Promotion "0..1" -- "*" Order
+User "1" -- "*" Order
+User "1" -- "*" Review
+Product "1" -- "*" Review
+Order "1" *-- "1..*" OrderDetail
+Product "1" -- "*" OrderDetail
+OrderDetail "1" -- "*" WarrantyRequest
+WarrantyRequest "1" *-- "*" WarrantyMedia
+User "1" -- "*" Notification
+Order "0..1" -- "*" Notification
+@enduml

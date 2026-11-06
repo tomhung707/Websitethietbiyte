@@ -1,0 +1,48 @@
+@using Newtonsoft.Json.Linq
+@model List<JObject>
+@{
+    ViewData["Title"] = "Thông báo";
+    var soChuaDoc = Model.Count(n => !n.Value<bool>("daDoc"));
+}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+            <h3 class="fw-bold text-dark mb-0"><i class="bi bi-bell text-primary me-2"></i>Thông báo</h3>
+            @if (soChuaDoc > 0)
+            {
+                <form asp-action="DocHet" method="post">
+                    <button type="submit" class="btn btn-outline-primary rounded-pill btn-sm px-3"><i class="bi bi-check2-all me-1"></i>Đánh dấu đã đọc tất cả (@soChuaDoc)</button>
+                </form>
+            }
+        </div>
+        @if (Model.Count == 0)
+        {
+            <div class="card border-0 shadow-sm rounded-4 p-5 text-center text-muted">
+                <i class="bi bi-bell-slash fs-1 mb-2"></i>
+                <div>Chưa có thông báo nào. Khi đơn hàng đổi trạng thái, thông báo sẽ hiện ở đây.</div>
+            </div>
+        }
+        else
+        {
+            <div class="list-group shadow-sm rounded-4 overflow-hidden">
+                @foreach (var n in Model)
+                {
+                    var daDoc = n.Value<bool>("daDoc");
+                    <a asp-action="Mo" asp-route-id="@n["notificationId"]" asp-route-orderId="@(n.Value<int?>("orderId"))"
+                       class="list-group-item list-group-item-action py-3 @(daDoc ? "" : "bg-primary-subtle")">
+                        <div class="d-flex justify-content-between gap-3">
+                            <div>
+                                <div class="fw-semibold @(daDoc ? "text-dark" : "text-primary")">
+                                    @if (!daDoc) { <span class="badge bg-danger rounded-pill me-1">Mới</span> }
+                                    @n["tieuDe"]
+                                </div>
+                                <div class="small text-muted mt-1">@n["noiDung"]</div>
+                            </div>
+                            <div class="small text-muted text-nowrap">@(n.Value<DateTime>("ngayTao").ToString("HH:mm dd/MM/yyyy"))</div>
+                        </div>
+                    </a>
+                }
+            </div>
+        }
+    </div>
+</div>

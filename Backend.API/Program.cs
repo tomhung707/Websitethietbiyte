@@ -52,6 +52,7 @@ builder.Services.AddMemoryCache();
 builder.Services.AddScoped<TokenService>();
 builder.Services.AddScoped<EmailService>();
 builder.Services.AddScoped<RecommendationService>();
+builder.Services.AddScoped<ThongBaoService>();
 builder.Services.AddScoped<CareService>();
 builder.Services.AddScoped<NhapKhoExcelService>();
 builder.Services.AddScoped<ChatService>();

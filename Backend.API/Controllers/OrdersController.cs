@@ -16,11 +16,13 @@ public class OrdersController : ControllerBase
     private readonly AppDbContext _db;
     private readonly ILogger<OrdersController> _logger;
     private readonly IConfiguration _config;
-    public OrdersController(AppDbContext db, ILogger<OrdersController> logger, IConfiguration config)
+    private readonly ThongBaoService _thongBao;
+    public OrdersController(AppDbContext db, ILogger<OrdersController> logger, IConfiguration config, ThongBaoService thongBao)
     {
         _db = db;
         _logger = logger;
         _config = config;
+        _thongBao = thongBao;
     }
     private int CurrentUserId => int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
     private string CurrentRole => User.FindFirst(ClaimTypes.Role)!.Value;
@@ -243,6 +245,7 @@ public class OrdersController : ControllerBase
         await _db.SaveChangesAsync();
         if (tx != null) await tx.CommitAsync();
         _logger.LogInformation($"[OrderCreated] Người dùng {CurrentUserId} đã tạo đơn hàng mới ID: {order.OrderId} - Tổng tiền: {order.TongTien}");
+        await _thongBao.BaoTrangThaiDonAsync(order);
         return CreatedAtAction(nameof(GetById), new { id = order.OrderId }, order);
     }
     // Nội dung hoá đơn GTGT của đơn đã giao (khách xem đơn của mình, nhân viên theo phạm vi chi nhánh)
@@ -296,6 +299,7 @@ public class OrdersController : ControllerBase
         await _db.SaveChangesAsync();
         if (tx != null) await tx.CommitAsync();
         _logger.LogWarning($"[OrderCancelled] Đơn hàng ID: {order.OrderId} đã bị hủy bởi người dùng {CurrentUserId}");
+        await _thongBao.BaoTrangThaiDonAsync(order, khachTuHuy: true);
         return Ok(order);
     }
     [HttpPut("{id}/trangthai")]
@@ -344,6 +348,8 @@ public class OrdersController : ControllerBase
         if (dto.NhanVienXuLyId.HasValue) order.NhanVienXuLyId = dto.NhanVienXuLyId;
         await _db.SaveChangesAsync();
         if (tx != null) await tx.CommitAsync();
+        // Báo cho khách qua chuông thông báo (web, app) và email
+        await _thongBao.BaoTrangThaiDonAsync(order);
         return Ok(order);
     }
 }

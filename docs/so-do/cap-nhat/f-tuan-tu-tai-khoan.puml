@@ -1,0 +1,51 @@
+@startuml
+' Sơ đồ tuần tự chức năng quản lý tài khoản người dùng (thêm, sửa, xoá, khoá)
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+autonumber
+hide footbox
+skinparam ParticipantBackgroundColor #F1F1F1
+skinparam ActorBackgroundColor #E2E2E2
+skinparam BoundaryBackgroundColor #E2E2E2
+skinparam ControlBackgroundColor #E2E2E2
+skinparam EntityBackgroundColor #E2E2E2
+actor "Quản trị viên" as QT
+boundary "MHNguoiDung" as MH
+control "UsersController" as C
+entity "User" as U
+entity "Order, Review,\nSupportTicket..." as LS
+QT -> MH : Nhập thông tin tài khoản mới
+MH -> C : POST /api/users
+alt Email trùng, vai trò hoặc chi nhánh sai
+  C --> MH : 400
+else Hợp lệ
+  C -> U : Tạo tài khoản, băm mật khẩu bằng BCrypt
+  C --> MH : 201
+end
+QT -> MH : Mở form sửa tài khoản
+MH -> C : GET /api/users/{id}
+C --> MH : Thông tin kèm RowVersion
+QT -> MH : Lưu thay đổi
+MH -> C : PUT /api/users/{id} (RowVersion)
+alt Người khác đã lưu trước
+  C --> MH : 409
+else Hợp lệ
+  C -> U : Cập nhật họ tên, SĐT, vai trò, chi nhánh
+  C --> MH : 200
+end
+QT -> MH : Nhấn "Xoá"
+MH -> C : DELETE /api/users/{id}
+C -> LS : Kiểm tra dữ liệu đã phát sinh
+alt Đã có đơn, đánh giá, phiếu hỗ trợ...
+  C --> MH : 400, đề nghị khoá tài khoản
+else Chưa phát sinh giao dịch
+  C -> U : Xoá tài khoản
+  C --> MH : 200
+end
+QT -> MH : Nhấn "Khoá" hoặc "Mở khoá"
+MH -> C : PUT /api/users/{id}/toggle-status
+C -> U : Đảo TrangThai (trừ tài khoản Admin)
+C --> MH : Trạng thái mới
+@enduml

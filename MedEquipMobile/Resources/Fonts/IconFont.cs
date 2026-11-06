@@ -17,4 +17,5 @@ public static class IconFont
     public const string ShieldCheck = "\U000F0565";
     public const string FileDocument = "\U000F09EE";
     public const string History = "\U000F02DA";
+    public const string Bell = "\U000F009A";
 }

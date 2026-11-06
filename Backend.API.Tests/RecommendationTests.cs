@@ -126,6 +126,40 @@ namespace Backend.API.Tests
         }
 
         [Fact]
+        public void DoTuongDong_TinhDungCongThucCosine()
+        {
+            // r = ln(1 + tổng trọng số); khách 1 tương tác SP1, SP2; khách 2 chỉ tương tác SP1
+            var sim = RecommendationService.TinhDoTuongDong(new[] { (1, 1, 1.0), (1, 2, 1.0), (2, 1, 1.0) }, 30);
+            var s12 = sim[1].Single(x => x.ProductId == 2).DoTuongDong;
+            var s21 = sim[2].Single(x => x.ProductId == 1).DoTuongDong;
+            Assert.Equal(1 / Math.Sqrt(2), s12, 6);
+            Assert.Equal(s12, s21, 9);
+        }
+
+        [Fact]
+        public async Task ItemBasedCF_GoiYSanPhamMuaKemThuocDanhMucKhac()
+        {
+            using var db = TaoDb();
+            // Khách 2 và 3 cùng mua máy đo huyết áp SP1 kèm khẩu trang SP5 (khác nhóm thiết bị gốc)
+            foreach (var u in new[] { 2, 3 }) { HanhVi(db, u, 1, BehaviorType.Mua, 3); HanhVi(db, u, 5, BehaviorType.Mua, 3); }
+            HanhVi(db, 1, 1, BehaviorType.Xem, 1); // khách 1 mới xem SP1
+            var kq = (await new RecommendationService(db).GetTopKForUserAsync(1, 5)).Select(p => p.ProductId).ToList();
+            Assert.Contains(5, kq);        // nhờ CF, dù khách chưa từng quan tâm nhóm vật tư
+            Assert.DoesNotContain(6, kq);  // sản phẩm cùng nhóm vật tư nhưng không ai mua kèm thì không được gợi ý
+        }
+
+        [Fact]
+        public async Task SanPhamMoiChuaCoTuongTac_VanDuocGoiYQuaDanhMuc()
+        {
+            using var db = TaoDb();
+            foreach (var u in new[] { 2, 3 }) { HanhVi(db, u, 1, BehaviorType.Mua, 3); HanhVi(db, u, 5, BehaviorType.Mua, 3); }
+            HanhVi(db, 1, 1, BehaviorType.Xem, 1);
+            // SP2..SP4 chưa có ai tương tác (không có điểm CF) nhưng cùng danh mục khách quan tâm
+            var kq = (await new RecommendationService(db).GetTopKForUserAsync(1, 3)).Select(p => p.ProductId).ToList();
+            Assert.Equal(new[] { 2, 3, 4 }, kq.OrderBy(x => x));
+        }
+
+        [Fact]
         public async Task NhatKyGoiY_MoiSanPhamChiGhiMotLanMoiNgay()
         {
             using var db = TaoDb();

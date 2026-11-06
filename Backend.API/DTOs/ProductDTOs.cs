@@ -49,6 +49,8 @@ public class ProductUpdateDto
     public int CategoryId { get; set; }
     public int SupplierId { get; set; }
     public bool TrangThai { get; set; }
+    // Giá trị RowVersion (base64) lúc mở form sửa; khác giá trị hiện tại nghĩa là người khác đã sửa trước
+    public string? RowVersion { get; set; }
 }
 public class ProductViewDto
 {

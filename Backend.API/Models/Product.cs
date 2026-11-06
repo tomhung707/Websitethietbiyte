@@ -28,4 +28,8 @@ public class Product
     public ICollection<Inventory> Inventories { get; set; } = new List<Inventory>();
     public ICollection<Review> Reviews { get; set; } = new List<Review>();
     public ICollection<ProductPromotion> ProductPromotions { get; set; } = new List<ProductPromotion>();
+
+    // Khoá lạc quan: SQL Server tự đổi giá trị mỗi lần dòng được cập nhật
+    [System.ComponentModel.DataAnnotations.Timestamp]
+    public byte[]? RowVersion { get; set; }
 }

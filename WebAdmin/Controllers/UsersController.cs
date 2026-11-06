@@ -12,6 +12,88 @@ public class UsersController : BaseAdminController
         ViewBag.ChiNhanh = (await _api.GetAsync<JObject>("api/chinhanh"))?["danhSach"]?.ToObject<List<JObject>>() ?? new List<JObject>();
         return View(users);
     }
+    // ===== Quản trị viên thêm, sửa, xoá tài khoản =====
+    private bool LaAdmin => HttpContext.Session.GetString("RoleName") == "Admin";
+
+    private async Task NapChiNhanhAsync()
+        => ViewBag.ChiNhanh = (await _api.GetAsync<JObject>("api/chinhanh"))?["danhSach"]?.ToObject<List<JObject>>() ?? new List<JObject>();
+
+    public async Task<IActionResult> Create()
+    {
+        if (!LaAdmin) { TempData["Loi"] = "Chỉ quản trị viên được thêm tài khoản."; return RedirectToAction(nameof(Index)); }
+        await NapChiNhanhAsync();
+        return View(new Models.TaiKhoanVM());
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(Models.TaiKhoanVM vm)
+    {
+        if (!LaAdmin) return RedirectToAction(nameof(Index));
+        if (string.IsNullOrWhiteSpace(vm.MatKhau)) ModelState.AddModelError(nameof(vm.MatKhau), "Mật khẩu là bắt buộc");
+        if (!ModelState.IsValid) { await NapChiNhanhAsync(); return View(vm); }
+        var (ok, loi, _) = await _api.PostAsync<JObject>("api/users", new
+        {
+            vm.HoTen, vm.Email, vm.SDT, vm.MatKhau, vm.RoleName,
+            ChiNhanhId = vm.RoleName == "KhachHang" ? null : vm.ChiNhanhId
+        });
+        if (!ok) { ViewBag.Loi = ApiClient.DocLoi(loi); await NapChiNhanhAsync(); return View(vm); }
+        TempData["Thanhcong"] = $"Đã tạo tài khoản {vm.Email}.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    public async Task<IActionResult> Edit(int id)
+    {
+        if (!LaAdmin) { TempData["Loi"] = "Chỉ quản trị viên được sửa tài khoản."; return RedirectToAction(nameof(Index)); }
+        var u = await _api.GetAsync<JObject>($"api/users/{id}");
+        if (u == null) return NotFound();
+        if (u.Value<string>("roleName") == "Admin") { TempData["Loi"] = "Không sửa tài khoản Admin tại đây."; return RedirectToAction(nameof(Index)); }
+        await NapChiNhanhAsync();
+        return View(new Models.TaiKhoanVM
+        {
+            UserId = id,
+            HoTen = u.Value<string>("hoTen") ?? "",
+            Email = u.Value<string>("email") ?? "",
+            SDT = u.Value<string>("sdt"),
+            RoleName = u.Value<string>("roleName") ?? "KhachHang",
+            ChiNhanhId = u.Value<int?>("chiNhanhId"),
+            RowVersion = u.Value<string>("rowVersion")
+        });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(int id, Models.TaiKhoanVM vm)
+    {
+        if (!LaAdmin) return RedirectToAction(nameof(Index));
+        ModelState.Remove(nameof(vm.Email));
+        ModelState.Remove(nameof(vm.MatKhau));
+        if (!string.IsNullOrEmpty(vm.MatKhau) && vm.MatKhau.Length < 6)
+            ModelState.AddModelError(nameof(vm.MatKhau), "Mật khẩu mới tối thiểu 6 ký tự");
+        if (!ModelState.IsValid) { await NapChiNhanhAsync(); return View(vm); }
+        var (ok, loi) = await _api.PutAsync($"api/users/{id}", new
+        {
+            vm.HoTen, vm.SDT, vm.RoleName,
+            ChiNhanhId = vm.RoleName == "KhachHang" ? null : vm.ChiNhanhId,
+            MatKhauMoi = string.IsNullOrEmpty(vm.MatKhau) ? null : vm.MatKhau,
+            vm.RowVersion
+        });
+        if (!ok) { ViewBag.Loi = ApiClient.DocLoi(loi); await NapChiNhanhAsync(); return View(vm); }
+        TempData["Thanhcong"] = $"Đã cập nhật tài khoản {vm.Email}.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(int id)
+    {
+        if (!LaAdmin) return RedirectToAction(nameof(Index));
+        var (ok, loi) = await _api.DeleteAsync($"api/users/{id}");
+        if (ok) TempData["Thanhcong"] = "Đã xoá tài khoản.";
+        else TempData["Loi"] = ApiClient.DocLoi(loi);
+        return RedirectToAction(nameof(Index));
+    }
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> GanChiNhanh(int id, int? chiNhanhId)

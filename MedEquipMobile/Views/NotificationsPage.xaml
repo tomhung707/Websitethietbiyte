@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:MedEquipMobile.Models"
+             xmlns:vm="clr-namespace:MedEquipMobile.ViewModels"
+             x:Class="MedEquipMobile.Views.NotificationsPage"
+             x:Name="TrangThongBao"
+             Title="Thông báo"
+             BackgroundColor="{StaticResource Background}">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Đọc hết" Command="{Binding MarkAllReadCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <RefreshView Command="{Binding LoadCommand}" IsRefreshing="{Binding IsBusy}">
+        <ScrollView>
+            <VerticalStackLayout Padding="16" Spacing="10">
+                <Border IsVisible="{Binding IsEmpty}" StrokeShape="RoundRectangle 18" Stroke="Transparent" BackgroundColor="White" Padding="24">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Chưa có thông báo" FontFamily="AppBold" FontSize="16" HorizontalTextAlignment="Center" TextColor="{StaticResource TextPrimary}" />
+                        <Label Text="Khi đơn hàng đổi trạng thái, thông báo sẽ hiện ở đây." FontSize="13" HorizontalTextAlignment="Center" TextColor="{StaticResource TextSecondary}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Items}" Spacing="10">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:NotificationItem">
+                            <Border StrokeShape="RoundRectangle 16" Stroke="#140E5E6F" BackgroundColor="{Binding NenThe}" Padding="14">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Source={x:Reference TrangThongBao}, Path=BindingContext.OpenCommand}" CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+                                <VerticalStackLayout Spacing="4">
+                                    <Label Text="{Binding TieuDe}" FontFamily="AppBold" FontSize="14" TextColor="{StaticResource Primary}" />
+                                    <Label Text="{Binding NoiDung}" FontSize="13" TextColor="{StaticResource TextPrimary}" />
+                                    <Label Text="{Binding NgayText}" FontSize="12" TextColor="{StaticResource TextSecondary}" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
+</ContentPage>

@@ -30,4 +30,8 @@ public class User
     public ChiNhanh? ChiNhanh { get; set; }
     
     public ICollection<UserAddress> UserAddresses { get; set; } = new List<UserAddress>();
+
+    // Khoá lạc quan cho thao tác quản trị viên sửa tài khoản
+    [System.ComponentModel.DataAnnotations.Timestamp]
+    public byte[]? RowVersion { get; set; }
 }

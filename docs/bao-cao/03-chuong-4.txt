@@ -1,0 +1,125 @@
+=== CHƯƠNG 4 ===
+@@ SUA Chương này trình bày thiết kế chi tiết của MedEquip
+Chương này trình bày thiết kế chi tiết của MedEquip, gồm kiến trúc tổng thể (Hình 4.1), sơ đồ lớp mức thiết kế, thiết kế từng chức năng, thiết kế cơ sở dữ liệu và giao diện.
+
+@@ SUA Ở mức thiết kế, các lớp được tổ chức theo tầng controller
+Ở mức thiết kế, các lớp được tổ chức theo ba tầng: controller nhận yêu cầu, lớp dịch vụ xử lý nghiệp vụ và AppDbContext truy cập dữ liệu. Nhóm lớp sản phẩm, đơn hàng, gợi ý, thông báo và tài khoản nằm ở Hình 4.2; nhóm lớp xác thực, bảo hành, hỗ trợ và chăm sóc khách hàng nằm ở Hình 4.3.
+@@ ANH Hình 4.2: Sơ đồ lớp mức thiết kế, nhóm sản phẩm, đơn hàng và gợi ý | docs/so-do/cap-nhat/h-lop-thiet-ke.png
+@@ SUA Hình 4.2: Sơ đồ lớp mức thiết kế, nhóm sản phẩm, đơn hàng và gợi ý
+Hình 4.2: Sơ đồ lớp mức thiết kế, nhóm sản phẩm, đơn hàng, gợi ý, thông báo và tài khoản
+@@ SUA Các controller không tự tính toán phức tạp mà gọi sang lớp dịch vụ.
+Các controller không tự tính toán phức tạp mà gọi sang lớp dịch vụ. Tham số của thuật toán gợi ý được gom trong record ThamSoGoiY, còn phần xếp hạng là hàm tĩnh XepHang không truy cập cơ sở dữ liệu, nên chương trình thực nghiệm ở Chương 5 gọi đúng hàm này. ThongBaoService soạn nội dung và tạo thông báo khi đơn đổi trạng thái; lớp tĩnh KhoaLacQuan dùng chung cho mọi thao tác sửa có kiểm tra RowVersion. Các quy định nghiệp vụ dùng chung như thời hạn đổi trả hay ngưỡng phân nhóm khách đặt trong các lớp tĩnh WarrantyPolicy và CustomerSegment.
+
+--- 4.3.1 e. Gợi ý ---
+@@ SUA Phần tính toán nằm trong RecommendationService; controller chỉ lấy mã
+Phần tính toán nằm trong RecommendationService; controller chỉ lấy mã người dùng từ token, gọi dịch vụ rồi ghi nhật ký. Ma trận độ tương đồng giữa các sản phẩm được tính từ toàn bộ bảng UserBehaviors và lưu trong bộ nhớ đệm 10 phút, nên phần lớn lượt gợi ý không phải tính lại ma trận. Chi tiết thuật toán nằm ở Chương 5.
+
+--- 4.3.1 f. Giỏ hàng ---
+@@ SUA Giỏ hàng nằm ở WebClient, chỉ khi đặt hàng mới gửi dữ liệu xuống API.
+Giỏ hàng nằm ở WebClient (ứng dụng di động giữ giỏ trên máy), chỉ khi đặt hàng mới gửi toàn bộ giỏ xuống API. Riêng thao tác thêm vào giỏ được báo cho API qua POST /api/products/{id}/gio-hang để ghi hành vi ThemGioHang phục vụ gợi ý. OrdersController kiểm tra và ghi đơn, chi tiết đơn, hành vi mua, tồn kho trong cùng một giao dịch. Trang thanh toán liệt kê các ưu đãi áp dụng được cho giỏ và chọn sẵn ưu đãi giảm nhiều tiền nhất; máy chủ tự tính lại số tiền giảm khi tạo đơn. Nếu khách yêu cầu, thông tin người mua được kiểm tra rồi lưu vào đơn để ghi lên hoá đơn.
+
+--- 4.3.1 l. Thông báo (mới) ---
+@@ SAU Hình 4.25: Sơ đồ tuần tự chức năng trợ lý tư vấn AI
+#### l. Chức năng thông báo trạng thái đơn hàng
+Thông báo được tạo ở phía máy chủ, ngay sau khi giao dịch cập nhật đơn đã ghi xong, nên khách không bao giờ nhận thông báo về một thay đổi bị huỷ giữa chừng. Email được gửi trong một tác vụ riêng, không chờ máy chủ SMTP; lỗi gửi email hay lỗi tạo thông báo chỉ được ghi log, không làm hỏng thao tác xử lý đơn. Website và ứng dụng hỏi số thông báo chưa đọc mỗi 30 giây; cách này thay cho dịch vụ đẩy như Firebase vốn cần tài khoản Google Cloud.
+!HINH docs/so-do/cap-nhat/j-ba-lop-thong-bao.png | 15 | Hình ?balopthongbao: Sơ đồ ba lớp chức năng thông báo trạng thái đơn hàng
+!HINH docs/so-do/cap-nhat/d-tuan-tu-thong-bao.png | 15 | Hình ?tuantuthongbao: Sơ đồ tuần tự chức năng xem thông báo trạng thái đơn hàng
+
+--- 4.3.2 c. Thiết bị: khoá lạc quan ---
+@@ SAU Ảnh được tải lên qua UploadsController trước
+Khi sửa sản phẩm, form giữ giá trị RowVersion đọc được lúc mở trang. API đặt giá trị này làm giá trị gốc của thực thể, nên câu lệnh UPDATE do EF Core sinh ra có thêm điều kiện RowVersion bằng giá trị cũ. Nếu trong lúc đó một nhân viên khác đã lưu, không dòng nào khớp điều kiện, EF Core báo DbUpdateConcurrencyException và API trả mã 409 kèm hướng dẫn tải lại trang (Hình ?tuantukhoa).
+@@ SAU Hình 4.31: Sơ đồ tuần tự chức năng quản lý thông tin thiết bị
+!HINH docs/so-do/cap-nhat/e-tuan-tu-khoa-lac-quan.png | 14 | Hình ?tuantukhoa: Sơ đồ tuần tự khoá lạc quan khi hai nhân viên cùng sửa một sản phẩm
+
+--- 4.3.2 e. Xử lý đơn ---
+@@ SUA API cập nhật trạng thái kiểm tra cả trạng thái hiện tại
+API cập nhật trạng thái kiểm tra cả trạng thái hiện tại và trạng thái mới để tránh mở lại đơn đã huỷ. Khi đơn chuyển sang Đã giao, API cấp ký hiệu hoá đơn, số hoá đơn tăng dần trong cùng ký hiệu và ngày lập. HoaDonService tách tiền chưa thuế và tiền thuế từ giá đã gồm thuế (5% cho hàng hoá, 8% cho phí giao hàng) để tổng hoá đơn luôn khớp số tiền khách đã trả. API GET /api/Orders/{id}/hoa-don trả nội dung để WebClient và WebAdmin hiển thị bản xem trước; hệ thống chưa kết nối hoá đơn điện tử nên bản này chưa có giá trị kê khai thuế. Sau khi lưu, OrdersController gọi ThongBaoService để báo trạng thái mới cho khách.
+@@ ANH Hình 4.35: Sơ đồ tuần tự chức năng xử lý đơn hàng | docs/so-do/cap-nhat/c-tuan-tu-xu-ly-don.png
+
+--- 4.3.2 k. Tài khoản ---
+@@ SUA API chỉ cho đảo trạng thái hoạt động, không xoá tài khoản
+Quản trị viên thêm tài khoản nhân viên hoặc khách hàng, sửa họ tên, số điện thoại, vai trò, chi nhánh và đặt lại mật khẩu. Thao tác sửa dùng khoá lạc quan giống như sửa sản phẩm. Tài khoản chỉ bị xoá khi chưa phát sinh đơn hàng, đánh giá, phiếu hỗ trợ hay lịch sử xử lý; tài khoản đã có giao dịch chỉ được khoá để giữ nguyên lịch sử.
+@@ ANH Hình 4.47: Sơ đồ tuần tự chức năng quản lý tài khoản người dùng | docs/so-do/cap-nhat/f-tuan-tu-tai-khoan.png
+
+--- 4.4.1 Mô hình quan hệ ---
+@@ SUA Cơ sở dữ liệu WebsiteTrangThietBiYTe gồm 26 bảng.
+Cơ sở dữ liệu WebsiteTrangThietBiYTe gồm 27 bảng với lược đồ quan hệ ở Bảng 4.2; thuộc tính in đậm là khoá chính, thuộc tính in nghiêng là khoá ngoại. Chức năng trợ lý tư vấn AI chỉ đọc dữ liệu từ các bảng sẵn có và không lưu hội thoại, nên không làm thay đổi lược đồ này.
+@@ SUA Users(UserId, HoTen, Email, SDT, PasswordHash
+Users(**UserId**, HoTen, Email, SDT, PasswordHash, DiaChi, AvatarUrl, TrangThai, NgayTao, __RoleId__, SoNhaTenDuong, __TinhId__, __PhuongXaId__, __ChiNhanhId__, RowVersion)
+@@ SUA Products(ProductId, TenSP, MoTa
+Products(**ProductId**, TenSP, MoTa, ThongSoKyThuat, Gia, HinhAnh, __CategoryId__, __SupplierId__, TrangThai, NgayTao, HuongDanSuDung, HanSuDung, BaoHanhThang, MaSP, RowVersion)
+@@ THEMDONG Bảng 4.2: Lược đồ quan hệ của cơ sở dữ liệu
+| Notifications | Notifications(**NotificationId**, __UserId__, __OrderId__, TieuDe, NoiDung, DaDoc, NgayTao) |
+
+--- 4.4.2 Sơ đồ ---
+@@ SAU Hình 4.54: Sơ đồ cơ sở dữ liệu nhóm người dùng, hành vi và chăm sóc khách hàng
+Bảng Notifications và hai cột RowVersion được bổ sung sau cùng nên được vẽ riêng (Hình ?csdlthongbao). Mỗi thông báo thuộc một khách và có thể gắn với một đơn hàng; bảng UserBehaviors có thêm loại hành vi ThemGioHang.
+!HINH docs/so-do/cap-nhat/i-csdl-thong-bao.png | 14 | Hình ?csdlthongbao: Sơ đồ cơ sở dữ liệu của bảng Notifications và các cột RowVersion
+
+--- 4.4.3 Đặc tả ---
+@@ THEMDONG Bảng 4.4: Bảng Users
+| RowVersion | ROWVERSION | Phiên bản dòng do SQL Server tự tăng mỗi lần cập nhật, dùng cho khoá lạc quan |
+@@ THEMDONG Bảng 4.10: Bảng Products
+| RowVersion | ROWVERSION | Phiên bản dòng do SQL Server tự tăng mỗi lần cập nhật, dùng cho khoá lạc quan |
+@@ SUA Xem, TimKiem, DanhGia hoặc Mua
+Xem, TimKiem, ThemGioHang, DanhGia hoặc Mua
+@@ SAU Bảng 4.28: Bảng LichSuNhapKho
+Bảng Notifications. Chức năng: thông báo trạng thái đơn hàng gửi tới khách, hiển thị ở chuông thông báo trên website và ứng dụng.
+!BANG Bảng ?bangthongbao: Bảng Notifications || mau=Bảng 4.28
+| Tên trường | Kiểu dữ liệu | Mô tả |
+| NotificationId | INT IDENTITY | Mã thông báo, khoá chính, tự tăng |
+| UserId | INT | Khoá ngoại tới Users, xoá theo khi xoá tài khoản |
+| OrderId | INT | Khoá ngoại tới Orders; cho phép rỗng với thông báo chung |
+| TieuDe | NVARCHAR(200) | Tiêu đề, ví dụ “Đơn hàng #94 đang được giao” |
+| NoiDung | NVARCHAR(1000) | Nội dung chi tiết |
+| DaDoc | BIT | Đã đọc hay chưa, mặc định 0 |
+| NgayTao | DATETIME2(7) | Thời điểm tạo thông báo |
+
+--- 4.5.1 Trang chủ: ảnh mới có chuông ---
+@@ ANH Hình 4.55: Giao diện trang chủ trên website bán hàng | docs/so-do/giao-dien/4-55-trang-chu.png
+@@ THEMDONG Bảng 4.29: Các điều khiển của giao diện trang chủ
+| 10 | Chuông thông báo | Icon Button, Dropdown | Xem thông báo trạng thái đơn hàng | Nhấp để mở 5 thông báo mới nhất | Số đỏ là số thông báo chưa đọc, tự cập nhật mỗi 30 giây |
+
+--- 4.5.1 n. Giao diện thông báo (mới) ---
+@@ SAU Bảng 4.37: Các điều khiển của giao diện trợ lý tư vấn AI
+#### n. Giao diện thông báo trạng thái đơn hàng
+!HINH docs/so-do/giao-dien/moi-wc-chuong-thong-bao.png | 15 | Hình ?gdchuong: Hộp thông báo mở từ chuông trên thanh menu
+!HINH docs/so-do/giao-dien/moi-wc-trang-thong-bao.png | 15 | Hình ?gdtrangthongbao: Giao diện trang Thông báo của khách
+**Ý nghĩa màn hình:** Khách theo dõi đơn hàng qua các thông báo được tạo mỗi khi đơn đổi trạng thái. Thông báo chưa đọc có nền xanh nhạt và nhãn “Mới”; bấm vào thông báo sẽ mở đúng đơn hàng liên quan. Khi có thông báo mới trong lúc khách đang mở trang, một hộp thông báo nhỏ hiện ở góc trên bên phải.
+**Ý nghĩa các điều khiển chính:**
+!BANG Bảng ?dkthongbao: Các điều khiển của giao diện thông báo || mau=Bảng 4.45
+| STT | Tên control | Loại control | Ý nghĩa | Hành vi khi thao tác | Kết quả/kiểm tra |
+| 1 | Chuông thông báo | Icon Button | Mở hộp 5 thông báo mới nhất | Nhấp vào biểu tượng chuông | Số trên chuông là số chưa đọc |
+| 2 | Dòng thông báo | List Item | Mở đơn hàng liên quan | Nhấp vào dòng | Gọi PUT /api/notifications/{id}/read rồi chuyển tới chi tiết đơn |
+| 3 | Nhãn Mới | Badge | Đánh dấu thông báo chưa đọc | Không thao tác | Mất đi khi thông báo đã đọc |
+| 4 | Liên kết Xem tất cả | Link | Mở trang Thông báo | Nhấp liên kết | Hiện 100 thông báo gần nhất |
+| 5 | Nút Đánh dấu đã đọc tất cả | Button | Xoá trạng thái chưa đọc | Nhấp nút | Gọi PUT /api/notifications/read-all, số trên chuông về 0 |
+| 6 | Hộp thông báo nổi | Toast | Báo có thông báo mới | Tự hiện, tự ẩn sau 6 giây | Chỉ hiện khi số chưa đọc tăng so với lần kiểm tra trước |
+
+--- 4.5.2 Ứng dụng di động ---
+@@ SUA Ứng dụng MedEquipMobile được chạy thử trên máy ảo Android.
+Ứng dụng MedEquipMobile được chạy thử trên máy ảo Android. Sáu màn hình chính gồm: trang chủ có ô tìm kiếm, cam kết mua sắm, danh mục và khối gợi ý; trang chi tiết với nút thêm vào giỏ; giỏ hàng với thông tin giao hàng và nút đặt hàng; danh sách đơn hàng; trung tâm bảo hành và đổi trả cho biết sản phẩm còn hạn; màn hình đăng nhập (Hình 4.68). Ứng dụng còn có các màn hình đăng ký, hồ sơ, chi tiết đơn, gửi yêu cầu kèm ảnh minh chứng, lịch sử yêu cầu, quy định bảo hành và màn hình Thông báo. Mục Thông báo nằm trong tab Tài khoản, có nhãn đỏ ghi số thông báo chưa đọc; khi ứng dụng đang mở, cứ 30 giây ứng dụng hỏi API một lần và hiện hộp thoại nếu có thông báo mới. Thanh điều hướng có các mục Trang chủ, Giỏ hàng, Đơn hàng và Tài khoản.
+
+--- 4.5.3 c. Quản lý thiết bị: cảnh báo xung đột ---
+@@ SAU Bảng 4.40: Các điều khiển của giao diện quản lý thiết bị
+!HINH docs/so-do/giao-dien/moi-wa-xung-dot-san-pham.png | 15 | Hình ?gdxungdot: Thông báo xung đột khi lưu sản phẩm đã được người khác sửa
+Khi nhân viên lưu form sửa sản phẩm trong lúc người khác đã lưu trước, trang sửa hiện lại với thông báo màu đỏ và giữ nguyên dữ liệu vừa nhập; dữ liệu của người lưu trước không bị ghi đè.
+
+--- 4.5.3 h. Quản lý tài khoản ---
+@@ ANH Hình 4.76: Giao diện quản lý tài khoản người dùng trên website quản trị | docs/so-do/giao-dien/4-76-tai-khoan.png
+@@ SUA Ý nghĩa màn hình: Danh sách tài khoản kèm vai trò, chi nhánh làm việc
+**Ý nghĩa màn hình:** Danh sách tài khoản kèm vai trò, chi nhánh làm việc và trạng thái. Quản trị viên thêm tài khoản, sửa, xoá, gán nhân viên vào chi nhánh, xem chi tiết và khoá, mở khoá tài khoản; nhân viên CSKH chỉ xem và khoá tài khoản khách hàng.
+@@ SUA Nút Khóa, Mở khóa
+Nút Khóa, Mở khóa (biểu tượng ổ khoá)
+@@ THEMDONG Bảng 4.45: Các điều khiển của giao diện quản lý tài khoản người dùng
+| 7 | Nút Thêm tài khoản | Button | Tạo tài khoản mới | Nhấp nút, điền form | Mở /Users/Create; email trùng hoặc mật khẩu dưới 6 ký tự bị từ chối |
+| 8 | Nút Sửa | Icon Button | Sửa thông tin, vai trò, chi nhánh | Nhấp biểu tượng bút chì | Mở /Users/Edit; người khác đã lưu trước thì báo xung đột |
+| 9 | Nút Xoá | Icon Button | Xoá tài khoản chưa có giao dịch | Nhấp và xác nhận | Gọi DELETE /api/users/{id}; tài khoản đã có đơn hàng bị từ chối |
+@@ SAU Bảng 4.45: Các điều khiển của giao diện quản lý tài khoản người dùng
+!HINH docs/so-do/giao-dien/moi-wa-them-tai-khoan.png | 15 | Hình ?gdthemtk: Giao diện thêm tài khoản trên website quản trị
+!HINH docs/so-do/giao-dien/moi-wa-sua-tai-khoan.png | 15 | Hình ?gdsuatk: Giao diện sửa tài khoản trên website quản trị
+Form thêm và form sửa dùng chung bố cục. Ô chi nhánh tự ẩn khi chọn vai trò Khách hàng. Ở form sửa, email là tên đăng nhập nên không đổi được; ô mật khẩu để trống nghĩa là giữ mật khẩu cũ.
+
+--- 4.6 ---
+@@ SUA Chương 4 đã trình bày kiến trúc ba lớp với một Web API dùng chung
+Chương 4 đã trình bày kiến trúc ba lớp với một Web API dùng chung, sơ đồ lớp mức thiết kế, thiết kế 25 chức năng bằng sơ đồ ba lớp và sơ đồ tuần tự, cơ sở dữ liệu 27 bảng và giao diện của ba ứng dụng. Phần thiết kế mô-đun gợi ý ở chương này chỉ dừng ở luồng gọi; cơ sở lý thuyết, thuật toán và đánh giá được trình bày riêng ở Chương 5.

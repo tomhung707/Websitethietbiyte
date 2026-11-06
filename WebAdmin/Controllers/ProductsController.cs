@@ -105,6 +105,7 @@ public class ProductsController : BaseAdminController
         var vm = new ProductVM
         {
             ProductId = p.Value<int>("productId"),
+            RowVersion = p.Value<string>("rowVersion"),
             MaSP = p.Value<string>("maSP"),
             TenSP = p.Value<string>("tenSP") ?? "",
             MoTa = p.Value<string>("moTa"),

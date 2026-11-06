@@ -1,0 +1,32 @@
+@startuml
+' Sơ đồ hoạt động nhận và xem thông báo trạng thái đơn hàng
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+skinparam ActivityBackgroundColor #F1F1F1
+|Nhân viên CSKH|
+start
+:Đổi trạng thái đơn hàng;
+|Hệ thống|
+:Kiểm tra và lưu trạng thái mới;
+:Tạo thông báo chưa đọc cho khách;
+:Gửi email cho khách (nếu đã cấu hình SMTP);
+|Khách hàng|
+:Mở website hoặc ứng dụng;
+|Hệ thống|
+repeat
+  :Mỗi 30 giây đếm thông báo chưa đọc;
+  if (Có thông báo mới?) then (có)
+    :Hiện số trên chuông,
+    bật hộp thông báo;
+  endif
+repeat while (Trang vẫn mở?) is (có)
+-> không;
+|Khách hàng|
+:Bấm vào thông báo;
+|Hệ thống|
+:Đánh dấu đã đọc;
+:Mở chi tiết đơn hàng liên quan;
+stop
+@enduml

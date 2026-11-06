@@ -483,3 +483,6 @@ $RECYCLE.BIN/
 
 # Cấu hình riêng từng máy (connection string...)
 appsettings.Local.json
+
+# Bản xem trước PDF khi sửa báo cáo
+docs/bao-cao/*.pdf

@@ -51,6 +51,9 @@ public static class MauiProgram
 		builder.Services.AddTransient<MedEquipMobile.ViewModels.OrderDetailViewModel>();
 		builder.Services.AddTransient<MedEquipMobile.Views.OrderDetailPage>();
 
+		builder.Services.AddTransient<MedEquipMobile.ViewModels.NotificationsViewModel>();
+		builder.Services.AddTransient<MedEquipMobile.Views.NotificationsPage>();
+
 		return builder.Build();
 	}
 }
