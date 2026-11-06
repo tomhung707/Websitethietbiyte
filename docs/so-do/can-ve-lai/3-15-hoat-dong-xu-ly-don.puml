@@ -5,6 +5,7 @@ skinparam defaultFontSize 16
 skinparam dpi 150
 skinparam shadowing false
 skinparam ActivityBackgroundColor #F1F1F1
+!pragma useVerticalIf on
 |Nhân viên|
 start
 :Mở "Đơn hàng" trên WebAdmin;
@@ -20,15 +21,14 @@ if (Đơn đang "Đã huỷ" hoặc "Đã giao"?) then (Có)
   stop
 else (Không)
 endif
-switch (Trạng thái mới?)
-case (Đã huỷ)
+if (Trạng thái mới là "Đã huỷ"?) then (Có)
   :Hoàn trả số lượng vào tồn kho;
-case (Đã giao)
+elseif (Trạng thái mới là "Đã giao"?) then (Có)
   :Ghi NgayGiaoThanhCong;
   :Đánh dấu đã thanh toán (COD),
   cấp số hoá đơn;
-case (Đã xác nhận, Đang giao)
-endswitch
+else (Đã xác nhận, Đang giao)
+endif
 :Lưu trạng thái và nhân viên xử lý;
 :Tạo thông báo cho khách,
 gửi email;

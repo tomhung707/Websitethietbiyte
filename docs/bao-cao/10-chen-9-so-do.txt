@@ -1,0 +1,9 @@
+@@ ANH Hình 3.6: Sơ đồ hoạt động nhận gợi ý Top-K | docs/so-do/can-ve-lai/3-6-hoat-dong-goi-y.png | 15.5
+@@ ANH Hình 3.7: Sơ đồ hoạt động quản lý giỏ hàng | docs/so-do/can-ve-lai/3-7-hoat-dong-gio-hang.png | 8.4
+@@ ANH Hình 3.15: Sơ đồ hoạt động xử lý đơn hàng | docs/so-do/can-ve-lai/3-15-hoat-dong-xu-ly-don.png | 10.2
+@@ ANH Hình 3.17: Sơ đồ hoạt động quản lý thông tin thiết bị | docs/so-do/can-ve-lai/3-17-hoat-dong-thiet-bi.png | 14
+@@ ANH Hình 3.25: Sơ đồ hoạt động quản lý tài khoản người dùng | docs/so-do/can-ve-lai/3-25-hoat-dong-tai-khoan.png | 12.8
+@@ ANH Hình 4.12: Sơ đồ ba lớp chức năng gợi ý Top-K | docs/so-do/can-ve-lai/4-12-ba-lop-goi-y.png | 7
+@@ ANH Hình 4.13: Sơ đồ tuần tự chức năng gợi ý Top-K | docs/so-do/can-ve-lai/4-13-tuan-tu-goi-y.png | 14.3
+@@ ANH Hình 4.37: Sơ đồ ba lớp chức năng xử lý đơn hàng | docs/so-do/can-ve-lai/4-37-ba-lop-xu-ly-don.png | 8.8
+@@ ANH Hình 4.49: Sơ đồ ba lớp chức năng quản lý tài khoản người dùng | docs/so-do/can-ve-lai/4-49-ba-lop-tai-khoan.png | 8.7
