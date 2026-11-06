@@ -1,0 +1,20 @@
+@@ SUA Về phạm vi, hệ thống phục vụ bán lẻ cho cá nhân, gia đình
+Về phạm vi, hệ thống phục vụ bán lẻ cho cá nhân, gia đình và phòng khám nhỏ; thanh toán trực tuyến dừng ở mức mô phỏng; giao hàng do cửa hàng tự cập nhật trạng thái; hoá đơn GTGT ở dạng bản xem trước. Đề tài thực hiện trong 12 tuần, từ ngày 17/08/2026 đến ngày 08/11/2026.
+@@ SUA Về thời gian, đề tài thực hiện trong 12 tuần
+Về thời gian, đề tài thực hiện trong 12 tuần, từ ngày 17/08/2026 đến ngày 08/11/2026 theo kế hoạch của Khoa.
+@@ SUA Đề tài được chia thành sáu giai đoạn trong 12 tuần.
+Đề tài được thực hiện trong 12 tuần, từ thứ Hai ngày 17/08/2026 đến Chủ nhật ngày 08/11/2026. Mỗi tuần có một nhóm công việc chính và kết thúc bằng một sản phẩm kiểm tra được, nhờ vậy tiến độ được theo dõi theo kết quả thay vì theo thời gian.
+@@ BANG Bảng 1.1: Kế hoạch thực hiện đề tài theo tuần
+| Tuần | Thời gian | Công việc chính | Kết quả |
+| 1 | 17/08 – 23/08/2026 | Khảo sát các cửa hàng thiết bị y tế, phỏng vấn nhân viên bán hàng và kho, thu thập biểu mẫu chứng từ | Kết quả khảo sát, danh sách biểu mẫu |
+| 2 | 24/08 – 30/08/2026 | Xác định yêu cầu chức năng và phi chức năng, chọn công nghệ, lập kế hoạch | Bảng yêu cầu, bản nháp Chương 1 và Chương 2 |
+| 3 | 31/08 – 06/09/2026 | Mô hình hoá nghiệp vụ: use case nghiệp vụ, đặc tả và sơ đồ hoạt động | Sơ đồ và đặc tả nghiệp vụ |
+| 4 | 07/09 – 13/09/2026 | Use case hệ thống, đặc tả use case, sơ đồ lớp mức phân tích | Bản nháp Chương 3 |
+| 5 | 14/09 – 20/09/2026 | Thiết kế kiến trúc và cơ sở dữ liệu, dựng khung bốn dự án, viết script tạo cơ sở dữ liệu và dữ liệu mẫu | Solution chạy được, cơ sở dữ liệu mẫu |
+| 6 | 21/09 – 27/09/2026 | Backend.API: xác thực JWT, OTP qua email, phân quyền, sản phẩm, danh mục, nhà cung cấp | Các API nền tảng, trang Swagger |
+| 7 | 28/09 – 04/10/2026 | Tồn kho theo chi nhánh, giỏ hàng, đặt hàng, khuyến mãi, hoá đơn GTGT trên WebClient | Luồng mua hàng chạy được trên website |
+| 8 | 05/10 – 11/10/2026 | WebAdmin: xử lý đơn, tồn kho, bảo hành và đổi trả, kiểm duyệt đánh giá, Dashboard | Website quản trị |
+| 9 | 12/10 – 18/10/2026 | Ứng dụng di động .NET MAUI, phiếu hỗ trợ, chăm sóc khách hàng, nhập tồn kho bằng Excel | Ứng dụng di động và phân hệ chăm sóc khách hàng |
+| 10 | 19/10 – 25/10/2026 | Mô-đun gợi ý Top-K, ghi nhận hành vi và nhật ký gợi ý, trợ lý tư vấn AI | Gợi ý trên web, app và chỉ số trên Dashboard |
+| 11 | 26/10 – 01/11/2026 | Item-Based CF, thông báo trạng thái đơn, khoá lạc quan, quản lý tài khoản; thực nghiệm Chương 5 | Chức năng hoàn chỉnh, số liệu thực nghiệm |
+| 12 | 02/11 – 08/11/2026 | Kiểm thử tự động và kiểm thử chức năng, sửa lỗi, hoàn thiện báo cáo và slide | Báo cáo, kết quả kiểm thử, bản trình bày |
