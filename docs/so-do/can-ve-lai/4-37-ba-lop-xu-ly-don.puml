@@ -1,0 +1,54 @@
+@startuml
+' Hình 4.37: Sơ đồ ba lớp chức năng xử lý đơn hàng (có thông báo)
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+hide circle
+hide empty members
+skinparam classAttributeIconSize 0
+class MHDonHangAdmin <<boundary>> {
+  +hienThiDanhSach()
+  +xemChiTiet(id)
+  +doiTrangThai()
+}
+class OrdersController <<control>> {
+  +GetAll()
+  +GetById(id)
+  +CapNhatTrangThai(id, dto)
+}
+class ThongBaoService <<control>> {
+  +BaoTrangThaiDonAsync(order)
+}
+class Order <<entity>> {
+  OrderId
+  UserId
+  TrangThai
+  TongTien
+  NgayDat
+}
+class OrderDetail <<entity>> {
+  OrderDetailId
+  OrderId
+  ProductId
+  SoLuong
+  DonGia
+}
+class Inventory <<entity>> {
+  ProductId
+  SoLuongTon
+  SoLuongToiThieu
+}
+class Notification <<entity>> {
+  UserId
+  OrderId
+  TieuDe
+  DaDoc
+}
+MHDonHangAdmin --> OrdersController : gửi yêu cầu
+OrdersController --> Order
+OrdersController --> OrderDetail
+OrdersController --> Inventory
+OrdersController --> ThongBaoService
+ThongBaoService --> Notification
+@enduml

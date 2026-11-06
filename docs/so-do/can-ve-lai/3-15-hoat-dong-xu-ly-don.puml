@@ -1,0 +1,38 @@
+@startuml
+' Hình 3.15: Sơ đồ hoạt động xử lý đơn hàng (có thông báo cho khách)
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+skinparam ActivityBackgroundColor #F1F1F1
+|Nhân viên|
+start
+:Mở "Đơn hàng" trên WebAdmin;
+|Hệ thống|
+:Trả danh sách đơn theo chi nhánh;
+|Nhân viên|
+:Chọn đơn, kiểm tra người nhận,
+địa chỉ, số điện thoại;
+:Chọn trạng thái mới;
+|Hệ thống|
+if (Đơn đang "Đã huỷ" hoặc "Đã giao"?) then (Có)
+  :Từ chối, không đổi trạng thái;
+  stop
+else (Không)
+endif
+switch (Trạng thái mới?)
+case (Đã huỷ)
+  :Hoàn trả số lượng vào tồn kho;
+case (Đã giao)
+  :Ghi NgayGiaoThanhCong;
+  :Đánh dấu đã thanh toán (COD),
+  cấp số hoá đơn;
+case (Đã xác nhận, Đang giao)
+endswitch
+:Lưu trạng thái và nhân viên xử lý;
+:Tạo thông báo cho khách,
+gửi email;
+|Nhân viên|
+:Thấy tiến trình đơn được cập nhật;
+stop
+@enduml

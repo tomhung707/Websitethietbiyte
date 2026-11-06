@@ -1,6 +1,6 @@
 ﻿# Kết quả kiểm thử chức năng qua API
 
-Chạy lúc 06/11/2026 16:26 trên CSDL kiểm thử, API http://localhost:7020.
+Chạy lúc 06/11/2026 19:00 trên CSDL kiểm thử, API http://localhost:7020.
 
 | Mã | Trường hợp | Kết quả mong đợi | Kết quả thực tế | Đánh giá |
 |---|---|---|---|---|
@@ -10,7 +10,7 @@ Chạy lúc 06/11/2026 16:26 trên CSDL kiểm thử, API http://localhost:7020.
 | TC04 | Đăng ký với OTP sai | Báo OTP không hợp lệ | Mã 400: Mã OTP không đúng hoặc đã hết hạn (sai quá 5 lần cần gửi lại mã mới) | Đạt |
 | TC05 | Gọi API gợi ý khi chưa đăng nhập | Từ chối, mã 401 | Mã 401 | Đạt |
 | TC06 | Gợi ý Top-K cho khách có lịch sử | Trả đúng 6 sản phẩm, không trùng | Mã 200, 6 sản phẩm, 6 sản phẩm khác nhau | Đạt |
-| TC07 | Gợi ý ở trang chi tiết cho khách vãng lai | Trả 4 sản phẩm bán chạy, không chứa sản phẩm đang xem | Mã 200, 4 sản phẩm, không chứa sản phẩm 1 | Đạt |
+| TC07 | Gợi ý ở trang chi tiết cho khách vãng lai | Trả 4 sản phẩm liên quan tới sản phẩm đang xem (quan tâm cùng hoặc cùng danh mục), không chứa chính nó | Mã 200, 4 sản phẩm, 1 sản phẩm cùng danh mục, không chứa sản phẩm 1 | Đạt |
 | TC08 | Đặt hàng chưa xác nhận chính chủ | Từ chối đặt hàng | Mã 400: Bạn phải xác nhận đây là thông tin chính chủ trước khi đặt hàng | Đạt |
 | TC09 | Đặt hàng sai địa giới | Báo lỗi địa chỉ | Mã 400: Xã/Phường không thuộc Tỉnh/Thành phố đã chọn | Đạt |
 | TC10 | Đặt vượt số lượng tồn | Báo không đủ hàng, nêu số còn lại | Mã 400: Sản phẩm Máy đo huyết áp bắp tay Omron HEM-7120 không đủ số lượng tại chi nhánh đã chọn. (Còn lại: 48) | Đạt |

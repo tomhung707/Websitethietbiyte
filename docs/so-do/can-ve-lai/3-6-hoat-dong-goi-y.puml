@@ -1,0 +1,45 @@
+@startuml
+' Hình 3.6: Sơ đồ hoạt động nhận gợi ý Top-K (có Item-Based CF)
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+skinparam ActivityBackgroundColor #F1F1F1
+|Khách hàng|
+start
+:Mở trang chủ hoặc trang chi tiết;
+|Hệ thống|
+if (Khách đã đăng nhập?) then (Chưa)
+  :Lấy K sản phẩm bán chạy;
+else (Rồi)
+  :Đọc lịch sử UserBehaviors của khách;
+  if (Có hành vi?) then (Không)
+    :Lấy K sản phẩm bán chạy;
+  else (Có)
+    fork
+      :Tính mức quan tâm từng danh mục
+      (suy giảm theo thời gian,
+      lan sang danh mục cha);
+    fork again
+      :Lấy ma trận độ tương đồng sản phẩm
+      (bộ nhớ đệm 10 phút),
+      tính điểm lọc cộng tác;
+    end fork
+    :Lọc ứng viên: đang bán, còn hàng, còn hạn,
+    chưa mua, không phải SP đang xem,
+    có điểm danh mục hoặc điểm CF;
+    :Chấm điểm 0,60 danh mục + 0,30 CF
+    + 0,0625 đánh giá + 0,0375 bán chạy,
+    lấy K điểm cao nhất;
+    if (Đủ K sản phẩm?) then (Chưa)
+      :Bù bằng sản phẩm bán chạy;
+    else (Đủ)
+    endif
+  endif
+  :Ghi RecommendationLogs
+  (mỗi cặp khách - sản phẩm 1 lần/ngày);
+endif
+|Khách hàng|
+:Xem khối gợi ý;
+stop
+@enduml

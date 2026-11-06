@@ -1,0 +1,21 @@
+@@ SUA Tại bước 2, nếu khách chưa đăng nhập hoặc chưa có hành vi nào, hệ thống hiển thị các sản phẩm bán chạy.
+Tại bước 2, nếu khách chưa đăng nhập hoặc chưa có hành vi nào, trang chủ hiển thị các sản phẩm bán chạy; ở trang chi tiết, khách chưa đăng nhập thấy các sản phẩm thường được quan tâm cùng sản phẩm đang xem.
+@@ SUA Khách chưa đăng nhập hoặc chưa có hành vi: trả K sản phẩm bán chạy.
+Khách chưa đăng nhập hoặc chưa có hành vi: trang chủ trả K sản phẩm bán chạy; trang chi tiết trả các sản phẩm thường được quan tâm cùng sản phẩm đang xem, thiếu thì lấy sản phẩm cùng danh mục. Không đủ K: bù bằng sản phẩm bán chạy. Sản phẩm mới chưa có tương tác: trọng số lọc cộng tác được dồn cho thành phần danh mục.
+@@ SUA Khởi đầu lạnh phía khách: nếu khách chưa đăng nhập hoặc chưa có hành vi nào
+Khởi đầu lạnh phía khách: nếu khách chưa đăng nhập hoặc chưa có hành vi nào, trang chủ hiển thị K sản phẩm bán chạy nhất, sắp theo số lượng bán rồi đến điểm đánh giá. Ở trang chi tiết, hệ thống không biết khách là ai nhưng biết khách đang xem sản phẩm nào, nên lấy các láng giềng của sản phẩm đó trong ma trận độ tương đồng, tức những sản phẩm thường được cùng một nhóm khách quan tâm; nếu chưa đủ K thì lấy thêm sản phẩm cùng danh mục, cuối cùng mới bù bằng sản phẩm bán chạy. Khi khách mới có một vài hành vi, cả hai thành phần cá nhân đều hoạt động ngay: chỉ một lượt xem đã cho biết danh mục quan tâm và cho cả danh sách láng giềng của sản phẩm vừa xem.
+@@ SUA Mô-đun được đưa vào bốn vị trí.
+Mô-đun được đưa vào bốn vị trí. Trang chủ WebClient gọi API top-k với K = 6 và hiển thị khối “Gợi ý dành cho bạn” khi khách đã đăng nhập. Trang chi tiết gọi API recommendations với K = 4, loại sản phẩm đang xem; khách vãng lai nhận các sản phẩm thường được quan tâm cùng sản phẩm đang xem. Dashboard của WebAdmin hiển thị số hành vi đã ghi và số sản phẩm bán nhờ gợi ý. Ứng dụng di động dùng cùng API top-k cho khối gợi ý ở trang chủ.
+@@ SUA Bộ kiểm thử Backend.API.Tests gồm 54 ca kiểm thử viết bằng xUnit
+Bộ kiểm thử Backend.API.Tests gồm 56 ca kiểm thử viết bằng xUnit, kiểm tra mô-đun gợi ý (gồm phần lọc cộng tác và gợi ý theo sản phẩm đang xem), phép tính tổng tiền, hoá đơn GTGT, thông báo trạng thái đơn, khoá lạc quan và các công cụ tra cứu của trợ lý tư vấn AI. Các ca dùng cơ sở dữ liệu trong bộ nhớ (EF Core InMemory) nên chạy độc lập với SQL Server. Khi chạy lệnh dotnet test ngày 06/11/2026, cả 56 ca đều đạt; 23 ca kiểm tra trực tiếp các quy tắc nghiệp vụ được trình bày chi tiết.
+@@ THEMDONG Bảng 6.4: Kết quả kiểm thử tự động
+| 22 | RecommendationTests | KhachVangLai_​GoiYTheoSanPhamDangXem_​UuTienSanPhamQuanTamCung | Khách chưa đăng nhập ở trang chi tiết nhận sản phẩm thường được quan tâm cùng trước, rồi sản phẩm cùng danh mục | Đạt |
+| 23 | RecommendationTests | KhachVangLai_​SanPhamChuaCoTuongTac_​GoiYCungDanhMuc | Sản phẩm đang xem chưa có tương tác thì gợi ý sản phẩm cùng danh mục | Đạt |
+@@ SUA Trả 4 sản phẩm bán chạy, không chứa sản phẩm đang xem
+Trả 4 sản phẩm liên quan tới sản phẩm đang xem (quan tâm cùng hoặc cùng danh mục), không chứa chính nó
+@@ SUA Mã 200, 4 sản phẩm, không chứa sản phẩm
+Mã 200, 4 sản phẩm, 1 sản phẩm cùng danh mục, không chứa sản phẩm 1
+@@ SUA Chương 6 đã trình bày môi trường, các bước cài đặt và kết quả kiểm thử.
+Chương 6 đã trình bày môi trường, các bước cài đặt và kết quả kiểm thử. Bộ kiểm thử tự động 56 ca đều đạt; 44 ca kiểm thử chức năng đều đạt, gồm ca đặt hàng đồng thời khi tồn kho chỉ còn 1, các ca thông báo trạng thái đơn, khoá lạc quan và quản lý tài khoản. Chất lượng câu trả lời do mô hình Claude sinh ra chỉ đánh giá được khi có khoá API thật nên chưa nằm trong phạm vi kiểm thử.
+@@ SUA Về kiểm thử, toàn bộ 54 ca kiểm thử tự động
+Về kiểm thử, toàn bộ 56 ca kiểm thử tự động và 44 ca kiểm thử chức năng đều đạt, kể cả ca đặt hàng đồng thời và ca hai nhân viên cùng sửa một sản phẩm.

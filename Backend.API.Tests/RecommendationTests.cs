@@ -160,6 +160,27 @@ namespace Backend.API.Tests
         }
 
         [Fact]
+        public async Task KhachVangLai_GoiYTheoSanPhamDangXem_UuTienSanPhamQuanTamCung()
+        {
+            using var db = TaoDb();
+            // Khách 2, 3 cùng quan tâm SP1 và SP5 (khác nhóm thiết bị)
+            foreach (var u in new[] { 2, 3 }) { HanhVi(db, u, 1, BehaviorType.Mua, 3); HanhVi(db, u, 5, BehaviorType.Xem, 1); }
+            var kq = (await new RecommendationService(db).GoiYTheoSanPhamAsync(1, 4)).Select(p => p.ProductId).ToList();
+            Assert.Equal(4, kq.Count);
+            Assert.Equal(5, kq[0]);                    // láng giềng đứng đầu
+            Assert.DoesNotContain(1, kq);              // không gợi ý chính sản phẩm đang xem
+            Assert.All(kq.Skip(1), p => Assert.InRange(p, 2, 4)); // phần còn lại cùng danh mục máy đo huyết áp
+        }
+
+        [Fact]
+        public async Task KhachVangLai_SanPhamChuaCoTuongTac_GoiYCungDanhMuc()
+        {
+            using var db = TaoDb();
+            var kq = (await new RecommendationService(db).GoiYTheoSanPhamAsync(6, 3)).Select(p => p.ProductId).ToList();
+            Assert.Equal(new[] { 5, 7, 8 }, kq.OrderBy(x => x));
+        }
+
+        [Fact]
         public async Task NhatKyGoiY_MoiSanPhamChiGhiMotLanMoiNgay()
         {
             using var db = TaoDb();

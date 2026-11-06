@@ -1,0 +1,42 @@
+@startuml
+' Hình 3.17: Sơ đồ hoạt động quản lý thông tin thiết bị (có kiểm tra xung đột khi sửa)
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+skinparam ActivityBackgroundColor #F1F1F1
+|Nhân viên|
+start
+:Mở "Sản phẩm" trên WebAdmin;
+:Chọn thêm, sửa hoặc xoá thiết bị;
+|Hệ thống|
+if (Xoá?) then (Có)
+  if (Đã có đơn hàng
+  hoặc đánh giá?) then (Có)
+    :Chuyển sang trạng thái ẩn;
+  else (Không)
+    :Xoá sản phẩm và dữ liệu kèm theo;
+  endif
+else (Không)
+  :Nhận tên, giá, danh mục, nhà cung cấp,
+  thông số, hướng dẫn, hạn dùng,
+  số tháng bảo hành, ảnh;
+  if (Giá hoặc tồn ban đầu âm?) then (Có)
+    :Báo lỗi dữ liệu;
+    stop
+  else (Không)
+  endif
+  if (Đang sửa và người khác
+  đã lưu trước?) then (Có)
+    :Báo xung đột, giữ dữ liệu
+    của người lưu trước;
+    stop
+  else (Không)
+  endif
+  :Lưu Products, tạo Inventory
+  khi thêm mới (ngưỡng tối thiểu 5);
+endif
+|Nhân viên|
+:Thấy danh sách được cập nhật;
+stop
+@enduml

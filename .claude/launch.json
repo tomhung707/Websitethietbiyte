@@ -4,7 +4,7 @@
     {
       "name": "api-kiemthu",
       "runtimeExecutable": "powershell",
-      "runtimeArgs": ["-NoProfile", "-Command", "dotnet build Backend.API -o $env:TEMP\\api_kiemthu -nologo -v q; if ($?) { $env:ASPNETCORE_ENVIRONMENT='Development'; $env:ConnectionStrings__DefaultConnection='Server=.\\SQLEXPRESS;Database=WebsiteTrangThietBiYTe_KiemThu;Trusted_Connection=True;TrustServerCertificate=True;'; $env:EmailSettings__SenderPassword=''; $env:Claude__ApiKey=''; dotnet $env:TEMP\\api_kiemthu\\Backend.API.dll --urls 'http://localhost:7020;http://localhost:7000' --contentRoot (Resolve-Path Backend.API).Path }"],
+      "runtimeArgs": ["-NoProfile", "-Command", "dotnet build Backend.API -o $env:TEMP\\api_kiemthu -nologo -v q; if ($?) { $env:ASPNETCORE_ENVIRONMENT='Development'; $env:ConnectionStrings__DefaultConnection='Server=.\\SQLEXPRESS;Database=WebsiteTrangThietBiYTe_KiemThu;Trusted_Connection=True;TrustServerCertificate=True;'; $env:EmailSettings__SenderPassword=''; $env:Claude__ApiKey=''; dotnet $env:TEMP\\api_kiemthu\\Backend.API.dll --urls 'http://localhost:7020' --contentRoot (Resolve-Path Backend.API).Path }"],
       "port": 7020,
       "autoPort": false
     },

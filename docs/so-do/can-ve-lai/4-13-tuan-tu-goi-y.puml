@@ -1,0 +1,42 @@
+@startuml
+' Hình 4.13: Sơ đồ tuần tự chức năng gợi ý Top-K (có Item-Based CF)
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+autonumber
+hide footbox
+skinparam ParticipantBackgroundColor #F1F1F1
+skinparam ActorBackgroundColor #E2E2E2
+skinparam BoundaryBackgroundColor #E2E2E2
+skinparam ControlBackgroundColor #E2E2E2
+skinparam EntityBackgroundColor #E2E2E2
+actor "Khách hàng" as KH
+boundary "MHTrangChu" as MH
+control "RecommendationController,\nRecommendationService" as C
+entity "UserBehavior" as B
+entity "Product" as P
+entity "RecommendationLog" as L
+KH -> MH : Mở trang chủ
+MH -> C : GET /api/recommendation/top-k?k=6
+C -> B : Đọc hành vi của khách
+B --> C : Danh sách hành vi
+alt Chưa có hành vi
+  C -> P : Lấy K sản phẩm bán chạy
+else Có hành vi
+  C -> C : Tính mức quan tâm danh mục\n(suy giảm thời gian, danh mục cha)
+  opt Bộ nhớ đệm hết hạn (10 phút)
+    C -> B : Đọc toàn bộ hành vi
+    C -> C : Tính độ tương đồng cosine\ngiữa các sản phẩm
+  end
+  C -> C : Tính điểm lọc cộng tác\ntừ sản phẩm khách đã tương tác
+  C -> P : Lấy ứng viên còn bán, còn hàng, còn hạn
+  C -> C : Chấm điểm, sắp xếp, lấy K
+  opt Chưa đủ K
+    C -> P : Bù bằng sản phẩm bán chạy
+  end
+end
+C -> L : Ghi nhật ký gợi ý (1 lần/ngày)
+C --> MH : Danh sách Top-K
+MH --> KH : Khối "Gợi ý dành cho bạn"
+@enduml

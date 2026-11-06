@@ -330,7 +330,7 @@ public class ProductsController : ControllerBase
     }
 
     // Gợi ý ở trang chi tiết sản phẩm: khách đã đăng nhập -> Top-K cá nhân (bỏ qua sản phẩm đang xem),
-    // khách vãng lai -> sản phẩm bán chạy
+    // khách vãng lai -> sản phẩm thường được quan tâm cùng sản phẩm đang xem
     [HttpGet("recommendations")]
     public async Task<IActionResult> GetRecommendations([FromServices] Services.RecommendationService recService,
         [FromQuery] int? productId = null, [FromQuery] int k = 4)
@@ -342,8 +342,9 @@ public class ProductsController : ControllerBase
             await recService.GhiNhatKyAsync(userId, caNhan.Select(p => p.ProductId));
             return Ok(caNhan);
         }
-        var boQua = productId.HasValue ? new HashSet<int> { productId.Value } : null;
-        return Ok(await recService.BanChayAsync(k, boQua));
+        // Khách vãng lai: gợi ý sản phẩm thường được quan tâm cùng sản phẩm đang xem, thiếu thì cùng danh mục, rồi bán chạy
+        if (productId.HasValue) return Ok(await recService.GoiYTheoSanPhamAsync(productId.Value, k));
+        return Ok(await recService.BanChayAsync(k));
     }
 
     [HttpGet("featured")]

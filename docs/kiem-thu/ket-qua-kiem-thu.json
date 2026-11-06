@@ -44,8 +44,8 @@
     {
         "Ma":  "TC07",
         "TruongHop":  "Gợi ý ở trang chi tiết cho khách vãng lai",
-        "MongDoi":  "Trả 4 sản phẩm bán chạy, không chứa sản phẩm đang xem",
-        "ThucTe":  "Mã 200, 4 sản phẩm, không chứa sản phẩm 1",
+        "MongDoi":  "Trả 4 sản phẩm liên quan tới sản phẩm đang xem (quan tâm cùng hoặc cùng danh mục), không chứa chính nó",
+        "ThucTe":  "Mã 200, 4 sản phẩm, 1 sản phẩm cùng danh mục, không chứa sản phẩm 1",
         "DanhGia":  "Đạt"
     },
     {

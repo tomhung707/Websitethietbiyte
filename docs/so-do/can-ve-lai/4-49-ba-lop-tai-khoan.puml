@@ -1,0 +1,56 @@
+@startuml
+' Hình 4.49: Sơ đồ ba lớp chức năng quản lý tài khoản người dùng
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+hide circle
+hide empty members
+skinparam classAttributeIconSize 0
+class MHNguoiDung <<boundary>> {
+  +hienThiDanhSach()
+  +xemChiTiet(id)
+  +themTaiKhoan()
+  +suaTaiKhoan(id)
+  +xoaTaiKhoan(id)
+  +khoaMoKhoa(id)
+}
+class UsersController <<control>> {
+  +GetAll()
+  +GetById(id)
+  +Details(id)
+  +Create(dto)
+  +Update(id, dto)
+  +Delete(id)
+  +ToggleStatus(id)
+}
+class KhoaLacQuan <<control>> {
+  +GanPhienBanGoc(entry, rowVersion)
+}
+class User <<entity>> {
+  UserId
+  HoTen
+  Email
+  PasswordHash
+  RoleId
+  ChiNhanhId
+  TrangThai
+  RowVersion
+}
+class Role <<entity>> {
+  RoleId
+  RoleName
+}
+class Order <<entity>> {
+  OrderId
+  UserId
+  TrangThai
+  TongTien
+  NgayDat
+}
+MHNguoiDung --> UsersController : gửi yêu cầu
+UsersController --> KhoaLacQuan
+UsersController --> User
+UsersController --> Role
+UsersController --> Order
+@enduml

@@ -1,0 +1,46 @@
+@startuml
+' Hình 3.25: Sơ đồ hoạt động quản lý tài khoản người dùng (thêm, sửa, xoá, khoá)
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+skinparam ActivityBackgroundColor #F1F1F1
+|Quản trị viên, CSKH|
+start
+:Mở "Người dùng";
+:Chọn thao tác;
+|Hệ thống|
+switch (Thao tác?)
+case (Thêm)
+  if (Email trùng hoặc dữ liệu sai?) then (Có)
+    :Báo lỗi;
+  else (Không)
+    :Băm mật khẩu BCrypt,
+    tạo tài khoản;
+  endif
+case (Sửa)
+  if (Người khác đã lưu trước?) then (Có)
+    :Báo xung đột, yêu cầu tải lại;
+  else (Không)
+    :Cập nhật họ tên, SĐT,
+    vai trò, chi nhánh;
+  endif
+case (Xoá)
+  if (Đã có đơn, đánh giá
+  hoặc lịch sử xử lý?) then (Có)
+    :Từ chối, đề nghị khoá;
+  else (Không)
+    :Xoá tài khoản;
+  endif
+case (Khoá / Mở khoá)
+  if (Đích là Admin, hoặc CSKH
+  thao tác cùng vai trò?) then (Có)
+    :Từ chối thao tác;
+  else (Không)
+    :Đảo TrangThai tài khoản;
+  endif
+endswitch
+|Quản trị viên, CSKH|
+:Thấy danh sách được cập nhật;
+stop
+@enduml

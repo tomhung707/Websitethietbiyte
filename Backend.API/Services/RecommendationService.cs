@@ -266,6 +266,48 @@ public class RecommendationService
         return ketQua;
     }
 
+    // Gợi ý theo sản phẩm đang xem (dùng cho khách chưa đăng nhập ở trang chi tiết): hệ thống không biết khách là ai
+    // nhưng biết khách đang xem gì. Thứ tự: sản phẩm thường được quan tâm cùng (láng giềng trong ma trận độ tương đồng),
+    // rồi sản phẩm cùng danh mục, cuối cùng bù bằng sản phẩm bán chạy.
+    public static List<int> XepHangTheoSanPham(int productId, IReadOnlyDictionary<int, SanPhamGoiY> ungVien,
+        IReadOnlyDictionary<int, List<(int ProductId, double DoTuongDong)>> doTuongDong, int k)
+    {
+        var kq = new List<int>();
+        if (doTuongDong.TryGetValue(productId, out var langGieng))
+            kq.AddRange(langGieng.Where(x => x.ProductId != productId && ungVien.ContainsKey(x.ProductId))
+                .OrderByDescending(x => x.DoTuongDong).ThenBy(x => x.ProductId).Select(x => x.ProductId).Take(k));
+        if (kq.Count < k && ungVien.TryGetValue(productId, out var dangXem))
+            kq.AddRange(ungVien.Values
+                .Where(p => p.ProductId != productId && !kq.Contains(p.ProductId) && p.CategoryId == dangXem.CategoryId)
+                .OrderByDescending(p => p.SoLuongDaBan).ThenByDescending(p => p.DiemDanhGiaTB).ThenBy(p => p.ProductId)
+                .Take(k - kq.Count).Select(p => p.ProductId));
+        if (kq.Count < k)
+            kq.AddRange(XepHangBanChay(ungVien.Values, k - kq.Count, kq.Append(productId).ToHashSet()));
+        return kq;
+    }
+
+    public async Task<List<ProductViewDto>> GoiYTheoSanPhamAsync(int productId, int k)
+    {
+        k = Math.Clamp(k, 1, 50);
+        var daBan = await SoLuongDaBanAsync();
+        var ungVienDb = await NapUngVienAsync();
+        var theoId = ungVienDb.ToDictionary(x => x.P.ProductId);
+        var ungVien = ungVienDb.ToDictionary(x => x.P.ProductId,
+            x => new SanPhamGoiY(x.P.ProductId, x.P.CategoryId, x.P.Category?.DanhMucChaId, x.DiemTB, daBan.GetValueOrDefault(x.P.ProductId)));
+        // Sản phẩm đang xem có thể đã hết hàng nên không nằm trong ứng viên, vẫn cần danh mục của nó
+        if (!ungVien.ContainsKey(productId))
+        {
+            var sp = await _db.Products.AsNoTracking().Where(p => p.ProductId == productId)
+                .Select(p => new { p.ProductId, p.CategoryId, p.Category.DanhMucChaId }).FirstOrDefaultAsync();
+            if (sp == null) return await BanChayAsync(k);
+            var tam = new Dictionary<int, SanPhamGoiY>(ungVien) { [productId] = new SanPhamGoiY(sp.ProductId, sp.CategoryId, sp.DanhMucChaId, 0, 0) };
+            return XepHangTheoSanPham(productId, tam, await DoTuongDongAsync(), k)
+                .Where(theoId.ContainsKey).Select(id => SangDto(theoId[id].P, theoId[id].DiemTB)).ToList();
+        }
+        var ids = XepHangTheoSanPham(productId, ungVien, await DoTuongDongAsync(), k);
+        return ids.Select(id => SangDto(theoId[id].P, theoId[id].DiemTB)).ToList();
+    }
+
     // Ghi lại sản phẩm đã được gợi ý (để đo hiệu quả trên Dashboard). Mỗi khách - sản phẩm chỉ ghi 1 lần/ngày.
     public async Task GhiNhatKyAsync(int userId, IEnumerable<int> productIds)
     {

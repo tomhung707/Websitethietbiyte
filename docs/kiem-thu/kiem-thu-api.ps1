@@ -83,7 +83,9 @@ $ids = @($r.Json | ForEach-Object { $_.productId }); $khac = @($ids | Select-Obj
 GhiKetQua 'TC06' 'Gợi ý Top-K cho khách có lịch sử' 'Trả đúng 6 sản phẩm, không trùng' "Mã $($r.Code), $($ids.Count) sản phẩm, $khac sản phẩm khác nhau" ($r.Code -eq 200 -and $ids.Count -eq 6 -and $khac -eq 6)
 $r = Goi 'GET' "$Api/api/products/recommendations?productId=$($p1.ProductId)&k=4"
 $ids = @($r.Json | ForEach-Object { $_.productId })
-GhiKetQua 'TC07' 'Gợi ý ở trang chi tiết cho khách vãng lai' 'Trả 4 sản phẩm bán chạy, không chứa sản phẩm đang xem' "Mã $($r.Code), $($ids.Count) sản phẩm, $(if ($ids -contains $p1.ProductId) { 'có' } else { 'không chứa' }) sản phẩm $($p1.ProductId)" ($r.Code -eq 200 -and $ids.Count -eq 4 -and -not ($ids -contains $p1.ProductId))
+$dmP1 = [int](Sql "SELECT CategoryId FROM Products WHERE ProductId = $($p1.ProductId)").Rows[0][0]
+$cungDm = if ($ids.Count) { [int](Sql "SELECT COUNT(*) FROM Products WHERE CategoryId = $dmP1 AND ProductId IN ($($ids -join ','))").Rows[0][0] } else { 0 }
+GhiKetQua 'TC07' 'Gợi ý ở trang chi tiết cho khách vãng lai' 'Trả 4 sản phẩm liên quan tới sản phẩm đang xem (quan tâm cùng hoặc cùng danh mục), không chứa chính nó' "Mã $($r.Code), $($ids.Count) sản phẩm, $cungDm sản phẩm cùng danh mục, $(if ($ids -contains $p1.ProductId) { 'có' } else { 'không chứa' }) sản phẩm $($p1.ProductId)" ($r.Code -eq 200 -and $ids.Count -eq 4 -and $cungDm -ge 1 -and -not ($ids -contains $p1.ProductId))
 
 # ---------- TC08 - TC13: đặt hàng, tồn kho, huỷ ----------
 $mot = @{ ProductId = [int]$p1.ProductId; SoLuong = 1 }
