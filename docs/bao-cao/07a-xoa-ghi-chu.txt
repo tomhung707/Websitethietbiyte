@@ -1,0 +1,28 @@
+@@ XOA === CHƯƠNG 1 ===
+@@ XOA === CHƯƠNG 2: diễn đạt lại phần lý thuyết, bỏ danh xưng ===
+@@ XOA --- Use case nghiệp vụ nhận thông báo đơn hàng (khách hàng) ---
+@@ XOA --- Use case nghiệp vụ xử lý đơn hàng: thêm bước thông báo ---
+@@ XOA --- Use case nghiệp vụ quản lý tài khoản ---
+@@ XOA --- Sơ đồ use case hệ thống ---
+@@ XOA --- UC05 gợi ý ---
+@@ XOA --- UC06 giỏ hàng ---
+@@ XOA --- UC26 mới: xem thông báo ---
+@@ XOA --- UC14 thiết bị: khoá lạc quan ---
+@@ XOA --- UC16 xử lý đơn ---
+@@ XOA --- UC22 tài khoản ---
+@@ XOA --- 3.4 Sơ đồ lớp phân tích ---
+@@ XOA --- 4.3.1 e. Gợi ý ---
+@@ XOA --- 4.3.1 f. Giỏ hàng ---
+@@ XOA --- 4.3.1 l. Thông báo (mới) ---
+@@ XOA --- 4.3.2 c. Thiết bị: khoá lạc quan ---
+@@ XOA --- 4.3.2 e. Xử lý đơn ---
+@@ XOA --- 4.4.3 Đặc tả ---
+@@ XOA --- 4.5.1 Trang chủ: ảnh mới có chuông ---
+@@ XOA --- 4.5.2 Ứng dụng di động ---
+@@ XOA --- 4.5.3 c. Quản lý thiết bị: cảnh báo xung đột ---
+@@ XOA --- 4.5.3 h. Quản lý tài khoản ---
+@@ XOA --- 4.6 ---
+@@ XOA --- 5.5 Thuật toán ---
+@@ XOA --- 5.7 Thực nghiệm ---
+@@ XOA === KẾT LUẬN ===
+@@ XOA === TÀI LIỆU THAM KHẢO ===

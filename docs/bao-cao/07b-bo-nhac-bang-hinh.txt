@@ -1,0 +1,54 @@
+@@ SUA Toàn bộ hệ thống được phát triển bằng các công cụ của hệ sinh thái .NET
+Toàn bộ hệ thống được phát triển bằng các công cụ của hệ sinh thái .NET cùng SQL Server, Git và PlantUML.
+@@ SUA Một cửa hàng phân phối thiết bị y tế vừa và nhỏ thường gồm Ban Giám đốc
+Một cửa hàng phân phối thiết bị y tế vừa và nhỏ thường gồm Ban Giám đốc và năm bộ phận chuyên môn.
+@@ SUA Các loại chứng từ chính đang được dùng ở cửa hàng được tóm tắt
+Cửa hàng đang dùng nhiều loại chứng từ giấy và bảng tính; mỗi loại đều có hạn chế riêng và được thay bằng một bảng dữ liệu trong hệ thống.
+@@ SUA Từ kết quả khảo sát, yêu cầu của hệ thống được chia thành bốn nhóm
+Từ kết quả khảo sát, yêu cầu của hệ thống được chia thành bốn nhóm chức năng theo tác nhân và ba nhóm phi chức năng là bảo mật, toàn vẹn dữ liệu và khả năng dùng.
+@@ SUA Với .NET MAUI, một bộ mã C# và XAML được biên dịch
+Với .NET MAUI, một bộ mã C# và XAML được biên dịch thành ứng dụng cho Android, iOS và Windows [12]. Giao diện khai báo bằng XAML, phần xử lý nằm trong ViewModel theo mô hình MVVM.
+@@ SUA Một JSON Web Token gồm ba đoạn mã hoá Base64URL
+Một JSON Web Token gồm ba đoạn mã hoá Base64URL nối bằng dấu chấm: phần đầu ghi thuật toán ký, phần thân chứa các thông tin về người dùng, phần cuối là chữ ký tạo từ khoá bí mật của máy chủ [8]. Vì chữ ký chỉ máy chủ tạo được, máy chủ không cần lưu phiên đăng nhập mà chỉ cần kiểm tra chữ ký và thời hạn của token gửi kèm mỗi yêu cầu.
+@@ SUA Ở mức nghiệp vụ, cửa hàng có hai nhóm người tham gia
+Ở mức nghiệp vụ, cửa hàng có hai nhóm người tham gia là khách hàng và nhân viên, mỗi nhóm có một tập hoạt động nghiệp vụ riêng.
+@@ SUA Hệ thống có bốn tác nhân, mỗi tác nhân gắn với một nhóm chức năng chính
+Hệ thống có bốn tác nhân, mỗi tác nhân gắn với một nhóm chức năng chính. Quản trị viên có mọi quyền của nhân viên kho và nhân viên chăm sóc khách hàng; trong mã nguồn, vai trò Admin luôn có trong danh sách vai trò được phép của các API dành cho nhân viên.
+@@ SUA Ở mức phân tích, hệ thống có 24 lớp thực thể chính
+Ở mức phân tích, hệ thống có 24 lớp thực thể chính, được chia thành hai sơ đồ cho dễ đọc. Sơ đồ thứ nhất gồm các lớp xoay quanh sản phẩm, chi nhánh, tồn kho, đơn hàng, đánh giá, bảo hành và thông báo; lớp User xuất hiện ở dạng tham chiếu. Sơ đồ thứ hai gồm các lớp xoay quanh người dùng: địa chỉ, hành vi, nhật ký gợi ý, phiếu hỗ trợ và chăm sóc khách hàng.
+@@ SUA Chương này trình bày thiết kế chi tiết của MedEquip, gồm kiến trúc tổng thể
+Chương này trình bày thiết kế chi tiết của MedEquip, gồm kiến trúc tổng thể, sơ đồ lớp mức thiết kế, thiết kế từng chức năng, thiết kế cơ sở dữ liệu và giao diện.
+@@ SUA Mã nguồn gồm bảy dự án và một thư mục script cơ sở dữ liệu
+Mã nguồn gồm bảy dự án và một thư mục script cơ sở dữ liệu.
+@@ SUA Ở mức thiết kế, các lớp được tổ chức theo ba tầng
+Ở mức thiết kế, các lớp được tổ chức theo ba tầng: controller nhận yêu cầu, lớp dịch vụ xử lý nghiệp vụ và AppDbContext truy cập dữ liệu. Các lớp được chia thành hai nhóm: nhóm sản phẩm, đơn hàng, gợi ý, thông báo và tài khoản; nhóm xác thực, bảo hành, hỗ trợ và chăm sóc khách hàng.
+@@ SUA Khi sửa sản phẩm, form giữ giá trị RowVersion đọc được lúc mở trang.
+Khi sửa sản phẩm, form giữ giá trị RowVersion đọc được lúc mở trang. API đặt giá trị này làm giá trị gốc của thực thể, nên câu lệnh UPDATE do EF Core sinh ra có thêm điều kiện RowVersion bằng giá trị cũ. Nếu trong lúc đó một nhân viên khác đã lưu, không dòng nào khớp điều kiện, EF Core báo DbUpdateConcurrencyException và API trả mã 409 kèm hướng dẫn tải lại trang.
+@@ SUA Cơ sở dữ liệu WebsiteTrangThietBiYTe gồm 27 bảng với lược đồ quan hệ
+Cơ sở dữ liệu WebsiteTrangThietBiYTe gồm 27 bảng; trong lược đồ quan hệ, thuộc tính in đậm là khoá chính, thuộc tính in nghiêng là khoá ngoại. Chức năng trợ lý tư vấn AI chỉ đọc dữ liệu từ các bảng sẵn có và không lưu hội thoại, nên không làm thay đổi lược đồ này.
+@@ SUA Bảng Notifications và hai cột RowVersion được bổ sung sau cùng
+Bảng Notifications và hai cột RowVersion được bổ sung sau cùng nên được vẽ thành một sơ đồ riêng. Mỗi thông báo thuộc một khách và có thể gắn với một đơn hàng; bảng UserBehaviors có thêm loại hành vi ThemGioHang.
+@@ SUA Ứng dụng MedEquipMobile được chạy thử trên máy ảo Android.
+Ứng dụng MedEquipMobile được chạy thử trên máy ảo Android. Sáu màn hình chính gồm: trang chủ có ô tìm kiếm, cam kết mua sắm, danh mục và khối gợi ý; trang chi tiết với nút thêm vào giỏ; giỏ hàng với thông tin giao hàng và nút đặt hàng; danh sách đơn hàng; trung tâm bảo hành và đổi trả cho biết sản phẩm còn hạn; màn hình đăng nhập. Ứng dụng còn có các màn hình đăng ký, hồ sơ, chi tiết đơn, gửi yêu cầu kèm ảnh minh chứng, lịch sử yêu cầu, quy định bảo hành và màn hình Thông báo. Mục Thông báo nằm trong tab Tài khoản, có nhãn đỏ ghi số thông báo chưa đọc; khi ứng dụng đang mở, cứ 30 giây ứng dụng hỏi API một lần và hiện hộp thoại nếu có thông báo mới. Thanh điều hướng có các mục Trang chủ, Giỏ hàng, Đơn hàng và Tài khoản.
+@@ SUA Hành vi được ghi vào bảng UserBehaviors tại năm điểm trong Backend.API
+Hành vi được ghi vào bảng UserBehaviors tại năm điểm trong Backend.API, với trọng số tăng dần theo mức độ cam kết của hành động.
+@@ SUA Hai nhánh tính toán theo nội dung và theo hành vi cộng đồng chạy độc lập
+Hai nhánh tính toán theo nội dung và theo hành vi cộng đồng chạy độc lập rồi gặp nhau ở bước chấm điểm.
+@@ SUA Dữ liệu thật là cơ sở dữ liệu WebsiteTrangThietBiYTe của hệ thống
+Dữ liệu thật là cơ sở dữ liệu WebsiteTrangThietBiYTe của hệ thống tại thời điểm thực nghiệm (ngày 06/11/2026).
+@@ SUA Độ phủ@6 của các phương án dựa trên hành vi đều trên 0,94
+Độ phủ@6 của các phương án dựa trên hành vi đều trên 0,94, riêng gợi ý bán chạy chỉ phủ khoảng 9% số sản phẩm vì mọi khách nhận gần như cùng một danh sách. Cài đặt hiện tại phủ 99,5% đến 99,7% sản phẩm, cao hơn Content-Based (94,3% đến 94,8%) nhờ thành phần lọc cộng tác đưa được sản phẩm của các danh mục khác vào danh sách. Trên cả ba kịch bản, các phương án dựa trên hành vi đều cách xa nhóm đối chứng, còn thứ tự giữa Content-Based và lọc cộng tác đảo chiều ở kịch bản 3.
+@@ SUA Tỷ lệ giữa thành phần danh mục và thành phần lọc cộng tác được khảo sát
+Tỷ lệ giữa thành phần danh mục và thành phần lọc cộng tác được khảo sát bằng cách giữ tổng của hai trọng số là 0,9 (phần 0,1 còn lại chia cho đánh giá và bán chạy theo tỷ lệ 0,0625 : 0,0375), rồi tăng dần trọng số lọc cộng tác β từ 0 đến 0,9.
+@@ SUA Thời gian bán rã H được thay đổi trên kịch bản 2 và kịch bản 3
+Thời gian bán rã H được thay đổi trên kịch bản 2 và kịch bản 3 với K = 6, các trọng số giữ như cài đặt hiện tại.
+@@ SUA Mô-đun được đưa vào ba vị trí.
+Mô-đun được đưa vào bốn vị trí. Trang chủ WebClient gọi API top-k với K = 6 và hiển thị khối “Gợi ý dành cho bạn” khi khách đã đăng nhập. Trang chi tiết gọi API recommendations với K = 4, loại sản phẩm đang xem; khách vãng lai nhận danh sách bán chạy. Dashboard của WebAdmin hiển thị số hành vi đã ghi và số sản phẩm bán nhờ gợi ý. Ứng dụng di động dùng cùng API top-k cho khối gợi ý ở trang chủ.
+@@ SUA Mở MedEquip.sln bằng Visual Studio 2022, chạy Backend.API trước
+Mở MedEquip.sln bằng Visual Studio 2022, chạy Backend.API trước, sau đó chạy WebAdmin và WebClient. Ứng dụng di động được đặt làm dự án khởi động và chạy trên máy ảo Android. Thực nghiệm Chương 5 chạy bằng lệnh dotnet run --project ThucNghiemGoiY -c Release.
+@@ SUA Bộ kiểm thử Backend.API.Tests gồm 54 ca kiểm thử viết bằng xUnit
+Bộ kiểm thử Backend.API.Tests gồm 54 ca kiểm thử viết bằng xUnit, kiểm tra mô-đun gợi ý (gồm phần lọc cộng tác), phép tính tổng tiền, hoá đơn GTGT, thông báo trạng thái đơn, khoá lạc quan và các công cụ tra cứu của trợ lý tư vấn AI. Các ca dùng cơ sở dữ liệu trong bộ nhớ (EF Core InMemory) nên chạy độc lập với SQL Server. Khi chạy lệnh dotnet test ngày 06/11/2026, cả 54 ca đều đạt; 21 ca kiểm tra trực tiếp các quy tắc nghiệp vụ được trình bày chi tiết.
+@@ SUA Với trợ lý tư vấn AI, phần được kiểm thử là những phần không phụ thuộc
+Với trợ lý tư vấn AI, phần được kiểm thử là những phần không phụ thuộc vào mô hình ngôn ngữ: năm ca tự động trong lớp ChatToolTests kiểm tra các công cụ tra cứu sản phẩm, giá sau ưu đãi, tồn kho và khuyến mãi; TC23 và TC28 kiểm tra việc báo trợ lý chưa được bật và giới hạn số lượt hỏi. Chất lượng câu trả lời do mô hình Claude sinh ra chỉ đánh giá được khi có khoá API thật nên không nằm trong phạm vi kiểm thử của đề tài.
+@@ SUA Giao diện web dùng tông xanh ngọc làm màu chủ đạo
+Giao diện web dùng tông xanh ngọc làm màu chủ đạo, chữ không chân, bố cục thẻ (card) để hiển thị sản phẩm. Ảnh giao diện được chụp từ hệ thống đang chạy với dữ liệu mẫu.
