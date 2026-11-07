@@ -64,21 +64,55 @@ public class ApiService
         return null;
     }
 
-    public async Task<AuthResponse> RegisterAsync(RegisterRequest req)
+    // API trả lỗi dạng { message = "..." }; lấy câu đó để báo cho người dùng
+    private static async Task<string> DocThongBaoLoi(HttpResponseMessage response, string macDinh)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+            if (doc.RootElement.TryGetProperty("message", out var m) && m.ValueKind == JsonValueKind.String)
+                return m.GetString() ?? macDinh;
+        }
+        catch { }
+        return macDinh;
+    }
+
+    // Gửi mã OTP đăng ký về email, API bắt buộc mã này khi đăng ký
+    public async Task<(bool ThanhCong, string ThongBao)> GuiOtpDangKyAsync(string email)
+    {
+        try
+        {
+            var response = await _httpClient.PostAsJsonAsync("Auth/send-otp", new { Email = email });
+            if (response.IsSuccessStatusCode)
+                return (true, "Đã gửi mã OTP tới email của bạn, mã có hiệu lực 5 phút.");
+            return (false, await DocThongBaoLoi(response, "Không gửi được mã OTP."));
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"SendOtp error: {ex.Message}");
+            return (false, "Không kết nối được máy chủ.");
+        }
+    }
+
+    public async Task<(AuthResponse? KetQua, string ThongBao)> RegisterAsync(RegisterRequest req)
     {
         try
         {
             var response = await _httpClient.PostAsJsonAsync("Auth/register", req);
             if (response.IsSuccessStatusCode)
             {
-                return await response.Content.ReadFromJsonAsync<AuthResponse>();
+                var result = await response.Content.ReadFromJsonAsync<AuthResponse>();
+                if (result != null && !string.IsNullOrEmpty(result.Token))
+                    SetToken(result.Token);
+                return (result, "");
             }
+            return (null, await DocThongBaoLoi(response, "Email đã tồn tại hoặc thông tin không hợp lệ."));
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"Register error: {ex.Message}");
+            return (null, "Không kết nối được máy chủ.");
         }
-        return null;
     }
 
     public async Task<List<Category>> GetCategoriesAsync()

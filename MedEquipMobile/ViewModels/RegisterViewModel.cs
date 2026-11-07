@@ -18,18 +18,44 @@ public partial class RegisterViewModel : BaseViewModel
     [ObservableProperty]
     private string name = string.Empty;
 
+    [ObservableProperty]
+    private string otp = string.Empty;
+
     public RegisterViewModel(ApiService apiService)
     {
         _apiService = apiService;
         Title = "Đăng ký";
     }
 
+    // Bước 1: gửi mã OTP về email đã nhập
+    [RelayCommand]
+    private async Task GuiOtpAsync()
+    {
+        if (string.IsNullOrWhiteSpace(Email))
+        {
+            await Application.Current.MainPage.DisplayAlert("Lỗi", "Vui lòng nhập email trước khi lấy mã OTP", "OK");
+            return;
+        }
+        if (IsBusy) return;
+        try
+        {
+            IsBusy = true;
+            var (thanhCong, thongBao) = await _apiService.GuiOtpDangKyAsync(Email.Trim());
+            await Application.Current.MainPage.DisplayAlert(thanhCong ? "Đã gửi mã" : "Thông báo", thongBao, "OK");
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    // Bước 2: đăng ký kèm mã OTP
     [RelayCommand]
     private async Task RegisterAsync()
     {
-        if (string.IsNullOrWhiteSpace(Email) || string.IsNullOrWhiteSpace(Password) || string.IsNullOrWhiteSpace(Name))
+        if (string.IsNullOrWhiteSpace(Email) || string.IsNullOrWhiteSpace(Password) || string.IsNullOrWhiteSpace(Name) || string.IsNullOrWhiteSpace(Otp))
         {
-            await Application.Current.MainPage.DisplayAlert("Lỗi", "Vui lòng nhập đầy đủ thông tin", "OK");
+            await Application.Current.MainPage.DisplayAlert("Lỗi", "Vui lòng nhập đầy đủ họ tên, email, mã OTP và mật khẩu", "OK");
             return;
         }
 
@@ -38,11 +64,12 @@ public partial class RegisterViewModel : BaseViewModel
         try
         {
             IsBusy = true;
-            var response = await _apiService.RegisterAsync(new RegisterRequest 
-            { 
-                HoTen = Name, 
-                Email = Email.Trim(), 
-                MatKhau = Password 
+            var (response, thongBao) = await _apiService.RegisterAsync(new RegisterRequest
+            {
+                HoTen = Name,
+                Email = Email.Trim(),
+                MatKhau = Password,
+                Otp = Otp.Trim()
             });
 
             if (response != null && !string.IsNullOrEmpty(response.Token))
@@ -57,7 +84,7 @@ public partial class RegisterViewModel : BaseViewModel
             }
             else
             {
-                await Application.Current.MainPage.DisplayAlert("Đăng ký thất bại", "Email đã tồn tại hoặc thông tin không hợp lệ.", "OK");
+                await Application.Current.MainPage.DisplayAlert("Đăng ký thất bại", thongBao, "OK");
             }
         }
         catch (Exception ex)

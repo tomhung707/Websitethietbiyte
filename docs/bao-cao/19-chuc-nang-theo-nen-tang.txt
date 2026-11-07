@@ -1,0 +1,28 @@
+@@ THAYCHU tìm và xem hàng, bỏ vào giỏ, đặt mua, theo dõi đơn, sửa hồ sơ, => tìm và xem hàng, bỏ vào giỏ, đặt mua, theo dõi đơn, xem hồ sơ và đổi mật khẩu,
+@@ SAU Bảng 4.1:
+Ba ứng dụng phía người dùng không làm cùng một việc dù gọi chung một API. WebClient phục vụ trọn vẹn việc mua hàng và hậu mãi của khách, WebAdmin dành cho nhân viên và quản trị viên vận hành cửa hàng, còn MedEquipMobile giữ các thao tác khách hay dùng trên điện thoại. Những việc cần nhiều thông tin như chọn chi nhánh, xuất hoá đơn GTGT, viết đánh giá, gửi phiếu hỗ trợ hay hỏi trợ lý AI hiện chỉ làm trên WebClient.
+!BANG Bảng ?nentang: Chức năng trên WebClient, WebAdmin và MedEquipMobile || mau=Bảng 4.1
+| Chức năng | WebClient | WebAdmin | MedEquipMobile |
+| Đăng ký tài khoản bằng mã OTP gửi qua email | Có | Không | Có |
+| Đăng nhập, đăng xuất | Có | Có | Có |
+| Quên mật khẩu, đặt lại bằng mã OTP | Có | Có | Không |
+| Hồ sơ cá nhân | Xem, sửa, đổi mật khẩu | Xem, sửa | Xem, đổi mật khẩu |
+| Sổ địa chỉ giao hàng | Có | Không | Không |
+| Tìm kiếm, lọc theo danh mục, xem chi tiết thiết bị | Có | Không | Có |
+| Gợi ý Top-K | Trang chủ và trang chi tiết | Không | Trang chủ |
+| Giỏ hàng | Có, phải đăng nhập | Không | Có, đăng nhập khi đặt hàng |
+| Đặt hàng | Chọn chi nhánh, ưu đãi, hoá đơn GTGT, COD hoặc chuyển khoản QR | Không | COD, giao tiêu chuẩn, tự áp ưu đãi tốt nhất |
+| Theo dõi đơn hàng | Danh sách, chi tiết, huỷ đơn, xem hoá đơn, mua lại | Không | Danh sách, chi tiết |
+| Đánh giá sản phẩm | Viết đánh giá | Duyệt, ẩn đánh giá | Không |
+| Bảo hành, đổi trả | Gửi yêu cầu, xem lịch sử | Tiếp nhận, xử lý | Gửi yêu cầu kèm ảnh, xem lịch sử và quy định |
+| Phiếu hỗ trợ | Gửi, theo dõi | Xử lý, phản hồi | Không |
+| Trợ lý tư vấn AI | Có | Không | Không |
+| Thông báo trạng thái đơn | Chuông thông báo | Không | Trang Thông báo, hộp thoại khi có thông báo mới |
+| Dashboard thống kê | Không | Có | Không |
+| Danh mục, nhà cung cấp, sản phẩm | Không | Có | Không |
+| Chi nhánh, tồn kho, nhập kho từ Excel | Không | Có | Không |
+| Xử lý đơn hàng, in hoá đơn | Không | Có | Không |
+| Khách hàng, danh sách cần chăm sóc | Không | Có | Không |
+| Ưu đãi, sự kiện | Không | Có | Không |
+| Tài khoản nhân viên, khoá tài khoản | Không | Có | Không |
+| Sao lưu cơ sở dữ liệu | Không | Có | Không |
