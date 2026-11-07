@@ -1,0 +1,4 @@
+@@ ANH Hình 4.79: | docs/so-do/giao-dien/4-74d-don-hang.png | 5.6
+@@ SAU Hình 4.81:
+!HINH docs/so-do/giao-dien/4-74h-hop-thoai-thong-bao.png | 5.2 | Hình ?tbapp1: MedEquipMobile, hộp thoại báo đơn hàng vừa đổi trạng thái
+!HINH docs/so-do/giao-dien/4-74g-thong-bao.png | 5.2 | Hình ?tbapp2: MedEquipMobile, trang Thông báo trong tab Tài khoản
