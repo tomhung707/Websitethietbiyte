@@ -1,0 +1,9 @@
+@@ XOA Ngoài các use case mua hàng, phân hệ khách hàng có thêm use case Xem thông báo
+@@ SAU b. Sơ đồ use case phân hệ khách hàng
+Ngoài các use case mua hàng, phân hệ khách hàng có thêm use case Xem thông báo trạng thái đơn hàng cho khách theo dõi đơn mà không cần mở lại trang đơn hàng. Use case Hỏi trợ lý tư vấn AI gắn với tác nhân phụ Claude API và luôn kèm bước tra cứu sản phẩm, khuyến mãi, tồn kho trong cơ sở dữ liệu.
+@@ XOA Quản lý tài khoản người dùng được mở rộng bằng hai use case
+@@ SAU e. Sơ đồ use case chức năng riêng của quản trị viên
+Quản lý tài khoản người dùng được mở rộng bằng hai use case: thêm, sửa, xoá tài khoản và gán nhân viên vào chi nhánh; cả hai chỉ dành cho quản trị viên.
+@@ XOAHINH Hình 5.8: Vị trí khối chỉ số gợi ý
+@@ SUA Tài khoản khachhang1@gmail.com có lịch sử chủ yếu
+Tài khoản khachhang1@gmail.com có lịch sử chủ yếu ở nhóm thiết bị chẩn đoán, đặc biệt là máy đo huyết áp; các sản phẩm được gợi ý tập trung ở nhóm này, những sản phẩm khách đã mua không xuất hiện lại. Khối chỉ số gợi ý nằm ở cuối trang Dashboard, sau các thống kê đơn hàng và tồn kho, nên quản trị viên theo dõi được cùng lúc với doanh số.

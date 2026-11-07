@@ -1,0 +1,35 @@
+@startuml
+' Hình 3.31: Sơ đồ use case phân hệ nhân viên chăm sóc khách hàng
+' (thêm include từ "Xử lý phiếu hỗ trợ" và "Xử lý, cập nhật trạng thái đơn" tới "Gửi email thông báo")
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam dpi 150
+skinparam shadowing false
+left to right direction
+actor "Nhân viên CSKH" as NV
+rectangle "Phân hệ quản trị (WebAdmin) - nhân viên CSKH" {
+  usecase "Đăng nhập" as U1
+  usecase "Xử lý, cập nhật trạng thái đơn" as U2
+  usecase "Thẩm định bảo hành, đổi trả" as U3
+  usecase "Kiểm duyệt, phản hồi đánh giá" as U4
+  usecase "Xử lý phiếu hỗ trợ" as U5
+  usecase "Chăm sóc khách hàng sau bán" as U6
+  usecase "Xem hồ sơ, phân nhóm khách hàng" as U7
+  usecase "Ghi chú nội bộ về khách" as U8
+  usecase "Khóa, mở khóa tài khoản khách" as U9
+  usecase "Gửi email thông báo" as UE
+}
+NV -- U1
+NV -- U2
+NV -- U3
+NV -- U4
+NV -- U5
+NV -- U6
+NV -- U7
+NV -- U9
+U2 ..> UE : <<include>>
+U3 ..> UE : <<include>>
+U5 ..> UE : <<include>>
+U6 ..> UE : <<include>>
+U8 .left.> U7 : <<extend>>
+@enduml

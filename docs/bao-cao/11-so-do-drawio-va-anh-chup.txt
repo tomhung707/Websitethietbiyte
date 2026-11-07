@@ -1,0 +1,46 @@
+@@ ANH Hình 3.1: Sơ đồ use case nghiệp vụ tổng quát | docs/so-do/ve-lai-drawio/3-1-usecase-nghiep-vu.png | 15.5
+@@ ANH Hình 3.28: Sơ đồ use case hệ thống tổng quát | docs/so-do/ve-lai-drawio/3-28-usecase-tong-quat.png | 15.5
+@@ ANH Hình 3.29: Sơ đồ use case phân hệ khách hàng | docs/so-do/ve-lai-drawio/3-29-usecase-khach-hang.png | 14
+@@ ANH Hình 3.30: Sơ đồ use case phân hệ nhân viên kho | docs/so-do/ve-lai-drawio/3-30-usecase-nhan-vien-kho.png | 14.5
+@@ ANH Hình 3.31: Sơ đồ use case phân hệ nhân viên chăm sóc khách hàng | docs/so-do/ve-lai-drawio/3-31-usecase-cskh.png | 14.5
+@@ ANH Hình 3.32: Sơ đồ use case chức năng riêng của quản trị viên | docs/so-do/ve-lai-drawio/3-32-usecase-quan-tri.png | 14.5
+@@ ANH Hình 3.33: Sơ đồ use case quản lý chi nhánh và nhập tồn kho bằng Excel | docs/so-do/ve-lai-drawio/3-33-usecase-chi-nhanh-excel.png | 14.5
+@@ SUA Hệ thống có bốn tác nhân, mỗi tác nhân gắn với một nhóm chức năng chính.
+Hệ thống có bốn tác nhân chính, mỗi tác nhân gắn với một nhóm chức năng, và một tác nhân phụ là Claude API phục vụ trợ lý tư vấn. Quản trị viên có mọi quyền của nhân viên kho và nhân viên chăm sóc khách hàng; trong mã nguồn, vai trò Admin luôn có trong danh sách vai trò được phép của các API dành cho nhân viên.
+@@ ANH Hình 4.2: Sơ đồ lớp mức thiết kế | docs/so-do/ve-lai-drawio/4-2-lop-thiet-ke-san-pham-don-hang.png | 14.5
+@@ SUA Hình 4.2: Sơ đồ lớp mức thiết kế
+Hình 4.2: Sơ đồ lớp mức thiết kế, nhóm sản phẩm, gợi ý, đơn hàng và thông báo
+@@ SAU Hình 4.2: Sơ đồ lớp mức thiết kế, nhóm sản phẩm, gợi ý
+!HINH docs/so-do/ve-lai-drawio/4-3-lop-thiet-ke-chi-nhanh-tai-khoan.png | 14.5 | Hình ?lopcn: Sơ đồ lớp mức thiết kế, nhóm chi nhánh, tồn kho và tài khoản
+@@ ANH Hình 4.3: Sơ đồ lớp mức thiết kế, nhóm xác thực | docs/so-do/ve-lai-drawio/4-4-lop-thiet-ke-xac-thuc-bao-hanh.png | 11.5
+@@ SUA Ở mức thiết kế, các lớp được tổ chức theo ba tầng
+Ở mức thiết kế, các lớp được tổ chức theo ba tầng: controller nhận yêu cầu, lớp dịch vụ xử lý nghiệp vụ và AppDbContext truy cập dữ liệu. Để mỗi sơ đồ đủ lớn khi in, các lớp được chia thành ba nhóm: nhóm sản phẩm, gợi ý, đơn hàng và thông báo; nhóm chi nhánh, tồn kho và tài khoản; nhóm xác thực, bảo hành, hỗ trợ và chăm sóc khách hàng. AppDbContext, KhoaLacQuan và EmailService được nhiều nhóm dùng chung nên xuất hiện ở hơn một sơ đồ.
+@@ ANH Hình 4.63: Giao diện đặt hàng | docs/so-do/giao-dien/4-63a-dat-hang-giao-hang.png | 15
+@@ SUA Hình 4.63: Giao diện đặt hàng
+Hình 4.63: Giao diện đặt hàng, phần thông tin và phương thức giao hàng
+@@ SAU Hình 4.63: Giao diện đặt hàng, phần thông tin
+!HINH docs/so-do/giao-dien/4-63b-dat-hang-uu-dai-hoa-don.png | 15 | Hình ?dathang2: Giao diện đặt hàng, phần ưu đãi và hoá đơn GTGT
+@@ ANH Hình 4.64: Giao diện đơn hàng của tôi | docs/so-do/giao-dien/4-60-don-hang.png | 15
+@@ ANH Hình 4.69: Giao diện danh sách phiếu hỗ trợ của khách | docs/so-do/giao-dien/4-65-phieu-ho-tro.png | 15
+@@ ANH Hình 4.80: Giao diện quản lý đơn hàng | docs/so-do/giao-dien/4-73-don-hang.png | 15
+@@ ANH Hình 4.89: Giao diện quản lý phiếu hỗ trợ | docs/so-do/giao-dien/4-80-phieu-ho-tro.png | 15
+@@ ANH Hình 4.86: Khối chỉ số hệ thống gợi ý | docs/so-do/giao-dien/5-8-chi-so-goi-y-cat.png | 15
+@@ ANH Hình 5.7: Khối gợi ý Top-K | docs/so-do/giao-dien/5-7-goi-y-trang-chu.png | 15
+@@ ANH Hình 4.74: Giao diện ứng dụng di động | docs/so-do/giao-dien/4-74a-trang-chu.png | 5.2
+@@ SUA Hình 4.74: Giao diện ứng dụng di động
+Hình 4.74: Màn hình trang chủ của ứng dụng di động
+@@ SAU Hình 4.74: Màn hình trang chủ của ứng dụng di động
+!HINH docs/so-do/giao-dien/4-74b-chi-tiet.png | 5.2 | Hình ?mb2: Màn hình chi tiết sản phẩm trên ứng dụng di động
+!HINH docs/so-do/giao-dien/4-74c-gio-hang.png | 5.2 | Hình ?mb3: Màn hình giỏ hàng trên ứng dụng di động
+!HINH docs/so-do/giao-dien/4-74d-don-hang.png | 5.2 | Hình ?mb4: Màn hình đơn hàng của tôi trên ứng dụng di động
+!HINH docs/so-do/giao-dien/4-74e-bao-hanh.png | 5.2 | Hình ?mb5: Màn hình trung tâm bảo hành và đổi trả trên ứng dụng di động
+!HINH docs/so-do/giao-dien/4-74f-dang-nhap.png | 5.2 | Hình ?mb6: Màn hình đăng nhập trên ứng dụng di động
+@@ ANH Hình 5.8: Khối chỉ số hệ thống gợi ý | docs/so-do/giao-dien/5-8-chi-so-goi-y.png | 15
+@@ SUA Hình 5.8: Khối chỉ số hệ thống gợi ý
+Hình 5.8: Vị trí khối chỉ số gợi ý ở cuối trang Dashboard
+@@ SUA Tài khoản khachhang1@gmail.com có lịch sử chủ yếu
+Tài khoản khachhang1@gmail.com có lịch sử chủ yếu ở nhóm thiết bị chẩn đoán, đặc biệt là máy đo huyết áp; các sản phẩm được gợi ý tập trung ở nhóm này, những sản phẩm khách đã mua không xuất hiện lại. Trên Dashboard, khối chỉ số gợi ý nằm cuối trang, sau các thống kê đơn hàng và tồn kho, để quản trị viên theo dõi cùng lúc với doanh số.
+@@ THAYCHU Toàn bộ hệ thống được phát triển bằng các công cụ của hệ sinh thái .NET cùng SQL Server, Git và PlantUML. => Toàn bộ hệ thống được phát triển bằng các công cụ của hệ sinh thái .NET cùng SQL Server và Git; các sơ đồ được vẽ bằng PlantUML và draw.io.
+@@ THAYCHU Vẽ các sơ đồ UML trong báo cáo => Vẽ sơ đồ hoạt động, sơ đồ tuần tự, sơ đồ ba lớp và sơ đồ cơ sở dữ liệu
+@@ THEMDONG Bảng 1.2: Danh sách công cụ phần mềm sử dụng
+| 12 | draw.io (diagrams.net) | Vẽ sơ đồ use case và sơ đồ lớp mức thiết kế
