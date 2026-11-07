@@ -1,0 +1,30 @@
+@@ SUA Mục tiêu thứ ba là bảo đảm dữ liệu nhất quán khi nhiều người cùng thao tác
+Mục tiêu thứ ba là không để số liệu lệch nhau khi nhiều người thao tác cùng lúc. Lúc đặt hàng, dòng tồn kho bị khoá bi quan cho tới khi trừ xong; lúc nhân viên lưu sản phẩm hay tài khoản, hệ thống so cột RowVersion (khoá lạc quan) để người lưu sau không đè mất thay đổi của người lưu trước. Cả hai cơ chế đều có ca kiểm thử tự động và ca kiểm thử gọi API riêng.
+@@ SUA Đối tượng của đề tài là quy trình kinh doanh trang thiết bị y tế tại cửa hàng vừa và nhỏ
+Đề tài xoay quanh cách một cửa hàng thiết bị y tế vừa và nhỏ nhập hàng, bán hàng và lo hậu mãi, cùng bộ công nghệ .NET 8 gồm ASP.NET Core cho Web API và MVC, Entity Framework Core, .NET MAUI, cơ sở dữ liệu SQL Server và cách gợi ý sản phẩm từ lịch sử thao tác của khách.
+@@ SUA Về phạm vi, hệ thống phục vụ bán lẻ cho cá nhân, gia đình và phòng khám nhỏ
+Khách hàng mục tiêu là người mua lẻ, gia đình và phòng khám nhỏ. Thanh toán qua mạng mới dừng ở mức mô phỏng, trạng thái giao hàng do cửa hàng tự bấm cập nhật và hoá đơn GTGT mới là bản xem trước. Thời gian làm đề tài là 12 tuần, từ 17/08/2026 tới 08/11/2026.
+@@ SUA Ngoài lời mở đầu và phần kết luận, khoá luận gồm sáu chương.
+Phần thân khoá luận có sáu chương, đặt giữa lời mở đầu và phần kết luận. Chương 1 kể lại bối cảnh và những gì thu được khi khảo sát cửa hàng. Chương 2 điểm qua các công nghệ MedEquip dùng. Chương 3 mô hình hoá nghiệp vụ và chức năng bằng UML. Chương 4 đi vào kiến trúc, thiết kế từng chức năng, cơ sở dữ liệu và màn hình. Chương 5 là phần nghiên cứu về mô-đun gợi ý Top-K cùng thực nghiệm. Chương 6 hướng dẫn cài đặt và báo cáo kết quả kiểm thử.
+@@ SUA Về ứng dụng, hệ thống gồm Backend.API, WebClient, WebAdmin và ứng dụng MedEquipMobile chạy trên Android.
+Về sản phẩm, MedEquip gồm Backend.API, WebClient, WebAdmin và ứng dụng MedEquipMobile chạy trên Android. Trên điện thoại, khách đăng nhập, đăng ký, tìm và xem hàng, bỏ vào giỏ, đặt mua, theo dõi đơn, sửa hồ sơ, gửi yêu cầu bảo hành hoặc đổi trả và xem lại các yêu cầu đã gửi; viết đánh giá và gửi phiếu hỗ trợ hiện mới làm trên WebClient.
+@@ SUA Đối tượng nghiên cứu về nghiệp vụ là quy trình kinh doanh trang thiết bị y tế
+Ở góc nghiệp vụ, đề tài tìm hiểu chuỗi việc của cửa hàng: sắp xếp danh mục và hồ sơ thiết bị, nhập kho và canh số tồn, bán hàng và xử lý đơn, nhận máy bảo hành hoặc đổi trả, nghe ý kiến khách và chăm sóc khách sau khi bán.
+@@ SUA Đối tượng nghiên cứu về kỹ thuật gồm nền tảng .NET 8
+Ở góc kỹ thuật, đề tài dùng .NET 8 (ASP.NET Core Web API, ASP.NET Core MVC, Entity Framework Core, .NET MAUI) với SQL Server; bảo vệ tài khoản bằng JWT, BCrypt và mã OTP gửi qua email; và nghiên cứu cách gợi ý dựa trên danh mục sản phẩm lẫn dữ liệu hành vi của nhiều khách.
+@@ SUA Nội dung thứ hai là phân tích và thiết kế
+Việc thứ hai là phân tích, thiết kế: vẽ các mô hình UML cho nghiệp vụ và chức năng, dựng kiến trúc trong đó mọi ứng dụng cùng gọi một Web API, thiết kế 27 bảng dữ liệu và bố cục màn hình của từng phân hệ.
+@@ SUA Nội dung thứ ba là nghiên cứu mô-đun gợi ý
+Việc thứ ba dành cho mô-đun gợi ý: đọc các hướng tiếp cận, chọn cách ghép hợp với lúc cửa hàng mới mở và chưa có nhiều dữ liệu, lập trình thuật toán và làm cách đếm số món bán được nhờ gợi ý.
+@@ SUA Nội dung cuối cùng là cài đặt, kiểm thử và đánh giá
+Việc cuối là lập trình bốn thành phần, viết bộ kiểm thử xUnit, chạy kịch bản gọi API trên cơ sở dữ liệu thử và chạy thực nghiệm cho mô-đun gợi ý.
+@@ SUA Nội dung đầu tiên là khảo sát hiện trạng và xác định yêu cầu
+Việc đầu tiên là đi khảo sát: xem cửa hàng bán, giữ kho và bảo hành ra sao, xin mẫu phiếu đang dùng, rồi rút ra những gì MedEquip phải làm được và các tiêu chí về bảo mật, độ chính xác, độ dễ dùng.
+@@ SUA Cách làm thủ công có ưu điểm là chi phí thấp và quen thuộc với nhân viên.
+Làm bằng sổ và bảng tính thì rẻ và nhân viên đã quen tay, nhưng có bốn chỗ hở. Số tồn ghi chậm nên dễ bán quá số máy thật có. Cửa hàng chỉ bán được cho người ở gần. Không ai biết khách đang để ý món gì để tư vấn thêm. Muốn biết tháng này thu bao nhiêu, món nào chạy, món nào sắp hết thì chủ cửa hàng phải ngồi cộng sổ rất lâu.
+@@ SUA Quá trình khảo sát tập trung vào ba câu hỏi
+Khi khảo sát, ba điều được hỏi kỹ nhất là khách chọn mua thiết bị thế nào, cửa hàng giữ hàng và đơn ra sao, và sau khi bán cửa hàng còn liên lạc với khách bằng cách nào. Từ ba câu trả lời này mà MedEquip được chia thành các phân hệ như hiện nay.
+@@ SUA Ban Giám đốc quyết định nhập hàng, giá bán và các chương trình khuyến mãi.
+Ban Giám đốc chốt việc nhập hàng, giá bán và đợt khuyến mãi. Phòng Kinh doanh đứng quầy, nghe điện thoại tư vấn và bán. Phòng Kho và Giao vận nhận hàng của nhà cung cấp, đếm số lượng, xem hạn dùng, đóng gói rồi giao. Bộ phận Kỹ thuật và Bảo hành thử máy trước khi giao, chỉ khách cách dùng các máy khó và nhận máy bảo hành. Phòng Chăm sóc khách hàng nghe khiếu nại và gọi lại khi cần. Kế toán giữ sổ thu chi.
+@@ SUA Chương này mô hình hoá hệ thống MedEquip theo hai góc nhìn.
+MedEquip được mô tả ở hai tầng. Tầng nghiệp vụ kể lại khách và nhân viên cửa hàng làm những việc gì, chưa bàn tới máy tính. Tầng chức năng nói rõ phần mềm phải đáp ứng gì cho từng tác nhân. Mọi sơ đồ dùng ký hiệu UML, và từng bước trong sơ đồ đều được dò lại với mã nguồn để mô hình khớp với sản phẩm đang chạy.

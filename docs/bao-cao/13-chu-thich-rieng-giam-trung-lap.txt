@@ -1,0 +1,466 @@
+@@ SUA Bảng 1.1:
+Bảng 1.1: Mười hai tuần làm đề tài, từ 17/08 đến 08/11/2026
+@@ SUA Bảng 1.2:
+Bảng 1.2: Phần mềm và thư viện đã dùng
+@@ SUA Bảng 1.3:
+Bảng 1.3: Máy phát triển, máy đo thực nghiệm và máy ảo Android
+@@ SUA Hình 1.1:
+Hình 1.1: Các bộ phận của một cửa hàng thiết bị y tế vừa và nhỏ
+@@ SUA Bảng 1.4:
+Bảng 1.4: Sổ sách, phiếu giấy thu được ở cửa hàng và bảng dữ liệu thay thế
+@@ SUA Bảng 1.5:
+Bảng 1.5: Yêu cầu đặt ra cho MedEquip theo tác nhân và theo tiêu chí chất lượng
+@@ SUA Hình 2.1:
+Hình 2.1: View, ViewModel và ApiService trong MedEquipMobile
+@@ SUA Hình 2.2:
+Hình 2.2: Luồng cấp và kiểm tra token JWT của MedEquip
+@@ SUA Hình 3.1:
+Hình 3.1: Sơ đồ use case nghiệp vụ của cửa hàng MedEquip
+@@ SUA Hình 3.28:
+Hình 3.28: Sơ đồ use case hệ thống MedEquip với bốn tác nhân chính
+@@ SUA Hình 3.29:
+Hình 3.29: Sơ đồ use case cho khách hàng trên WebClient và ứng dụng di động
+@@ SUA Hình 3.30:
+Hình 3.30: Sơ đồ use case cho nhân viên kho trên WebAdmin
+@@ SUA Hình 3.31:
+Hình 3.31: Sơ đồ use case cho nhân viên CSKH trên WebAdmin
+@@ SUA Hình 3.32:
+Hình 3.32: Sơ đồ use case chỉ dành cho quản trị viên
+@@ SUA Hình 3.33:
+Hình 3.33: Sơ đồ use case UC25 cho quản trị viên và nhân viên kho
+@@ SUA Hình 3.34:
+Hình 3.34: Sơ đồ lớp phân tích cho sản phẩm, đơn hàng và các lớp liên quan
+@@ SUA Hình 3.35:
+Hình 3.35: Sơ đồ lớp phân tích cho người dùng, hỗ trợ và chăm sóc sau bán
+@@ SUA Hình 4.1:
+Hình 4.1: Backend.API dùng chung cho WebClient, WebAdmin và MedEquipMobile
+@@ SUA Bảng 4.1:
+Bảng 4.1: Thành phần của solution MedEquip và công nghệ của từng phần
+@@ SUA Hình 4.2:
+Hình 4.2: Lớp thiết kế cho sản phẩm, gợi ý, đơn hàng và thông báo
+@@ SUA Hình 4.3:
+Hình 4.3: Lớp thiết kế cho chi nhánh, tồn kho và tài khoản
+@@ SUA Hình 4.4:
+Hình 4.4: Lớp thiết kế cho xác thực, bảo hành và chăm sóc khách hàng
+@@ SUA Bảng 4.2:
+Bảng 4.2: Lược đồ quan hệ 27 bảng của MedEquip
+@@ SUA Hình 4.56:
+Hình 4.56: Sơ đồ CSDL phần sản phẩm, tồn kho theo chi nhánh và khuyến mãi
+@@ SUA Hình 4.57:
+Hình 4.57: Sơ đồ CSDL phần đơn hàng, đánh giá và bảo hành
+@@ SUA Hình 4.58:
+Hình 4.58: Sơ đồ CSDL phần người dùng, hành vi và chăm sóc sau bán
+@@ SUA Hình 4.59:
+Hình 4.59: Bảng Notifications và cột RowVersion thêm vào Products, Users
+@@ SUA Hình 4.60:
+Hình 4.60: Trang chủ WebClient
+@@ SUA Bảng 4.30:
+Bảng 4.30: Thành phần thao tác trên trang chủ WebClient
+@@ SUA Hình 4.61:
+Hình 4.61: Trang danh sách thiết bị có lọc theo danh mục
+@@ SUA Bảng 4.31:
+Bảng 4.31: Thành phần thao tác trên trang danh sách thiết bị
+@@ SUA Hình 4.62:
+Hình 4.62: Trang chi tiết một thiết bị
+@@ SUA Bảng 4.32:
+Bảng 4.32: Thành phần thao tác trên trang chi tiết thiết bị
+@@ SUA Hình 4.63:
+Hình 4.63: Trang giỏ hàng với ưu đãi đã tính sẵn
+@@ SUA Bảng 4.33:
+Bảng 4.33: Thành phần thao tác trên trang giỏ hàng
+@@ SUA Hình 4.64:
+Hình 4.64: Trang thanh toán, phần địa chỉ và cách giao hàng
+@@ SUA Hình 4.65:
+Hình 4.65: Trang thanh toán, phần ưu đãi và thông tin hoá đơn GTGT
+@@ SUA Bảng 4.34:
+Bảng 4.34: Thành phần thao tác trên trang thanh toán
+@@ SUA Hình 4.66:
+Hình 4.66: Trang “Đơn hàng của tôi” chia theo tab trạng thái
+@@ SUA Bảng 4.35:
+Bảng 4.35: Thành phần thao tác trên trang “Đơn hàng của tôi”
+@@ SUA Hình 4.67:
+Hình 4.67: Biểu mẫu gửi yêu cầu bảo hành hoặc đổi trả kèm minh chứng
+@@ SUA Bảng 4.36:
+Bảng 4.36: Thành phần thao tác trên biểu mẫu bảo hành, đổi trả
+@@ SUA Hình 4.68:
+Hình 4.68: Trang đăng nhập WebClient
+@@ SUA Bảng 4.37:
+Bảng 4.37: Thành phần thao tác trên trang đăng nhập
+@@ SUA Hình 4.69:
+Hình 4.69: Khối “Gợi ý dành cho bạn” ở trang chủ
+@@ SUA Hình 4.70:
+Hình 4.70: Khối “Sản phẩm gợi ý” ở trang chi tiết
+@@ SUA Hình 4.71:
+Hình 4.71: Trang “Hỗ trợ của tôi” liệt kê phiếu của khách
+@@ SUA Hình 4.72:
+Hình 4.72: Lịch sử các yêu cầu bảo hành, đổi trả của khách
+@@ SUA Hình 4.73:
+Hình 4.73: Khung chat “Hỏi trợ lý” mở ở góc trang
+@@ SUA Bảng 4.38:
+Bảng 4.38: Thành phần thao tác trong khung chat trợ lý
+@@ SUA Hình 4.74:
+Hình 4.74: Danh sách thông báo xổ xuống từ biểu tượng chuông
+@@ SUA Hình 4.75:
+Hình 4.75: Trang Thông báo của khách
+@@ SUA Bảng 4.39:
+Bảng 4.39: Thành phần thao tác của chuông và trang Thông báo
+@@ SUA Hình 4.76:
+Hình 4.76: MedEquipMobile, tab Trang chủ
+@@ SUA Hình 4.77:
+Hình 4.77: MedEquipMobile, màn hình chi tiết sản phẩm
+@@ SUA Hình 4.78:
+Hình 4.78: MedEquipMobile, tab Giỏ hàng
+@@ SUA Hình 4.79:
+Hình 4.79: MedEquipMobile, tab Đơn hàng
+@@ SUA Hình 4.80:
+Hình 4.80: MedEquipMobile, trung tâm bảo hành và đổi trả
+@@ SUA Hình 4.81:
+Hình 4.81: MedEquipMobile, màn hình đăng nhập trong tab Tài khoản
+@@ SUA Hình 4.82:
+Hình 4.82: Trang Tổng quan (Dashboard) của WebAdmin
+@@ SUA Bảng 4.40:
+Bảng 4.40: Thành phần thao tác trên trang Tổng quan
+@@ SUA Hình 4.83:
+Hình 4.83: Trang danh mục hai cấp trong WebAdmin
+@@ SUA Bảng 4.41:
+Bảng 4.41: Thành phần thao tác trên trang danh mục
+@@ SUA Hình 4.84:
+Hình 4.84: Trang danh sách sản phẩm trong WebAdmin
+@@ SUA Bảng 4.42:
+Bảng 4.42: Thành phần thao tác trên trang sản phẩm
+@@ SUA Hình 4.85:
+Hình 4.85: Cảnh báo khi lưu một sản phẩm vừa bị người khác sửa
+@@ SUA Hình 4.86:
+Hình 4.86: Trang tồn kho theo chi nhánh trong WebAdmin
+@@ SUA Bảng 4.43:
+Bảng 4.43: Thành phần thao tác trên trang tồn kho
+@@ SUA Hình 4.87:
+Hình 4.87: Trang đơn hàng của WebAdmin, lọc theo trạng thái và chi nhánh
+@@ SUA Bảng 4.44:
+Bảng 4.44: Thành phần thao tác trên trang đơn hàng của WebAdmin
+@@ SUA Hình 4.88:
+Hình 4.88: Trang thẩm định các yêu cầu bảo hành, đổi trả
+@@ SUA Bảng 4.45:
+Bảng 4.45: Thành phần thao tác trên trang thẩm định
+@@ SUA Hình 4.89:
+Hình 4.89: Trang duyệt và trả lời đánh giá sản phẩm
+@@ SUA Bảng 4.46:
+Bảng 4.46: Thành phần thao tác trên trang đánh giá
+@@ SUA Hình 4.90:
+Hình 4.90: Trang người dùng trong WebAdmin
+@@ SUA Bảng 4.47:
+Bảng 4.47: Thành phần thao tác trên trang người dùng
+@@ SUA Hình 4.91:
+Hình 4.91: Biểu mẫu tạo tài khoản mới cho nhân viên hoặc khách
+@@ SUA Hình 4.92:
+Hình 4.92: Biểu mẫu sửa tài khoản, email không đổi được
+@@ SUA Hình 4.93:
+Hình 4.93: Hai chỉ số của mô-đun gợi ý ở cuối trang Tổng quan
+@@ SUA Hình 4.94:
+Hình 4.94: Trang khách hàng với các nhóm VIP, Thân thiết, Khách mới
+@@ SUA Hình 4.95:
+Hình 4.95: Trang “Cần chăm sóc” gom các việc phải liên hệ khách
+@@ SUA Hình 4.96:
+Hình 4.96: Trang phiếu hỗ trợ phía nhân viên CSKH
+@@ SUA Hình 4.97:
+Hình 4.97: Trang sự kiện và banner quảng cáo
+@@ SUA Hình 4.98:
+Hình 4.98: Trang chương trình khuyến mãi
+@@ SUA Hình 4.99:
+Hình 4.99: Trang chi nhánh với số mặt hàng, tổng tồn và nhân viên
+@@ SUA Hình 4.100:
+Hình 4.100: Kết quả kiểm tra file Excel trước khi ghi tồn kho
+@@ SUA Hình 4.101:
+Hình 4.101: Bản xem trước hoá đơn GTGT của một đơn đã giao
+@@ SUA Bảng 5.1:
+Bảng 5.1: Năm loại hành vi được ghi và trọng số của từng loại
+@@ SUA Bảng 5.2:
+Bảng 5.2: Mã giả hàm xếp hạng Top-K
+@@ SUA Hình 5.1:
+Hình 5.1: Các bước từ hành vi của khách đến danh sách K sản phẩm
+@@ SUA Hình 5.2:
+Hình 5.2: Đối chiếu nhật ký gợi ý với đơn đã giao để đếm sản phẩm bán nhờ gợi ý
+@@ SUA Bảng 5.3:
+Bảng 5.3: Số liệu hành vi và đơn hàng thật trong cơ sở dữ liệu
+@@ SUA Bảng 5.4:
+Bảng 5.4: So sánh các phương án ở kịch bản 1 (chọn đều trong danh mục)
+@@ SUA Bảng 5.5:
+Bảng 5.5: So sánh các phương án ở kịch bản 2 (ưu tiên sản phẩm bán chạy, đánh giá tốt)
+@@ SUA Bảng 5.6:
+Bảng 5.6: So sánh các phương án ở kịch bản 3 (có mua kèm giữa các nhóm thiết bị)
+@@ SUA Bảng 5.10:
+Bảng 5.10: HR@6 và NDCG@6 khi đổi thời gian bán rã (K = 6)
+@@ SUA Bảng 5.11:
+Bảng 5.11: Độ trễ API gợi ý đo được (mili giây)
+@@ SUA Hình 5.7:
+Hình 5.7: Sáu sản phẩm gợi ý cho tài khoản khachhang1@gmail.com
+@@ SUA Bảng 6.1:
+Bảng 6.1: Phần mềm cần cài để chạy MedEquip
+@@ SUA Bảng 6.2:
+Bảng 6.2: Địa chỉ localhost của từng thành phần khi chạy thử
+@@ SUA Hình 6.1:
+Hình 6.1: Swagger của Backend.API với nút Authorize
+@@ SUA Bảng 6.3:
+Bảng 6.3: Tài khoản mẫu theo từng vai trò
+@@ SUA Bảng 6.4:
+Bảng 6.4: 23 ca kiểm thử xUnit tiêu biểu và kết quả
+@@ SUA Bảng 6.5:
+Bảng 6.5: 44 ca kiểm thử gọi API và kết quả
+@@ SUA Bảng 3.1:
+Bảng 3.1: Đặc tả nghiệp vụ ứng với UC01 Đăng ký tài khoản
+@@ SUA Hình 3.2:
+Hình 3.2: Sơ đồ hoạt động của UC01 Đăng ký tài khoản
+@@ SUA Bảng 3.2:
+Bảng 3.2: Đặc tả nghiệp vụ ứng với UC02 Đăng nhập
+@@ SUA Hình 3.3:
+Hình 3.3: Sơ đồ hoạt động của UC02 Đăng nhập
+@@ SUA Bảng 3.3:
+Bảng 3.3: Đặc tả nghiệp vụ ứng với UC03 Quản lý hồ sơ và sổ địa chỉ
+@@ SUA Hình 3.4:
+Hình 3.4: Sơ đồ hoạt động của UC03 Quản lý hồ sơ và sổ địa chỉ
+@@ SUA Bảng 3.4:
+Bảng 3.4: Đặc tả nghiệp vụ ứng với UC04 Tìm kiếm và xem thiết bị
+@@ SUA Hình 3.5:
+Hình 3.5: Sơ đồ hoạt động của UC04 Tìm kiếm và xem thiết bị
+@@ SUA Bảng 3.5:
+Bảng 3.5: Đặc tả nghiệp vụ ứng với UC05 Nhận gợi ý Top-K
+@@ SUA Hình 3.6:
+Hình 3.6: Sơ đồ hoạt động của UC05 Nhận gợi ý Top-K
+@@ SUA Bảng 3.6:
+Bảng 3.6: Đặc tả nghiệp vụ ứng với UC06 Quản lý giỏ hàng
+@@ SUA Hình 3.7:
+Hình 3.7: Sơ đồ hoạt động của UC06 Quản lý giỏ hàng
+@@ SUA Bảng 3.7:
+Bảng 3.7: Đặc tả nghiệp vụ ứng với UC07 Đặt hàng
+@@ SUA Hình 3.8:
+Hình 3.8: Sơ đồ hoạt động của UC07 Đặt hàng
+@@ SUA Bảng 3.8:
+Bảng 3.8: Đặc tả nghiệp vụ ứng với UC08 Tra cứu và huỷ đơn hàng
+@@ SUA Hình 3.9:
+Hình 3.9: Sơ đồ hoạt động của UC08 Tra cứu và huỷ đơn hàng
+@@ SUA Bảng 3.9:
+Bảng 3.9: Đặc tả nghiệp vụ ứng với UC09 Đánh giá sản phẩm
+@@ SUA Hình 3.10:
+Hình 3.10: Sơ đồ hoạt động của UC09 Đánh giá sản phẩm
+@@ SUA Bảng 3.10:
+Bảng 3.10: Đặc tả nghiệp vụ ứng với UC10 Yêu cầu bảo hành, đổi trả
+@@ SUA Hình 3.11:
+Hình 3.11: Sơ đồ hoạt động của UC10 Yêu cầu bảo hành, đổi trả
+@@ SUA Bảng 3.11:
+Bảng 3.11: Đặc tả nghiệp vụ ứng với UC11 Gửi phiếu hỗ trợ
+@@ SUA Hình 3.12:
+Hình 3.12: Sơ đồ hoạt động của UC11 Gửi phiếu hỗ trợ
+@@ SUA Bảng 3.12:
+Bảng 3.12: Đặc tả nghiệp vụ ứng với UC24 Hỏi trợ lý tư vấn AI
+@@ SUA Hình 3.13:
+Hình 3.13: Sơ đồ hoạt động của UC24 Hỏi trợ lý tư vấn AI
+@@ SUA Bảng 3.13:
+Bảng 3.13: Đặc tả nghiệp vụ ứng với UC26 Xem thông báo trạng thái đơn hàng
+@@ SUA Hình 3.14:
+Hình 3.14: Sơ đồ hoạt động của UC26 Xem thông báo trạng thái đơn hàng
+@@ SUA Bảng 3.14:
+Bảng 3.14: Đặc tả nghiệp vụ ứng với UC16 Xử lý đơn hàng
+@@ SUA Hình 3.15:
+Hình 3.15: Sơ đồ hoạt động của UC16 Xử lý đơn hàng
+@@ SUA Bảng 3.15:
+Bảng 3.15: Đặc tả nghiệp vụ ứng với UC17 Thẩm định bảo hành, đổi trả
+@@ SUA Hình 3.16:
+Hình 3.16: Sơ đồ hoạt động của UC17 Thẩm định bảo hành, đổi trả
+@@ SUA Bảng 3.16:
+Bảng 3.16: Đặc tả nghiệp vụ ứng với UC14 Quản lý thông tin thiết bị
+@@ SUA Hình 3.17:
+Hình 3.17: Sơ đồ hoạt động của UC14 Quản lý thông tin thiết bị
+@@ SUA Bảng 3.17:
+Bảng 3.17: Đặc tả nghiệp vụ ứng với UC15 Quản lý tồn kho
+@@ SUA Hình 3.18:
+Hình 3.18: Sơ đồ hoạt động của UC15 Quản lý tồn kho
+@@ SUA Bảng 3.18:
+Bảng 3.18: Đặc tả nghiệp vụ ứng với UC12 Quản lý danh mục
+@@ SUA Hình 3.19:
+Hình 3.19: Sơ đồ hoạt động của UC12 Quản lý danh mục
+@@ SUA Bảng 3.19:
+Bảng 3.19: Đặc tả nghiệp vụ ứng với UC13 Quản lý nhà cung cấp
+@@ SUA Hình 3.20:
+Hình 3.20: Sơ đồ hoạt động của UC13 Quản lý nhà cung cấp
+@@ SUA Bảng 3.20:
+Bảng 3.20: Đặc tả nghiệp vụ ứng với UC18 Kiểm duyệt và phản hồi đánh giá
+@@ SUA Hình 3.21:
+Hình 3.21: Sơ đồ hoạt động của UC18 Kiểm duyệt và phản hồi đánh giá
+@@ SUA Bảng 3.21:
+Bảng 3.21: Đặc tả nghiệp vụ ứng với UC19 Xử lý phiếu hỗ trợ
+@@ SUA Hình 3.22:
+Hình 3.22: Sơ đồ hoạt động của UC19 Xử lý phiếu hỗ trợ
+@@ SUA Bảng 3.22:
+Bảng 3.22: Đặc tả nghiệp vụ ứng với UC20 Chăm sóc khách hàng sau bán
+@@ SUA Hình 3.23:
+Hình 3.23: Sơ đồ hoạt động của UC20 Chăm sóc khách hàng sau bán
+@@ SUA Bảng 3.23:
+Bảng 3.23: Đặc tả nghiệp vụ ứng với UC21 Quản lý khuyến mãi và sự kiện
+@@ SUA Hình 3.24:
+Hình 3.24: Sơ đồ hoạt động của UC21 Quản lý khuyến mãi và sự kiện
+@@ SUA Bảng 3.24:
+Bảng 3.24: Đặc tả nghiệp vụ ứng với UC22 Quản lý tài khoản người dùng
+@@ SUA Hình 3.25:
+Hình 3.25: Sơ đồ hoạt động của UC22 Quản lý tài khoản người dùng
+@@ SUA Bảng 3.25:
+Bảng 3.25: Đặc tả nghiệp vụ ứng với UC23 Thống kê Dashboard
+@@ SUA Hình 3.26:
+Hình 3.26: Sơ đồ hoạt động của UC23 Thống kê Dashboard
+@@ SUA Bảng 3.26:
+Bảng 3.26: Đặc tả nghiệp vụ ứng với UC25 Quản lý chi nhánh và nhập tồn kho bằng Excel
+@@ SUA Hình 3.27:
+Hình 3.27: Sơ đồ hoạt động của UC25 Quản lý chi nhánh và nhập tồn kho bằng Excel
+@@ SUA Bảng 3.27:
+Bảng 3.27: Đặc tả UC01 Đăng ký tài khoản ở mức hệ thống
+@@ SUA Bảng 3.28:
+Bảng 3.28: Đặc tả UC02 Đăng nhập ở mức hệ thống
+@@ SUA Bảng 3.29:
+Bảng 3.29: Đặc tả UC03 Quản lý hồ sơ và sổ địa chỉ ở mức hệ thống
+@@ SUA Bảng 3.30:
+Bảng 3.30: Đặc tả UC04 Tìm kiếm và xem thiết bị ở mức hệ thống
+@@ SUA Bảng 3.31:
+Bảng 3.31: Đặc tả UC05 Nhận gợi ý Top-K ở mức hệ thống
+@@ SUA Bảng 3.32:
+Bảng 3.32: Đặc tả UC06 Quản lý giỏ hàng ở mức hệ thống
+@@ SUA Bảng 3.33:
+Bảng 3.33: Đặc tả UC07 Đặt hàng ở mức hệ thống
+@@ SUA Bảng 3.34:
+Bảng 3.34: Đặc tả UC08 Tra cứu và huỷ đơn hàng ở mức hệ thống
+@@ SUA Bảng 3.35:
+Bảng 3.35: Đặc tả UC09 Đánh giá sản phẩm ở mức hệ thống
+@@ SUA Bảng 3.36:
+Bảng 3.36: Đặc tả UC10 Yêu cầu bảo hành, đổi trả ở mức hệ thống
+@@ SUA Bảng 3.37:
+Bảng 3.37: Đặc tả UC11 Gửi phiếu hỗ trợ ở mức hệ thống
+@@ SUA Bảng 3.38:
+Bảng 3.38: Đặc tả UC24 Hỏi trợ lý tư vấn AI ở mức hệ thống
+@@ SUA Bảng 3.39:
+Bảng 3.39: Đặc tả UC26 Xem thông báo trạng thái đơn hàng ở mức hệ thống
+@@ SUA Bảng 3.40:
+Bảng 3.40: Đặc tả UC12 Quản lý danh mục ở mức hệ thống
+@@ SUA Bảng 3.41:
+Bảng 3.41: Đặc tả UC13 Quản lý nhà cung cấp ở mức hệ thống
+@@ SUA Bảng 3.42:
+Bảng 3.42: Đặc tả UC14 Quản lý thông tin thiết bị ở mức hệ thống
+@@ SUA Bảng 3.43:
+Bảng 3.43: Đặc tả UC15 Quản lý tồn kho ở mức hệ thống
+@@ SUA Bảng 3.44:
+Bảng 3.44: Đặc tả UC16 Xử lý đơn hàng ở mức hệ thống
+@@ SUA Bảng 3.45:
+Bảng 3.45: Đặc tả UC17 Thẩm định bảo hành, đổi trả ở mức hệ thống
+@@ SUA Bảng 3.46:
+Bảng 3.46: Đặc tả UC18 Kiểm duyệt và phản hồi đánh giá ở mức hệ thống
+@@ SUA Bảng 3.47:
+Bảng 3.47: Đặc tả UC19 Xử lý phiếu hỗ trợ ở mức hệ thống
+@@ SUA Bảng 3.48:
+Bảng 3.48: Đặc tả UC20 Chăm sóc khách hàng sau bán ở mức hệ thống
+@@ SUA Bảng 3.49:
+Bảng 3.49: Đặc tả UC21 Quản lý khuyến mãi và sự kiện ở mức hệ thống
+@@ SUA Bảng 3.50:
+Bảng 3.50: Đặc tả UC22 Quản lý tài khoản người dùng ở mức hệ thống
+@@ SUA Bảng 3.51:
+Bảng 3.51: Đặc tả UC23 Thống kê Dashboard ở mức hệ thống
+@@ SUA Bảng 3.52:
+Bảng 3.52: Đặc tả UC25 Quản lý chi nhánh và nhập tồn kho bằng Excel ở mức hệ thống
+@@ SUA Hình 4.5:
+Hình 4.5: Sơ đồ ba lớp của UC01 Đăng ký tài khoản
+@@ SUA Hình 4.6:
+Hình 4.6: Sơ đồ tuần tự của UC01 Đăng ký tài khoản
+@@ SUA Hình 4.7:
+Hình 4.7: Sơ đồ ba lớp của UC02 Đăng nhập
+@@ SUA Hình 4.8:
+Hình 4.8: Sơ đồ tuần tự của UC02 Đăng nhập
+@@ SUA Hình 4.9:
+Hình 4.9: Sơ đồ ba lớp của UC03 Quản lý hồ sơ và sổ địa chỉ
+@@ SUA Hình 4.10:
+Hình 4.10: Sơ đồ tuần tự của UC03 Quản lý hồ sơ và sổ địa chỉ
+@@ SUA Hình 4.11:
+Hình 4.11: Sơ đồ ba lớp của UC04 Tìm kiếm và xem thiết bị
+@@ SUA Hình 4.12:
+Hình 4.12: Sơ đồ tuần tự của UC04 Tìm kiếm và xem thiết bị
+@@ SUA Hình 4.13:
+Hình 4.13: Sơ đồ ba lớp của UC05 Nhận gợi ý Top-K
+@@ SUA Hình 4.14:
+Hình 4.14: Sơ đồ tuần tự của UC05 Nhận gợi ý Top-K
+@@ SUA Hình 4.15:
+Hình 4.15: Sơ đồ ba lớp của UC06, UC07 Giỏ hàng và đặt hàng
+@@ SUA Hình 4.16:
+Hình 4.16: Sơ đồ tuần tự của UC06, UC07 Giỏ hàng và đặt hàng
+@@ SUA Hình 4.17:
+Hình 4.17: Sơ đồ ba lớp của UC08 Tra cứu và huỷ đơn hàng
+@@ SUA Hình 4.18:
+Hình 4.18: Sơ đồ tuần tự của UC08 Tra cứu và huỷ đơn hàng
+@@ SUA Hình 4.19:
+Hình 4.19: Sơ đồ ba lớp của UC09 Đánh giá sản phẩm
+@@ SUA Hình 4.20:
+Hình 4.20: Sơ đồ tuần tự của UC09 Đánh giá sản phẩm
+@@ SUA Hình 4.21:
+Hình 4.21: Sơ đồ ba lớp của UC10 Yêu cầu bảo hành, đổi trả
+@@ SUA Hình 4.22:
+Hình 4.22: Sơ đồ tuần tự của UC10 Yêu cầu bảo hành, đổi trả
+@@ SUA Hình 4.23:
+Hình 4.23: Sơ đồ ba lớp của UC11 Gửi phiếu hỗ trợ
+@@ SUA Hình 4.24:
+Hình 4.24: Sơ đồ tuần tự của UC11 Gửi phiếu hỗ trợ
+@@ SUA Hình 4.25:
+Hình 4.25: Sơ đồ ba lớp của UC24 Hỏi trợ lý tư vấn AI
+@@ SUA Hình 4.26:
+Hình 4.26: Sơ đồ tuần tự của UC24 Hỏi trợ lý tư vấn AI
+@@ SUA Hình 4.27:
+Hình 4.27: Sơ đồ ba lớp của UC26 Xem thông báo trạng thái đơn hàng
+@@ SUA Hình 4.28:
+Hình 4.28: Sơ đồ tuần tự của UC26 Xem thông báo trạng thái đơn hàng
+@@ SUA Hình 4.29:
+Hình 4.29: Sơ đồ ba lớp của UC12 Quản lý danh mục
+@@ SUA Hình 4.30:
+Hình 4.30: Sơ đồ tuần tự của UC12 Quản lý danh mục
+@@ SUA Hình 4.31:
+Hình 4.31: Sơ đồ ba lớp của UC13 Quản lý nhà cung cấp
+@@ SUA Hình 4.32:
+Hình 4.32: Sơ đồ tuần tự của UC13 Quản lý nhà cung cấp
+@@ SUA Hình 4.33:
+Hình 4.33: Sơ đồ ba lớp của UC14 Quản lý thông tin thiết bị
+@@ SUA Hình 4.34:
+Hình 4.34: Sơ đồ tuần tự của UC14 Quản lý thông tin thiết bị
+@@ SUA Hình 4.35:
+Hình 4.35: Sơ đồ tuần tự khi hai nhân viên cùng lưu một sản phẩm và RowVersion không còn khớp
+@@ SUA Hình 4.36:
+Hình 4.36: Sơ đồ ba lớp của UC15 Quản lý tồn kho
+@@ SUA Hình 4.37:
+Hình 4.37: Sơ đồ tuần tự của UC15 Quản lý tồn kho
+@@ SUA Hình 4.38:
+Hình 4.38: Sơ đồ ba lớp của UC16 Xử lý đơn hàng
+@@ SUA Hình 4.39:
+Hình 4.39: Sơ đồ tuần tự của UC16 Xử lý đơn hàng
+@@ SUA Hình 4.40:
+Hình 4.40: Sơ đồ ba lớp của UC17 Thẩm định bảo hành, đổi trả
+@@ SUA Hình 4.41:
+Hình 4.41: Sơ đồ tuần tự của UC17 Thẩm định bảo hành, đổi trả
+@@ SUA Hình 4.42:
+Hình 4.42: Sơ đồ ba lớp của UC18 Kiểm duyệt và phản hồi đánh giá
+@@ SUA Hình 4.43:
+Hình 4.43: Sơ đồ tuần tự của UC18 Kiểm duyệt và phản hồi đánh giá
+@@ SUA Hình 4.44:
+Hình 4.44: Sơ đồ ba lớp của UC19 Xử lý phiếu hỗ trợ
+@@ SUA Hình 4.45:
+Hình 4.45: Sơ đồ tuần tự của UC19 Xử lý phiếu hỗ trợ
+@@ SUA Hình 4.46:
+Hình 4.46: Sơ đồ ba lớp của UC20 Chăm sóc khách hàng sau bán
+@@ SUA Hình 4.47:
+Hình 4.47: Sơ đồ tuần tự của UC20 Chăm sóc khách hàng sau bán
+@@ SUA Hình 4.48:
+Hình 4.48: Sơ đồ ba lớp của UC21 Quản lý khuyến mãi và sự kiện
+@@ SUA Hình 4.49:
+Hình 4.49: Sơ đồ tuần tự của UC21 Quản lý khuyến mãi và sự kiện
+@@ SUA Hình 4.50:
+Hình 4.50: Sơ đồ ba lớp của UC22 Quản lý tài khoản người dùng
+@@ SUA Hình 4.51:
+Hình 4.51: Sơ đồ tuần tự của UC22 Quản lý tài khoản người dùng
+@@ SUA Hình 4.52:
+Hình 4.52: Sơ đồ ba lớp của UC23 Thống kê Dashboard
+@@ SUA Hình 4.53:
+Hình 4.53: Sơ đồ tuần tự của UC23 Thống kê Dashboard
+@@ SUA Hình 4.54:
+Hình 4.54: Sơ đồ ba lớp của UC25 Quản lý chi nhánh và nhập tồn kho bằng Excel
+@@ SUA Hình 4.55:
+Hình 4.55: Sơ đồ tuần tự của UC25, bước nạp file Excel tồn kho

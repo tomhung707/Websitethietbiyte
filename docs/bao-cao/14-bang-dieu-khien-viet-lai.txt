@@ -1,0 +1,164 @@
+@@ BANG Bảng 4.30:
+| STT | Tên control | Loại control | Ý nghĩa | Hành vi khi thao tác | Kết quả/kiểm tra |
+| 1 | Logo MedEquip | Ảnh có gắn liên kết | Lối tắt về trang đầu | Bấm logo ở bất kỳ trang nào | Mở lại /Home/Index |
+| 2 | Ô tìm thiết bị | Ô nhập một dòng | Khách gõ tên máy cần tìm | Gõ rồi bấm Enter hoặc kính lúp | Sang trang danh sách đã lọc theo chữ vừa gõ |
+| 3 | Biểu tượng giỏ | Biểu tượng kèm số đếm | Nhắc khách trong giỏ đang có mấy món | Bấm biểu tượng | Mở /Cart/Index |
+| 4 | Tên tài khoản ở góc phải | Menu xổ xuống | Gom các trang cá nhân vào một chỗ | Bấm vào tên | Xổ ra Hồ sơ cá nhân, Gửi yêu cầu hỗ trợ, Lịch sử bảo hành, Hỗ trợ của tôi, Quy định bảo hành, Đăng xuất |
+| 5 | Nút “Xem hàng đang giảm giá” | Nút dạng liên kết | Đưa khách tới hàng có ưu đãi | Bấm nút | Cuộn tới khối sản phẩm giảm giá |
+| 6 | Băng rôn sự kiện | Khung ảnh trượt | Quảng bá các sự kiện còn hạn | Bấm mũi tên hai bên | Ảnh trượt sang sự kiện kế bên |
+| 7 | Ô sản phẩm | Thẻ ảnh, tên, giá | Trưng bày từng món hàng | Bấm vào ô | Mở trang chi tiết của món đó |
+| 8 | Khối “Gợi ý dành cho bạn” | Dãy thẻ sản phẩm | Đề xuất hàng hợp với hành vi của khách | Chỉ thấy sau khi đăng nhập | Dữ liệu lấy từ API top-k |
+| 9 | Nút “Hỏi trợ lý” | Nút nổi góc màn hình | Mở trợ lý tư vấn AI | Bấm nút ở góc phải dưới | Khung chat bật lên |
+| 10 | Chuông | Biểu tượng kèm danh sách xổ | Báo đơn hàng vừa đổi trạng thái | Bấm để xem 5 thông báo mới nhất | Số đỏ cho biết số tin chưa đọc, 30 giây hỏi lại một lần |
+@@ BANG Bảng 4.31:
+| STT | Tên control | Loại control | Ý nghĩa | Hành vi khi thao tác | Kết quả/kiểm tra |
+| 1 | Cây danh mục bên trái | Danh sách gập mở | Thu hẹp theo nhóm thiết bị cha hoặc con | Bấm tên một danh mục | Trang nạp lại, chỉ còn hàng thuộc nhóm đó |
+| 2 | Lọc theo giá | Ô chọn mức giá và hai ô số | Khớp với số tiền khách định chi | Chọn mức có sẵn hoặc gõ giá từ, giá đến rồi bấm Áp dụng | Ẩn các món nằm ngoài khoảng giá |
+| 3 | Ô “Sắp xếp” | Danh sách chọn | Đổi thứ tự trưng bày | Chọn mới nhất, giá tăng dần, giá giảm dần, tên A-Z… | Danh sách xếp lại theo lựa chọn |
+| 4 | Số kết quả | Nhãn chữ | Cho khách biết tìm được bao nhiêu món | Tự đếm từ kết quả | Ví dụ “80 sản phẩm” |
+| 5 | Dấu x trên điều kiện lọc | Biểu tượng bấm được | Gỡ riêng từng điều kiện | Bấm dấu x cạnh danh mục, mức giá hoặc từ khoá | Bỏ điều kiện đó, giữ các điều kiện còn lại |
+| 6 | Dãy số trang | Thanh phân trang | Xem các trang kết quả sau | Bấm số trang hoặc mũi tên | Gửi lại tham số page, mỗi trang 12 món |
+@@ BANG Bảng 4.32:
+| STT | Tên control | Loại control | Ý nghĩa | Hành vi khi thao tác | Kết quả/kiểm tra |
+| 1 | Khung ảnh | Ảnh lớn kèm ảnh nhỏ | Xem máy từ nhiều góc | Bấm ảnh nhỏ để đổi, bấm ảnh lớn để phóng to | Ảnh được chọn hiện ở khung lớn |
+| 2 | Ô “Tình trạng kho” | Thẻ thông tin | Cho biết còn bao nhiêu máy | Cộng tồn của các chi nhánh đang mở | Ví dụ “52 sản phẩm có sẵn” |
+| 3 | Danh sách chi nhánh | Nút chọn một trong nhiều | Khách chọn nơi xuất hàng | Chọn chi nhánh còn hàng | Mỗi dòng ghi số lượng còn ở chi nhánh đó |
+| 4 | Ô số lượng | Hai nút cộng, trừ và ô số | Định mua mấy cái | Bấm cộng hoặc trừ | Không vượt quá số còn ở chi nhánh đã chọn |
+| 5 | Nút “Thêm vào giỏ hàng” | Nút gửi biểu mẫu | Bỏ món đang xem vào giỏ | Bấm nút | Gọi /Cart/Them kèm mã chi nhánh, số trên biểu tượng giỏ tăng |
+| 6 | Dòng “Xem quy định” | Liên kết chữ | Đọc điều kiện đổi trả, bảo hành | Bấm liên kết | Mở trang quy định bảo hành |
+| 7 | Khu đánh giá | Danh sách nhận xét | Đọc ý kiến người đã mua | Cuộn xuống; ai đã nhận hàng thấy thêm ô viết đánh giá | Chỉ hiện các nhận xét đã được duyệt |
+| 8 | Khu “Sản phẩm gợi ý” | Dãy thẻ sản phẩm | Mời khách xem món liên quan | Bấm một thẻ | Mở món đó; món đang xem không bị gợi ý lại |
+@@ BANG Bảng 4.33:
+| STT | Tên control | Loại control | Ý nghĩa | Hành vi khi thao tác | Kết quả/kiểm tra |
+| 1 | Các dòng trong giỏ | Danh sách món hàng | Liệt kê những gì khách đã chọn | Mỗi món một dòng | Dòng có ảnh, tên, đơn giá, giá sau giảm, thành tiền |
+| 2 | Ô số lượng của dòng | Hai nút cộng, trừ và ô số | Sửa số lượng ngay trong giỏ | Bấm cộng, trừ hoặc gõ số | Trang tự gửi lại và tính tiền mới |
+| 3 | Thùng rác cuối dòng | Biểu tượng bấm được | Bỏ một món ra khỏi giỏ | Bấm rồi đồng ý ở hộp hỏi lại | Món đó biến khỏi giỏ trong phiên làm việc |
+| 4 | Khung “Tóm tắt đơn hàng” | Thẻ tổng hợp | Ước tính số tiền phải trả | Tự cập nhật khi giỏ đổi | Ghi tiền hàng, ưu đãi lợi nhất, phí giao, tạm tính |
+| 5 | Nút “Tiến hành đặt hàng” | Nút chính màu đậm | Sang bước điền địa chỉ, thanh toán | Bấm nút | Mở /Cart/Checkout |
+| 6 | Dòng “Tiếp tục mua sắm” | Liên kết chữ | Quay lại chọn thêm | Bấm liên kết | Về /Products/Index |
+@@ BANG Bảng 4.34:
+| STT | Tên control | Loại control | Ý nghĩa | Hành vi khi thao tác | Kết quả/kiểm tra |
+| 1 | Số điện thoại nhận hàng | Ô nhập một dòng | Shipper gọi số này khi giao | Gõ số di động | Phải đủ 10 chữ số theo đầu số di động Việt Nam |
+| 2 | Tỉnh/Thành phố | Danh sách chọn | Cấp hành chính thứ nhất của địa chỉ | Chọn một tỉnh | Trang gọi AJAX lấy danh sách Xã/Phường của tỉnh đó |
+| 3 | Xã/Phường | Danh sách chọn | Cấp hành chính thứ hai | Chỉ chọn được sau khi có tỉnh | Gửi lên mã PhuongXaId; xã không thuộc tỉnh sẽ bị từ chối |
+| 4 | Số nhà, tên đường | Ô nhập một dòng | Phần còn lại của địa chỉ | Gõ số nhà, hẻm, tên đường | Bỏ trống thì không đặt được |
+| 5 | Ô xác nhận chính chủ | Ô đánh dấu | Người đặt cam kết thông tin người nhận là đúng | Đánh dấu vào ô | Chưa đánh dấu thì nút đặt hàng báo lỗi |
+| 6 | Cách thanh toán | Nút chọn một trong hai | Chọn trả khi nhận (COD) hoặc chuyển khoản qua mã QR | Chọn một | Lưu theo đơn; chuyển khoản mới ở mức mô phỏng |
+| 7 | Ô “Ưu đãi” | Danh sách chọn | Chọn chương trình giảm giá cho đơn | Chọn trong các ưu đãi hợp lệ; ưu đãi giảm nhiều nhất đã chọn sẵn | Tổng tiền đổi ngay; khi tạo đơn máy chủ tự tính lại số tiền giảm |
+| 8 | Ô “Ghi thông tin người mua lên hoá đơn” | Ô đánh dấu | Khách cần hoá đơn GTGT có tên mình | Đánh dấu để mở phần nhập | Bỏ trống thì hoá đơn ghi “Bán cho người tiêu dùng” |
+| 9 | Phần người mua trên hoá đơn | Nút chọn loại và các ô nhập | Doanh nghiệp, hộ kinh doanh hay cá nhân, kèm tên, mã số thuế hoặc số định danh, địa chỉ, email | Chọn loại rồi điền | Mã số thuế, số định danh, email sai định dạng thì báo lỗi |
+| 10 | Nút “Xác nhận đặt hàng” | Nút gửi biểu mẫu | Chốt đơn | Bấm nút | Đơn được ghi, tồn kho của chi nhánh bị trừ, giỏ được làm trống |
+@@ BANG Bảng 4.35:
+| STT | Tên control | Loại control | Ý nghĩa | Hành vi khi thao tác | Kết quả/kiểm tra |
+| 1 | Bốn tab đầu trang | Thanh tab | Chia đơn theo tình trạng | Bấm Đang xử lý, Đã giao, Đã hủy hoặc Tất cả | Mỗi tab ghi kèm số đơn của tab đó |
+| 2 | Khung một đơn | Thẻ đơn hàng | Tóm tắt một lần mua | Ghi mã đơn, giờ đặt, món hàng, thành tiền | Các đơn tách bạch, dễ dò |
+| 3 | Nhãn tình trạng | Nhãn màu | Đơn đang ở bước nào | Chữ tiếng Việt trên nền màu | Khớp cột TrangThai của bảng Orders |
+| 4 | Nút “Theo dõi đơn hàng” | Nút dạng liên kết | Xem kỹ một đơn | Bấm nút | Mở trang chi tiết có thanh tiến trình |
+| 5 | Nút “Hủy đơn” | Nút gửi biểu mẫu | Khách tự huỷ khi cửa hàng chưa xác nhận | Bấm rồi đồng ý; đơn đã xác nhận không còn nút này | Đơn thành DaHuy, số lượng được cộng trả kho |
+| 6 | Nút “Đánh giá”, “Mua lại” | Nút bấm | Việc làm tiếp sau khi đơn xong | Bấm nút | Mở chỗ viết đánh giá hoặc bỏ lại các món vào giỏ |
+| 7 | Nút “Bảo hành & Đổi trả” | Nút dạng liên kết | Lối vào trung tâm bảo hành | Bấm nút ở đầu trang | Hiện các món còn hạn hỗ trợ |
+@@ BANG Bảng 4.36:
+| STT | Tên control | Loại control | Ý nghĩa | Hành vi khi thao tác | Kết quả/kiểm tra |
+| 1 | Khung thông tin món hàng | Khung chỉ đọc | Nhắc khách món này mua ở đơn nào, còn hạn gì | Tự điền theo món đã chọn | Ghi ngày nhận, hạn đổi trả, hạn bảo hành |
+| 2 | Ô “Loại yêu cầu” | Danh sách chọn | Bảo hành hay đổi trả | Chọn loại còn hiệu lực | Loại đã quá hạn bị khoá, không chọn được |
+| 3 | Ô “Vấn đề gặp phải” | Danh sách chọn | Gom sự cố thành nhóm | Chọn lỗi kỹ thuật, bể vỡ, giao sai hoặc lý do khác | Lưu vào cột VanDeGapPhai |
+| 4 | Ô mô tả | Ô nhập nhiều dòng | Khách kể lại tình trạng máy | Gõ nội dung | Nhân viên đọc trước khi thẩm định |
+| 5 | Ô chọn tệp | Ô tải nhiều tệp | Gửi ảnh, video làm bằng chứng | Chọn tối đa 10 tệp | Tệp lưu ở máy chủ, đường dẫn ghi vào WarrantyMedias |
+| 6 | Ô đồng ý quy định | Ô đánh dấu | Khách xác nhận đã đọc quy định | Đánh dấu | Bắt buộc trước khi gửi |
+| 7 | Nút “Gửi yêu cầu” | Nút gửi biểu mẫu | Nộp hồ sơ | Bấm nút | Thêm một dòng vào WarrantyRequests ở trạng thái chờ duyệt |
+@@ BANG Bảng 4.37:
+| STT | Tên control | Loại control | Ý nghĩa | Hành vi khi thao tác | Kết quả/kiểm tra |
+| 1 | Ô Email | Ô nhập một dòng | Tên đăng nhập của khách | Gõ email đã đăng ký | Sai dạng email thì báo ngay |
+| 2 | Ô Mật khẩu | Ô nhập có che ký tự | Mật khẩu của tài khoản | Gõ mật khẩu | Ký tự hiện thành dấu chấm |
+| 3 | Dòng “Quên mật khẩu?” | Liên kết chữ | Lấy lại quyền truy cập | Bấm liên kết | Sang trang nhận mã đặt lại mật khẩu |
+| 4 | Nút “Đăng nhập” | Nút gửi biểu mẫu | Kiểm tra email và mật khẩu | Bấm nút | Gọi POST /Account/Login, token JWT được giữ trong Session |
+| 5 | Dòng “Đăng ký ngay” | Liên kết chữ | Dành cho người chưa có tài khoản | Bấm liên kết | Sang trang đăng ký có mã OTP |
+@@ BANG Bảng 4.38:
+| STT | Tên control | Loại control | Ý nghĩa | Hành vi khi thao tác | Kết quả/kiểm tra |
+| 1 | Nút “Hỏi trợ lý” | Nút nổi góc màn hình | Mở khung chat ở mọi trang | Bấm nút góc phải dưới | Khung chat mở, con trỏ nằm sẵn ở ô nhập; trên điện thoại khung chiếm cả màn hình |
+| 2 | Câu hỏi mẫu | Nhóm nút chữ | Gợi ý cho người chưa biết hỏi gì | Bấm một câu | Câu đó được gửi luôn, nhóm câu mẫu ẩn đi |
+| 3 | Vùng hội thoại | Danh sách tin nhắn | Hiện tin của khách và của trợ lý | Tự cuộn xuống tin mới | Tin trợ lý có chữ đậm, gạch đầu dòng, liên kết sản phẩm; tin lỗi nền đỏ nhạt |
+| 4 | Ô nhập câu hỏi | Ô nhập nhiều dòng | Khách gõ câu hỏi | Enter để gửi, Shift + Enter để xuống dòng | Tối đa 1.000 ký tự, ô tự cao lên theo chữ |
+| 5 | Nút gửi | Biểu tượng mũi tên | Đẩy câu hỏi đi | Bấm nút | Hiện hiệu ứng “đang trả lời”, nút khoá tới khi có phản hồi |
+| 6 | Nút làm mới | Biểu tượng xoay vòng | Bắt đầu cuộc trò chuyện khác | Bấm nút | Chỉ còn lại lời chào |
+| 7 | Nút đóng | Biểu tượng dấu x | Thu khung chat lại | Bấm nút hoặc phím Esc | Khung đóng nhưng lịch sử vẫn còn trong phiên trình duyệt |
+@@ BANG Bảng 4.39:
+| STT | Tên control | Loại control | Ý nghĩa | Hành vi khi thao tác | Kết quả/kiểm tra |
+| 1 | Chuông trên thanh menu | Biểu tượng kèm số đếm | Xem nhanh 5 tin mới nhất | Bấm chuông | Số đỏ là số tin chưa đọc |
+| 2 | Một dòng thông báo | Mục trong danh sách | Đi tới đơn hàng được nhắc | Bấm dòng đó | Gọi PUT /api/notifications/{id}/read rồi mở chi tiết đơn |
+| 3 | Nhãn “Mới” | Nhãn màu | Đánh dấu tin chưa đọc | Không cần thao tác | Mất đi sau khi tin được đọc |
+| 4 | Dòng “Xem tất cả” | Liên kết chữ | Sang trang Thông báo | Bấm liên kết | Hiện 100 tin gần nhất |
+| 5 | Nút “Đánh dấu đã đọc tất cả” | Nút bấm | Dọn hết tin chưa đọc một lần | Bấm nút | Gọi PUT /api/notifications/read-all, số trên chuông về 0 |
+| 6 | Hộp báo tin mới | Hộp nổi tự ẩn | Báo khi vừa có tin | Tự hiện rồi ẩn sau 6 giây | Chỉ hiện khi số tin chưa đọc tăng so với lần hỏi trước |
+@@ BANG Bảng 4.40:
+| STT | Tên control | Loại control | Ý nghĩa | Hành vi khi thao tác | Kết quả/kiểm tra |
+| 1 | Ô chọn kỳ | Danh sách chọn | Đặt khoảng ngày để tính số liệu | Chọn từ 1 ngày tới toàn bộ thời gian | Các con số tính lại và so với kỳ liền trước |
+| 2 | Nút “Xuất báo cáo”, “Sao lưu” | Hai nút bấm | Lấy số liệu ra ngoài, giữ bản sao dữ liệu | Bấm nút | Tải tệp báo cáo; tạo bản sao lưu cơ sở dữ liệu |
+| 3 | Ô doanh thu | Thẻ số lớn | Tiền thu từ các đơn đã giao | Ghi số tiền và phần trăm tăng giảm | Chủ cửa hàng thấy ngay kết quả bán |
+| 4 | Sáu ô chỉ số | Thẻ số nhỏ | Số đơn, giá trị trung bình mỗi đơn, số món đã bán, khách mới, tỷ lệ huỷ, điểm đánh giá | Chỉ để xem | Nắm tình hình chung trong vài giây |
+| 5 | Khối “Cần xử lý” | Thẻ có liên kết | Nhắc việc còn tồn | Bấm một thẻ | Mở đơn chờ xác nhận, yêu cầu bảo hành, phiếu hỗ trợ, đánh giá chưa trả lời hoặc hàng sắp hết |
+| 6 | Biểu đồ theo ngày | Biểu đồ Chart.js | Thấy doanh số lên xuống ra sao | Đổi giữa Doanh thu và Số đơn, rê chuột để xem giá trị | Phát hiện ngày bán chạy, ngày bán chậm |
+| 7 | Xếp hạng sản phẩm và doanh số theo danh mục | Biểu đồ và bảng | Tìm mặt hàng chủ lực | Đổi tiêu chí xếp hạng, gõ tên để tìm | Làm căn cứ khi quyết định nhập hàng |
+@@ BANG Bảng 4.41:
+| STT | Tên control | Loại control | Ý nghĩa | Hành vi khi thao tác | Kết quả/kiểm tra |
+| 1 | Nút “Thêm Danh mục cha” | Nút chính màu đậm | Mở nhóm thiết bị mới | Bấm nút | Hiện biểu mẫu nhập tên và mô tả |
+| 2 | Bảng các nhóm | Bảng dữ liệu | Thấy cả cây danh mục trên một trang | Cột tên, mô tả, danh mục con và thao tác | Nhóm cha một dòng, nhóm con xếp trong dòng đó |
+| 3 | Nhãn danh mục con | Nhãn màu | Liệt kê nhóm con của từng nhóm cha | Tự sinh theo cột DanhMucChaId | Thể hiện quan hệ cha con |
+| 4 | Nút “Sửa” | Nút trên dòng | Đổi tên hoặc mô tả | Bấm nút | Biểu mẫu mở ra với dữ liệu cũ |
+| 5 | Nút “Xóa” | Nút trên dòng | Bỏ một nhóm | Bấm rồi đồng ý | Còn nhóm con hoặc còn sản phẩm thì không cho xoá |
+@@ BANG Bảng 4.42:
+| STT | Tên control | Loại control | Ý nghĩa | Hành vi khi thao tác | Kết quả/kiểm tra |
+| 1 | Nút “Thêm sản phẩm” | Nút chính màu đậm | Đưa thiết bị mới lên bán | Bấm nút | Mở biểu mẫu đủ thuộc tính, thông số và ảnh |
+| 2 | Ô tìm theo tên | Ô tìm kiếm | Dò nhanh một thiết bị | Gõ tên rồi bấm Tìm kiếm | Danh sách lọc lại, vẫn giữ phân trang |
+| 3 | Bảng sản phẩm | Bảng dữ liệu | Nhìn tổng quát hàng đang có | Cột tên, danh mục, nhà cung cấp, giá bán, tồn kho, điểm đánh giá, trạng thái | Tra cứu mọi thứ ở một trang |
+| 4 | Ô số tồn | Nhãn đổi màu | Báo món sắp hết | Đỏ khi dưới 10, xanh khi từ 10 trở lên | Nhìn là biết món cần nhập thêm |
+| 5 | Biểu tượng biểu đồ | Nút biểu tượng | Xem số liệu bán của từng món | Bấm biểu tượng | Mở trang thống kê của sản phẩm |
+| 6 | Biểu tượng bút | Nút biểu tượng | Sửa thông tin thiết bị | Bấm biểu tượng | Mở biểu mẫu sửa, kèm RowVersion để phát hiện xung đột |
+| 7 | Biểu tượng thùng rác | Nút biểu tượng | Bỏ thiết bị khỏi danh sách bán | Bấm rồi đồng ý | Chưa bán lần nào thì xoá hẳn, đã có đơn thì chuyển sang ngừng bán |
+@@ BANG Bảng 4.43:
+| STT | Tên control | Loại control | Ý nghĩa | Hành vi khi thao tác | Kết quả/kiểm tra |
+| 1 | Dòng tô đỏ | Dòng bảng đổi màu | Làm nổi các món sắp đứt hàng | Nền dòng tự đỏ nhạt khi tồn không quá ngưỡng | Thủ kho thấy ngay món cần nhập |
+| 2 | Cột tên sản phẩm | Cột chữ | Món nào đang được theo dõi | Tên in đậm, kèm mã SP | Khớp với bảng Products |
+| 3 | Cột số tồn | Cột số | Số máy thực có ở chi nhánh | Số nguyên không âm lấy từ Inventory | Dùng để đối chiếu khi kiểm kê |
+| 4 | Cột tối thiểu | Cột số | Mức dự trữ an toàn của món đó | Hiện ngưỡng đang đặt | Là mốc để bật cảnh báo |
+| 5 | Nhãn tình trạng | Nhãn màu | Kết luận nhanh về món hàng | Đỏ “Sắp hết hàng” hoặc xanh “Ổn định” | Không phải đọc số cũng biết |
+| 6 | Ô sửa số tồn | Ô số ngay trên dòng | Ghi số mới sau khi kiểm kê | Gõ số nguyên vào ô soLuongTon | Số mới đi theo biểu mẫu của dòng |
+| 7 | Ô sửa mức tối thiểu | Ô số ngay trên dòng | Điều chỉnh mức dự trữ | Gõ số nguyên vào ô soLuongToiThieu | Mức cảnh báo đổi theo mùa bán |
+| 8 | Nút “Lưu” cuối dòng | Nút gửi biểu mẫu | Ghi thay đổi của đúng một dòng | Bấm nút cạnh dòng vừa sửa | Gửi POST /Inventory/CapNhat, bảng nạp lại |
+| 9 | Nút “Nhập Excel” | Nút dạng liên kết | Cập nhật nhiều dòng một lần | Bấm nút phía trên bảng | Sang trang nhập file của chi nhánh đang xem |
+| 10 | Công tắc “Chỉ hiện sắp hết hàng” | Công tắc bật tắt | Lọc ra món cần nhập | Bật hoặc tắt | Chỉ còn các dòng có tồn không quá ngưỡng |
+| 11 | Ô tìm | Ô tìm kiếm | Dò theo tên hoặc mã SP | Gõ chữ | Dòng không khớp bị ẩn ngay, không nạp lại trang |
+@@ BANG Bảng 4.44:
+| STT | Tên control | Loại control | Ý nghĩa | Hành vi khi thao tác | Kết quả/kiểm tra |
+| 1 | Ô tìm đơn | Ô tìm kiếm | Tìm đơn khi khách gọi hỏi | Gõ mã đơn, tên khách hoặc số điện thoại | Danh sách lọc theo chữ vừa gõ |
+| 2 | Dãy nút tình trạng | Nhóm nút lọc | Xem riêng từng loại đơn | Bấm Tất cả, Chờ xác nhận, Đã xác nhận, Đang giao, Đã giao, Đã hủy | Mỗi nút ghi số đơn tương ứng |
+| 3 | Bảng đơn | Bảng dữ liệu | Toàn bộ đơn nhân viên được xem | Cột mã ĐH, khách, ngày đặt, số SP, tổng tiền, thanh toán, tình trạng; có thêm cột chi nhánh khi cửa hàng có nhiều chi nhánh | Nhân viên gắn với chi nhánh chỉ thấy đơn của chi nhánh mình |
+| 4 | Nhãn tình trạng | Nhãn màu | Đơn đang ở bước nào | Chữ tiếng Việt trên nền màu | Đơn chờ xác nhận nổi bật màu vàng |
+| 5 | Nút “Chi tiết” | Nút trên dòng | Mở hồ sơ một đơn | Bấm nút | Trang chi tiết có ô đổi tình trạng và gửi thông báo cho khách |
+| 6 | Nút “Xem trước hoá đơn” | Nút dạng liên kết | Đối chiếu nội dung hoá đơn GTGT | Bấm ở trang chi tiết đơn | Chỉ có khi đơn đã được cấp số hoá đơn |
+@@ BANG Bảng 4.45:
+| STT | Tên control | Loại control | Ý nghĩa | Hành vi khi thao tác | Kết quả/kiểm tra |
+| 1 | Dãy nút tình trạng | Nhóm nút lọc | Xem riêng từng loại yêu cầu | Bấm Tất cả, Chờ duyệt, Đang xử lý, Đã duyệt, Từ chối, Hoàn thành | Danh sách nạp lại theo nút đã chọn |
+| 2 | Bảng yêu cầu | Bảng dữ liệu | Gom mọi yêu cầu sau bán vào một chỗ | Cột mã YC, khách, sản phẩm, thời hạn, loại, tình trạng, ngày tạo | Nhân viên không bỏ sót yêu cầu nào |
+| 3 | Cột thời hạn | Cột nhãn màu | Còn hạn hay đã quá hạn | Ghi đã nhận bao nhiêu ngày, hạn đổi trả, hạn bảo hành | Là căn cứ để chấp nhận hay từ chối |
+| 4 | Nút “Xử lý” | Nút mở hộp thoại | Xem trọn hồ sơ | Bấm nút trên dòng | Hộp thoại hiện thông tin khách, sản phẩm, ảnh và video minh chứng |
+| 5 | Phần cập nhật trong hộp thoại | Biểu mẫu trong hộp thoại | Ghi kết quả thẩm định | Chọn tình trạng mới; từ chối thì phải ghi lý do | Lưu vào cơ sở dữ liệu và gửi email cho khách |
+@@ BANG Bảng 4.46:
+| STT | Tên control | Loại control | Ý nghĩa | Hành vi khi thao tác | Kết quả/kiểm tra |
+| 1 | Bảng nhận xét | Bảng dữ liệu | Đọc ý kiến khách theo từng món | Cột ID, khách, sản phẩm, số sao, nội dung, ngày, tình trạng | Thấy ngay món nào bị chê |
+| 2 | Cột số sao | Dãy biểu tượng sao | Mức hài lòng | Từ 1 tới 5 sao | So sánh nhanh giữa các nhận xét |
+| 3 | Nhãn duyệt | Nhãn bo tròn | Đã hiện cho khách khác xem chưa | Xanh là Đã duyệt, vàng là Chờ duyệt | Khớp cột DaDuyet |
+| 4 | Nút “Duyệt” | Nút gửi biểu mẫu | Cho nhận xét hiện công khai | Bấm rồi đồng ý; chỉ có ở nhận xét đang chờ | Gọi POST /Reviews/Duyet/{id} |
+| 5 | Nút “Phản hồi” | Nút mở hộp thoại | Cửa hàng trả lời khách | Bấm nút, gõ câu trả lời | Lưu vào cột PhanHoi, hiện dưới nhận xét |
+| 6 | Nút “Xóa” | Nút gửi biểu mẫu | Bỏ nhận xét vi phạm | Bấm rồi đồng ý | Dòng đánh giá bị xoá |
+@@ BANG Bảng 4.47:
+| STT | Tên control | Loại control | Ý nghĩa | Hành vi khi thao tác | Kết quả/kiểm tra |
+| 1 | Bảng tài khoản | Bảng dữ liệu | Toàn bộ người dùng của hệ thống | Cột ID, tài khoản, vai trò, chi nhánh, ngày tạo, trạng thái, thao tác | Họ tên, email, số điện thoại gộp chung trong cột tài khoản |
+| 2 | Nhãn vai trò | Nhãn màu | Người này được làm gì | Ghi Quản trị viên, Nhân viên kho, Nhân viên CSKH hoặc Khách hàng | Khớp vai trò ghi trong token |
+| 3 | Ô chi nhánh | Danh sách chọn | Gắn nhân viên vào một chi nhánh | Quản trị viên chọn chi nhánh hoặc Toàn hệ thống | Tự gửi tới /Users/GanChiNhanh; nhân viên chỉ thấy dữ liệu của chi nhánh đó |
+| 4 | Nhãn trạng thái | Nhãn màu | Tài khoản còn đăng nhập được không | Xanh là Hoạt động, đỏ là Đã khóa | Khớp cột TrangThai |
+| 5 | Biểu tượng con mắt | Nút biểu tượng | Xem hồ sơ người dùng | Bấm biểu tượng | Mở trang chi tiết có lịch sử đơn và ghi chú nội bộ |
+| 6 | Biểu tượng ổ khoá | Nút gửi biểu mẫu | Khoá hoặc mở lại tài khoản | Bấm rồi đồng ý | Gọi POST /Users/ToggleStatus, cờ TrangThai đảo ngược |
+| 7 | Nút “Thêm tài khoản” | Nút bấm | Cấp tài khoản mới | Bấm nút rồi điền biểu mẫu | Mở /Users/Create; email đã có hoặc mật khẩu dưới 6 ký tự bị từ chối |
+| 8 | Biểu tượng bút chì | Nút biểu tượng | Sửa thông tin, vai trò, chi nhánh | Bấm biểu tượng | Mở /Users/Edit; nếu người khác vừa lưu trước thì báo xung đột |
+| 9 | Biểu tượng thùng rác | Nút biểu tượng | Xoá tài khoản chưa phát sinh giao dịch | Bấm rồi đồng ý | Gọi DELETE /api/users/{id}; tài khoản đã có đơn bị từ chối, nên khoá thay vì xoá |
