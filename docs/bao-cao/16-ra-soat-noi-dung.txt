@@ -1,0 +1,36 @@
+@@ THAYCHU Cả hai cơ chế đều có ca kiểm thử tự động và ca kiểm thử gọi API riêng. => Khoá lạc quan có ca kiểm thử xUnit riêng; cả hai cơ chế đều có ca kiểm thử gọi API (TC22 đặt hàng đồng thời, TC42 hai nhân viên cùng sửa sản phẩm).
+@@ THAYCHU AppDbContext, TokenService, EmailService, RecommendationService, ThongBaoService và CareService được đăng ký với vòng đời Scoped, tức mỗi yêu cầu HTTP có một thể hiện riêng. => AppDbContext, TokenService, EmailService, RecommendationService, ThongBaoService, CareService, NhapKhoExcelService và ChatService được đăng ký với vòng đời Scoped, tức mỗi yêu cầu HTTP có một thể hiện riêng; riêng OtpService là Singleton vì mã OTP phải còn giữ giữa hai lần gọi API.
+@@ SUA Khi lưu dữ liệu, mỗi lần gọi SaveChangesAsync
+Khi lưu dữ liệu, mỗi lần gọi SaveChangesAsync của EF Core được thực hiện trong một giao dịch. Riêng việc tạo và huỷ đơn hàng mở một giao dịch tường minh: các dòng tồn kho liên quan được đọc với gợi ý khoá UPDLOCK, ROWLOCK, rồi đơn, chi tiết đơn, hành vi mua và số tồn mới được ghi trước khi giao dịch được xác nhận; nếu một bước lỗi thì toàn bộ bị huỷ.
+@@ THAYCHU không ai khoá hoặc xoá được tài khoản quản trị viên; nhân viên CSKH không khoá được tài khoản cùng vai trò. => không ai khoá hoặc xoá được tài khoản quản trị viên; nhân viên CSKH chỉ khoá hoặc mở khoá được tài khoản khách hàng.
+@@ THAYCHU CSKH khoá tài khoản CSKH khác: từ chối. => CSKH khoá tài khoản không phải khách hàng: từ chối.
+@@ THAYCHU gồm 56 ca kiểm thử viết bằng xUnit => gồm 55 ca kiểm thử viết bằng xUnit
+@@ THAYCHU Bộ kiểm thử tự động 56 ca đều đạt => Bộ kiểm thử tự động 55 ca đều đạt
+@@ THAYCHU toàn bộ 56 ca kiểm thử tự động => toàn bộ 55 ca kiểm thử tự động
+@@ THAYCHU cả 56 ca đều đạt => cả 55 ca đều đạt
+@@ SUA Hình 4.61:
+Hình 4.61: Trang danh sách thiết bị với cây danh mục bên trái
+@@ ANH Hình 3.25: | docs/so-do/can-ve-lai/3-25-hoat-dong-tai-khoan.png | 12.8
+@@ THAYCHU Thời gian phản hồi được đo trên máy phát triển (AMD Ryzen 7 H 255 => Thời gian phản hồi được đo trên máy chạy thực nghiệm (AMD Ryzen 7 H 255
+@@ THAYCHU Khi chạy lệnh dotnet test ngày 06/11/2026 => Khi chạy lệnh dotnet test ngày 07/11/2026
+@@ THAYCHU TC28 => TC24
+@@ THAYCHU TC29 => TC25
+@@ THAYCHU TC30 => TC26
+@@ THAYCHU TC31 => TC27
+@@ THAYCHU TC32 => TC28
+@@ THAYCHU TC33 => TC29
+@@ THAYCHU TC34 => TC30
+@@ THAYCHU TC35 => TC31
+@@ THAYCHU TC36 => TC32
+@@ THAYCHU TC37 => TC33
+@@ THAYCHU TC38 => TC34
+@@ THAYCHU TC39 => TC35
+@@ THAYCHU TC40 => TC36
+@@ THAYCHU TC41 => TC37
+@@ THAYCHU TC42 => TC38
+@@ THAYCHU TC43 => TC39
+@@ THAYCHU TC44 => TC40
+@@ THAYCHU TC45 => TC41
+@@ THAYCHU TC46 => TC42
+@@ THAYCHU TC47 => TC43
+@@ THAYCHU TC48 => TC44

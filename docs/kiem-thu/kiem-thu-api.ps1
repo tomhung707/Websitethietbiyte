@@ -8,7 +8,7 @@
 #        $env:ConnectionStrings__DefaultConnection = 'Server=.\SQLEXPRESS;Database=WebsiteTrangThietBiYTe_KiemThu;Trusted_Connection=True;TrustServerCertificate=True;'
 #        dotnet run --project Backend.API --urls http://localhost:7020
 #   3. .\docs\kiem-thu\kiem-thu-api.ps1 -Api http://localhost:7020
-#   TC28 (giới hạn lượt hỏi trợ lý) cần một Backend.API khác có đặt Claude__ApiKey (key giả cũng được):
+#   TC24 (giới hạn lượt hỏi trợ lý) cần một Backend.API khác có đặt Claude__ApiKey (key giả cũng được):
 #        .\docs\kiem-thu\kiem-thu-api.ps1 -Api http://localhost:7020 -ApiCoKey http://localhost:7021
 param(
   [string]$Api = 'http://localhost:7020',
@@ -149,7 +149,7 @@ for ($v = 0; $v -lt $soVong; $v++) {
 $datTC22 = ($tongThanhCong -eq $soVong) -and (@($tonCuoi | Where-Object { $_ -ne 0 }).Count -eq 0)
 GhiKetQua 'TC22' 'Đặt hàng đồng thời khi kho còn 1' 'Chỉ 1 đơn thành công, tồn kho bằng 0' "$soVong vòng, mỗi vòng $soYeuCau yêu cầu gửi cùng lúc: số đơn thành công mỗi vòng [$($chiTietVong -join ', ')], tổng $tongThanhCong đơn cho $soVong sản phẩm; tồn cuối [$($tonCuoi -join ', ')]" $datTC22
 
-# ---------- TC23, TC28: trợ lý tư vấn AI ----------
+# ---------- TC23, TC24: trợ lý tư vấn AI ----------
 $cauHoi = @{ messages = @(@{ role = 'user'; content = 'Kiểm thử trợ lý' }) }
 $r = Goi 'POST' "$Api/api/chat" $cauHoi
 GhiKetQua 'TC23' 'Hỏi trợ lý khi chưa cấu hình khoá API' 'Từ chối, mã 503, đề nghị gọi hotline' "Mã $($r.Code): $(ThongBao $r)" ($r.Code -eq 503)
@@ -157,10 +157,10 @@ if ($ApiCoKey) {
   $ma = @(); for ($i = 1; $i -le 31; $i++) { $ma += (Goi 'POST' "$ApiCoKey/api/chat" $cauHoi).Code }
   $r = Goi 'POST' "$ApiCoKey/api/chat" $cauHoi
   $truoc30 = @($ma[0..29] | Where-Object { $_ -eq 429 }).Count
-  GhiKetQua 'TC28' 'Gửi câu hỏi thứ 31 trong 10 phút từ cùng một máy' 'Từ chối, mã 429' "30 câu đầu không bị chặn ($truoc30 lần 429), câu thứ 31: mã $($ma[30]): $(ThongBao $r)" ($truoc30 -eq 0 -and $ma[30] -eq 429)
+  GhiKetQua 'TC24' 'Gửi câu hỏi thứ 31 trong 10 phút từ cùng một máy' 'Từ chối, mã 429' "30 câu đầu không bị chặn ($truoc30 lần 429), câu thứ 31: mã $($ma[30]): $(ThongBao $r)" ($truoc30 -eq 0 -and $ma[30] -eq 429)
 }
 
-# ---------- TC29 - TC35: chi nhánh, nhập tồn kho bằng Excel ----------
+# ---------- TC25 - TC31: chi nhánh, nhập tồn kho bằng Excel ----------
 . (Join-Path $PSScriptRoot 'tao-xlsx.ps1')
 $thuMucTam = Join-Path $env:TEMP 'kiem_thu_excel'; New-Item -ItemType Directory -Force $thuMucTam | Out-Null
 $tieuDe = @('Mã SP', 'Tên sản phẩm', 'Danh mục', 'Nhà cung cấp', 'Giá', 'Số lượng', 'Mức tối thiểu')
@@ -180,111 +180,111 @@ function GuiFile([int]$chiNhanh, [string]$file, [string]$cheDo, [bool]$xemTruoc,
 $req = New-Object System.Net.Http.HttpRequestMessage ([System.Net.Http.HttpMethod]::Get), "$Api/api/ChiNhanh/mau-excel?chiNhanhId=1"
 $req.Headers.Authorization = New-Object System.Net.Http.Headers.AuthenticationHeaderValue 'Bearer', $kho.token
 $res = $http.SendAsync($req).Result; $byte = $res.Content.ReadAsByteArrayAsync().Result
-GhiKetQua 'TC29' 'Tải file Excel mẫu của chi nhánh' 'Trả file .xlsx' "Mã $([int]$res.StatusCode), $($byte.Length) byte" ([int]$res.StatusCode -eq 200 -and $byte[0] -eq 0x50 -and $byte[1] -eq 0x4B)
+GhiKetQua 'TC25' 'Tải file Excel mẫu của chi nhánh' 'Trả file .xlsx' "Mã $([int]$res.StatusCode), $($byte.Length) byte" ([int]$res.StatusCode -eq 200 -and $byte[0] -eq 0x50 -and $byte[1] -eq 0x4B)
 
 $tepCsv = Join-Path $thuMucTam 'ton-kho.csv'; 'Mã SP,Số lượng' | Set-Content $tepCsv
 $r = GuiFile 1 $tepCsv 'DatLai' $true $kho.token
-GhiKetQua 'TC30' 'Nhập file không phải .xlsx' 'Từ chối, nêu định dạng hỗ trợ' "Mã $($r.Code): $(ThongBao $r)" ($r.Code -eq 400)
+GhiKetQua 'TC26' 'Nhập file không phải .xlsx' 'Từ chối, nêu định dạng hỗ trợ' "Mã $($r.Code): $(ThongBao $r)" ($r.Code -eq 400)
 
 $spX = Sql "SELECT TOP 1 p.ProductId, p.MaSP FROM Products p JOIN Inventory i ON i.ProductId = p.ProductId AND i.ChiNhanhId = 1 WHERE p.MaSP IS NOT NULL AND p.TrangThai = 1 ORDER BY p.ProductId DESC"
 $maX = [string]$spX.Rows[0].MaSP; $idX = [int]$spX.Rows[0].ProductId
 $tepHopLe = Join-Path $thuMucTam 'hop-le.xlsx'; TaoXlsx $tepHopLe @($tieuDe, @($maX, '', '', '', '', [int]7, [int]5))
 $tonTruoc = TonKho $idX; $lsTruoc = [int](Sql "SELECT COUNT(*) FROM LichSuNhapKho WHERE ChiNhanhId = 1").Rows[0][0]
 $r = GuiFile 1 $tepHopLe 'CongThem' $true $kho.token; $tonSau = TonKho $idX
-GhiKetQua 'TC31' 'Kiểm tra file ở bước xem trước' 'Trả kết quả từng dòng, tồn kho không đổi' "Mã $($r.Code), $($r.Json.soCapNhat) dòng cập nhật, chưa lưu, tồn $tonTruoc → $tonSau" ($r.Code -eq 200 -and -not $r.Json.daLuu -and $r.Json.soCapNhat -eq 1 -and $tonSau -eq $tonTruoc)
+GhiKetQua 'TC27' 'Kiểm tra file ở bước xem trước' 'Trả kết quả từng dòng, tồn kho không đổi' "Mã $($r.Code), $($r.Json.soCapNhat) dòng cập nhật, chưa lưu, tồn $tonTruoc → $tonSau" ($r.Code -eq 200 -and -not $r.Json.daLuu -and $r.Json.soCapNhat -eq 1 -and $tonSau -eq $tonTruoc)
 
 $tepLoi = Join-Path $thuMucTam 'co-loi.xlsx'; TaoXlsx $tepLoi @($tieuDe, @($maX, '', '', '', '', [int]9, [int]5), @('', 'Sản phẩm thiếu giá', '', '', '', [int]3, ''))
 $r = GuiFile 1 $tepLoi 'CongThem' $false $kho.token; $tonSau = TonKho $idX
-GhiKetQua 'TC32' 'Xác nhận nhập file còn dòng lỗi' 'Không ghi dòng nào, báo lỗi theo dòng' "Mã $($r.Code), $($r.Json.soLoi) dòng lỗi, chưa lưu, tồn $tonTruoc → $tonSau" ($r.Code -eq 200 -and -not $r.Json.daLuu -and $r.Json.soLoi -ge 1 -and $tonSau -eq $tonTruoc)
+GhiKetQua 'TC28' 'Xác nhận nhập file còn dòng lỗi' 'Không ghi dòng nào, báo lỗi theo dòng' "Mã $($r.Code), $($r.Json.soLoi) dòng lỗi, chưa lưu, tồn $tonTruoc → $tonSau" ($r.Code -eq 200 -and -not $r.Json.daLuu -and $r.Json.soLoi -ge 1 -and $tonSau -eq $tonTruoc)
 
 $r = GuiFile 1 $tepHopLe 'CongThem' $false $kho.token; $tonSau = TonKho $idX; $lsSau = [int](Sql "SELECT COUNT(*) FROM LichSuNhapKho WHERE ChiNhanhId = 1").Rows[0][0]
-GhiKetQua 'TC33' 'Xác nhận nhập file hợp lệ, chế độ cộng thêm' 'Tồn kho tăng đúng, ghi lịch sử nhập' "Mã $($r.Code), đã lưu, tồn $tonTruoc → $tonSau, số lần nhập $lsTruoc → $lsSau" ($r.Code -eq 200 -and $r.Json.daLuu -and $tonSau -eq $tonTruoc + 7 -and $lsSau -eq $lsTruoc + 1)
+GhiKetQua 'TC29' 'Xác nhận nhập file hợp lệ, chế độ cộng thêm' 'Tồn kho tăng đúng, ghi lịch sử nhập' "Mã $($r.Code), đã lưu, tồn $tonTruoc → $tonSau, số lần nhập $lsTruoc → $lsSau" ($r.Code -eq 200 -and $r.Json.daLuu -and $tonSau -eq $tonTruoc + 7 -and $lsSau -eq $lsTruoc + 1)
 
 $tenCN = "Chi nhánh kiểm thử $([DateTime]::Now.Ticks)"
 $r = Goi 'POST' "$Api/api/ChiNhanh" @{ TenChiNhanh = $tenCN; DiaChi = '1 Đường Kiểm Thử'; SDT = '0912345678' } $admin.token; $idCN = [int]$r.Json.chiNhanhId
 $hienTruoc = @((Goi 'GET' "$Api/api/ChiNhanh/cong-khai").Json | ForEach-Object { $_ } | ForEach-Object { $_.chiNhanhId }) -contains $idCN
 $r = GuiFile $idCN $tepHopLe 'DatLai' $false $admin.token
 $ttCN = (Sql "SELECT TrangThai FROM ChiNhanh WHERE ChiNhanhId = $idCN").Rows[0][0]; $hienSau = @((Goi 'GET' "$Api/api/ChiNhanh/cong-khai").Json | ForEach-Object { $_ } | ForEach-Object { $_.chiNhanhId }) -contains $idCN
-GhiKetQua 'TC34' 'Chi nhánh mới nhập kho lần đầu' 'Trước khi nhập khách chưa thấy; sau khi nhập chuyển Hoạt động' "Trước khi nhập: khách $(if ($hienTruoc) { 'thấy' } else { 'không thấy' }); sau khi nhập: trạng thái $ttCN, khách $(if ($hienSau) { 'thấy' } else { 'không thấy' })" (-not $hienTruoc -and $ttCN -eq 'HoatDong' -and $hienSau)
+GhiKetQua 'TC30' 'Chi nhánh mới nhập kho lần đầu' 'Trước khi nhập khách chưa thấy; sau khi nhập chuyển Hoạt động' "Trước khi nhập: khách $(if ($hienTruoc) { 'thấy' } else { 'không thấy' }); sau khi nhập: trạng thái $ttCN, khách $(if ($hienSau) { 'thấy' } else { 'không thấy' })" (-not $hienTruoc -and $ttCN -eq 'HoatDong' -and $hienSau)
 [void](Goi 'PUT' "$Api/api/ChiNhanh/$idCN/trang-thai" @{ TrangThai = 'TamNgung' } $admin.token)
 
 [void](Goi 'PUT' "$Api/api/users/$($kho.userId)/chi-nhanh" @{ ChiNhanhId = $idCN } $admin.token)
 $r = GuiFile 1 $tepHopLe 'CongThem' $true $kho.token
-GhiKetQua 'TC35' 'Nhân viên kho nhập cho chi nhánh không được gán' 'Từ chối, mã 403' "Mã $($r.Code): $(ThongBao $r)" ($r.Code -eq 403)
+GhiKetQua 'TC31' 'Nhân viên kho nhập cho chi nhánh không được gán' 'Từ chối, mã 403' "Mã $($r.Code): $(ThongBao $r)" ($r.Code -eq 403)
 [void](Goi 'PUT' "$Api/api/users/$($kho.userId)/chi-nhanh" @{ ChiNhanhId = $null } $admin.token)
 
-# ---------- TC36 - TC38: ưu đãi và hoá đơn GTGT ----------
+# ---------- TC32 - TC34: ưu đãi và hoá đơn GTGT ----------
 $km = Sql "SELECT TOP 1 pm.PromotionId, pm.PhanTramGiam, pp.ProductId, p.Gia FROM Promotions pm JOIN ProductPromotions pp ON pp.PromotionId = pm.PromotionId JOIN Products p ON p.ProductId = pp.ProductId JOIN Inventory i ON i.ProductId = p.ProductId AND i.ChiNhanhId = 1
            WHERE pm.TrangThai = 1 AND pm.NgayBatDau <= GETDATE() AND pm.NgayKetThuc >= GETDATE() AND p.TrangThai = 1 AND i.SoLuongTon >= 1 ORDER BY pm.PromotionId"
 $kmR = $km.Rows[0]; $giam = [Math]::Round([decimal]$kmR.Gia * [decimal]$kmR.PhanTramGiam / 100, 0, [MidpointRounding]::AwayFromZero)
 $r = Goi 'POST' "$Api/api/orders" (DonHang @{ ProductId = [int]$kmR.ProductId; SoLuong = 1 } @{ PromotionId = [int]$kmR.PromotionId }) $khach.token; $donKM = $r.Json
-GhiKetQua 'TC36' 'Đặt hàng có chọn ưu đãi' 'Máy chủ tự tính số tiền giảm, tổng tiền đúng' "Mã $($r.Code), giá $([decimal]$kmR.Gia), giảm $($kmR.PhanTramGiam)% = $($donKM.soTienGiam), tổng $($donKM.tongTien)" ($r.Code -eq 201 -and [decimal]$donKM.soTienGiam -eq $giam -and [decimal]$donKM.tongTien -eq [decimal]$kmR.Gia - $giam + 30000)
+GhiKetQua 'TC32' 'Đặt hàng có chọn ưu đãi' 'Máy chủ tự tính số tiền giảm, tổng tiền đúng' "Mã $($r.Code), giá $([decimal]$kmR.Gia), giảm $($kmR.PhanTramGiam)% = $($donKM.soTienGiam), tổng $($donKM.tongTien)" ($r.Code -eq 201 -and [decimal]$donKM.soTienGiam -eq $giam -and [decimal]$donKM.tongTien -eq [decimal]$kmR.Gia - $giam + 30000)
 
 $r = Goi 'POST' "$Api/api/orders" (DonHang $mot @{ XuatHoaDon = $true; LoaiNguoiMuaHD = 'DoanhNghiep'; TenNguoiMuaHD = 'Công ty Kiểm Thử'; DiaChiHD = '1 Đường A'; MaSoThueHD = '123' }) $khach.token
-GhiKetQua 'TC37' 'Yêu cầu hoá đơn với mã số thuế sai' 'Từ chối, không tạo đơn' "Mã $($r.Code): $(ThongBao $r)" ($r.Code -eq 400)
+GhiKetQua 'TC33' 'Yêu cầu hoá đơn với mã số thuế sai' 'Từ chối, không tạo đơn' "Mã $($r.Code): $(ThongBao $r)" ($r.Code -eq 400)
 
 foreach ($tt in 'DaXacNhan', 'DangGiao', 'DaGiao') { $rTT = Goi 'PUT' "$Api/api/orders/$($donKM.orderId)/trangthai" @{ TrangThai = $tt } $cskh.token }
 $r = Goi 'GET' "$Api/api/orders/$($donKM.orderId)/hoa-don" $null $khach.token
-GhiKetQua 'TC38' 'Lập hoá đơn khi đơn chuyển sang Đã giao' 'Cấp ký hiệu, số hoá đơn; tổng hoá đơn bằng tổng đơn' "Mã $($r.Code), hoá đơn $($r.Json.kyHieuHoaDon)-$($r.Json.soHoaDon), tiền chưa thuế $($r.Json.tongChuaThue) + thuế $($r.Json.tongThue) = $($r.Json.tongThanhToan)" ($r.Code -eq 200 -and $r.Json.soHoaDon -gt 0 -and [decimal]$r.Json.tongChuaThue + [decimal]$r.Json.tongThue -eq [decimal]$donKM.tongTien -and [decimal]$r.Json.tongThanhToan -eq [decimal]$donKM.tongTien)
+GhiKetQua 'TC34' 'Lập hoá đơn khi đơn chuyển sang Đã giao' 'Cấp ký hiệu, số hoá đơn; tổng hoá đơn bằng tổng đơn' "Mã $($r.Code), hoá đơn $($r.Json.kyHieuHoaDon)-$($r.Json.soHoaDon), tiền chưa thuế $($r.Json.tongChuaThue) + thuế $($r.Json.tongThue) = $($r.Json.tongThanhToan)" ($r.Code -eq 200 -and $r.Json.soHoaDon -gt 0 -and [decimal]$r.Json.tongChuaThue + [decimal]$r.Json.tongThue -eq [decimal]$donKM.tongTien -and [decimal]$r.Json.tongThanhToan -eq [decimal]$donKM.tongTien)
 
-# ---------- TC39 - TC41: thông báo trạng thái đơn hàng ----------
+# ---------- TC35 - TC37: thông báo trạng thái đơn hàng ----------
 function SoChuaDoc([string]$token) { [int](Goi 'GET' "$Api/api/notifications/unread-count" $null $token).Json.soChuaDoc }
 $truocTB = SoChuaDoc $khach.token
 $r = Goi 'POST' "$Api/api/orders" (DonHang $mot) $khach.token; $donTB = $r.Json
 $rTT = Goi 'PUT' "$Api/api/orders/$($donTB.orderId)/trangthai" @{ TrangThai = 'DaXacNhan' } $cskh.token
 $sauTB = SoChuaDoc $khach.token
 $moiNhat = @((Goi 'GET' "$Api/api/notifications?limit=1" $null $khach.token).Json)[0]
-GhiKetQua 'TC39' 'Nhân viên xác nhận đơn hàng' 'Khách có thêm thông báo chưa đọc về đúng đơn' "Đặt đơn #$($donTB.orderId) rồi xác nhận (mã $($rTT.Code)): chưa đọc $truocTB → $sauTB, mới nhất: $($moiNhat.tieuDe)" ($rTT.Code -eq 200 -and $sauTB -eq $truocTB + 2 -and $moiNhat.orderId -eq $donTB.orderId -and $moiNhat.tieuDe -like '*xác nhận*')
+GhiKetQua 'TC35' 'Nhân viên xác nhận đơn hàng' 'Khách có thêm thông báo chưa đọc về đúng đơn' "Đặt đơn #$($donTB.orderId) rồi xác nhận (mã $($rTT.Code)): chưa đọc $truocTB → $sauTB, mới nhất: $($moiNhat.tieuDe)" ($rTT.Code -eq 200 -and $sauTB -eq $truocTB + 2 -and $moiNhat.orderId -eq $donTB.orderId -and $moiNhat.tieuDe -like '*xác nhận*')
 
 $r = Goi 'PUT' "$Api/api/notifications/$($moiNhat.notificationId)/read" $null $khach.token
 $sauDoc = SoChuaDoc $khach.token
-GhiKetQua 'TC40' 'Khách mở một thông báo' 'Thông báo chuyển sang đã đọc, số chưa đọc giảm 1' "Mã $($r.Code), chưa đọc $sauTB → $sauDoc" ($r.Code -eq 200 -and $sauDoc -eq $sauTB - 1)
+GhiKetQua 'TC36' 'Khách mở một thông báo' 'Thông báo chuyển sang đã đọc, số chưa đọc giảm 1' "Mã $($r.Code), chưa đọc $sauTB → $sauDoc" ($r.Code -eq 200 -and $sauDoc -eq $sauTB - 1)
 
 $r = Goi 'PUT' "$Api/api/notifications/$($moiNhat.notificationId)/read" $null $cskh.token
-GhiKetQua 'TC41' 'Tài khoản khác đánh dấu thông báo của khách' 'Không tìm thấy, mã 404' "Mã $($r.Code)" ($r.Code -eq 404)
+GhiKetQua 'TC37' 'Tài khoản khác đánh dấu thông báo của khách' 'Không tìm thấy, mã 404' "Mã $($r.Code)" ($r.Code -eq 404)
 [void](Goi 'POST' "$Api/api/orders/$($donTB.orderId)/cancel" $null $khach.token)
 
-# ---------- TC42: khoá lạc quan khi hai nhân viên cùng sửa một sản phẩm ----------
+# ---------- TC38: khoá lạc quan khi hai nhân viên cùng sửa một sản phẩm ----------
 $goc = (Goi 'GET' "$Api/api/products/$($p1.ProductId)").Json
 function BanSua($p, [string]$ten) { @{ MaSP = $p.maSP; TenSP = $ten; MoTa = $p.moTa; ThongSoKyThuat = $p.thongSoKyThuat; HuongDanSuDung = $p.huongDanSuDung; HanSuDung = $p.hanSuDung; BaoHanhThang = $p.baoHanhThang; Gia = $p.gia; HinhAnh = $p.hinhAnh; CategoryId = $p.categoryId; SupplierId = $p.supplierId; TrangThai = $p.trangThai; RowVersion = $p.rowVersion } }
 $r1 = Goi 'PUT' "$Api/api/products/$($p1.ProductId)" (BanSua $goc "$($goc.tenSP) (A)") $kho.token
 $r2 = Goi 'PUT' "$Api/api/products/$($p1.ProductId)" (BanSua $goc "$($goc.tenSP) (B)") $admin.token
 $tenSau = (Goi 'GET' "$Api/api/products/$($p1.ProductId)").Json.tenSP
-GhiKetQua 'TC42' 'Hai nhân viên cùng mở form và lần lượt lưu một sản phẩm' 'Người lưu trước thành công; người lưu sau bị từ chối mã 409, không ghi đè' "Lần 1 mã $($r1.Code); lần 2 mã $($r2.Code): $(ThongBao $r2); tên hiện tại: $tenSau" ($r1.Code -eq 200 -and $r2.Code -eq 409 -and $tenSau -like '*(A)')
+GhiKetQua 'TC38' 'Hai nhân viên cùng mở form và lần lượt lưu một sản phẩm' 'Người lưu trước thành công; người lưu sau bị từ chối mã 409, không ghi đè' "Lần 1 mã $($r1.Code); lần 2 mã $($r2.Code): $(ThongBao $r2); tên hiện tại: $tenSau" ($r1.Code -eq 200 -and $r2.Code -eq 409 -and $tenSau -like '*(A)')
 $moi = (Goi 'GET' "$Api/api/products/$($p1.ProductId)").Json
 [void](Goi 'PUT' "$Api/api/products/$($p1.ProductId)" (BanSua $moi $goc.tenSP) $admin.token)
 
-# ---------- TC43 - TC47: quản trị viên thêm, sửa, xoá tài khoản ----------
+# ---------- TC39 - TC43: quản trị viên thêm, sửa, xoá tài khoản ----------
 $emailMoi = "nhanvien$([DateTime]::Now.Ticks)@medequip.vn"
 $r = Goi 'POST' "$Api/api/users" @{ HoTen = 'Nhân Viên Kiểm Thử'; Email = $emailMoi; SDT = '0912345678'; MatKhau = '123456'; RoleName = 'NhanVienKho'; ChiNhanhId = 1 } $admin.token
 $idMoi = [int]$r.Json.userId
 $rLogin = Goi 'POST' "$Api/api/auth/login" @{ Email = $emailMoi; MatKhau = '123456' }
-GhiKetQua 'TC43' 'Quản trị viên thêm tài khoản nhân viên kho' 'Tạo tài khoản, đăng nhập được với vai trò NhanVienKho' "Mã $($r.Code), tài khoản #$idMoi, đăng nhập mã $($rLogin.Code), vai trò $($rLogin.Json.roleName)" ($r.Code -eq 201 -and $rLogin.Code -eq 200 -and $rLogin.Json.roleName -eq 'NhanVienKho')
+GhiKetQua 'TC39' 'Quản trị viên thêm tài khoản nhân viên kho' 'Tạo tài khoản, đăng nhập được với vai trò NhanVienKho' "Mã $($r.Code), tài khoản #$idMoi, đăng nhập mã $($rLogin.Code), vai trò $($rLogin.Json.roleName)" ($r.Code -eq 201 -and $rLogin.Code -eq 200 -and $rLogin.Json.roleName -eq 'NhanVienKho')
 
 $r = Goi 'POST' "$Api/api/users" @{ HoTen = 'Trùng'; Email = $emailMoi; MatKhau = '123456'; RoleName = 'NhanVienKho' } $admin.token
-GhiKetQua 'TC44' 'Thêm tài khoản trùng email' 'Từ chối, báo email đã được dùng' "Mã $($r.Code): $(ThongBao $r)" ($r.Code -eq 400)
+GhiKetQua 'TC40' 'Thêm tài khoản trùng email' 'Từ chối, báo email đã được dùng' "Mã $($r.Code): $(ThongBao $r)" ($r.Code -eq 400)
 
 $tk = (Goi 'GET' "$Api/api/users/$idMoi" $null $admin.token).Json
 $r1 = Goi 'PUT' "$Api/api/users/$idMoi" @{ HoTen = 'Nhân Viên CSKH Kiểm Thử'; SDT = $tk.sdt; RoleName = 'NhanVienCSKH'; ChiNhanhId = $null; RowVersion = $tk.rowVersion } $admin.token
 $r2 = Goi 'PUT' "$Api/api/users/$idMoi" @{ HoTen = 'Ghi đè'; SDT = $tk.sdt; RoleName = 'NhanVienKho'; ChiNhanhId = 1; RowVersion = $tk.rowVersion } $admin.token
 $tkSau = (Goi 'GET' "$Api/api/users/$idMoi" $null $admin.token).Json
-GhiKetQua 'TC45' 'Sửa vai trò tài khoản, rồi lưu lại từ form cũ' 'Lần 1 đổi được vai trò; lần 2 bị từ chối mã 409' "Lần 1 mã $($r1.Code), vai trò $($tkSau.roleName); lần 2 mã $($r2.Code): $(ThongBao $r2)" ($r1.Code -eq 200 -and $r2.Code -eq 409 -and $tkSau.roleName -eq 'NhanVienCSKH')
+GhiKetQua 'TC41' 'Sửa vai trò tài khoản, rồi lưu lại từ form cũ' 'Lần 1 đổi được vai trò; lần 2 bị từ chối mã 409' "Lần 1 mã $($r1.Code), vai trò $($tkSau.roleName); lần 2 mã $($r2.Code): $(ThongBao $r2)" ($r1.Code -eq 200 -and $r2.Code -eq 409 -and $tkSau.roleName -eq 'NhanVienCSKH')
 
 $r = Goi 'POST' "$Api/api/users" @{ HoTen = 'Thử'; Email = "cskh$([DateTime]::Now.Ticks)@medequip.vn"; MatKhau = '123456'; RoleName = 'NhanVienKho' } $cskh.token
-GhiKetQua 'TC46' 'Nhân viên CSKH gọi API thêm tài khoản' 'Từ chối, mã 403' "Mã $($r.Code)" ($r.Code -eq 403)
+GhiKetQua 'TC42' 'Nhân viên CSKH gọi API thêm tài khoản' 'Từ chối, mã 403' "Mã $($r.Code)" ($r.Code -eq 403)
 
 $rCo = Goi 'DELETE' "$Api/api/users/$($khach.userId)" $null $admin.token
 $rKhong = Goi 'DELETE' "$Api/api/users/$idMoi" $null $admin.token
 $conTk = [int](Sql "SELECT COUNT(*) FROM Users WHERE UserId = $idMoi").Rows[0][0]
-GhiKetQua 'TC47' 'Xoá tài khoản đã có đơn hàng và tài khoản chưa phát sinh giao dịch' 'Tài khoản có đơn bị từ chối; tài khoản mới bị xoá' "Có đơn: mã $($rCo.Code) ($(ThongBao $rCo)); chưa giao dịch: mã $($rKhong.Code), còn $conTk bản ghi" ($rCo.Code -eq 400 -and $rKhong.Code -eq 200 -and $conTk -eq 0)
+GhiKetQua 'TC43' 'Xoá tài khoản đã có đơn hàng và tài khoản chưa phát sinh giao dịch' 'Tài khoản có đơn bị từ chối; tài khoản mới bị xoá' "Có đơn: mã $($rCo.Code) ($(ThongBao $rCo)); chưa giao dịch: mã $($rKhong.Code), còn $conTk bản ghi" ($rCo.Code -eq 400 -and $rKhong.Code -eq 200 -and $conTk -eq 0)
 
-# ---------- TC48: ghi hành vi thêm vào giỏ hàng ----------
+# ---------- TC44: ghi hành vi thêm vào giỏ hàng ----------
 $demGio = { [int](Sql "SELECT COUNT(*) FROM UserBehaviors WHERE UserId = $($khach.userId) AND ProductId = $($p1.ProductId) AND LoaiHanhVi = 'ThemGioHang' AND ThoiGian >= CAST(GETDATE() AS date)").Rows[0][0] }
 $gioTruoc = & $demGio
 $r1 = Goi 'POST' "$Api/api/products/$($p1.ProductId)/gio-hang" $null $khach.token
 $r2 = Goi 'POST' "$Api/api/products/$($p1.ProductId)/gio-hang" $null $khach.token
 $gioSau = & $demGio
-GhiKetQua 'TC48' 'Khách thêm cùng một sản phẩm vào giỏ hai lần trong ngày' 'Ghi hành vi ThemGioHang trọng số 2, chỉ một lần mỗi ngày' "Mã $($r1.Code)/$($r2.Code), số bản ghi trong ngày $gioTruoc → $gioSau" ($r1.Code -eq 200 -and $r2.Code -eq 200 -and $gioSau -eq [Math]::Max(1, $gioTruoc))
+GhiKetQua 'TC44' 'Khách thêm cùng một sản phẩm vào giỏ hai lần trong ngày' 'Ghi hành vi ThemGioHang trọng số 2, chỉ một lần mỗi ngày' "Mã $($r1.Code)/$($r2.Code), số bản ghi trong ngày $gioTruoc → $gioSau" ($r1.Code -eq 200 -and $r2.Code -eq 200 -and $gioSau -eq [Math]::Max(1, $gioTruoc))
 
 # ---------- Ghi file kết quả ----------
 $md = @("# Kết quả kiểm thử chức năng qua API", "", "Chạy lúc $(Get-Date -Format 'dd/MM/yyyy HH:mm') trên CSDL kiểm thử, API $Api.", "",

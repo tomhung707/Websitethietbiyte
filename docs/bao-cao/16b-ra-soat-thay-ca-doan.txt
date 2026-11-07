@@ -1,0 +1,16 @@
+@@ SUA Mục tiêu thứ ba là không để số liệu lệch nhau khi nhiều người thao tác
+Mục tiêu thứ ba là không để số liệu lệch nhau khi nhiều người thao tác cùng lúc. Lúc đặt hàng, dòng tồn kho bị khoá bi quan cho tới khi trừ xong; lúc nhân viên lưu sản phẩm hay tài khoản, hệ thống so cột RowVersion (khoá lạc quan) để người lưu sau không đè mất thay đổi của người lưu trước. Khoá lạc quan có ca kiểm thử xUnit riêng; cả hai cơ chế đều có ca kiểm thử gọi API (TC22 đặt hàng đồng thời, TC38 hai nhân viên cùng sửa sản phẩm).
+@@ SUA Với cơ chế tiêm phụ thuộc (Dependency Injection), một lớp khai báo các
+Với cơ chế tiêm phụ thuộc (Dependency Injection), một lớp khai báo các đối tượng nó cần ở hàm khởi tạo và để bộ chứa dịch vụ cung cấp, thay vì tự tạo. AppDbContext, TokenService, EmailService, RecommendationService, ThongBaoService, CareService, NhapKhoExcelService và ChatService được đăng ký với vòng đời Scoped, tức mỗi yêu cầu HTTP có một thể hiện riêng; riêng OtpService là Singleton vì mã OTP phải còn giữ giữa hai lần gọi API. Cũng nhờ cơ chế này, bộ kiểm thử truyền được một AppDbContext chạy trên cơ sở dữ liệu trong bộ nhớ vào RecommendationService mà không cần SQL Server.
+@@ SUA Tại bước 3, không ai khoá hoặc xoá được tài khoản quản trị viên; nhân 
+Tại bước 3, không ai khoá hoặc xoá được tài khoản quản trị viên; nhân viên CSKH chỉ khoá hoặc mở khoá được tài khoản khách hàng.
+@@ SUA Khoá, sửa hoặc xoá tài khoản Admin; CSKH khoá tài khoản CSKH khác: từ 
+Khoá, sửa hoặc xoá tài khoản Admin; CSKH khoá tài khoản không phải khách hàng: từ chối.
+@@ SUA Thời gian phản hồi được đo trên máy phát triển (AMD Ryzen 7 H 255, 8 n
+Thời gian phản hồi được đo trên máy chạy thực nghiệm (AMD Ryzen 7 H 255, 8 nhân 16 luồng, RAM 32 GB, Windows 11, SQL Server 2022 Express cùng máy), Backend.API chạy trên cơ sở dữ liệu kiểm thử có 385 hành vi. Mỗi API được gọi 5 lần khởi động rồi đo 100 lần từ phía client qua HTTP (script docs/thuc-nghiem/do-thoi-gian.ps1).
+@@ SUA Bộ kiểm thử Backend.API.Tests gồm 56 ca kiểm thử viết bằng xUnit, kiểm
+Bộ kiểm thử Backend.API.Tests gồm 55 ca kiểm thử viết bằng xUnit, kiểm tra mô-đun gợi ý (gồm phần lọc cộng tác và gợi ý theo sản phẩm đang xem), phép tính tổng tiền, hoá đơn GTGT, thông báo trạng thái đơn, khoá lạc quan và các công cụ tra cứu của trợ lý tư vấn AI. Các ca dùng cơ sở dữ liệu trong bộ nhớ (EF Core InMemory) nên chạy độc lập với SQL Server. Khi chạy lệnh dotnet test ngày 07/11/2026, cả 55 ca đều đạt; 23 ca kiểm tra trực tiếp các quy tắc nghiệp vụ được trình bày chi tiết.
+@@ SUA Chương 6 đã trình bày môi trường, các bước cài đặt và kết quả kiểm thử
+Chương 6 đã trình bày môi trường, các bước cài đặt và kết quả kiểm thử. Bộ kiểm thử tự động 55 ca đều đạt; 44 ca kiểm thử chức năng đều đạt, gồm ca đặt hàng đồng thời khi tồn kho chỉ còn 1, các ca thông báo trạng thái đơn, khoá lạc quan và quản lý tài khoản. Chất lượng câu trả lời do mô hình Claude sinh ra chỉ đánh giá được khi có khoá API thật nên chưa nằm trong phạm vi kiểm thử.
+@@ SUA Về kiểm thử, toàn bộ 56 ca kiểm thử tự động và 44 ca kiểm thử chức năn
+Về kiểm thử, toàn bộ 55 ca kiểm thử tự động và 44 ca kiểm thử chức năng đều đạt, kể cả ca đặt hàng đồng thời và ca hai nhân viên cùng sửa một sản phẩm.

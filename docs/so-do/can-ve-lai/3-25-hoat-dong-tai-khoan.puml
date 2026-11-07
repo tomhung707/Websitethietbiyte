@@ -31,8 +31,8 @@ elseif (Xoá tài khoản?) then (Có)
     :Xoá tài khoản;
   endif
 else (Khoá / Mở khoá)
-  if (Đích là Admin, hoặc CSKH
-  thao tác cùng vai trò?) then (Có)
+  if (Đích là Admin, hoặc CSKH khoá
+  tài khoản không phải khách?) then (Có)
     :Từ chối thao tác;
   else (Không)
     :Đảo TrangThai tài khoản;
