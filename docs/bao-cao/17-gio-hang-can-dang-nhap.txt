@@ -1,0 +1,7 @@
+@@ ANH Hình 3.7: | docs/so-do/can-ve-lai/3-7-hoat-dong-gio-hang.png | 9.5
+@@ SUA Giỏ hàng của WebClient được lưu trong Session dưới dạng JSON nên khách
+Giỏ hàng của WebClient được lưu trong Session dưới dạng JSON; khách phải đăng nhập trước khi thêm sản phẩm vào giỏ để hệ thống ghi được hành vi phục vụ gợi ý. Ứng dụng di động giữ giỏ trên máy nên khách chưa đăng nhập vẫn thêm được, đến lúc đặt hàng mới phải đăng nhập. Các biểu mẫu gửi dữ liệu đều có thuộc tính ValidateAntiForgeryToken để chống tấn công giả mạo yêu cầu liên trang. Giao diện dùng Bootstrap 5 và bộ biểu tượng Bootstrap Icons, Dashboard của WebAdmin vẽ biểu đồ bằng Chart.js.
+@@ SUA Giỏ hàng được giữ trong phiên làm việc nên khách chưa đăng nhập vẫn th
+Tại bước 1, trên website, nếu khách chưa đăng nhập, hệ thống chuyển tới trang đăng nhập rồi quay lại thêm sản phẩm; trên ứng dụng di động, khách chưa đăng nhập vẫn thêm được và chỉ phải đăng nhập khi đặt hàng. Tại bước 2, nếu chi nhánh đã chọn không đủ hàng hoặc khác chi nhánh của các sản phẩm đã có trong giỏ, hệ thống báo lỗi.
+@@ SUA Sản phẩm đã có trong giỏ thì cộng dồn số lượng. Hành vi thêm cùng một 
+Sản phẩm đã có trong giỏ thì cộng dồn số lượng. Hành vi thêm cùng một sản phẩm vào giỏ chỉ được ghi một lần mỗi ngày. Trên WebClient phải đăng nhập mới thêm được vào giỏ; ứng dụng di động cho thêm trước và yêu cầu đăng nhập khi đặt hàng. Mỗi giỏ chỉ lấy hàng từ một chi nhánh.

@@ -1,5 +1,5 @@
 @startuml
-' Hình 3.7: Sơ đồ hoạt động quản lý giỏ hàng (ghi hành vi thêm vào giỏ)
+' Hình 3.7: Sơ đồ hoạt động quản lý giỏ hàng trên WebClient (phải đăng nhập trước khi thêm vào giỏ)
 skinparam defaultFontName "Times New Roman"
 skinparam defaultFontSize 16
 skinparam dpi 150
@@ -7,16 +7,26 @@ skinparam shadowing false
 skinparam ActivityBackgroundColor #F1F1F1
 |Khách hàng|
 start
-:Nhấn "Thêm vào giỏ" ở trang chi tiết;
+:Chọn chi nhánh, số lượng,
+nhấn "Thêm vào giỏ" ở trang chi tiết;
 |Hệ thống|
-:Lấy thông tin sản phẩm từ API;
+if (Khách đã đăng nhập?) then (Chưa)
+  :Chuyển tới trang đăng nhập,
+  đăng nhập xong quay lại thêm vào giỏ;
+else (Rồi)
+endif
+:Lấy thông tin sản phẩm và tồn kho
+của các chi nhánh đang hoạt động;
+if (Chi nhánh còn đủ hàng và
+trùng chi nhánh của giỏ?) then (Không)
+  :Báo lỗi ở trang chi tiết;
+  stop
+else (Có)
+endif
 :Thêm vào giỏ lưu trong Session
 (cộng dồn nếu đã có);
-if (Khách đã đăng nhập?) then (Rồi)
-  :Ghi hành vi ThemGioHang (trọng số 2,
-  mỗi sản phẩm 1 lần/ngày);
-else (Chưa)
-endif
+:Ghi hành vi ThemGioHang (trọng số 2,
+mỗi sản phẩm 1 lần/ngày);
 |Khách hàng|
 :Mở trang giỏ hàng;
 repeat
