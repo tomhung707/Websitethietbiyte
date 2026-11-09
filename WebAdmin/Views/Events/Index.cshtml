@@ -16,8 +16,8 @@
                 <thead class="table-light">
                     <tr>
                         <th width="50">ID</th>
-                        <th width="200">Banner</th>
-                        <th>Tên sự kiện</th>
+                        <th width="140">Banner</th>
+                        <th style="min-width: 120px">Tên sự kiện</th>
                         <th>Đường dẫn</th>
                         <th>Thời hạn</th>
                         <th width="120">Trạng thái</th>
@@ -36,7 +36,7 @@
                         <tr>
                             <td>@item["eventId"]</td>
                             <td>
-                                <img src="@item["hinhAnh"]" alt="" class="rounded border w-100" style="aspect-ratio: 2 / 1; object-fit: cover; max-width: 200px" loading="lazy" onerror="this.onerror=null;this.src='/images/no-image.png';" />
+                                <img src="@item["hinhAnh"]" alt="" class="rounded border" style="width: 130px; aspect-ratio: 2 / 1; object-fit: cover" loading="lazy" onerror="this.onerror=null;this.src='/images/no-image.png';" />
                             </td>
                             <td class="fw-bold">@item["tenSuKien"]</td>
                             <td>
