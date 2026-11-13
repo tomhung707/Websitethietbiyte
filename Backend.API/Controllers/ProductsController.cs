@@ -28,6 +28,8 @@ public class ProductsController : ControllerBase
         [FromQuery] int pageSize = 12,
         [FromQuery] bool ghiNhan = true)
     {
+        page = Math.Max(1, page);
+        pageSize = Math.Clamp(pageSize, 1, 100);
         var query = _db.Products.Include(p => p.Category).Include(p => p.Supplier)
             .Include(p => p.Reviews)
             .Where(p => p.TrangThai)
@@ -112,15 +114,17 @@ public class ProductsController : ControllerBase
     [HttpGet("{id}")]
     public async Task<IActionResult> GetById(int id)
     {
-        var p = await _db.Products
+        var p = await _db.Products.AsNoTracking()
             .Include(x => x.Category)
             .Include(x => x.Supplier)
             // Chỉ trả tồn kho của chi nhánh đang hoạt động (khách chọn chi nhánh ở trang chi tiết)
             .Include(x => x.Inventories.Where(i => i.ChiNhanh.TrangThai == TrangThaiChiNhanh.HoatDong)).ThenInclude(i => i.ChiNhanh)
-            .Include(x => x.Reviews).ThenInclude(r => r.User)
+            .Include(x => x.Reviews.Where(r => r.DaDuyet)).ThenInclude(r => r.User)
             .Include(x => x.ProductImages)
             .FirstOrDefaultAsync(x => x.ProductId == id);
         if (p == null) return NotFound();
+        // API công khai: chỉ đánh giá đã duyệt, và người đánh giá chỉ còn họ tên (không lộ email, SĐT, địa chỉ)
+        foreach (var r in p.Reviews) r.User = new User { HoTen = r.User.HoTen };
         return Ok(p);
     }
     [HttpPost]
@@ -283,6 +287,9 @@ public class ProductsController : ControllerBase
         }
         catch (DbUpdateException)
         {
+            // Bỏ các lệnh xoá đang chờ (nếu không, lần lưu dưới lại chạy chúng và lỗi tiếp), rồi chỉ ẩn sản phẩm
+            _db.ChangeTracker.Clear();
+            p = (await _db.Products.FindAsync(id))!;
             p.TrangThai = false;
             await _db.SaveChangesAsync();
             return BadRequest(new { message = "Sản phẩm đã phát sinh giao dịch (đơn hàng, đánh giá) nên không thể xóa hoàn toàn. Hệ thống đã tự động chuyển sang trạng thái Ẩn." });
@@ -293,6 +300,7 @@ public class ProductsController : ControllerBase
     public async Task<IActionResult> GhiNhanXem(int id)
     {
         var userId = int.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value);
+        if (!await _db.Products.AnyAsync(p => p.ProductId == id)) return NotFound();
         _db.UserBehaviors.Add(new UserBehavior
         {
             UserId = userId,

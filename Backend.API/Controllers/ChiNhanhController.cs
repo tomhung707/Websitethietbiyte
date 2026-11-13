@@ -143,8 +143,14 @@ public class ChiNhanhController : ControllerBase
 
         var userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
         await using var stream = file.OpenReadStream();
-        var kq = await svc.NhapAsync(stream, file.FileName, cn, cheDo, xemTruoc, userId);
-        return Ok(kq);
+        try
+        {
+            return Ok(await svc.NhapAsync(stream, file.FileName, cn, cheDo, xemTruoc, userId));
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return Conflict(new { message = "Tồn kho vừa thay đổi trong lúc nhập (có đơn đặt hoặc huỷ). Chưa có gì được lưu, vui lòng nhập lại file." });
+        }
     }
 
     [HttpGet("{id}/lich-su-nhap")]

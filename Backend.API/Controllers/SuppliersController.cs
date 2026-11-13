@@ -46,6 +46,8 @@ public class SuppliersController : ControllerBase
     {
         var s = await _db.Suppliers.FindAsync(id);
         if (s == null) return NotFound();
+        if (await _db.Products.AnyAsync(p => p.SupplierId == id))
+            return BadRequest(new { message = "Nhà cung cấp này đang có sản phẩm. Hãy chuyển các sản phẩm sang nhà cung cấp khác trước khi xoá." });
         _db.Suppliers.Remove(s);
         await _db.SaveChangesAsync();
         return NoContent();

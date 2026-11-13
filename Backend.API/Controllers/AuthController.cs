@@ -31,13 +31,20 @@ public class AuthController : ControllerBase
     [HttpPost("login")]
     public async Task<ActionResult<AuthResponse>> Login(LoginRequest req)
     {
+        // Chống dò mật khẩu: sai 5 lần thì khoá đăng nhập email đó 15 phút. Đếm theo email chứ không theo IP
+        // vì WebAdmin/WebClient gọi API từ máy chủ nên mọi khách chung một IP.
+        var khoaDem = "login-sai:" + req.Email.Trim().ToLowerInvariant();
+        var soLanSai = _cache.GetOrCreate(khoaDem, e => { e.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(15); return new int[1]; })!;
+        if (Volatile.Read(ref soLanSai[0]) >= 5)
+            return StatusCode(429, new { message = "Đăng nhập sai quá 5 lần. Vui lòng thử lại sau 15 phút hoặc dùng Quên mật khẩu." });
         var user = await _db.Users.Include(u => u.Role)
             .FirstOrDefaultAsync(u => u.Email == req.Email);
-        if (user == null || !user.TrangThai)
+        if (user == null || !user.TrangThai || !BCrypt.Net.BCrypt.Verify(req.MatKhau, user.PasswordHash))
+        {
+            Interlocked.Increment(ref soLanSai[0]);
             return Unauthorized(new { message = "Email hoặc mật khẩu không đúng" });
-        bool matKhauDung = BCrypt.Net.BCrypt.Verify(req.MatKhau, user.PasswordHash);
-        if (!matKhauDung)
-            return Unauthorized(new { message = "Email hoặc mật khẩu không đúng" });
+        }
+        _cache.Remove(khoaDem);
         var token = _tokenService.CreateToken(user, user.Role.RoleName);
         return Ok(new AuthResponse
         {
@@ -51,7 +58,7 @@ public class AuthController : ControllerBase
     public class SendOtpRequest { public string Email { get; set; } = null!; }
 
     [HttpPost("send-otp")]
-    public async Task<IActionResult> SendOtp(SendOtpRequest req)
+    public async Task<IActionResult> SendOtp(SendOtpRequest req, [FromServices] IHostEnvironment env)
     {
         if (string.IsNullOrWhiteSpace(req.Email) || !new System.ComponentModel.DataAnnotations.EmailAddressAttribute().IsValid(req.Email))
             return BadRequest(new { message = "Email không hợp lệ" });
@@ -67,6 +74,8 @@ public class AuthController : ControllerBase
         if (!sendSuccess)
         {
             Console.WriteLine($"[DEMO MODE] MÃ OTP CỦA {req.Email} LÀ: {otp}");
+            // Chỉ khi chạy thử (Development) mới trả mã về màn hình; chạy thật mà trả thì ai cũng đăng ký được bằng email của người khác
+            if (!env.IsDevelopment()) return BadRequest(new { message = "Hiện không gửi được email xác nhận. Vui lòng thử lại sau." });
             return BadRequest(new { message = $"Không thể gửi email thực tế do chưa cấu hình SMTP. (Tính năng Demo) Mã OTP của bạn là: {otp}" });
         }
         

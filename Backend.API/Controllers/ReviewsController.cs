@@ -104,7 +104,15 @@ public class ReviewsController : ControllerBase
             LoaiHanhVi = BehaviorType.DanhGia,
             GiaTri = 2
         });
-        await _db.SaveChangesAsync();
+        try
+        {
+            await _db.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            // Bấm gửi 2 lần thật nhanh: cả hai cùng qua bước kiểm tra ở trên, chỉ mục duy nhất (UserId, ProductId) chặn lần sau
+            return BadRequest(new { message = "Bạn đã đánh giá sản phẩm này rồi." });
+        }
         if (containsBadWord)return Ok(new { message = "Đánh giá của bạn chứa từ ngữ nhạy cảm và đang được chờ duyệt." });
         return Ok(review);
     }
