@@ -15,12 +15,12 @@ public class InventoryController : BaseAdminController
         ViewBag.ChiNhanhId = chiNhanhId;
         return View(list ?? new List<JObject>());
     }
-    public class CapNhatKhoVM { public int SoLuongTon { get; set; } public int SoLuongToiThieu { get; set; } public int ChiNhanhId { get; set; } }
+    public class CapNhatKhoVM { public int SoLuongTon { get; set; } public int SoLuongToiThieu { get; set; } public int ChiNhanhId { get; set; } public int? SoLuongTonCu { get; set; } }
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> CapNhat(int productId, int chiNhanhId, int soLuongTon, int soLuongToiThieu, int? locChiNhanhId)
+    public async Task<IActionResult> CapNhat(int productId, int chiNhanhId, int soLuongTon, int soLuongToiThieu, int? soLuongTonCu, int? locChiNhanhId)
     {
-        var (ok, loi) = await _api.PutAsync($"api/inventory/{productId}", new CapNhatKhoVM { SoLuongTon = soLuongTon, SoLuongToiThieu = soLuongToiThieu, ChiNhanhId = chiNhanhId });
+        var (ok, loi) = await _api.PutAsync($"api/inventory/{productId}", new CapNhatKhoVM { SoLuongTon = soLuongTon, SoLuongToiThieu = soLuongToiThieu, ChiNhanhId = chiNhanhId, SoLuongTonCu = soLuongTonCu });
         if (ok) TempData["Thanhcong"] = "Đã cập nhật tồn kho";
         else TempData["Loi"] = "Cập nhật tồn kho thất bại: " + ApiClient.DocLoi(loi);
         return RedirectToAction("Index", new { chiNhanhId = locChiNhanhId });

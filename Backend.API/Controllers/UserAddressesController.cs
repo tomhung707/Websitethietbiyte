@@ -48,6 +48,8 @@ public class UserAddressesController : ControllerBase
         var userIdStr = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
         if (!int.TryParse(userIdStr, out var userId)) return Unauthorized();
 
+        if (!await _db.PhuongXas.AnyAsync(p => p.PhuongXaId == dto.PhuongXaId && p.TinhId == dto.TinhId))
+            return BadRequest(new { message = "Xã/Phường không thuộc Tỉnh/Thành phố đã chọn." });
         var exists = await _db.UserAddresses.AnyAsync(a => a.UserId == userId && a.SDT == dto.SDT && a.SoNhaTenDuong == dto.SoNhaTenDuong);
         if (exists)
         {

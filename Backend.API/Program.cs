@@ -15,6 +15,15 @@ builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, relo
 builder.Configuration.AddEnvironmentVariables();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+// Khoá ký token không nằm trong git (ai đọc được khoá là tự tạo được token Admin). Mỗi máy tự sinh khoá riêng
+// ở lần chạy đầu và lưu vào file jwt.key cạnh appsettings; muốn tự đặt thì khai báo Jwt:Key trong appsettings.Local.json.
+var fileKhoaJwt = Path.Combine(builder.Environment.ContentRootPath, "jwt.key");
+if (string.IsNullOrWhiteSpace(builder.Configuration["Jwt:Key"]))
+{
+    if (!File.Exists(fileKhoaJwt))
+        File.WriteAllText(fileKhoaJwt, Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32)));
+    builder.Configuration["Jwt:Key"] = File.ReadAllText(fileKhoaJwt).Trim();
+}
 var jwtKey = builder.Configuration["Jwt:Key"]!;
 builder.Services.AddAuthentication(options =>
 {

@@ -26,6 +26,7 @@ public class OrdersController : ControllerBase
     }
     private int CurrentUserId => int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
     private string CurrentRole => User.FindFirst(ClaimTypes.Role)!.Value;
+    // shortcut: trả toàn bộ đơn mỗi lần gọi (đang vài trăm đơn); khi lên vài nghìn đơn thì thêm lọc theo ngày hoặc phân trang
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
@@ -76,6 +77,12 @@ public class OrdersController : ControllerBase
     private Task<Inventory?> LayTonKhoKhoaAsync(int productId, int chiNhanhId) => _db.Database.IsSqlServer()
         ? _db.Inventories.FromSqlInterpolated($"SELECT * FROM dbo.Inventory WITH (UPDLOCK, ROWLOCK) WHERE ProductId = {productId} AND ChiNhanhId = {chiNhanhId}").FirstOrDefaultAsync()
         : _db.Inventories.FirstOrDefaultAsync(i => i.ProductId == productId && i.ChiNhanhId == chiNhanhId);
+
+    // Khoá dòng đơn hàng đến hết transaction: 2 lệnh huỷ / đổi trạng thái cùng lúc phải xếp hàng,
+    // lệnh sau đọc thấy trạng thái mới nên không hoàn kho lần thứ hai
+    private Task<Order?> LayDonKhoaAsync(int id) => (_db.Database.IsSqlServer()
+        ? _db.Orders.FromSqlInterpolated($"SELECT * FROM dbo.Orders WITH (UPDLOCK, ROWLOCK) WHERE OrderId = {id}")
+        : _db.Orders.Where(o => o.OrderId == id)).Include(o => o.OrderDetails).FirstOrDefaultAsync();
 
     // Hoàn lại tồn kho về đúng chi nhánh đã xuất hàng (đơn cũ trước khi có chi nhánh = chi nhánh 1)
     private async Task HoanKhoAsync(Order order)
@@ -287,14 +294,14 @@ public class OrdersController : ControllerBase
     [HttpPost("{id}/cancel")]
     public async Task<IActionResult> CancelOrder(int id)
     {
-        var order = await _db.Orders.Include(o => o.OrderDetails).FirstOrDefaultAsync(o => o.OrderId == id);
+        await using var tx = await MoTransactionAsync();
+        var order = await LayDonKhoaAsync(id);
         if (order == null) return NotFound();
         if (order.UserId != CurrentUserId) return Forbid();
         if (order.TrangThai != OrderStatus.ChoXacNhan) return BadRequest(new { message = "Chỉ đơn hàng chờ xác nhận mới được hủy." });
         order.TrangThai = OrderStatus.DaHuy;
         // Đơn chuyển khoản bị huỷ coi như đã hoàn tiền (mô phỏng)
         order.DaThanhToan = false;
-        await using var tx = await MoTransactionAsync();
         await HoanKhoAsync(order);
         await _db.SaveChangesAsync();
         if (tx != null) await tx.CommitAsync();
@@ -306,7 +313,8 @@ public class OrdersController : ControllerBase
     [Authorize(Roles = "Admin,NhanVienCSKH")]
     public async Task<IActionResult> CapNhatTrangThai(int id, OrderStatusUpdateDto dto)
     {
-        var order = await _db.Orders.Include(o => o.OrderDetails).FirstOrDefaultAsync(o => o.OrderId == id);
+        await using var tx = await MoTransactionAsync();
+        var order = await LayDonKhoaAsync(id);
         if (order == null) return NotFound();
         if (!await DuocXuLyDonAsync(order))
             return StatusCode(403, new { message = "Đơn hàng thuộc chi nhánh khác, bạn không có quyền xử lý." });
@@ -320,7 +328,6 @@ public class OrdersController : ControllerBase
                 _ => "Không thể chuyển đơn hàng sang trạng thái này (đơn chỉ đi tới theo thứ tự xử lý)."
             } });
 
-        await using var tx = await MoTransactionAsync();
         if (dto.TrangThai == OrderStatus.DaHuy)
         {
             // Hoàn lại tồn kho giống như khi khách tự hủy, đơn chuyển khoản coi như đã hoàn tiền

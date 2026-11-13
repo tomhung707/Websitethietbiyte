@@ -486,3 +486,9 @@ appsettings.Local.json
 
 # Bản xem trước PDF khi sửa báo cáo
 docs/bao-cao/*.pdf
+
+# Khoá ký token của từng máy (Backend.API tự sinh ở lần chạy đầu)
+jwt.key
+
+# Bộ skill của công cụ AI, không thuộc ứng dụng
+.agents/
