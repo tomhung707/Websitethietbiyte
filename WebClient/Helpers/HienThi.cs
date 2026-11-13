@@ -3,13 +3,17 @@ namespace WebClient.Helpers;
 // Đổi mã trạng thái lưu trong DB (ChoXacNhan, DangGiao...) sang chữ tiếng Việt + màu badge để hiển thị
 public static class HienThi
 {
-    // Nội dung từ trình soạn thảo đã là HTML -> giữ nguyên; văn bản thuần -> đổi xuống dòng thành <br/>
+    // Giữ định dạng (đoạn, danh sách, bảng, ảnh...) nhưng bỏ script, iframe, thuộc tính onclick... khỏi nội dung nhân viên nhập
+    private static readonly Ganss.Xss.HtmlSanitizer LocHtml = new();
+
+    // Nội dung từ trình soạn thảo đã là HTML -> lọc rồi hiển thị; văn bản thuần -> mã hoá và đổi xuống dòng thành <br/>.
+    // Kết quả luôn an toàn để đưa vào Html.Raw.
     public static string NoiDungHtml(string? s)
     {
         if (string.IsNullOrEmpty(s)) return "";
         return System.Text.RegularExpressions.Regex.IsMatch(s, @"<(p|ul|ol|li|br|div|h\d|table|strong|b)\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase)
-            ? s
-            : s.Replace("\n", "<br/>");
+            ? LocHtml.Sanitize(s)
+            : System.Net.WebUtility.HtmlEncode(s).Replace("\n", "<br/>");
     }
 
     public static string TrangThaiDon(string? ma) => ma switch

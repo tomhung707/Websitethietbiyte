@@ -21,6 +21,7 @@ public class ApiService
         _httpClient.Timeout = TimeSpan.FromSeconds(15);
 
         // Load token if saved in preferences
+        // shortcut: token lưu ở Preferences (không mã hoá), đủ cho demo trên máy ảo; trước khi phát hành thật thì chuyển sang SecureStorage
         var savedToken = Preferences.Get("AuthToken", string.Empty);
         if (!string.IsNullOrEmpty(savedToken))
         {
@@ -525,13 +526,16 @@ public class HttpsClientHandlerService
     {
 #if ANDROID
         var handler = new Xamarin.Android.Net.AndroidMessageHandler();
+#if DEBUG
+        // Chỉ bản debug (máy ảo + chứng chỉ dev) mới bỏ qua kiểm tra chứng chỉ; bản phát hành kiểm tra thật
         handler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true;
+#endif
         return handler;
 #elif IOS
-        var handler = new NSUrlSessionHandler
-        {
-            TrustOverrideForUrl = (sender, url, trust) => true
-        };
+        var handler = new NSUrlSessionHandler();
+#if DEBUG
+        handler.TrustOverrideForUrl = (sender, url, trust) => true;
+#endif
         return handler;
 #else
         return null;

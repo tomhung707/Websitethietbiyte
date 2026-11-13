@@ -16,6 +16,10 @@ public class PhienHetHanHandler : DelegatingHandler
             var session = _accessor.HttpContext?.Session;
             foreach (var khoa in new[] { "Token", "HoTen", "RoleName" }) session?.Remove(khoa);
         }
+        // 403: tài khoản không có quyền với chức năng này. Ghi lại để BaseAdminController báo "không có quyền"
+        // thay vì để trang lỗi 500 vì không có dữ liệu.
+        if (res.StatusCode == System.Net.HttpStatusCode.Forbidden && _accessor.HttpContext != null)
+            _accessor.HttpContext.Items["KhongCoQuyen"] = true;
         return res;
     }
 }

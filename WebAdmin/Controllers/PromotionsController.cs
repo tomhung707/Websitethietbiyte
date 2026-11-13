@@ -51,8 +51,9 @@ public class PromotionsController : BaseAdminController
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id)
     {
-        await _api.DeleteAsync($"api/promotions/{id}");
-        TempData["Thanhcong"] = "Đã xóa khuyến mãi";
+        var (ok, loi) = await _api.DeleteAsync($"api/promotions/{id}");
+        if (ok) TempData["Thanhcong"] = "Đã xóa khuyến mãi";
+        else TempData["Loi"] = ApiClient.DocLoi(loi);
         return RedirectToAction("Index");
     }
 }

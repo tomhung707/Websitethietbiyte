@@ -41,8 +41,9 @@ public class SuppliersController : BaseAdminController
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id)
     {
-        await _api.DeleteAsync($"api/suppliers/{id}");
-        TempData["Thanhcong"] = "Đã xóa nhà cung cấp";
+        var (ok, loi) = await _api.DeleteAsync($"api/suppliers/{id}");
+        if (ok) TempData["Thanhcong"] = "Đã xóa nhà cung cấp";
+        else TempData["Loi"] = ApiClient.DocLoi(loi);
         return RedirectToAction("Index");
     }
 }

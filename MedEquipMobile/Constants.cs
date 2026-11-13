@@ -3,6 +3,7 @@ namespace MedEquipMobile;
 public static class Constants
 {
     // Use 10.0.2.2 to access localhost from Android emulator
+    // shortcut: gọi API qua http tới máy dev, chỉ dùng cho demo; khi có máy chủ thật thì đổi sang địa chỉ https của máy chủ đó
     public static string BaseUrl = DeviceInfo.Platform == DevicePlatform.Android 
         ? "http://10.0.2.2:7000" 
         : "http://localhost:7000";

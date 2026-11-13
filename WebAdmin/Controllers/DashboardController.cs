@@ -17,15 +17,6 @@ public class DashboardController : BaseAdminController
         return View(data);
     }
     
-    [HttpPost]
-    public async Task<IActionResult> SeedData()
-    {
-        var (ok, loi, _) = await _api.PostAsync<object>("api/dashboard/seed-data", null);
-        if (!ok) TempData["Loi"] = loi ?? "Lỗi khi gọi API tạo dữ liệu.";
-        else TempData["Thanhcong"] = "Đã tạo dữ liệu mẫu thành công!";
-        return RedirectToAction("Index");
-    }
-
     public async Task<IActionResult> Export(int? chiNhanhId)
     {
         var orders = await _api.GetAsync<JArray>("api/orders");
@@ -34,7 +25,13 @@ public class DashboardController : BaseAdminController
         var csv = new System.Text.StringBuilder();
         csv.AppendLine("Mã Đơn Hàng,Khách Hàng,Tổng Tiền,Trạng Thái,Ngày Đặt,SDT Nhận,Địa Chỉ Giao,Chi Nhánh");
         // Bọc trong dấu nháy để dấu phẩy trong tên/địa chỉ không làm lệch cột
-        static string O(object? v) => "\"" + (v?.ToString() ?? "").Replace("\"", "\"\"") + "\"";
+        // Ô bắt đầu bằng = + - @ bị Excel coi là công thức (tên/địa chỉ do khách tự nhập) -> thêm dấu ' để nó chỉ là chữ
+        static string O(object? v)
+        {
+            var s = v?.ToString() ?? "";
+            if (s.Length > 0 && "=+-@".Contains(s[0])) s = "'" + s;
+            return "\"" + s.Replace("\"", "\"\"") + "\"";
+        }
         foreach (var o in orders)
         {
             csv.AppendLine(string.Join(",", O(o["orderId"]), O(o["user"]?["hoTen"]), O(o["tongTien"]), O(o["trangThai"]), O(o["ngayDat"]),
@@ -46,25 +43,13 @@ public class DashboardController : BaseAdminController
 
     public async Task<IActionResult> Backup()
     {
-        var token = HttpContext.Session.GetString("Token");
-        if (string.IsNullOrEmpty(token)) return RedirectToAction("Login", "Account");
-
-        using var client = new HttpClient(new HttpClientHandler { ServerCertificateCustomValidationCallback = (a, b, c, d) => true });
-        client.BaseAddress = new Uri("https://localhost:7001/");
-        client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
-
-        var res = await client.GetAsync("api/database/backup");
-        if (!res.IsSuccessStatusCode)
+        // Gọi qua ApiClient để dùng đúng địa chỉ API trong cấu hình (ApiBaseUrl) như mọi trang khác
+        var bytes = await _api.GetBytesAsync("api/database/backup");
+        if (bytes == null)
         {
             TempData["Loi"] = "Sao lưu dữ liệu thất bại.";
             return RedirectToAction("Index");
         }
-
-        var bytes = await res.Content.ReadAsByteArrayAsync();
-        var fileName = res.Content.Headers.ContentDisposition?.FileNameStar ?? 
-                       res.Content.Headers.ContentDisposition?.FileName ?? 
-                       "MedEquip_Backup.bak";
-        
-        return File(bytes, "application/octet-stream", fileName.Trim('"'));
+        return File(bytes, "application/octet-stream", $"MedEquip_Backup_{DateTime.Now:yyyyMMdd_HHmmss}.bak");
     }
 }
