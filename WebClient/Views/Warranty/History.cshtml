@@ -38,9 +38,10 @@
                 var trangThai = item["trangThai"]?.ToString();
                 var vanDe = item["vanDeGapPhai"]?.ToString();
                 var lyDoTuChoi = item["lyDoTuChoi"]?.ToString();
+                var noiGui = item["noiGuiHang"];
                 var ngayTao = item["ngayTao"] != null ? Convert.ToDateTime(item["ngayTao"]).ToString("dd/MM/yyyy HH:mm") : "";
 
-                <div class="col">
+                <div class="col yc-the" id="yc-@reqId">
                     <div class="card h-100 shadow-sm">
                         <div class="card-header bg-white d-flex justify-content-between align-items-center">
                             <span class="fw-bold text-secondary">Mã YC: #@reqId</span>
@@ -75,6 +76,42 @@
                             {
                                 <div class="mt-3 p-3 bg-danger bg-opacity-10 rounded border border-danger">
                                     <p class="mb-0 text-danger"><i class="bi bi-exclamation-triangle-fill me-1"></i> <strong>Lý do từ chối:</strong> @lyDoTuChoi</p>
+                                </div>
+                            }
+
+                            @if (!string.IsNullOrEmpty(item["ghiChuXuLy"]?.ToString()))
+                            {
+                                <div class="mt-3 p-3 bg-info bg-opacity-10 rounded border border-info">
+                                    <p class="mb-0"><i class="bi bi-chat-left-text me-1"></i> <strong>Ghi chú từ MedEquip:</strong> @item["ghiChuXuLy"]</p>
+                                </div>
+                            }
+
+                            @if (loaiYc == "DoiTra" && trangThai == "DaDuyet")
+                            {
+                                <div class="yc-huongdan mt-3">
+                                    <div class="yc-huongdan-tieude">
+                                        <span class="yc-huongdan-icon"><i class="bi bi-box-seam"></i></span>
+                                        <div>
+                                            <div class="fw-bold">Yêu cầu đã được duyệt</div>
+                                            <div class="small opacity-75">Vui lòng gửi sản phẩm về theo hướng dẫn dưới đây</div>
+                                        </div>
+                                    </div>
+                                    <ol class="yc-huongdan-buoc">
+                                        <li>Đóng gói sản phẩm kèm đầy đủ phụ kiện, hộp, sách hướng dẫn và quà tặng (nếu có).</li>
+                                        <li>Ghi rõ <strong>Mã YC #@reqId</strong> và số điện thoại của bạn bên ngoài gói hàng.</li>
+                                        <li>
+                                            Gửi hoặc mang sản phẩm đến:
+                                            <div class="yc-noinhan">
+                                                <div class="fw-bold">@(noiGui?["ten"])</div>
+                                                <div><i class="bi bi-geo-alt-fill me-1"></i>@(noiGui?["diaChi"])</div>
+                                                @if (!string.IsNullOrWhiteSpace(noiGui?["sdt"]?.ToString()))
+                                                {
+                                                    <div><i class="bi bi-telephone-fill me-1"></i><a href="tel:@(noiGui?["sdt"])">@(noiGui?["sdt"])</a></div>
+                                                }
+                                            </div>
+                                        </li>
+                                        <li>Vui lòng gửi trong vòng <strong>7 ngày</strong>. Khi nhận được hàng, MedEquip sẽ kiểm tra và chuyển yêu cầu sang <em>Đang xử lý</em>.</li>
+                                    </ol>
                                 </div>
                             }
                         </div>
@@ -129,3 +166,19 @@
         </div>
     }
 </div>
+
+<style>
+    /* Mở từ thông báo (/Warranty/History#yc-12): làm nổi yêu cầu được nhắc tới */
+    .yc-the { scroll-margin-top: 100px; }
+    .yc-the:target > .card { border: 2px solid var(--primary-color, #0f5c6e); box-shadow: 0 0 0 .3rem rgba(15,92,110,.2) !important; }
+
+    /* Khung hướng dẫn gửi hàng đổi trả: nền sáng, tiêu đề màu thương hiệu, số bước dạng vòng tròn */
+    .yc-huongdan { border: 1px solid #CFE0E1; border-left: 5px solid var(--primary-color, #0f5c6e); border-radius: 12px; background: #fff; overflow: hidden; }
+    .yc-huongdan-tieude { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--primary-color, #0f5c6e); color: #fff; }
+    .yc-huongdan-icon { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; flex-shrink: 0; border-radius: 10px; background: rgba(255,255,255,.18); font-size: 1.2rem; }
+    .yc-huongdan-buoc { list-style: none; counter-reset: buoc; margin: 0; padding: 14px 16px 6px; color: #1f2d33; font-size: .95rem; }
+    .yc-huongdan-buoc > li { counter-increment: buoc; position: relative; padding-left: 38px; margin-bottom: 12px; line-height: 1.5; }
+    .yc-huongdan-buoc > li::before { content: counter(buoc); position: absolute; left: 0; top: 0; width: 26px; height: 26px; border-radius: 50%; background: var(--light-accent, #e6f2f3); color: var(--primary-color, #0f5c6e); font-weight: 700; font-size: .85rem; display: flex; align-items: center; justify-content: center; }
+    .yc-noinhan { margin-top: 6px; padding: 10px 12px; border-radius: 8px; background: var(--light-accent, #e6f2f3); color: var(--primary-color, #0f5c6e); }
+    .yc-noinhan a { color: inherit; font-weight: 700; }
+</style>

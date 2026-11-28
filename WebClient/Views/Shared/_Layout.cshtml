@@ -274,7 +274,7 @@
                 ds.forEach(n => {
                     const a = document.createElement('a');
                     a.className = 'dropdown-item py-2 text-wrap border-bottom' + (n.daDoc ? '' : ' bg-primary-subtle');
-                    a.href = `/ThongBao/Mo/${n.notificationId}` + (n.orderId ? `?orderId=${n.orderId}` : '');
+                    a.href = `/ThongBao/Mo/${n.notificationId}` + (n.warrantyRequestId ? `?yeuCauId=${n.warrantyRequestId}` : n.orderId ? `?orderId=${n.orderId}` : '');
                     a.innerHTML = '<div class="fw-semibold small"></div><div class="small text-muted"></div><div class="text-muted" style="font-size:.75rem"></div>';
                     a.children[0].textContent = n.tieuDe;
                     a.children[1].textContent = n.noiDung;

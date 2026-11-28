@@ -28,7 +28,7 @@
                 @foreach (var n in Model)
                 {
                     var daDoc = n.Value<bool>("daDoc");
-                    <a asp-action="Mo" asp-route-id="@n["notificationId"]" asp-route-orderId="@(n.Value<int?>("orderId"))"
+                    <a asp-action="Mo" asp-route-id="@n["notificationId"]" asp-route-orderId="@(n.Value<int?>("warrantyRequestId") == null ? n.Value<int?>("orderId") : null)" asp-route-yeuCauId="@(n.Value<int?>("warrantyRequestId"))"
                        class="list-group-item list-group-item-action py-3 @(daDoc ? "" : "bg-primary-subtle")">
                         <div class="d-flex justify-content-between gap-3">
                             <div>

@@ -193,6 +193,13 @@
                         </div>
                     }
 
+                    @if (!string.IsNullOrEmpty(item["ghiChuXuLy"]?.ToString()))
+                    {
+                        <div class="alert alert-info">
+                            <strong>Ghi chú xử lý:</strong> @(item["ghiChuXuLy"])
+                        </div>
+                    }
+
                     <h6>Hình ảnh / Video minh chứng</h6>
                     <div class="row g-2 mb-3">
                         @if (item["medias"] != null)
@@ -237,6 +244,13 @@
                             <div class="col-md-2">
                                 <button type="submit" class="btn btn-primary w-100">Lưu</button>
                             </div>
+                        </div>
+                        <div class="mt-2">
+                            <textarea name="ghiChuXuLy" class="form-control" rows="2" maxlength="1000" placeholder="Ghi chú xử lý gửi khách (không bắt buộc). VD: Đã nhận hàng ngày 27/11, sẽ giao sản phẩm mới trong 3 ngày">@(item["ghiChuXuLy"])</textarea>
+                            @if (item["loaiYeuCau"]?.ToString() == "DoiTra")
+                            {
+                                <small class="text-muted">Khi chuyển sang <b>Đã duyệt</b>, email gửi khách sẽ tự kèm hướng dẫn gửi sản phẩm về chi nhánh.</small>
+                            }
                         </div>
                     </form>
                 </div>

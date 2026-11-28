@@ -32,10 +32,12 @@ public class ThongBaoController : Controller
     }
 
     // Bấm vào một thông báo: đánh dấu đã đọc rồi mở đơn hàng liên quan
-    public async Task<IActionResult> Mo(int id, int? orderId)
+    public async Task<IActionResult> Mo(int id, int? orderId, int? yeuCauId)
     {
         if (!DaDangNhap) return RedirectToAction("Login", "Account");
         await _api.PutAsync($"api/notifications/{id}/read", new { });
+        // Thông báo bảo hành / đổi trả: mở trang lịch sử yêu cầu và cuộn tới đúng yêu cầu
+        if (yeuCauId.HasValue) return Redirect($"/Warranty/History#yc-{yeuCauId.Value}");
         return orderId.HasValue ? RedirectToAction("Detail", "Orders", new { id = orderId }) : RedirectToAction(nameof(Index));
     }
 

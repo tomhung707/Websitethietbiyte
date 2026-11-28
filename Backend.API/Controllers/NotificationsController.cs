@@ -23,7 +23,7 @@ public class NotificationsController : ControllerBase
             .Where(n => n.UserId == CurrentUserId)
             .OrderByDescending(n => n.NgayTao).ThenByDescending(n => n.NotificationId)
             .Take(limit)
-            .Select(n => new { n.NotificationId, n.OrderId, n.TieuDe, n.NoiDung, n.DaDoc, n.NgayTao })
+            .Select(n => new { n.NotificationId, n.OrderId, n.WarrantyRequestId, n.TieuDe, n.NoiDung, n.DaDoc, n.NgayTao })
             .ToListAsync();
         return Ok(ds);
     }

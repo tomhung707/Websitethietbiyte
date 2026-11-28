@@ -36,6 +36,9 @@ public class WarrantyRequest
     
     // Ghi chú của admin khi từ chối hoặc xử lý
     public string? LyDoTuChoi { get; set; }
+
+    // Ghi chú xử lý admin gửi cho khách (VD: đã nhận hàng, đã đổi sản phẩm mới, đã hoàn tiền)
+    public string? GhiChuXuLy { get; set; }
     
     public DateTime NgayTao { get; set; } = DateTime.Now;
     public DateTime? NgayCapNhat { get; set; }

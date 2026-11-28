@@ -20,7 +20,10 @@ public class RegisterRequest
     public string Email { get; set; } = null!;
     
     [Required(ErrorMessage = "Mật khẩu là bắt buộc")]
-    [MinLength(6, ErrorMessage = "Mật khẩu tối thiểu 6 ký tự")]
+    [StringLength(100, MinimumLength = 8, ErrorMessage = "Mật khẩu phải từ 8 đến 100 ký tự")]
+    // Ít nhất 1 chữ hoa (kể cả chữ hoa có dấu), 1 chữ số, 1 ký tự đặc biệt; không chứa khoảng trắng
+    [RegularExpression(@"^(?=.*\p{Lu})(?=.*\d)(?=.*[^\p{L}\p{N}\s])\S+$",
+        ErrorMessage = "Mật khẩu phải có ít nhất 1 chữ hoa, 1 chữ số, 1 ký tự đặc biệt và không chứa khoảng trắng")]
     public string MatKhau { get; set; } = null!;
     
     [RegularExpression(@"^(0(3[2-9]|5[5689]|7[06789]|8[1-9]|9[0-46-9]))[0-9]{7}$",

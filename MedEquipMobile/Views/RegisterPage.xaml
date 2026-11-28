@@ -60,6 +60,8 @@
                             <Entry Grid.Column="1" Placeholder="Tạo mật khẩu" Text="{Binding Password}" IsPassword="True" BackgroundColor="Transparent"/>
                         </Grid>
                     </Border>
+                    <Label FontSize="12" TextColor="{StaticResource TextSecondary}" Margin="4,-6,0,0"
+                           Text="Mật khẩu từ 8 ký tự, có ít nhất 1 chữ in hoa, 1 chữ số và 1 ký tự đặc biệt (VD: MedEquip@2026)"/>
 
                     <Button Text="ĐĂNG KÝ NGAY"
                             Command="{Binding RegisterCommand}"

@@ -46,7 +46,21 @@
                             </div>
                             <div class="col-12">
                                 <label class="form-label fw-semibold text-secondary small text-uppercase">Mật khẩu</label>
-                                <input asp-for="MatKhau" type="password" class="form-control bg-light" placeholder="••••••••" required />
+                                <div class="input-group">
+                                    <input asp-for="MatKhau" type="password" id="matKhauDangKy" class="form-control bg-light" placeholder="••••••••" required maxlength="100" autocomplete="new-password" />
+                                    <button type="button" class="btn btn-light border" id="btnHienMatKhau" title="Hiện / ẩn mật khẩu"><i class="bi bi-eye"></i></button>
+                                </div>
+                                <div class="quy-tac-mk mt-2">
+                                    <div class="fw-semibold small mb-1"><i class="bi bi-shield-lock me-1"></i>Quy tắc đặt mật khẩu</div>
+                                    <ul class="list-unstyled small mb-0">
+                                        <li data-quytac="dodai"><i class="bi bi-circle"></i> Từ 8 ký tự trở lên</li>
+                                        <li data-quytac="hoa"><i class="bi bi-circle"></i> Có ít nhất 1 chữ in hoa (A–Z)</li>
+                                        <li data-quytac="so"><i class="bi bi-circle"></i> Có ít nhất 1 chữ số (0–9)</li>
+                                        <li data-quytac="dacbiet"><i class="bi bi-circle"></i> Có ít nhất 1 ký tự đặc biệt (VD: ! @@ # $ % &amp; *)</li>
+                                        <li data-quytac="khoangtrang"><i class="bi bi-circle"></i> Không chứa khoảng trắng</li>
+                                    </ul>
+                                    <div class="small text-muted mt-1">Ví dụ mật khẩu hợp lệ: <code>MedEquip@@2026</code></div>
+                                </div>
                             </div>
                             
                             <div class="col-sm-6">
@@ -168,5 +182,47 @@
                 }
             }
         });
+
+        // Kiểm tra mật khẩu khi gõ: tích xanh từng quy tắc đã đạt, chặn gửi form nếu chưa đạt đủ
+        (function () {
+            const o = document.getElementById('matKhauDangKy');
+            if (!o) return;
+            const quyTac = {
+                dodai: v => v.length >= 8,
+                hoa: v => /\p{Lu}/u.test(v),
+                so: v => /\d/.test(v),
+                dacbiet: v => /[^\p{L}\p{N}\s]/u.test(v),
+                khoangtrang: v => v.length > 0 && !/\s/.test(v)
+            };
+            function kiemTra() {
+                const v = o.value;
+                let datHet = true;
+                for (const [ten, ham] of Object.entries(quyTac)) {
+                    const li = document.querySelector(`.quy-tac-mk li[data-quytac="${ten}"]`);
+                    const dat = ham(v);
+                    datHet = datHet && dat;
+                    li.classList.toggle('dat', dat);
+                    li.querySelector('i').className = dat ? 'bi bi-check-circle-fill' : 'bi bi-circle';
+                }
+                o.setCustomValidity(datHet ? '' : 'Mật khẩu chưa đạt đủ quy tắc bên dưới.');
+                return datHet;
+            }
+            o.addEventListener('input', kiemTra);
+            o.form.addEventListener('submit', e => {
+                if (!kiemTra()) { e.preventDefault(); o.reportValidity(); }
+            });
+            kiemTra();
+            document.getElementById('btnHienMatKhau').addEventListener('click', function () {
+                const hien = o.type === 'password';
+                o.type = hien ? 'text' : 'password';
+                this.querySelector('i').className = hien ? 'bi bi-eye-slash' : 'bi bi-eye';
+            });
+        })();
     </script>
+    <style>
+        .quy-tac-mk { padding: 10px 14px; border-radius: 10px; background: #f6fafb; border: 1px solid #e2ecee; }
+        .quy-tac-mk li { color: #6c757d; margin-bottom: 2px; }
+        .quy-tac-mk li i { margin-right: 6px; }
+        .quy-tac-mk li.dat { color: #198754; }
+    </style>
 }

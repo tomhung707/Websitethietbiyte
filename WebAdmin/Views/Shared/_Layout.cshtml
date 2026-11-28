@@ -38,8 +38,11 @@
 
                     <li class="sidebar-group">Bán hàng</li>
                     <li class="nav-item"><a class="nav-link @Active("Orders")" asp-controller="Orders" asp-action="Index"><i class="bi bi-receipt"></i> Đơn hàng</a></li>
+                    @if (laCskh)
+                    {
                     <li class="nav-item"><a class="nav-link @Active("Warranty")" asp-controller="Warranty" asp-action="Index"><i class="bi bi-shield-check"></i> Bảo hành & Đổi trả</a></li>
                     <li class="nav-item"><a class="nav-link @Active("Reviews")" asp-controller="Reviews" asp-action="Index"><i class="bi bi-star-half"></i> Đánh giá</a></li>
+                    }
 
                     <li class="sidebar-group">Hàng hoá</li>
                     <li class="nav-item"><a class="nav-link @Active("Products")" asp-controller="Products" asp-action="Index"><i class="bi bi-box-seam"></i> Sản phẩm</a></li>
@@ -63,8 +66,11 @@
                         <li class="nav-item"><a class="nav-link @(currentController == "Customers" && currentAction == "Care" ? "active" : "")" asp-controller="Customers" asp-action="Care"><i class="bi bi-heart-pulse"></i> Cần chăm sóc</a></li>
                     }
 
+                    @if (laCskh)
+                    {
                     <li class="sidebar-group">Hệ thống</li>
                     <li class="nav-item"><a class="nav-link @Active("Users")" asp-controller="Users" asp-action="Index"><i class="bi bi-people"></i> Người dùng</a></li>
+                    }
                 </ul>
             </nav>
         </aside>

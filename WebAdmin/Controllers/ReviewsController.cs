@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json.Linq;
 using WebAdmin.Services;
 namespace WebAdmin.Controllers;
+[ChiChoVaiTro("Admin", "NhanVienCSKH")]
 public class ReviewsController : BaseAdminController
 {
     private readonly ApiClient _api;
@@ -9,7 +10,7 @@ public class ReviewsController : BaseAdminController
     public async Task<IActionResult> Index()
     {
         var reviews = await _api.GetAsync<JArray>("api/reviews");
-        return View(reviews);
+        return View(reviews ?? new JArray());
     }
     [HttpPost]
     [ValidateAntiForgeryToken]

@@ -10,17 +10,19 @@ namespace Backend.API.Controllers;
 [Route("api/[controller]")]
 [ApiController]
 [Authorize]
-public class WarrantyController : ControllerBase
+public partial class WarrantyController : ControllerBase
 {
     private readonly AppDbContext _context;
     private readonly IWebHostEnvironment _env;
     private readonly Backend.API.Services.EmailService _emailService;
+    private readonly IConfiguration _config;
 
-    public WarrantyController(AppDbContext context, IWebHostEnvironment env, Backend.API.Services.EmailService emailService)
+    public WarrantyController(AppDbContext context, IWebHostEnvironment env, Backend.API.Services.EmailService emailService, IConfiguration config)
     {
         _context = context;
         _env = env;
         _emailService = emailService;
+        _config = config;
     }
 
     private int GetCurrentUserId()
@@ -210,6 +212,10 @@ public class WarrantyController : ControllerBase
         var userId = GetCurrentUserId();
         if (userId == 0) return Unauthorized();
 
+        // Nơi nhận hàng đổi trả: chi nhánh đã bán đơn hàng, chưa gán chi nhánh (hoặc thiếu địa chỉ) thì gửi về trụ sở
+        var hd = _config.GetSection("HoaDon");
+        string tenTruSo = hd["TenNguoiBan"] ?? "MedEquip", diaChiTruSo = hd["DiaChi"] ?? "", sdtTruSo = hd["DienThoai"] ?? "";
+
         var requests = await _context.WarrantyRequests
             .Include(r => r.OrderDetail).ThenInclude(od => od.Product)
             .Include(r => r.WarrantyMedias)
@@ -228,6 +234,16 @@ public class WarrantyController : ControllerBase
                 MoTaChiTiet = r.MoTaChiTiet,
                 TrangThai = r.TrangThai,
                 LyDoTuChoi = r.LyDoTuChoi,
+                GhiChuXuLy = r.GhiChuXuLy,
+                NoiGuiHang = new
+                {
+                    Ten = r.OrderDetail.Order.ChiNhanh != null && r.OrderDetail.Order.ChiNhanh.DiaChi != null && r.OrderDetail.Order.ChiNhanh.DiaChi != ""
+                        ? r.OrderDetail.Order.ChiNhanh.TenChiNhanh : tenTruSo,
+                    DiaChi = r.OrderDetail.Order.ChiNhanh != null && r.OrderDetail.Order.ChiNhanh.DiaChi != null && r.OrderDetail.Order.ChiNhanh.DiaChi != ""
+                        ? r.OrderDetail.Order.ChiNhanh.DiaChi : diaChiTruSo,
+                    SDT = r.OrderDetail.Order.ChiNhanh != null && r.OrderDetail.Order.ChiNhanh.DiaChi != null && r.OrderDetail.Order.ChiNhanh.DiaChi != "" && r.OrderDetail.Order.ChiNhanh.SDT != null && r.OrderDetail.Order.ChiNhanh.SDT != ""
+                        ? r.OrderDetail.Order.ChiNhanh.SDT : sdtTruSo
+                },
                 NgayTao = r.NgayTao,
                 NgayCapNhat = r.NgayCapNhat,
                 Medias = r.WarrantyMedias.Select(m => new { m.FilePath, m.MediaType })
@@ -305,6 +321,7 @@ public class WarrantyController : ControllerBase
                 r.MoTaChiTiet,
                 r.TrangThai,
                 r.LyDoTuChoi,
+                r.GhiChuXuLy,
                 r.NgayTao,
                 r.NgayCapNhat,
                 Medias = r.WarrantyMedias.Select(m => new { m.FilePath, m.MediaType })
@@ -346,7 +363,30 @@ public class WarrantyController : ControllerBase
             request.LyDoTuChoi = null;
         }
 
+        if (dto.GhiChuXuLy != null)
+        {
+            var ghiChu = dto.GhiChuXuLy.Trim();
+            if (ghiChu.Length > 1000) return BadRequest("Ghi chú xử lý tối đa 1000 ký tự.");
+            request.GhiChuXuLy = ghiChu.Length == 0 ? null : ghiChu;
+        }
+
         request.NgayCapNhat = DateTime.Now;
+
+        // Thông báo trên chuông của khách, bấm vào mở trang Lịch sử bảo hành & đổi trả đúng yêu cầu này
+        var (tieuDeTb, noiDungTb) = SoanThongBao(request);
+        if (tieuDeTb != null)
+        {
+            var orderId = await _context.OrderDetails.Where(d => d.OrderDetailId == request.OrderDetailId).Select(d => (int?)d.OrderId).FirstOrDefaultAsync();
+            _context.Notifications.Add(new Notification
+            {
+                UserId = request.UserId,
+                OrderId = orderId,
+                WarrantyRequestId = request.RequestId,
+                TieuDe = tieuDeTb,
+                NoiDung = noiDungTb!
+            });
+        }
+
         await _context.SaveChangesAsync();
 
         // Send Email notification
@@ -373,6 +413,31 @@ public class WarrantyController : ControllerBase
                 body += $"<p><strong>Lý do:</strong> {System.Net.WebUtility.HtmlEncode(request.LyDoTuChoi)}</p>";
             }
 
+            if (!string.IsNullOrEmpty(request.GhiChuXuLy))
+            {
+                body += $"<p><strong>Ghi chú từ MedEquip:</strong> {System.Net.WebUtility.HtmlEncode(request.GhiChuXuLy)}</p>";
+            }
+
+            // Đổi trả vừa được duyệt: hướng dẫn khách gửi sản phẩm về chi nhánh bán hàng (chưa gán chi nhánh thì gửi về trụ sở)
+            if (request.LoaiYeuCau == WarrantyRequestType.DoiTra && request.TrangThai == WarrantyRequestStatus.DaDuyet)
+            {
+                var chiNhanh = await _context.OrderDetails.Where(d => d.OrderDetailId == request.OrderDetailId)
+                    .Select(d => d.Order.ChiNhanh).FirstOrDefaultAsync();
+                var hd = _config.GetSection("HoaDon");
+                var noiNhan = !string.IsNullOrWhiteSpace(chiNhanh?.DiaChi) ? chiNhanh!.TenChiNhanh : hd["TenNguoiBan"] ?? "MedEquip";
+                var diaChi = !string.IsNullOrWhiteSpace(chiNhanh?.DiaChi) ? chiNhanh!.DiaChi : hd["DiaChi"];
+                var sdt = !string.IsNullOrWhiteSpace(chiNhanh?.DiaChi) && !string.IsNullOrWhiteSpace(chiNhanh!.SDT) ? chiNhanh.SDT : hd["DienThoai"];
+                var enc = (string? s) => System.Net.WebUtility.HtmlEncode(s ?? "");
+
+                body += "<h4>Hướng dẫn gửi sản phẩm đổi trả</h4><ol>" +
+                        "<li>Đóng gói sản phẩm kèm đầy đủ phụ kiện, hộp, sách hướng dẫn và quà tặng (nếu có).</li>" +
+                        $"<li>Ghi rõ <strong>Mã yêu cầu #{request.RequestId}</strong> và số điện thoại của bạn bên ngoài gói hàng.</li>" +
+                        $"<li>Gửi hoặc mang sản phẩm đến: <strong>{enc(noiNhan)}</strong><br/>Địa chỉ: {enc(diaChi)}" +
+                        (string.IsNullOrWhiteSpace(sdt) ? "" : $"<br/>Điện thoại: {enc(sdt)}") + "</li>" +
+                        $"<li>Vui lòng gửi trong vòng <strong>7 ngày</strong> kể từ khi nhận email này. Khi nhận được hàng, MedEquip sẽ kiểm tra và chuyển yêu cầu sang <em>Đang xử lý</em>.</li>" +
+                        "</ol>";
+            }
+
             body += "<p>Vui lòng đăng nhập vào hệ thống để xem chi tiết.</p><p>Trân trọng,<br/>Đội ngũ MedEquip.</p>";
 
             await _emailService.SendEmailAsync(user.Email, subject, body);
@@ -382,10 +447,33 @@ public class WarrantyController : ControllerBase
     }
 }
 
+public partial class WarrantyController
+{
+    // Nội dung thông báo cho khách theo trạng thái mới của yêu cầu (Chờ duyệt thì không báo)
+    private static (string? TieuDe, string? NoiDung) SoanThongBao(WarrantyRequest r)
+    {
+        var loai = r.LoaiYeuCau == WarrantyRequestType.DoiTra ? "đổi trả" : "bảo hành";
+        var id = r.RequestId;
+        (string?, string?) kq = r.TrangThai switch
+        {
+            WarrantyRequestStatus.DaDuyet => r.LoaiYeuCau == WarrantyRequestType.DoiTra
+                ? ($"Yêu cầu đổi trả #{id} đã được duyệt", $"Yêu cầu đổi trả #{id} đã được duyệt. Bấm để xem hướng dẫn gửi sản phẩm về chi nhánh.")
+                : ($"Yêu cầu bảo hành #{id} đã được duyệt", $"Yêu cầu bảo hành #{id} đã được duyệt. Bấm để xem chi tiết."),
+            WarrantyRequestStatus.DangXuLy => ($"Yêu cầu {loai} #{id} đang được xử lý", $"MedEquip đang xử lý yêu cầu {loai} #{id} của bạn."),
+            WarrantyRequestStatus.HoanThanh => ($"Yêu cầu {loai} #{id} đã hoàn thành", $"Yêu cầu {loai} #{id} đã được xử lý xong. Cảm ơn bạn đã tin dùng MedEquip."),
+            WarrantyRequestStatus.TuChoi => ($"Yêu cầu {loai} #{id} bị từ chối", $"Yêu cầu {loai} #{id} không được chấp nhận. Lý do: {r.LyDoTuChoi}"),
+            _ => (null, null)
+        };
+        if (kq.Item2 is { Length: > 1000 }) kq.Item2 = kq.Item2[..997] + "...";
+        return kq;
+    }
+}
+
 public class WarrantyUpdateStatusDto
 {
     public string TrangThai { get; set; } = null!;
     public string? LyDoTuChoi { get; set; }
+    public string? GhiChuXuLy { get; set; }
 }
 
 public class WarrantySubmitDto

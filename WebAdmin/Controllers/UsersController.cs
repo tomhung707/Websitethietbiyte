@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json.Linq;
 using WebAdmin.Services;
 namespace WebAdmin.Controllers;
+[ChiChoVaiTro("Admin", "NhanVienCSKH")]
 public class UsersController : BaseAdminController
 {
     private readonly ApiClient _api;
@@ -10,7 +11,7 @@ public class UsersController : BaseAdminController
     {
         var users = await _api.GetAsync<JArray>("api/users");
         ViewBag.ChiNhanh = (await _api.GetAsync<JObject>("api/chinhanh"))?["danhSach"]?.ToObject<List<JObject>>() ?? new List<JObject>();
-        return View(users);
+        return View(users ?? new JArray());
     }
     // ===== Quản trị viên thêm, sửa, xoá tài khoản =====
     private bool LaAdmin => HttpContext.Session.GetString("RoleName") == "Admin";

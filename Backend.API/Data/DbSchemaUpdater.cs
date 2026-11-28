@@ -182,6 +182,10 @@ public static class DbSchemaUpdater
         @"IF COL_LENGTH('dbo.Orders', 'SoTienGiam') IS NULL
             ALTER TABLE dbo.Orders ADD SoTienGiam decimal(18,0) NOT NULL CONSTRAINT DF_Orders_SoTienGiam DEFAULT (0);",
 
+        // Ghi chú xử lý của admin cho yêu cầu bảo hành / đổi trả (khách xem được)
+        @"IF COL_LENGTH('dbo.WarrantyRequests', 'GhiChuXuLy') IS NULL
+            ALTER TABLE dbo.WarrantyRequests ADD GhiChuXuLy nvarchar(1000) NULL;",
+
         // Hoá đơn GTGT: thông tin người mua + số hoá đơn cấp khi giao hàng
         @"IF COL_LENGTH('dbo.Orders', 'XuatHoaDon') IS NULL
             ALTER TABLE dbo.Orders ADD
@@ -254,6 +258,9 @@ public static class DbSchemaUpdater
                 NgayTao datetime2(7) NOT NULL);
             CREATE INDEX IX_Notifications_UserId_DaDoc ON dbo.Notifications(UserId, DaDoc);
           END",
+        // Thông báo về yêu cầu bảo hành / đổi trả: lưu mã yêu cầu để bấm vào mở đúng yêu cầu
+        @"IF COL_LENGTH('dbo.Notifications', 'WarrantyRequestId') IS NULL
+            ALTER TABLE dbo.Notifications ADD WarrantyRequestId int NULL;",
 
         // Khoá lạc quan: SQL Server tự tăng rowversion mỗi lần cập nhật dòng, EF so sánh khi lưu
         // để phát hiện hai người cùng sửa một bản ghi (người lưu sau nhận lỗi 409 thay vì ghi đè)

@@ -59,6 +59,15 @@ public partial class RegisterViewModel : BaseViewModel
             return;
         }
 
+        // Cùng quy tắc với API: 8–100 ký tự, ít nhất 1 chữ hoa, 1 chữ số, 1 ký tự đặc biệt, không khoảng trắng
+        if (Password.Length < 8 || Password.Length > 100 || !Password.Any(char.IsUpper) || !Password.Any(char.IsDigit)
+            || !Password.Any(c => !char.IsLetterOrDigit(c) && !char.IsWhiteSpace(c)) || Password.Any(char.IsWhiteSpace))
+        {
+            await Application.Current.MainPage.DisplayAlert("Mật khẩu chưa hợp lệ",
+                "Mật khẩu phải có:\n• Từ 8 ký tự trở lên\n• Ít nhất 1 chữ in hoa\n• Ít nhất 1 chữ số\n• Ít nhất 1 ký tự đặc biệt (! @ # $ ...)\n• Không chứa khoảng trắng", "OK");
+            return;
+        }
+
         if (IsBusy) return;
 
         try
