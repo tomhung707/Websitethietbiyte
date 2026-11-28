@@ -226,6 +226,10 @@ public static class DbSchemaUpdater
         @"IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_Users_Email' AND object_id = OBJECT_ID('dbo.Users'))
             AND NOT EXISTS (SELECT 1 FROM dbo.Users GROUP BY Email HAVING COUNT(*) > 1)
             CREATE UNIQUE INDEX UX_Users_Email ON dbo.Users(Email);",
+        // Đánh giá trùng (cùng khách, cùng sản phẩm) do dữ liệu mẫu cũ và lỗi bấm gửi 2 lần: giữ bản mới nhất,
+        // nếu không thì chỉ mục duy nhất ngay bên dưới không bao giờ tạo được
+        @"DELETE r FROM dbo.Reviews r
+          WHERE EXISTS (SELECT 1 FROM dbo.Reviews x WHERE x.UserId = r.UserId AND x.ProductId = r.ProductId AND x.ReviewId > r.ReviewId);",
         @"IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_Reviews_UserId_ProductId' AND object_id = OBJECT_ID('dbo.Reviews'))
             AND NOT EXISTS (SELECT 1 FROM dbo.Reviews GROUP BY UserId, ProductId HAVING COUNT(*) > 1)
             CREATE UNIQUE INDEX UX_Reviews_UserId_ProductId ON dbo.Reviews(UserId, ProductId);",

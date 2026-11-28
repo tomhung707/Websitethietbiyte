@@ -90,6 +90,7 @@ public class PromotionsController : ControllerBase
     {
         var p = await _db.Promotions.FindAsync(id);
         if (p == null) return NotFound();
+        _db.ProductPromotions.RemoveRange(_db.ProductPromotions.Where(x => x.PromotionId == id));
         _db.Promotions.Remove(p);
         await _db.SaveChangesAsync();
         return NoContent();

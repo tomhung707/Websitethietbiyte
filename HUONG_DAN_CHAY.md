@@ -34,6 +34,7 @@ git clone https://github.com/tomhung707/Websitethietbiyte.git C:\MedEquip
 2. **Không sửa** `Backend.API/appsettings.json` (file chung của cả nhóm). Thay vào đó, copy file `Backend.API/appsettings.Local.example.json` thành `Backend.API/appsettings.Local.json` rồi sửa `DefaultConnection` cho khớp SQL Server của máy bạn. File `appsettings.Local.json` đã được `.gitignore`, nên mỗi người giữ cấu hình riêng mà không ghi đè của nhau khi push/pull.
    - *Ví dụ:* SQL Express: `Server=.\SQLEXPRESS;Database=WebsiteTrangThietBiYTe;Trusted_Connection=True;TrustServerCertificate=True;`
    - *Ví dụ:* Dùng tài khoản sa: `Server=TEN-MAY;Database=WebsiteTrangThietBiYTe;User Id=sa;Password=...;TrustServerCertificate=True;`
+   - Khoá ký token đăng nhập không còn nằm trong `appsettings.json`. Lần chạy đầu, `Backend.API` tự sinh khoá riêng cho máy bạn vào file `Backend.API/jwt.key` (đã `.gitignore`), không cần làm gì thêm. Sau khi pull bản này, mọi người chỉ cần đăng nhập lại một lần.
    - Muốn gửi email thông báo bảo hành thì thêm vào cùng file: `"EmailSettings": { "SenderEmail": "...@gmail.com", "SenderPassword": "<App Password>" }`.
 3. Khi `Backend.API` khởi động, hệ thống **tự bổ sung các bảng/cột còn thiếu** (bảo hành, địa chỉ, ngày giao...) nếu database của bạn được tạo từ bản script cũ, nên không cần tạo lại database sau mỗi lần pull code.
 

@@ -144,7 +144,7 @@ public class NhapKhoExcelService
                 if (!DocSo(O("SoLuong"), out var sl, out var slTrong) || sl != decimal.Truncate(sl) || Math.Abs(sl) > 1_000_000)
                     d.Loi.Add("Số lượng phải là số nguyên");
                 else if (!slTrong) d.SoLuong = (int)sl;
-                if (!DocSo(O("MucToiThieu"), out var tt, out var ttTrong)) d.Loi.Add("Mức tối thiểu không phải là số");
+                if (!DocSo(O("MucToiThieu"), out var tt, out var ttTrong) || Math.Abs(tt) > 1_000_000) d.Loi.Add("Mức tối thiểu không phải là số hợp lệ");
                 else if (!ttTrong) d.MucToiThieu = (int)tt;
 
                 // Bỏ dòng trống hoàn toàn

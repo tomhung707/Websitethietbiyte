@@ -38,8 +38,9 @@ public class ReviewsController : BaseAdminController
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id)
     {
-        await _api.DeleteAsync($"api/reviews/{id}");
-        TempData["Thanhcong"] = "Đã xóa đánh giá thành công.";
+        var (ok, loi) = await _api.DeleteAsync($"api/reviews/{id}");
+        if (ok) TempData["Thanhcong"] = "Đã xóa đánh giá thành công.";
+        else TempData["Loi"] = ApiClient.DocLoi(loi);
         return RedirectToAction(nameof(Index));
     }
 }

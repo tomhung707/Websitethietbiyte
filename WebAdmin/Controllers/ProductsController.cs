@@ -146,8 +146,10 @@ public class ProductsController : BaseAdminController
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id)
     {
-        await _api.DeleteAsync($"api/products/{id}");
-        TempData["Thanhcong"] = "Đã ngừng kinh doanh sản phẩm";
+        // API xoá hẳn sản phẩm chưa có giao dịch; sản phẩm đã có đơn/đánh giá thì chỉ ẩn và trả về lời giải thích
+        var (ok, loi) = await _api.DeleteAsync($"api/products/{id}");
+        if (ok) TempData["Thanhcong"] = "Đã xoá sản phẩm";
+        else TempData["Loi"] = ApiClient.DocLoi(loi);
         return RedirectToAction("Index");
     }
 

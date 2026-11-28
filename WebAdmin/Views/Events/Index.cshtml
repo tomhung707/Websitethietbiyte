@@ -42,7 +42,8 @@
                             <td>
                                 @if (!string.IsNullOrEmpty(item["duongDan"]?.ToString()))
                                 {
-                                    <a href="@item["duongDan"]" target="_blank" class="text-truncate d-inline-block" style="max-width:200px">@item["duongDan"]</a>
+                                    @* Đường dẫn này thuộc trang khách hàng (WebClient), bấm ở trang quản trị sẽ ra 404 nên chỉ hiện dạng chữ *@
+                                    <span class="text-truncate d-inline-block" style="max-width:200px" title="Đường dẫn trên trang khách hàng">@item["duongDan"]</span>
                                 }
                             </td>
                             <td>
